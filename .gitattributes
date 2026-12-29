@@ -7,3 +7,4 @@
 *.csv -text
 *.woff binary
 *.jpg binary
+web/vendor/papan-3d.mjs linguist-generated=true -diff

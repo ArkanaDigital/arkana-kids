@@ -17,6 +17,29 @@ Coba langsung di server lokal.
 | Kelas 2 | [186](http://127.0.0.1:3000/#/latihan/JA1-S2-06-02) | Membaca jam dan menghitung waktu selesai |
 | Kelas 3 | [241](http://127.0.0.1:3000/#/latihan/JA1-S3-05-05) | Mengurutkan pecahan dengan pita berarsir |
 
+## Pulau Kubus
+
+Pilih jenjang di **Peta belajar** lalu tekan **Main**. Ada lima misi per jenjang. Anak mengetuk petak, menambah atau mengambil kubus, lalu memeriksa susunannya. Geser papan ke samping untuk memutar atau tekan **Atas** untuk menjangkau petak di belakang. **2D** menyediakan tombol yang bisa dipilih dengan keyboard. Pada latihan volume, angka di tiap petak 2D menyatakan tinggi tumpukan.
+
+| Jenjang | Misi pertama di server lokal | Konsep | Halaman buku yang terhubung |
+| --- | --- | --- | --- |
+| TK B | [Hitung kubus](http://127.0.0.1:3000/#/pulau/0/1) | Membilang sampai 5 | 11, 12, 13, 15, 16 |
+| Kelas 1 | [Tambah kubus](http://127.0.0.1:3000/#/pulau/1/1) | Penjumlahan sampai 20 | 83, 84, 86, 89, 92 |
+| Kelas 2 | [Baris perkalian](http://127.0.0.1:3000/#/pulau/2/1) | Kelompok sama banyak | 165, 166, 170, 171, 173 |
+| Kelas 3 | [Bagian dari papan](http://127.0.0.1:3000/#/pulau/3/1) | Pecahan | 237, 238, 239, 244, 245 |
+| Kelas 4 | [Pecahan senilai](http://127.0.0.1:3000/#/pulau/4/1) | Menyamakan bagian | 289, 290, 294, 296, 298 |
+| Kelas 5 | [Volume balok](http://127.0.0.1:3000/#/pulau/5/1) | Alas, tinggi, dan volume | 366–369 |
+| Kelas 6 | [Persen di papan](http://127.0.0.1:3000/#/pulau/6/1) | Persen dari satu kumpulan | 413, 415, 416, 420 |
+
+**Buku hal.** membuka lembar latihan terkait. Sebaliknya, anak bisa memindai QR cetak dari aplikasi, membuka lembar, lalu memilih Pulau Kubus. Halaman 366 dan 416 masing-masing terhubung ke dua misi. Misi memakai contoh tersendiri dan dapat diperiksa offline. Menyelesaikan misi tidak mengisi jawaban buku. Susunan, tanda selesai, dan kemajuan buku tersimpan lokal. Ulangi mengembalikan susunan awal tanpa menghapus tanda selesai yang pernah didapat.
+
+### Cara kerja 3D
+
+- Papan 2D dan 35 misi tersedia setelah service worker selesai memasang cache. PWA mencoba memuat Three.js dari server sendiri hanya saat Pulau Kubus dibuka dan WebGL2 tersedia. Buka sekali saat online untuk menyimpan renderer 3D di cache. Saat koneksi terputus sebelum unduhan selesai, mode hemat data aktif melalui Save-Data, atau konteks GPU hilang, papan 2D tetap bisa dimainkan.
+- [Renderer](src/papan.mjs) memakai satu `InstancedMesh` untuk seluruh papan. Resolusi dibatasi 620.000 piksel dan rasio piksel 1,75. Panel hanya digambar ulang saat ada perubahan. Animasi singkat mengikuti pengaturan reduced motion. Saat meninggalkan pulau, renderer dan listener dilepas.
+- [Misi dan pemeriksaan](web/misi.mjs) dipakai bersama oleh mode 2D dan 3D. [Kontrol](web/pulau.mjs) mempertahankan susunan saat berganti mode. Kunci lembar cetak tetap di server.
+- Bundle di [web/vendor](web/vendor/) sudah tersedia. Hanya saat mengubah renderer, jalankan `npm ci` lalu `npm run build:3d`. Commit source dan bundle bersama, kemudian perbarui versi cache. Server Node memakai gzip untuk aset teks jika didukung browser.
+
 ## Jalankan PWA
 
 Gunakan Node.js 22 atau lebih baru. Server dan PWA dapat langsung dijalankan tanpa instalasi paket tambahan.
@@ -66,9 +89,12 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 npm run test:browser
 node qa/illustrations.cjs
+npm run test:3d
 ```
 
 Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browser memakai server sementara, 28 lembar per viewport, gambar halaman 11 dari PDF, dan pemutusan koneksi saat belajar.
+
+Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 140 KiB, draw call saat diam, batas resolusi, dan kehilangan konteks. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
 
 ## Membangun ulang ilustrasi PWA
 
@@ -107,5 +133,6 @@ Server hanya menyajikan file publik dalam `web/`. Endpoint `POST /api/check` men
 
 ## Aset pihak ketiga
 
+- [Three.js r182](https://github.com/mrdoob/three.js/tree/r182) menggerakkan papan 3D dan menyertakan [lisensi MIT](web/vendor/three.LICENSE).
 - [jsQR 1.4.0](https://github.com/cozmo/jsQR) dipakai sebagai pembaca cadangan. Distribusi lokal menyertakan [lisensi Apache 2.0](web/vendor/jsQR.LICENSE).
 - Font cetak dan lisensinya ada di [book/fonts](book/fonts/). Subset web memakai Nunito, Poppins, dan Fraunces dengan [SIL Open Font License](web/assets/OFL.txt).

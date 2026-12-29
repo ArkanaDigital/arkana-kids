@@ -1,3 +1,4 @@
+import { tracks } from './misi.mjs'
 import { images } from './ilustrasi.mjs'
 import { cariLembar } from './kode.mjs'
 import { renderLatihan } from './latihan.mjs'
@@ -6,6 +7,9 @@ import { startScanner, readImage } from './scan.mjs'
 const $=s=>document.querySelector(s)
 const main=$('#utama'), panel=$('#panel')
 const shapes={
+ cube:'m12 2 9 5v10l-9 5-9-5V7Zm0 10 9-5m-9 5L3 7m9 5v10',
+ rotateL:'m8 3-5 5 5 5M3 8h10a7 7 0 1 1-6.2 10',
+ rotateR:'m16 3 5 5-5 5m5-5h-10a7 7 0 1 0 6.2 10',
  book:'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
  chart:'M4 20V10h3v10H4Zm7 0V4h3v16h-3Zm7 0v-7h3v7h-3Z',
  zoom:'M16 16l5 5M10.5 7v7M7 10.5h7M18.5 10.5a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
@@ -43,12 +47,23 @@ const chapterHref=(g,c)=>`#/bab/${g}/${c}`
 let book, timer, installEvent, stopCamera, modalTicket=0
 let storageOK=true
 const storeKey='arkana.ja1.progress.v1'
+const cubeKey='arkana.ja1.cubes.v1'
+let cubeRecords={}
 let state={grade:0,sheets:{}}
 try {
   const restored=JSON.parse(localStorage.getItem(storeKey))
   if (restored && Number.isInteger(restored.grade) && restored.grade>=0 && restored.grade<=6 &&
     restored.sheets && typeof restored.sheets==='object' && !Array.isArray(restored.sheets)) state=restored
 } catch { storageOK=false }
+// A tap on a block never needs to serialize the answers to 420 worksheets.
+try{
+  const restored=JSON.parse(localStorage.getItem(cubeKey))
+  if(restored && typeof restored==='object' && !Array.isArray(restored))cubeRecords=restored
+}catch{storageOK=false}
+function saveCubes(){
+  try{localStorage.setItem(cubeKey,JSON.stringify(cubeRecords))}
+  catch{storageOK=false;connection()}
+}
 function save(){
   try{localStorage.setItem(storeKey,JSON.stringify(state));storageOK=true}
   catch{storageOK=false}
@@ -58,7 +73,7 @@ function connection(){
   const box=$('#network')
   box.hidden=storageOK && navigator.onLine
   box.textContent= !storageOK ? 'Penyimpanan perangkat tidak tersedia. Jawaban hanya bertahan selama halaman ini terbuka.' :
-    !navigator.onLine ? 'Sedang offline. Kamu tetap bisa berlatih. Periksa jawaban saat tersambung kembali.' : ''
+    !navigator.onLine ? 'Sedang offline. Misi kubus tetap bisa diperiksa. Periksa lembar buku saat online.' : ''
 }
 function toast(message){
   const view=$('#toast')
@@ -81,6 +96,19 @@ function page(title,html){
   main.innerHTML=html
   main.focus({preventScroll:true})
 }
+let island, navigation=0
+function cubeLink(g, sheet){
+  const track=tracks[g]
+  const candidates=track.missions.map((m,i)=>i+1).filter(n=>!sheet||track.missions[n-1].sheet===sheet)
+  if(!candidates.length)return ''
+  const done=n=>!!cubeRecords[g+'-'+n]?.earned
+  const step=candidates.find(n=>!done(n)) || candidates[0]
+  const total=candidates.filter(done).length
+  return `<a class="cube-open${sheet?' compact':''}" href="#/pulau/${g}/${step}">
+    <span class="toy" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span><strong>Pulau Kubus</strong><span>${track.title}${sheet?'':' · '+total+'/5 misi'}</span></span>
+    <b>Main${icon('right',17)}</b></a>`
+}
 function home(){
   const g=state.grade,level=book.levels[g],ids=gradeIds(g),next=inProgress(g),n=countDone(ids)
   const begun=ids.some(id=>state.sheets[id]?.updated)
@@ -101,6 +129,7 @@ function home(){
     <section class="map" aria-label="Pilih bab">
       <div class="map-top"><h2>Peta belajar</h2><span class="small-meta">${icon('flag',17)} ${n} dari 60 lembar selesai</span></div>
       <div class="grades" role="group" aria-label="Pilih jenjang">${book.levels.map(l=>`<button aria-pressed="${l.grade===g}" data-grade="${l.grade}">${l.grade?'Kelas '+l.grade:'TK B'}</button>`).join('')}</div>
+      ${cubeLink(g)}
       <div class="chapter-grid">${level.chapters.map(ch=>{
         const n=countDone(ch.worksheets)
         return `<a href="${chapterHref(g,ch.number)}" class="chapter">
@@ -127,6 +156,7 @@ function chapter(g,c){
     <div class="scene">${sceneArt(ch.worksheets[0],c)}<div><div class="eyebrow">${level.name} &nbsp; / &nbsp; Bab ${c}${ch.optional?' · Bonus':''}</div>
     <h1>${escapeText(ch.title)}</h1><p>${escapeText(ch.goal)}</p></div></div>
     <div class="step-row large">${track(n,10)} <span>${n} dari 10 selesai</span></div>
+    ${tracks[g].chapter===c?cubeLink(g):''}
     <div class="sheet-list">${ch.worksheets.map((id,j)=>{
       const s=book.worksheets[id],entry=state.sheets[id]
       return `<a class="sheet-item ${completed(id)?'done':''}" href="${sheetHref(id)}">
@@ -150,6 +180,12 @@ function progress(){
       const n=countDone(gradeIds(level.grade))
       return `<button data-level="${level.grade}"><strong>${level.name}</strong>${track(n,60)}<small>${n}/60</small>${icon('right',17)}</button>`
     }).join('')}</div>
+    <h2>Pulau Kubus</h2>
+    <div class="cube-progress">${book.levels.map(level=>{
+      const g=level.grade,steps=[1,2,3,4,5],active=steps.filter(i=>!cubeRecords[g+'-'+i]?.earned)
+      return `<a href="#/pulau/${g}/${active[0]||1}"><strong>${level.name}</strong>${track(5-active.length,5)}<small>${5-active.length}/5</small>${icon('right',17)}</a>`
+    }).join('')}</div>
+    <p class="note">Misi kubus dan lembar buku punya catatan terpisah.</p>
     <p class="note">Satu lembar selesai setelah semua jawaban benar. Jawabanmu tersimpan di browser ini. Menghapus data situs akan menghapus kemajuanmu.</p></section>`)
 }
 function nextRoute(s){
@@ -198,6 +234,7 @@ function exercises(s){
     </div>
     ${visualExample(picture,s.id)}
     <details class="clue"><summary>${icon('help',18)} Petunjuk</summary><p>${escapeText(s.hint)}</p></details>
+    ${tracks[g].chapter===s.chapter?cubeLink(g,num):''}
     <div id="problems"></div>
     <div id="outcome" role="status" aria-live="polite"></div>
     <div class="task-actions">
@@ -320,15 +357,37 @@ function scanPanel(useCamera){
     finally{e.target.value=''}
   }
 }
-function route(){
+async function route(){
   if(!book)return
   hideDialog()
+  const turn=++navigation
   const path=location.hash.slice(1)
+  const play=path.match(/^\/pulau\/([0-6])\/([1-5])$/)
+  if(!play && island){island.destroy();island=null}
   $('#learn-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
   $('#progress-link').setAttribute('aria-current',path==='/kemajuan'?'page':'false')
   const chapterMatch=path.match(/^\/bab\/([0-6])\/([1-6])$/)
   const sheet=path.startsWith('/latihan/')&&cariLembar(book,path.slice(9))
-  if(chapterMatch)chapter(Number(chapterMatch[1]),Number(chapterMatch[2]))
+  if(play){
+    const g=Number(play[1]), step=Number(play[2])
+    state.grade=g
+    save()
+    if(!island){
+      page('Pulau Kubus','<section id="island"><p class="loading">Menyiapkan papan…</p></section>')
+      try{
+        const {openIsland}=await import('./pulau.mjs')
+        if(turn!==navigation)return
+        island=openIsland($('#island'),book,cubeRecords,saveCubes,icon)
+        island.select(g,step)
+        island.enhance()
+      }catch{
+        if(turn===navigation)page('Pulau Kubus','<p class="loading">Papan belum bisa dibuka. <a class="back" href="#/">Kembali ke peta</a></p>')
+      }
+    }else{
+      island.select(g,step)
+      $('#cube-prompt').focus({preventScroll:true})
+    }
+  }else if(chapterMatch)chapter(Number(chapterMatch[1]),Number(chapterMatch[2]))
   else if(path==='/kemajuan')progress()
   else if(sheet)exercises(sheet)
   else{
@@ -383,6 +442,7 @@ document.addEventListener('click',async event=>{
   }
   if(action==='help')showDialog('Cara menggunakan',`<p><strong>Dari buku cetak</strong><br>Pindai QR pada satu lembar. Jika kamera tidak tersedia, pilih foto atau ketik kodenya. Ikuti petunjuk tiap soal.</p>
     <p><strong>Tanpa buku</strong><br>Pilih jenjang, bab, dan lembar di Peta belajar. Bab 4–6 untuk TK B adalah pengayaan bersama pendamping.</p>
+    <p><strong>Pulau Kubus</strong><br>Pilih jenjang di Peta belajar, lalu tekan Main. Susun kubus di papan. Tekan Atas untuk melihat papan dari atas. Untuk memakai keyboard, pilih 2D. Hasil misi dapat diperiksa saat offline.</p>
     <p><strong>Menyimpan latihan</strong><br>Jawaban tersimpan otomatis di browser ini. Gunakan internet untuk memeriksa hasil. Selesaikan semua soal dengan benar untuk menuntaskan lembar.</p>
     <button data-action="install" class="btn outline wide">${icon('download')} Pasang aplikasi</button>`)
   if(action==='reload')location.reload()

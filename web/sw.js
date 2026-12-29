@@ -1,11 +1,12 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v1.1.0'
+const VERSION='arkana-kids-ja1-v1.2.0'
 const files = new Set([
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
   ...['icon-180.png','icon-192.png','icon-512.png','mark.svg','objek.webp','pulau.webp',
     'nunito.woff','poppins.woff','fraunces.woff'].map(file=>'/assets/'+file),
+  '/misi.mjs', '/pulau.mjs', '/assets/laut.webp',
   '/aset.js', ...self.ASSETS_JA1
 ])
 self.addEventListener('install', event=>{
@@ -29,6 +30,29 @@ self.addEventListener('activate', event=>{
 self.addEventListener('fetch', event=>{
   const {request}=event
   const url=new URL(request.url)
+  // The optional renderer is never downloaded by the initial install.
+  if(request.method==='GET' && url.origin===self.location.origin && url.pathname===renderer){
+    event.respondWith(loadRenderer())
+    return
+  }
   if (request.method!=='GET'||url.origin!==self.location.origin||!files.has(url.pathname)) return
   event.respondWith(caches.open(VERSION).then(async cache=>(await cache.match(url.pathname))||fetch(request)))
+})
+
+const renderer='/vendor/papan-3d.mjs'
+async function loadRenderer(){
+  const cache=await caches.open(VERSION)
+  const saved=await cache.match(renderer)
+  if(saved)return saved
+  const response=await fetch(renderer)
+  if(response.ok && response.headers.get('content-type')?.includes('javascript')){
+    try{await cache.put(renderer,response.clone())}catch{/* continue when storage is full */}
+  }
+  return response
+}
+
+self.addEventListener('message',event=>{
+  if(event.data==='remember-board'){
+    event.waitUntil(loadRenderer().catch(()=>{}))
+  }
 })

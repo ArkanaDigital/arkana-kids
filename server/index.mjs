@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { gzipSync } from 'node:zlib'
 import { checkWorksheet } from './grading.mjs'
 
 const root = fileURLToPath(new URL('../web', import.meta.url))
@@ -38,9 +39,33 @@ function indexAssets(dir, prefix = '', assets = new Map()) {
     const ext = extname(entry.name).toLowerCase()
     if (ext === '.json' && route !== '/buku.json') continue
     const type = contentTypes.get(ext)
-    if (type) assets.set(route, {type, body: readFileSync(path)})
+    if (!type) continue
+    const body = readFileSync(path)
+    const asset = {type, body}
+    if (body.length > 1024 && /^(text\/|application\/(?:manifest\+)?json|image\/svg\+xml)/.test(type)) {
+      const gzip = gzipSync(body, {level: 6})
+      if (gzip.length < body.length) asset.gzip = gzip
+    }
+    assets.set(route, asset)
   }
   return assets
+}
+
+// An explicit coding overrides the wildcard. Identity is allowed by default
+// unless the client rejects it directly or rejects every unspecified coding.
+function chooseEncoding(header = '') {
+  const weights = new Map()
+  for (const token of header.toLowerCase().split(',')) {
+    const match = token.trim().match(/^(gzip|x-gzip|identity|\*)(?:\s*;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/)
+    if (!match) continue
+    weights.set(match[1] === 'x-gzip' ? 'gzip' : match[1], Number(match[2] ?? 1))
+  }
+  const wildcard = weights.get('*')
+  const gzip = weights.get('gzip') ?? wildcard ?? 0
+  const identity = weights.get('identity')
+  if (gzip > 0 && gzip >= (identity ?? 0)) return 'gzip'
+  if ((identity ?? wildcard) === 0) return null
+  return 'identity'
 }
 
 function sameOrigin(req, publicOrigin) {
@@ -73,6 +98,7 @@ async function readPayload(req) {
 const messages = {
   400: 'Permintaan tidak valid.', 403: 'Asal permintaan tidak diizinkan.',
   404: 'Tidak ditemukan.', 405: 'Metode tidak diizinkan.',
+  406: 'Format kompresi tidak tersedia.',
   413: 'Permintaan terlalu besar.', 415: 'Gunakan JSON.',
   500: 'Gagal memproses permintaan.'
 }
@@ -139,12 +165,22 @@ export function createAppServer({publicOrigin = process.env.PUBLIC_ORIGIN} = {})
       res.setHeader('Allow', 'GET, HEAD')
       return reply(res, 405)
     }
+    let body = asset.body
+    if (asset.gzip) {
+      res.setHeader('Vary', 'Accept-Encoding')
+      const encoding = chooseEncoding(req.headers['accept-encoding'])
+      if (!encoding) return reply(res, 406)
+      if (encoding === 'gzip') {
+        body = asset.gzip
+        res.setHeader('Content-Encoding', 'gzip')
+      }
+    }
     res.writeHead(200, {
       'Content-Type': asset.type,
-      'Content-Length': asset.body.length,
+      'Content-Length': body.length,
       'Cache-Control': 'no-cache'
     })
-    res.end(req.method === 'HEAD' ? undefined : asset.body)
+    res.end(req.method === 'HEAD' ? undefined : body)
   }
   return createServer({requestTimeout: 15000, headersTimeout: 10000}, (req, res) => {
     serve(req, res).catch(() => {
