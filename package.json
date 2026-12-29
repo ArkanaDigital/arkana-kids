@@ -1,7 +1,7 @@
 {
   "name": "arkana-kids",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pendamping buku Jejak Angka, TK B sampai kelas 6 SD",
   "engines": {
     "node": ">=22"
@@ -10,6 +10,7 @@
     "start": "node server/index.mjs",
     "test": "node --test tests/*.test.mjs",
     "verify:book": "sh book/build.sh",
+    "build:art": "python3 book/src/webart.py",
     "verify:qr": "node qa/qr.mjs",
     "test:browser": "node qa/browser.mjs && node qa/offline.mjs"
   }

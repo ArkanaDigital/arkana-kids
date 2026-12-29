@@ -276,3 +276,57 @@
   .latihan .ln-change {font-size:14px}
   .latihan .ln-list > .ln-item {padding-inline:9px}
 }
+
+/* The picture and its story always stay together, even with enlarged type. */
+.latihan .ln-story-lead {display:grid;grid-template-columns:clamp(80px,17cqw,128px) minmax(0,1fr);align-items:center;gap:18px}
+.latihan .ln-story-art {display:block;width:100%;height:auto;object-fit:contain}
+@container (max-width:500px){
+  .latihan .ln-story-lead {display:flow-root}
+  .latihan .ln-story-art {float:left;width:clamp(74px,26cqw,106px);margin:0 14px 4px 0}
+}
+
+/* Visual models for amounts, time, and length. Each unit has the same size
+   on both sides of a comparison or within a row of the same table. */
+.latihan .ln-model {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;justify-items:center;min-width:0}
+.latihan .ln-markers {display:grid;gap:3px;min-width:0;align-content:center;justify-content:center}
+.latihan .ln-marker {display:block;aspect-ratio:1;border:1px solid var(--ln-ink);border-radius:50%;background:var(--ln-amber)}
+.latihan .ln-place-label {display:grid;justify-items:center;gap:9px;min-width:0;width:100%}
+.latihan .ln-place {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;width:100%;max-width:135px}
+.latihan .ln-ten {grid-template-columns:repeat(5,1fr);grid-gap:1px;width:45%;max-width:58px;background:var(--ln-ink);border:1px solid var(--ln-ink)}
+.latihan .ln-ten .ln-marker {border-radius:0;border:0;background:#8fdfc8}
+.latihan .ln-ones {grid-template-columns:repeat(auto-fit,minmax(0,11px));width:100%;gap:2px}
+.latihan .ln-two-groups {display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.latihan .ln-add {width:42%;max-width:134px;grid-template-columns:repeat(5,minmax(0,20px));min-height:64px;
+  padding:7px;border:1px solid #a4c6c3;border-radius:10px;background:#f4faf8}
+.latihan .ln-add:not(.ln-add-right) .ln-marker {background:var(--ln-teal)}
+.latihan .ln-dot-row {grid-template-columns:repeat(10,minmax(0,14px));gap:2px;width:100%;min-height:30px}
+.latihan .ln-ribbon {display:flex;height:18px;min-width:0;border:1px solid var(--ln-ink);background:white}
+.latihan .ln-ribbon-unit {flex:1;background:#88d7c0}
+.latihan .ln-gold-ribbon .ln-ribbon-unit {background:var(--ln-amber)}
+.latihan .ln-ribbon-unit+.ln-ribbon-unit {border-left:1px solid var(--ln-ink)}
+.latihan .ln-ribbon-unit:nth-child(even) {background:#fff}
+.latihan .ln-gold-coins {grid-template-columns:repeat(auto-fit,minmax(0,15px));width:100%;gap:3px;max-width:165px}
+.latihan .ln-gold-coins .ln-marker {box-shadow:inset 0 0 0 2px #ffe4a2,inset 0 0 0 3px #b76315}
+.latihan .ln-clock-label {display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.latihan .ln-clock {display:block;width:60px;max-width:100%;height:auto}
+.latihan .ln-trail-art {display:block;justify-self:center;align-self:center;max-height:58px;width:100%;height:100%;
+  max-width:76px;object-fit:contain;pointer-events:none}
+.latihan .ln-slices .ln-btn {flex:1;flex-direction:column;padding-inline:3px;gap:8px}
+.latihan .ln-slices .ln-ruler {height:20px}
+.latihan .ln-bank:is(.ln-lockers,.ln-carriages) .ln-btn {position:relative;border-radius:6px;
+  background-color:#eff8f6;border:1.5px solid #659994;min-height:53px}
+.latihan .ln-lockers .ln-btn::before {content:"";position:absolute;top:5px;left:5px;width:10px;height:3px;border-block:1px solid #659994}
+.latihan .ln-lockers .ln-btn::after {content:"";position:absolute;right:3px;top:47%;width:4px;height:4px;border-radius:50%;background:#40786f}
+.latihan .ln-carriages {padding-bottom:6px}
+.latihan .ln-carriages .ln-btn::before,.latihan .ln-carriages .ln-btn::after {content:"";position:absolute;
+  background:var(--ln-ink);border-radius:50%;width:12px;height:12px;bottom:-7px;border:3px solid var(--ln-ink);box-shadow:0 0 0 2px #d8eee8 inset}
+.latihan .ln-carriages .ln-btn::before {left:15%}
+.latihan .ln-carriages .ln-btn::after {right:15%}
+.latihan .ln-bank:is(.ln-lockers,.ln-carriages) .ln-btn:disabled {opacity:.58}
+@container (max-width:460px) {
+  .latihan .ln-trail-art {margin-bottom:20px;max-height:51px}
+  .latihan .ln-clock-label {flex-direction:column;gap:4px}
+  .latihan .ln-clock {width:50px}
+  .latihan .ln-lockers .ln-btn {padding-inline:5px;font-size:15px}
+  .latihan .ln-gold-coins {grid-template-columns:repeat(auto-fit,minmax(0,13px))}
+}

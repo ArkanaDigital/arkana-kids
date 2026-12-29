@@ -173,7 +173,7 @@ cmp('Penyebut kembar','Jika penyebut sama, pembilang lebih besar berarti bagian 
 order('Susun bagian pita','Gunakan pembilang untuk mengurutkan pecahan dengan penyebut sama.',[('2/4','3/4','1/4'),('4/5','2/5','3/5','1/5'),('3/8','7/8','1/8','5/8')])
 cmp('Satu bagian saja','Bila satu kertas dibagi menjadi makin banyak bagian sama besar, tiap bagian makin kecil.','1/2|1/4 1/6|1/3 1/5|1/8 1/7|1/7 1/10|1/9',True)
 order('Dari besar ke kecil','Di antara 1/8 dan 1/3, bagian 1/3 lebih besar karena pembaginya lebih kecil.',[('1/4','1/2','1/3'),('1/7','1/3','1/5','1/6'),('1/9','1/8','1/10','1/5')],True)
-gap('Lengkapi satu utuh','Satu utuh sama dengan 5/5. Jika sudah ada 2 bagian, masih perlu 3 bagian.',[(f'{a}/{b} + ? / {b} = 1',b-a) for a,b in [(1,3),(3,4),(2,5),(4,6),(5,8)]],'Tulis pembilang yang hilang agar jumlahnya satu utuh.')
+gap('Lengkapi satu utuh','Satu utuh sama dengan 5/5. Jika sudah ada 1 bagian, masih perlu 4 bagian.',[(f'{a}/{b} + ? / {b} = 1',b-a) for a,b in [(1,3),(3,4),(2,5),(4,6),(5,8)]],'Tulis pembilang yang hilang agar jumlahnya satu utuh.')
 path('Bagian dari kumpulan','Sepertiga dari 15 kancing ialah 15 ÷ 3 = 5. Tambahkan atau ambil sesuai panah berikutnya.','12 /2 +3|16 /4 -2|24 /3 +5|30 /5 +6','Cari satu bagian dengan membagi rata. Lalu ikuti panah berikutnya.')
 story('Pecahan di ruang karya','Tulis pecahan atau jumlah sesuai pertanyaan. Semua bagian sama besar.','Untuk mencari sisa, kurangi jumlah seluruh bagian dengan jumlah bagian yang digunakan.',[
 ('Pita dipotong menjadi 7 bagian. Dua bagian dipakai. Berapa bagian pita yang tersisa dalam bentuk pecahan?','5/7'),

@@ -4,6 +4,19 @@ Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap 
 
 [PDF A4 lengkap](book/release/Jejak-Angka-TK-SD.pdf) · [Paket produksi](book/release/Jejak-Angka-Produksi.zip) · [Panduan cetak](book/BACA-DULU.txt) · [Indeks halaman](content/indeks.csv)
 
+## Edisi bergambar TK B sampai kelas 3
+
+Seluruh 240 lembar pada empat jenjang awal memuat contoh visual dan ilustrasi bab. Ada 24 pemandangan, 17 jenis diagram, dan 54 soal cerita bergambar. Anak dapat memperbesar contoh dengan mengetuknya. Pada halaman tertentu anak juga bisa mencoret balok di layar, membandingkan pita, dan membaca jam. Semua gambar tersedia offline sesudah proses penyimpanan awal selesai.
+
+Coba langsung di server lokal.
+
+| Jenjang | Halaman | Aktivitas |
+| --- | --- | --- |
+| TK B | [34](http://127.0.0.1:3000/#/latihan/JA1-TK-03-04) | Menghitung bekal di dalam tenda |
+| Kelas 1 | [83](http://127.0.0.1:3000/#/latihan/JA1-S1-02-01) | Menjumlahkan dua kelompok titik |
+| Kelas 2 | [186](http://127.0.0.1:3000/#/latihan/JA1-S2-06-02) | Membaca jam dan menghitung waktu selesai |
+| Kelas 3 | [241](http://127.0.0.1:3000/#/latihan/JA1-S3-05-05) | Mengurutkan pecahan dengan pita berarsir |
+
 ## Jalankan PWA
 
 Gunakan Node.js 22 atau lebih baru. Server dan PWA dapat langsung dijalankan tanpa instalasi paket tambahan.
@@ -52,9 +65,18 @@ npm run verify:qr
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 npm run test:browser
+node qa/illustrations.cjs
 ```
 
 Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browser memakai server sementara, 28 lembar per viewport, gambar halaman 11 dari PDF, dan pemutusan koneksi saat belajar.
+
+## Membangun ulang ilustrasi PWA
+
+Jalankan `npm run build:art` setelah mengubah contoh atau gambar. Proses ini membutuhkan environment Python di atas serta ImageMagick dengan dukungan WebP. Generator membuat ulang `web/assets/belajar/`, `web/ilustrasi.mjs`, dan daftar aset offline `web/aset.js`. Tes di `qa/illustrations.cjs` memeriksa tampilan 240 lembar pada delapan lebar layar, dialog pembesaran, dan pemuatan ulang saat offline.
+
+- [ilustrasi.py](book/src/ilustrasi.py) menentukan gambar untuk setiap bab, benda dalam cerita, dan jalur hitung. Setiap bidang gambar diambil dari [enam lembar ilustrasi](book/assets/ilustrasi/).
+- [peraga.py](book/src/peraga.py) menggambar contoh matematika dan menyediakan deskripsi pembaca layar. Contoh tidak mengambil jawaban dari kunci.
+- [webart.py](book/src/webart.py) merender setiap gambar dan contoh dari sumber cetak. Gambar sampul dan ikon awal disimpan pada resolusi asli dalam format JPEG di `book/assets/cetak/` untuk mengurangi ukuran buku.
 
 ## Membangun ulang buku
 

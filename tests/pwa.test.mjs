@@ -78,7 +78,14 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   }
   const worker = await fetch(origin + '/sw.js')
   assert.equal(worker.headers.get('cache-control'), 'no-cache')
+  const artwork = await fetch(origin + '/aset.js')
+  assert.equal(artwork.status, 200)
+  const source = await artwork.text()
   runInNewContext(await worker.text(), {
+    importScripts(path) {
+      assert.equal(path, '/aset.js')
+      runInNewContext(source, {self}, {filename:'web/aset.js'})
+    },
     self, caches, URL, Request: WorkerRequest,
     fetch() { assert.fail('Network requested while offline') }
   }, {filename:'web/sw.js'})
@@ -103,7 +110,7 @@ test('worker installs public assets, retires its own old cache, and serves lesso
     return reply
   }
   for (const path of ['/', '/app.mjs', '/app.css', '/latihan.mjs', '/latihan.css',
-    '/manifest.webmanifest', '/scan.mjs', '/buku.json', '/vendor/jsQR.js']) {
+    '/manifest.webmanifest', '/scan.mjs', '/buku.json', '/vendor/jsQR.js', '/aset.js', '/ilustrasi.mjs']) {
     assert.ok(files.has(path), path)
   }
   for (const path of files.keys()) {
@@ -114,6 +121,24 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   const offline = await (await intercept('/buku.json?offline=1')).json()
   assert.equal(Object.keys(offline.worksheets).length, 420)
   assert.equal(offline.edition, 'JA1')
+  const {images} = await import('../web/ilustrasi.mjs')
+  assert.equal(Object.keys(images).length, 240)
+  for (const sheet of Object.values(offline.worksheets)) {
+    const picture = images[sheet.id]
+    if (sheet.grade > 3) {
+      assert.equal(picture, undefined, sheet.id)
+      continue
+    }
+    assert.ok(picture, sheet.id)
+    assert.equal(typeof picture.alt, 'string', sheet.id)
+    assert.ok(picture.alt.trim(), 'Missing math description for ' + sheet.id)
+    assert.equal(picture.rows.length, sheet.kind === 'story' ? sheet.questions.length : 0, sheet.id)
+    assert.equal(picture.trail.length > 0, sheet.kind === 'trail', sheet.id)
+    for (const path of [picture.hero, picture.demo, ...picture.rows, ...picture.trail]) {
+      assert.match(path, /^\/assets\/.+\.webp$/, sheet.id)
+      assert.equal(files.get(path)?.headers.get('content-type'), 'image/webp', sheet.id + ' ' + path)
+    }
+  }
   for (const path of ['/api/check', '/server/kunci.json', '/kunci.json',
     '/private.txt', 'https://other.invalid/buku.json']) {
     assert.equal(intercept(path), undefined, path)

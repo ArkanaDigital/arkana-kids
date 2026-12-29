@@ -1,7 +1,8 @@
 from catalog import *
 from base import code,pageof,keypage,doc,art,hero
+import ilustrasi as ill
 import fitz,sys,ctypes as C, re,hashlib
-from reportlab.lib.utils import ImageReader
+from pathlib import Path
 from ctypes import c_void_p as ptr,c_char_p as chars,c_uint as uint,c_int as num
 z=C.CDLL('libzbar.so.0')
 def zfunc(n,ret,*args):
@@ -26,9 +27,9 @@ def testdoc(src):
  pages={pageof(g,k,i):(g,k,i,pg) for g,chs in db.items() for k,ch in enumerate(chs,1) for i,pg in enumerate(ch['pages'],1)}
  for obj in range(1,book.xref_length()):
   if book.xref_get_key(obj,'Subtype')==('name','/Image'):
-   raw=book.xref_stream(obj)
+   raw=book.extract_image(obj)['image']
    sizes.append(hashlib.sha256(raw).hexdigest())
- assert set(sizes)=={hashlib.sha256(ImageReader(fn).getRGBData()).hexdigest() for fn in (hero,art)}
+ assert set(sizes)=={hashlib.sha256(Path(fn).read_bytes()).hexdigest() for fn in (hero,art)}|{hashlib.sha256((ill.ART/(name+'.jpg')).read_bytes()).hexdigest() for name in ill.ATLASES}
  for p,page in enumerate(book,1):
   assert abs(page.rect.width-595)<1 and abs(page.rect.height-842)<1
   text=page.get_text()
@@ -36,6 +37,11 @@ def testdoc(src):
   if p in pages:
    g,k,i,pg=pages[p];total+=1
    expect=code(g,k,i)
+   if g<4:
+    assert 'Contoh' in text, (p,'missing example')
+    assert len(page.get_images())>=1, (p,'missing illustration')
+    assert (pg['kind']=='story')==bool(ill.rows(p)),(p,'story art')
+    assert (pg['kind']=='trail')==(p in ill.TRAILS),(p,'trail art')
    assert expect in text,(p,expect)
    assert pg['title'] in text,(p,text)
    x=50 if p%2 else 462

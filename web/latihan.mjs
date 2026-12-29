@@ -152,6 +152,58 @@ function countBlocks({q, value, save, ordinal}, kind) {
     box('ln-equation', q.start, take ? '−' : '+', Math.abs(q.change), '=', answer(ordinal, value, save)),
     span('ln-small', take ? 'Ketuk balok untuk mencoretnya.' : 'Ketuk balok yang sudah kamu hitung.'));
 }
+// Manipulatives mirror the printed givens. None read the answer key or change scoring.
+function markers(count, cls = '') {
+  const group = span('ln-markers ' + cls);
+  group.setAttribute('aria-hidden','true');
+  for (let i=0; i<count; i++) group.append(span('ln-marker'));
+  return group;
+}
+function placeValue(value) {
+  const groups = span('ln-place');
+  for (let i=0; i<Math.floor(value/10); i++) groups.append(markers(10,'ln-ten'));
+  if (value % 10) groups.append(markers(value % 10, 'ln-ones'));
+  return span('ln-place-label', value, groups);
+}
+function modelCalc(expression, equation) {
+  const [a, op, b] = expression.split(' ');
+  if (op === '−') {
+    return box('ln-manipulate', cubes(Number(a),true),
+      span('ln-small','Ketuk balok untuk mencoretnya.'),equation);
+  }
+  const first = markers(Number(a),'ln-add');
+  const second = markers(Number(b),'ln-add ln-add-right');
+  return box('ln-manipulate',box('ln-two-groups',first,span('ln-plus','+'),second),equation);
+}
+function ribbon(length, max, gold = false) {
+  const strip = span('ln-ribbon' + (gold ? ' ln-gold-ribbon' : ''));
+  strip.setAttribute('aria-hidden','true');
+  strip.style.width = (100 * Number(length) / max) + '%';
+  strip.style.maxWidth = (14 * Number(length)) + 'px';
+  for (let i=0; i<Number(length); i++) strip.append(span('ln-ribbon-unit'));
+  return strip;
+}
+function clock(time) {
+  const [hours, mins] = time.split('.').map(Number);
+  const make = (tag, attributes) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [name,value] of Object.entries(attributes)) node.setAttribute(name,value);
+    return node;
+  };
+  const drawing = make('svg',{viewBox:'0 0 60 60',class:'ln-clock','aria-hidden':'true'});
+  drawing.append(make('circle',{cx:30,cy:30,r:28,fill:'#fffcf5',stroke:'#e5a428','stroke-width':3}));
+  const hand = (degrees,start,end,width,stroke,kind) => make('line',{
+    x1:30,y1:30-start,x2:30,y2:30-end,transform:'rotate('+degrees+' 30 30)',
+    stroke, 'stroke-width':width,'stroke-linecap':'round', class:kind
+  });
+  for (let i=0; i<12; i++) {
+    drawing.append(hand(30*i,i%3===0 ? 20 : 22,24,2,'#173551','ln-tick'));
+  }
+  drawing.append(hand(30*(hours%12)+mins/2,0,13,3.6,'#173551','ln-hour'),
+    hand(6*mins,0,19,2.5,'#b34324','ln-minute'),
+    make('circle',{cx:30,cy:30,r:2.5,fill:'#173551'}));
+  return span('ln-clock-label',drawing,time);
+}
 function treasure(q) {
   const display = box('ln-coins');
   for (let i = 0; i < q.bags; i++) display.append(span('ln-bag', q.units_per_bag));
@@ -210,6 +262,14 @@ function route(e, sheet, ops = e.q.operations, save = e.save, prior = e.value, s
       const direction = turn ? 'down' : backwards ? 'left' : 'right';
       const link = arrow(ops[i - 1], direction);
       if (turn && !x) link.classList.add('ln-near');
+      if (turn && e.trail?.length) {
+        const art = el('img','ln-trail-art');
+        art.src = e.trail[(y-1) % e.trail.length];
+        art.alt = '';
+        art.style.gridColumn = x ? '1 / 3' : '-3 / -1';
+        art.style.gridRow = y * 2;
+        road.append(art);
+      }
       place(link, turn ? x : x + (backwards ? 0.5 : -0.5), turn ? y - 0.5 : y);
     }
     let node;
@@ -274,13 +334,21 @@ function signs({q, value, save, ordinal}) {
   });
   return row;
 }
-function reorder({q, value, save}) {
+function reorder({q, value, save}, page) {
   const pool = q.values.map(str);
   const selected = list(value, pool.length).filter(v => pool.includes(v));
   const bank = box('ln-bank');
   const picked = box('ln-bank ln-picked');
   const reset = button('Ulangi urutan', () => { selected.length = 0; update(); }, 'ln-reset');
-  const opts = pool.map(v => button(v, () => { selected.push(v); update(); }));
+  const fractional = page === 241 || page === 243;
+  if (fractional) bank.classList.add('ln-slices');
+  if (page === 23) bank.classList.add('ln-carriages');
+  if ([119,120,140,202].includes(page)) bank.classList.add('ln-lockers');
+  const opts = pool.map(v => {
+    const b = button(v, () => { selected.push(v); update(); });
+    if (fractional) b.append(fractionBar(...v.split('/').map(Number)));
+    return b;
+  });
   const slots = pool.map((_, i) => button('', () => { selected.splice(i,1); update(); }));
   function redraw() {
     opts.forEach((b, i) => { b.disabled = selected.includes(pool[i]); });
@@ -314,7 +382,7 @@ function check({q, value, save, ordinal}, mode) {
 // Scratch notes are ephemeral. Keep them during regrading only while the
 // same exercise container remains open, and never include them in answers.
 const scratchByContainer = new WeakMap();
-function words({q,value,save,ordinal,notes}) {
+function words({q,value,save,ordinal,notes,picture}) {
   const work = el('details','ln-work',el('summary','','Ruang coret'));
   const scratch = named(el('textarea','ln-notes'), ordinal + ', catatan sementara');
   scratch.rows = 3;
@@ -324,7 +392,14 @@ function words({q,value,save,ordinal,notes}) {
   scratch.placeholder = 'Tulis langkah hitungmu di sini.';
   work.append(scratch, span('ln-caption','Catatan ini hilang bila lembar ditutup.'));
   const label = el('label', 'ln-result', 'Jawaban', answer(ordinal + ', jawaban', value, save, 'text'));
-  return box('ln-story', el('p','ln-prompt',q.text), work, label);
+  const prompt = el('p','ln-prompt',q.text);
+  if (!picture) return box('ln-story', prompt, work, label);
+  const art = el('img','ln-story-art');
+  art.alt = '';
+  art.width = 112;
+  art.height = 112;
+  art.src = picture;
+  return box('ln-story', box('ln-story-lead', art, prompt), work, label);
 }
 function problem(e, sheet) {
   const {q,value,save,ordinal} = e;
@@ -335,9 +410,12 @@ function problem(e, sheet) {
     case 'sign': return signs(e);
     case 'count': case 'blocks': return countBlocks(e, sheet.kind);
     case 'fill': case 'draw': case 'dots': return frame(e, sheet.kind);
-    case 'pick': return buttons([q.left,q.right], str(value), save, ordinal);
+    case 'pick': {
+      const pair = [q.left,q.right];
+      return buttons(pair.map(placeValue), str(value), save, ordinal, pair.map(str));
+    }
     case 'story': return words(e);
-    case 'order': return reorder(e);
+    case 'order': return reorder(e,sheet.page);
     case 'judge': return check(e, mode);
     case 'choice': {
       const values = q.options.map((option,i) => span('ln-choice', span('ln-letter', letters[i]), option));
@@ -357,14 +435,22 @@ function problem(e, sheet) {
       return box('ln-equation ln-gap', q.prefix && span('', q.prefix), answer(ordinal, value, save, mode), q.suffix && span('',q.suffix));
     case 'compare': {
       const bars = sheet.layout === 'fraction_bars';
-      const part = v => bars ? fraction(v) : span('ln-side', v);
+      const part = v => {
+        if (bars) return fraction(v);
+        if (sheet.page === 78) return span('ln-side ln-model', v, markers(v,'ln-dot-row'));
+        if (sheet.page === 124) return span('ln-side ln-model', v, ribbon(v,16));
+        return span('ln-side',v);
+      };
       const chosen = span('ln-symbol', value || '?');
       const opts = buttons(['<','=','>'], value, v => { chosen.textContent = v; save(v); }, ordinal);
       return box('ln-compare',box('ln-sides',part(q.left),chosen,part(q.right)),opts);
     }
     case 'calc': {
       const input = answer(ordinal, value, save, mode);
-      if (sheet.layout !== 'column_arithmetic') return box('ln-equation',span('',q.expression),'=',input);
+      if (sheet.layout !== 'column_arithmetic') {
+        const equation = box('ln-equation',span('',q.expression),'=',input);
+        return sheet.grade === 1 ? modelCalc(q.expression,equation) : equation;
+      }
       const [a,op,b] = q.expression.split(' ');
       return box('ln-column',span('',a),box('ln-column-end',span('',op),span('',b)),input);
     }
@@ -388,7 +474,13 @@ function table(entries, sheet) {
     const tr = named(el('tr',card.className),ordinal);
     tr.dataset.questionId = q.id;
     const values = shaded ? [fractionBar(q.cells[1], q.cells[0])] : q.cells;
-    values.forEach(v => tr.append(el('td','',v)));
+    values.forEach((v,i) => {
+      let cell = v;
+      if ([186,229].includes(sheet.page) && /^\d{2}\.\d{2}$/.test(v)) cell = clock(v);
+      if (sheet.page === 125) cell = span('ln-model',v,ribbon(v,10,i===1));
+      if (sheet.page === 129) cell = span('ln-model',v,markers(v,'ln-gold-coins'));
+      tr.append(el('td','',cell));
+    });
     const input = answer(ordinal + ', ' + headers.at(-1),value,v => {
       tr.classList.remove('ln-good','ln-retry');
       save(v);
@@ -472,15 +564,21 @@ function match(entries, sheet) {
   return box('ln-match',status,links,span('ln-caption','Pilih pasangan yang sama lagi untuk melepas garis.'));
 }
 
-export function renderLatihan(container, sheet, answers = {}, onChange = () => {}, results = {}) {
+export function renderLatihan(container, sheet, answers = {}, onChange = () => {}, results = {}, pictures = {}) {
   const body = box('ln-list');
   body.dataset.kind = sheet.kind;
   body.classList.toggle('ln-early', sheet.grade <= 1);
   const entries = sheet.questions.map((q,i) => entry(q,i,answers,onChange,results));
+  if (sheet.kind === 'trail') {
+    for (const e of entries) e.trail = pictures.trail;
+  }
   if (sheet.kind === 'story') {
     const notes = scratchByContainer.get(container) || new Map();
     scratchByContainer.set(container, notes);
-    for (const e of entries) e.notes = notes;
+    for (const e of entries) {
+      e.notes = notes;
+      e.picture = pictures.rows?.[e.index];
+    }
   }
   if (sheet.kind === 'match') body.append(match(entries,sheet));
   else if (sheet.kind === 'table') body.append(table(entries,sheet));

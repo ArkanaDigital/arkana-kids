@@ -165,3 +165,72 @@ test('answers can be revised by removing a dot or releasing an order tile',()=>{
   assert.equal(answers[q.id][0],String(q.values[1]));
   assert.equal(one.disabled,false);
 });
+test('story illustrations follow question order and remain decorative when grading',()=>{
+  const sheet=Object.values(worksheets).find(s=>s.grade===0 && s.kind==='story');
+  const root=new Element('div');
+  const pictures=sheet.questions.map(q=>'/assets/'+q.id+'.webp');
+  for (const verdicts of [{},{[sheet.questions[0].id]:true}]) {
+    renderLatihan(root,sheet,{},()=>{},verdicts,{rows:pictures});
+    const art=root.find('ln-story-art');
+    assert.deepEqual(art.map(el=>el.src),pictures);
+    assert.ok(art.every(el=>el.alt===''));
+    assert.deepEqual(root.find('ln-prompt').map(el=>el.textContent),sheet.questions.map(q=>q.text));
+  }
+  renderLatihan(root,sheet);
+  assert.equal(root.find('ln-story-art').length,0);
+});
+test('early visual models match the given numbers and preserve the original answer fields',()=>{
+  const sheetAt = page => Object.values(worksheets).find(s=>s.page===page);
+  for (const page of [24,43,51,63,78,83,85,89,93,98,124,125,129,186,229,241,243]) {
+    const sheet = sheetAt(page);
+    const {root,answers} = setup(sheet);
+    const cards = root.find('ln-item');
+    for (const [index,q] of sheet.questions.entries()) {
+      const card = cards[index];
+      if (sheet.kind==='pick') {
+        const groups = card.find('ln-place-label');
+        assert.deepEqual(groups.map(n=>n.find('ln-marker').length),[Number(q.left),Number(q.right)]);
+      } else if (sheet.kind==='calc') {
+        const [a,op,b] = q.expression.split(' ');
+        if (op==='−') {
+          const blocks = card.find('ln-block');
+          assert.equal(blocks.length,Number(a));
+          blocks[0].click();
+          assert.equal(blocks[0].getAttribute('aria-pressed'),'true');
+          assert.deepEqual(answers,{});
+        } else {
+          const groups = card.find('ln-add');
+          assert.deepEqual(groups.map(n=>n.find('ln-marker').length),[Number(a),Number(b)]);
+        }
+      } else if (sheet.kind==='order') {
+        const bars = card.find('ln-ruler');
+        assert.deepEqual(bars.map(n=>n.find('ln-shaded').length+'/'+n.children.length),q.values);
+      } else if (page===186 || page===229) {
+        const times = q.cells.filter(v=>String(v).includes('.'));
+        assert.equal(card.find('ln-clock-label').length,times.length);
+        for (const [i,t] of times.entries()) {
+          const [h,m] = t.split('.').map(Number);
+          const clock = card.find('ln-clock-label')[i].firstChild;
+          assert.equal(clock.children.length,16);
+          assert.equal(clock.children[13].getAttribute('transform'),'rotate('+(h%12*30+m/2)+' 30 30)');
+          assert.equal(clock.children[14].getAttribute('transform'),'rotate('+(6*m)+' 30 30)');
+        }
+      } else {
+        const values = (q.cells || [q.left,q.right]).map(Number);
+        const strips = [124,125].includes(page);
+        const groups = card.find(strips ? 'ln-ribbon' : 'ln-markers');
+        assert.deepEqual(groups.map(n=>n.children.length),values);
+      }
+    }
+  }
+});
+test('each illustrated trail uses one decorative picture per turn',()=>{
+  for(const sheet of Object.values(worksheets).filter(s=>s.grade<4 && s.kind==='trail')) {
+    const root=new Element('div');
+    const trail=['/assets/a.webp','/assets/b.webp'];
+    renderLatihan(root,sheet,{},()=>{}, {}, {trail});
+    const pictures = root.find('ln-trail-art');
+    assert.equal(pictures.length,(sheet.questions[0].operations.length+1)/sheet.columns-1);
+    assert.ok(pictures.every((image,i)=>image.alt==='' && image.src===trail[i%2]));
+  }
+});

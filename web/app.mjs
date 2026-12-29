@@ -1,3 +1,4 @@
+import { images } from './ilustrasi.mjs'
 import { cariLembar } from './kode.mjs'
 import { renderLatihan } from './latihan.mjs'
 import { startScanner, readImage } from './scan.mjs'
@@ -7,6 +8,7 @@ const main=$('#utama'), panel=$('#panel')
 const shapes={
  book:'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
  chart:'M4 20V10h3v10H4Zm7 0V4h3v16h-3Zm7 0v-7h3v7h-3Z',
+ zoom:'M16 16l5 5M10.5 7v7M7 10.5h7M18.5 10.5a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
  scan:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m0-3h18M8 8h2m4 8h2',
  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
  arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',
@@ -24,6 +26,18 @@ function icon(name,size=20){
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon))
 const escapeText=val=>String(val).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const art=n=>`<span aria-hidden="true" class="art art${n}"></span>`
+// Chapter artwork is decorative. Only the visual math examples convey data.
+function sceneArt(id,number){
+  const picture=images[id]
+  return picture ? `<img class="scene-art" src="${escapeText(picture.hero)}" width="360" height="240" alt="">` : art(number)
+}
+function visualExample(picture,id){
+  if(!picture)return ''
+  return `<button class="demo-strip" data-action="example" data-sheet="${id}" aria-haspopup="dialog">
+      <img src="${escapeText(picture.demo)}" width="1024" height="120" alt="${escapeText(picture.alt)}">
+      <span class="demo-zoom">${icon('zoom',22)} <span>Perbesar contoh</span></span>
+    </button>`
+}
 const sheetHref=id=>'#/latihan/'+id
 const chapterHref=(g,c)=>`#/bab/${g}/${c}`
 let book, timer, installEvent, stopCamera, modalTicket=0
@@ -90,7 +104,7 @@ function home(){
       <div class="chapter-grid">${level.chapters.map(ch=>{
         const n=countDone(ch.worksheets)
         return `<a href="${chapterHref(g,ch.number)}" class="chapter">
-          ${art(ch.number)}
+          ${sceneArt(ch.worksheets[0],ch.number)}
           <div class="ch-info">
             <div class="eyebrow">Bab ${ch.number}${ch.optional?' · Bonus':''}</div>
             <h3>${escapeText(ch.title)}</h3>
@@ -110,7 +124,7 @@ function chapter(g,c){
   state.grade=g;save()
   page(ch.title,`<section class="narrow">
     ${back('#/','Peta belajar')}
-    <div class="scene">${art(c)}<div><div class="eyebrow">${level.name} &nbsp; / &nbsp; Bab ${c}${ch.optional?' · Bonus':''}</div>
+    <div class="scene">${sceneArt(ch.worksheets[0],c)}<div><div class="eyebrow">${level.name} &nbsp; / &nbsp; Bab ${c}${ch.optional?' · Bonus':''}</div>
     <h1>${escapeText(ch.title)}</h1><p>${escapeText(ch.goal)}</p></div></div>
     <div class="step-row large">${track(n,10)} <span>${n} dari 10 selesai</span></div>
     <div class="sheet-list">${ch.worksheets.map((id,j)=>{
@@ -171,17 +185,18 @@ function screenInstruction(s){
     .replace('Pilih satu pilihan di atas setiap panah', 'Pilih tanda untuk setiap panah')
 }
 function exercises(s){
-  const g=s.grade,ch=indexFor(g,s.chapter),num=s.sheet
+  const g=s.grade,ch=indexFor(g,s.chapter),num=s.sheet,picture=images[s.id]
   state.grade=g
   const entry=state.sheets[s.id]??={answers:{}}
   save()
   page(s.title,`<section class="narrow task">
     <div class="task-nav">${back(chapterHref(g,s.chapter),ch.title)}<span class="sheet-code">${s.id} · Hal. ${s.page}</span></div>
-    <div class="task-title">${art(s.chapter)}
+    <div class="task-title${picture?' illustrated':''}">${sceneArt(s.id,s.chapter)}
       <div class="eyebrow">${book.levels[g].name} &nbsp; / &nbsp; Bab ${s.chapter} &nbsp; / &nbsp; Lembar ${num} dari 10</div>
       <h1>${escapeText(s.title)}</h1>
       <p>${escapeText(screenInstruction(s))}</p>
     </div>
+    ${visualExample(picture,s.id)}
     <details class="clue"><summary>${icon('help',18)} Petunjuk</summary><p>${escapeText(s.hint)}</p></details>
     <div id="problems"></div>
     <div id="outcome" role="status" aria-live="polite"></div>
@@ -200,7 +215,7 @@ function exercises(s){
     save()
     feedback(s,entry)
   }
-  const draw=()=>renderLatihan($('#problems'),s,entry.answers,update,{...entry.results})
+  const draw=()=>renderLatihan($('#problems'),s,entry.answers,update,{...entry.results},picture)
   draw()
   feedback(s,entry)
   const btn=$('[data-action="submit"]')
@@ -345,6 +360,14 @@ document.addEventListener('click',async event=>{
   }
   if(level!==undefined){state.grade=Number(level);save();location.hash='#/'}
   if(action==='dismiss')hideDialog()
+  if(action==='example'){
+    const picture=images[btn.dataset.sheet]
+    if(!picture)return
+    showDialog('Contoh',`<div class="demo-viewport" role="region" aria-label="Gambar contoh" tabindex="0">
+      <img src="${escapeText(picture.demo)}" width="1024" height="120" alt="${escapeText(picture.alt)}">
+    </div>
+    <p class="demo-note">Geser gambar ke samping untuk melihat seluruh contoh.</p>`)
+  }
   if(action==='scan'||action==='code'){
     if(!book){toast('Tunggu sebentar hingga buku terbuka.');return}
     scanPanel(action==='scan')

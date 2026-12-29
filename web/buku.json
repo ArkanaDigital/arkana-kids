@@ -10538,7 +10538,7 @@
       "kind": "gap",
       "title": "Lengkapi satu utuh",
       "instruction": "Tulis pembilang yang hilang agar jumlahnya satu utuh.",
-      "hint": "Satu utuh sama dengan 5/5. Jika sudah ada 2 bagian, masih perlu 3 bagian.",
+      "hint": "Satu utuh sama dengan 5/5. Jika sudah ada 1 bagian, masih perlu 4 bagian.",
       "questions": [
         {
           "id": "JA1-S3-05-08-01",

@@ -16,3 +16,8 @@ KONTEN DIGITAL
 • Ada 42 bab, 420 lembar beridentitas tetap, dan 1.838 butir atau rangkaian. Satu rangkaian dapat memuat beberapa isian.
 • QR memuat teks kode lembar. Belum ada alamat web atau layanan PWA yang dipublikasikan. PWA tersedia di repo Arkana Kids. Gunakan menu Pindai QR atau ketik kode lembar di dalam aplikasi. Setelah aplikasi dimuat dan tersimpan, latihan bisa dibuka saat offline. Pemeriksaan hasil memerlukan koneksi ke server.
 • Jangan distribusikan ZIP ini kepada pembeli. Data-PWA/server berisi seluruh kunci jawaban. Dokumentasi pengembang tersedia di Data-PWA/README.md.
+
+VERSI BERGAMBAR
+
+• Seluruh 240 lembar dari TK B sampai kelas 3 menggunakan ilustrasi bab dan contoh visual. Pada soal cerita, gambar benda menjadi penanda cerita. Gunakan jumlah dalam teks. Pada soal menghitung balok, petak, atau jam, gunakan diagram di baris soal.
+• Jumlah halaman, kode QR, nomor soal, dan kunci jawaban edisi JA1 tetap sama. Cek pula contoh gambar pada halaman 34, 83, 186, 229, dan 241. Jika mencetak hitam putih, pastikan garis, jarum jam, dan arsiran tetap terlihat.

@@ -1,15 +1,19 @@
 import math,os,sys,json,random,re,itertools,copy,collections,hashlib
 from pathlib import Path
+import ilustrasi as ill, peraga
 from math import sin,cos,pi
 from reportlab.pdfgen import canvas
+from reportlab import rl_config
+# Keep image streams binary. ASCII85 expands a heavily illustrated book.
+rl_config.useA85 = 0
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics as M
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics.barcode import qrencoder
 root=str(Path(__file__).resolve().parents[1])
-art=root+'/assets/objek.png'
-hero=root+'/assets/pulau.png'
+art=root+'/assets/cetak/objek.jpg'
+hero=root+'/assets/cetak/pulau.jpg'
 doc=root+'/build/Jejak-Angka-TK-SD.pdf'
 for f,n in {'N':'nunito/Nunito_400Regular','B':'nunito/Nunito_700Bold','P':'poppins/Poppins_700Bold','F':'fraunces/Fraunces_700Bold','D':'dm-sans/DMSans_700Bold','Z':'dm-mono/DMMono_400Regular'}.items():
  M.registerFont(TTFont(f,root+'/fonts/'+n+'.ttf'))
@@ -119,15 +123,17 @@ def numberline(y,lo,hi,start=54,end=541):
   if i==lo:line(x,y,end,y,GR,1.4)
   line(x,y-5,x,y+5,GR,1.4)
   center(x,y+25,i,15 if hi-lo<=10 else 13,'P',A if i%5==0 else NAVY)
-def cube(x,y,s):
+def cube(x,y,s,palette=0):
  a=s*.5;d=s*.21
- poly([(x-a,y-a+d/2),(x+a-d,y-a+d/2),(x+a-d,y+a),(x-a,y+a)],'#FFE8AA',NAVY,1.3)
- poly([(x-a,y-a+d/2),(x-a+d,y-a-d/2),(x+a,y-a-d/2),(x+a-d,y-a+d/2)],'#FFFAE7',NAVY,1.3)
- poly([(x+a-d,y-a+d/2),(x+a,y-a-d/2),(x+a,y+a-d),(x+a-d,y+a)],'#FFBD6E',NAVY,1.3)
+ front,top,side=[('#FFE8AA','#FFFAE7','#FFBD6E'),('#74D2C1','#CEFFF0','#24948D'),
+                 ('#FFB392','#FFE3CB','#EC7040'),('#A3D9FD','#DDF5FF','#5289BD')][palette]
+ poly([(x-a,y-a+d/2),(x+a-d,y-a+d/2),(x+a-d,y+a),(x-a,y+a)],front,NAVY,1.3)
+ poly([(x-a,y-a+d/2),(x-a+d,y-a-d/2),(x+a,y-a-d/2),(x+a-d,y-a+d/2)],top,NAVY,1.3)
+ poly([(x+a-d,y-a+d/2),(x+a,y-a-d/2),(x+a,y+a-d),(x+a-d,y+a)],side,NAVY,1.3)
 def cubes(x,y,n,s=34,deln=0):
  for j in range(n):
   a=x+(j-(n-1)/2)*(s+7)
-  cube(a,y,s)
+  cube(a,y,s,((j+p)%4 if g==0 and 11<=p<=70 and y>281 else 0))
   if j>=n-deln:
    line(a-s*.45,y-s*.53,a+s*.45,y+s*.47,O,2.8)
    line(a-s*.45,y+s*.47,a+s*.45,y-s*.53,O,2.8)
@@ -229,6 +235,15 @@ def head(grade,ch,i,name,pg):
  label='LEMBAR '+str(i).zfill(2)+' / 10'
  txt(R,51,label,11.1,'P',A,'r')
  link(L,30,369,32,9+62*g)
+ if g<=3:
+  ill.place(sys.modules[__name__],ill.chapter(g,k),478,109,151,103)
+  txt(L,92,pg['title'],25.5,'P',NAVY,'l',358)
+  block(L,129,pg['ask'],355,16.3 if g<2 else 15.8)
+  rect(L,165,R-L,49,10,HINT)
+  line(L+2,173,L+2,206,A,3)
+  block(60,189,pg['hint'],475,14.5 if g<2 else 14.1,'B',NAVY)
+  peraga.draw(sys.modules[__name__],g,k,i,pg,218)
+  return
  vignette(k,512,110,82)
  txt(L,92,pg['title'],26.5,'P',NAVY,'l',422)
  block(L,129,pg['ask'],413,16.8 if g<2 else 16.2)
@@ -253,8 +268,9 @@ def trail(data):
  for j in range(rows):
   xx=seqx(87,508,cols)
   for t,x in enumerate(xx if j%2==0 else xx[::-1]):
-   y=seqx(285,686,rows)[j]+([0,8,-2,3] if j%2==0 else [0,-7,4,-4])[t]
+   y=seqx(336 if g<=3 else 285,692 if g<=3 else 686,rows)[j]+([0,8,-2,3] if j%2==0 else [0,-7,4,-4])[t]
    pts.append((x,y))
+ if g<=3:ill.trail(sys.modules[__name__],p,pts,cols,rows)
  kind='s' if k%2==0 else 'c'
  for z,((x,y),(u,v)) in enumerate(zip(pts,pts[1:])):
   arrow(x,y,u,v,rad+5,rad+7+(4 if z==len(ops)-1 else 0),NAVY,1.9,8)
@@ -271,13 +287,13 @@ def trail(data):
 def checks(grade,size):
  return [] if grade else {8:[4],11:[4,8],15:[5,10],19:[5,10,15]}[size]
 def column_calc(rs):
- line(mid,241,mid,729,DOT,.95,[3,5])
- h=508/(len(rs)/2)
+ line(mid,290 if g<=3 else 241,mid,729,DOT,.95,[3,5])
+ h=(458 if g<=3 else 508)/(len(rs)/2)
  for j,(expr,ans) in enumerate(rs):
   a,sg,b=expr.split()
   aa=str(a).replace('.','');bb=str(b).replace('.','')
   col=max(len(aa),len(bb),len(str(ans).replace('.','')),3)
-  y=231+(j//2+.5)*h
+  y=(284 if g<=3 else 231)+(j//2+.5)*h
   if j and not j%2:div(y-h*.5)
   x=54+262*(j%2);circnum(j+1,y-18,x)
   w=29 if col<=4 else 26
@@ -292,10 +308,13 @@ def column_calc(rs):
 
 def many(r):
  q=len(r)//2
- line(mid,251,mid,721,DOT,.92,[2,5])
+ line(mid,295 if g<=3 else 251,mid,721,DOT,.92,[2,5])
  for j,(a,b) in enumerate(r):
-  x=56+262*(j%2);h=505/q;y=234+(j//2+.5)*h
+  x=56+262*(j%2);h=(456 if g<=3 else 505)/q;y=(285 if g<=3 else 234)+(j//2+.5)*h
   if j%2==0 and j>0:div(y-h/2)
+  if g==1:
+   ill.small_calc(sys.modules[__name__],a,x+116,y-29)
+   y+=19
   circnum(j+1,y,x)
   bw=76 if len(str(b))<=4 else 88 if len(str(b))<=6 else 107
   e=x+231-bw
@@ -305,7 +324,7 @@ def many(r):
   blank(x+232-bw/2,y,bw,52 if g<=2 else 46)
 def dataTable(q):
  values=q['rows'];cols=q['headers'];N=len(cols)
- x=L+34;w=(R-x)/N;y0=250;y1=714;h=52
+ x=L+34;w=(R-x)/N;y0=292 if g<=3 else 250;y1=731 if g<=3 else 714;h=49 if g<=3 else 52
  dy=(y1-y0-h)/len(values)
  rect(x,y0,w*N,h,0,pale)
  for j,label in enumerate(cols):center(x+(j+.5)*w,y0+32,label,14.4,'P',NAVY,w-11)
@@ -315,7 +334,20 @@ def dataTable(q):
    details(vs[0],x+.5*w,y,19,w-14)
    bars(x+w+12,y-12,w-24,24,int(vs[0]),int(vs[1]),A)
   else:
-   for n,v in enumerate(vs):details(v,x+(n+.5)*w,y,19,w-14)
+   for n,v in enumerate(vs):
+    cx=x+(n+.5)*w
+    if p in (186,229) and '.' in str(v):
+     ill.clock(sys.modules[__name__],cx-40,y,v)
+     details(v,cx+25,y,18,85)
+    elif p==125:
+     details(v,cx,y-11,18,w-14)
+     ill.ribbon(sys.modules[__name__],cx,y+12,v,12,MT if n==0 else '#FFCF64')
+    elif p==129:
+     details(v,cx,y-12,17,w-14)
+     for u in range(v):
+      dx=cx+(u-(v-1)/2)*min(16,(w-22)/v)
+      circ(dx,y+11,6.6,GOLD,NAVY,.85);circ(dx,y+11,4,None,O,.6)
+    else:details(v,cx,y,19,w-14)
  for j in range(N+1):line(x+j*w,y0,x+j*w,y1,GR,1.15 if j in [0,N-1,N] else .78)
  line(x,y0,R,y0,GR,1.1)
  for j in range(len(values)+1):line(x,y0+h+dy*j,R,y0+h+dy*j,GR,1 if j==0 else .9)
@@ -353,7 +385,16 @@ def tkrow(typ,r,y,j,h):
   else:
    center(342,y+8,f'{n} +',22,'P');blank(415,y,59,59);center(508,y+8,'= 10',22,'P')
  elif typ=='pick':
-  for x,m in zip([194,405],r[:2]):details(m,x,y,29,86)
+  for x,m in zip([194,405],r[:2]):
+   details(m,x,y-22,26,88)
+   tens,ones=divmod(int(m),10)
+   cell=8 if tens>=3 else 10
+   for v in range(tens):
+    sx=x+(v-(tens-1)/2)*(5*cell+5)-2.5*cell
+    for u in range(10):rect(sx+(u%5)*cell,y+5+u//5*cell,cell,cell,0,'#94DDCB',INK,.8)
+   if ones:
+    for u in range(ones):
+     circ(x+(u-(ones-1)/2)*11,y+(35 if tens else 12),4,GOLD,NAVY,.75)
   line(mid,y-25,mid,y+25,DOT,1,[2,4])
  elif typ=='sign':
   ns,ops=r;xs=[118,310,502];row(xs,y+8,ns,[None,None],27)
@@ -389,9 +430,9 @@ def contents(data,pg):
  if typ=='table':return dataTable(pg)
  if typ=='trail':return trail(rs[0])
  if typ=='match':right=shuffled(data,rs)
- h=505/len(rs)
+ h=(456 if g<=3 else 505)/len(rs)
  for j,r in enumerate(rs):
-  y=233+h*(j+.5)
+  y=(285 if g<=3 else 233)+h*(j+.5)
   if j and typ!='match':div(y-h/2)
   if typ=='fork':off=-49
   elif typ in ['choice','story']:off=-(h/2-25)
@@ -414,7 +455,13 @@ def contents(data,pg):
     for x0,frac in [(171,a),(455,b)]:
      u,v=map(int,frac.split('/'));bars(x0-77,y+6,154,20,v,u,A);details(frac,x0,y-15,19.4,180)
    else:
-    details(a,171,y,22 if g<3 else 19,181);details(b,455,y,22 if g<3 else 19,182)
+    if p in (78,124):
+     for x,val in ((171,a),(455,b)):
+      details(val,x,y-14,20,181)
+      if p==78:ill.dots(sys.modules[__name__],x,y+13,val,GOLD)
+      else:ill.ribbon(sys.modules[__name__],x,y+12,val,9,'#83D6C6')
+    else:
+     details(a,171,y,22 if g<3 else 19,181);details(b,455,y,22 if g<3 else 19,182)
    blank(313,y,57,50)
   elif typ=='choice':
    s,opts,ans=r
@@ -424,9 +471,21 @@ def contents(data,pg):
     center(x,y+24,'ABC'[l],14,'P',A)
     txt(x+20,y+25.5,o,17.7,'D',NAVY,'l',120)
   elif typ=='order':
-   xs,ans=r;px=seqx(110,510,len(xs))
+   xs,ans=r;px=seqx(124 if g<=3 else 110,504 if g<=3 else 510,len(xs))
    for a,b in zip(px,xs):
-    details(b,a,y-29,20.5 if g<3 else 18.8,88)
+    if p in (241,243):
+     u,v=map(int,b.split('/'))
+     details(b,a,y-43,18.8,88)
+     bars(a-44,y-29,88,14,v,u,T)
+    elif p in (23,119,120,140,202):
+     rect(a-35,y-52,70,44,6,pale,A,1.3)
+     if p==23:
+      for dx in (-22,22):circ(a+dx,y-8,5,NAVY)
+     else:
+      for dy in (-45,-39):line(a-28,y+dy,a-20,y+dy,A,.9)
+      circ(a+27,y-28,1.9,A)
+     details(b,a,y-29,19,45)
+    else:details(b,a,y-29,20.5 if g<3 else 18.8,88)
     blank(a,y+26,min(94,372/len(xs)),48 if len(rs)==4 else 55)
   elif typ=='judge':
    a,b,ans=r
@@ -434,6 +493,19 @@ def contents(data,pg):
    center(344,y+5,'Benar',14,'B',T);center(407,y+5,'Salah',14,'B',O)
    blank(497,y,103,48)
   elif typ=='story':
+   if g<=3:
+    q,ans=r;t=y+off;sz=16.4 if g<=2 else 15.9
+    obj=ill.rows(p)[j]
+    if obj=='jam':
+     ill.clock(sys.modules[__name__],121,y-8,'08.35' if p==194 else '16.25',35)
+    else:
+     ill.place(sys.modules[__name__],obj,121,y-7,88,91)
+    ss=wrap(q,370,sz,'B')
+    while len(ss)>3 and sz>13:sz-=.2;ss=wrap(q,370,sz,'B')
+    assert len(ss)<=3,(p,q,ss)
+    textlines(176,t+5.4,'\n'.join(ss),sz,sz*1.29,'B',NAVY)
+    for yy in (y+25,y+59):line(176,yy,R,yy,LINE,1,[1,3])
+    continue
    q,ans=r;t=y+off;sz=17.2 if g<=2 else 16.15
    ss=wrap(q,464,sz,'B')
    while len(ss)>2 and sz>12.5:sz-=.25;ss=wrap(q,464,sz,'B')
@@ -599,11 +671,13 @@ def opener(grade):
  for h,ch in enumerate(db[g]):
   y=137+h*101
   line(L,y,R,y,DOT,1)
-  vignette(h+1,80,y+50,73)
-  txt(132,y+30,str(h+1)+'. '+ch['name'],16.2,'P',NAVY,'l',329)
+  if g<=3:ill.place(sys.modules[__name__],ill.chapter(g,h+1),101,y+50,119,86)
+  else:vignette(h+1,80,y+50,73)
+  offset=173 if g<=3 else 132
+  txt(offset,y+30,str(h+1)+'. '+ch['name'],16.2,'P',NAVY,'l',461-offset)
   txt(R,y+29,str(pageof(g,h+1))+'–'+str(pageof(g,h+1,10)),13.4,'P',A,'r')
   desc=('Bonus. ' if not g and h>=3 else '')+ch['goal']
-  block(132,y+62,desc,410,13.9,'B',GR,2)
+  block(offset,y+62,desc,542-offset,13.9,'B',GR,2)
   link(L,y,510,99,pageof(g,h+1))
  done('Daftar isi    /    '+lvl(g))
 def learn(grade):
