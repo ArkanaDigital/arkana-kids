@@ -111,10 +111,15 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   }
   for (const path of ['/', '/app.mjs', '/app.css', '/latihan.mjs', '/latihan.css',
     '/manifest.webmanifest', '/scan.mjs', '/buku.json', '/vendor/jsQR.js', '/aset.js', '/ilustrasi.mjs',
-    '/misi.mjs', '/pulau.mjs', '/assets/laut.webp']) {
+    '/misi.mjs', '/pulau.mjs', '/assets/laut.webp', '/suara.mjs', '/ucapan.mjs', '/assets/ketuk.wav']) {
     assert.ok(files.has(path), path)
   }
   assert.ok(!files.has('/vendor/papan-3d.mjs'), 'No Three.js on initial install')
+  const sound = await intercept('/assets/ketuk.wav')
+  assert.equal(sound.headers.get('content-type'), 'audio/wav')
+  const wave = Buffer.from(await sound.arrayBuffer())
+  assert.equal(wave.toString('ascii', 8, 12), 'WAVE')
+  assert.ok(wave.length < 32 * 1024)
   for (const path of files.keys()) {
     const res = await intercept(path)
     assert.equal(res?.status, 200, path)

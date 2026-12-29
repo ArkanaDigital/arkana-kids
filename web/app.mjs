@@ -3,10 +3,13 @@ import { images } from './ilustrasi.mjs'
 import { cariLembar } from './kode.mjs'
 import { renderLatihan } from './latihan.mjs'
 import { startScanner, readImage } from './scan.mjs'
+import { createSound } from './suara.mjs'
 
 const $=s=>document.querySelector(s)
 const main=$('#utama'), panel=$('#panel')
 const shapes={
+ sound:'M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14',
+ stop:'M6 6h12v12H6Z',
  cube:'m12 2 9 5v10l-9 5-9-5V7Zm0 10 9-5m-9 5L3 7m9 5v10',
  rotateL:'m8 3-5 5 5 5M3 8h10a7 7 0 1 1-6.2 10',
  rotateR:'m16 3 5 5-5 5m5-5h-10a7 7 0 1 0 6.2 10',
@@ -30,6 +33,32 @@ function icon(name,size=20){
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon))
 const escapeText=val=>String(val).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const art=n=>`<span aria-hidden="true" class="art art${n}"></span>`
+const sound=createSound(window,message=>{
+  const error=$('#sound-error')
+  if(panel.open&&error)error.textContent=message
+  else toast(message)
+})
+function listen(text,label='Dengarkan'){
+  return `<button type="button" class="listen" data-ucap="${escapeText(text)}" aria-pressed="false">
+    <span>${icon('sound',19)} ${escapeText(label)}</span><span>${icon('stop',18)} Hentikan</span>
+  </button>`
+}
+function soundPanel(){
+  showDialog('Pengaturan suara',`
+    <button type="button" role="switch" aria-checked="${sound.enabled}" data-action="effects">
+      Efek suara <span aria-hidden="true"></span>
+    </button>
+    <p class="sound-note">Ketukan lembut saat memilih jawaban dan menyusun kubus.</p>
+    <hr>
+    <strong id="speed-label">Kecepatan membaca</strong>
+    <div class="speech-speed" role="group" aria-labelledby="speed-label">
+      <button data-speed="slow" aria-pressed="${sound.slow}">Pelan</button>
+      <button data-speed="normal" aria-pressed="${!sound.slow}">Biasa</button>
+    </div>
+    ${listen('Halo! Yuk, kita belajar bersama. Hitung baloknya satu per satu.', 'Coba suara')}
+    <div role="status" id="sound-error"></div>
+    <p class="sound-note">Ketuk Dengarkan untuk mendengar petunjuk, lalu Hentikan untuk berhenti. Suara bahasa Indonesia mengikuti pengaturan perangkat dan mungkin memerlukan internet.</p>`)
+}
 // Chapter artwork is decorative. Only the visual math examples convey data.
 function sceneArt(id,number){
   const picture=images[id]
@@ -92,6 +121,7 @@ function inProgress(g){
   return last||ids.find(id=>!completed(id))||ids[0]
 }
 function page(title,html){
+  sound.stop()
   document.title=title+' · Arkana Kids'
   main.innerHTML=html
   main.focus({preventScroll:true})
@@ -112,6 +142,7 @@ function cubeLink(g, sheet){
 function home(){
   const g=state.grade,level=book.levels[g],ids=gradeIds(g),next=inProgress(g),n=countDone(ids)
   const begun=ids.some(id=>state.sheets[id]?.updated)
+  const startLabel=n===60?'Berlatih lagi':begun?'Lanjut belajar':'Mulai belajar'
   const row=book.worksheets[next]
   page('Jejak Angka',`
     <section class="hero">
@@ -120,9 +151,10 @@ function home(){
         <h1>Jejak <em>Angka</em></h1>
         <p>${begun?`<strong>${level.name} · Bab ${row.chapter}</strong><br>${escapeText(row.title)} &nbsp;·&nbsp; Lembar ${row.sheet}`:'Ikuti jalurnya, pecahkan soal, dan temukan harta karun di ujung perjalananmu.'}</p>
         <div class="hero-cta">
-          <a class="btn" href="${sheetHref(next)}">${n===60?'Berlatih lagi':begun?'Lanjut belajar':'Mulai belajar'} ${icon('arrow')}</a>
+          <a class="btn" href="${sheetHref(next)}">${startLabel} ${icon('arrow')}</a>
           <button class="btn outline" data-action="code">${icon('hash')} Masukkan kode</button>
         </div>
+        ${listen('Selamat datang di Jejak Angka! Pilih kelasmu di peta belajar. Ketuk '+startLabel+' atau pilih satu bab. Untuk bermain kubus, ketuk Main.','Cara bermain')}
       </div>
       <img fetchpriority="high" width="1536" height="1024" class="island" src="/assets/pulau.webp" alt="Pulau dengan kastel balok, kereta, tenda, perahu layar, mercusuar, dan peti harta.">
     </section>
@@ -154,7 +186,8 @@ function chapter(g,c){
   page(ch.title,`<section class="narrow">
     ${back('#/','Peta belajar')}
     <div class="scene">${sceneArt(ch.worksheets[0],c)}<div><div class="eyebrow">${level.name} &nbsp; / &nbsp; Bab ${c}${ch.optional?' · Bonus':''}</div>
-    <h1>${escapeText(ch.title)}</h1><p>${escapeText(ch.goal)}</p></div></div>
+    <h1>${escapeText(ch.title)}</h1><p>${escapeText(ch.goal)}</p>
+    ${listen(ch.title+'. '+ch.goal+' Pilih satu lembar untuk mulai berlatih.')}</div></div>
     <div class="step-row large">${track(n,10)} <span>${n} dari 10 selesai</span></div>
     ${tracks[g].chapter===c?cubeLink(g):''}
     <div class="sheet-list">${ch.worksheets.map((id,j)=>{
@@ -204,6 +237,7 @@ function feedback(s,entry){
 }
 // Keep the printed wording in buku.json, adapt paper actions for touch and keyboard.
 function screenInstruction(s){
+  if(s.kind==='story'&&s.grade===0)return 'Ketuk Dengar soal. Dengarkan ceritanya, lalu ketik jawabanmu di kotak.'
   if(s.kind==='draw')return 'Ketuk petak sebanyak angka yang diminta. Mulailah dari baris atas.'
   if(s.kind==='count')return 'Hitung balok di tiap soal. Pilih angka yang cocok.'
   if(s.kind==='dots')return 'Ketuk petak kosong untuk menambah titik. Ketuk titik untuk mencoretnya saat mengurangi.'
@@ -223,6 +257,9 @@ function screenInstruction(s){
 function exercises(s){
   const g=s.grade,ch=indexFor(g,s.chapter),num=s.sheet,picture=images[s.id]
   state.grade=g
+  const instruction=screenInstruction(s)
+  const hint=s.hint.replace('gambar dua lingkaran. Hitung ulang gambarmu.', 'ketuk dua petak. Hitung ulang titiknya.')
+    .replace('lingkari Salah','pilih Salah').replace('menarik garis','memilih pasangan')
   const entry=state.sheets[s.id]??={answers:{}}
   save()
   page(s.title,`<section class="narrow task">
@@ -230,10 +267,10 @@ function exercises(s){
     <div class="task-title${picture?' illustrated':''}">${sceneArt(s.id,s.chapter)}
       <div class="eyebrow">${book.levels[g].name} &nbsp; / &nbsp; Bab ${s.chapter} &nbsp; / &nbsp; Lembar ${num} dari 10</div>
       <h1>${escapeText(s.title)}</h1>
-      <p>${escapeText(screenInstruction(s))}</p>
+      <div class="directions"><p>${escapeText(instruction)}</p>${listen(instruction)}</div>
     </div>
     ${visualExample(picture,s.id)}
-    <details class="clue"><summary>${icon('help',18)} Petunjuk</summary><p>${escapeText(s.hint)}</p></details>
+    <details class="clue"><summary>${icon('help',18)} Petunjuk</summary><p>${escapeText(hint)}</p>${listen(hint,'Dengar petunjuk')}</details>
     ${tracks[g].chapter===s.chapter?cubeLink(g,num):''}
     <div id="problems"></div>
     <div id="outcome" role="status" aria-live="polite"></div>
@@ -252,13 +289,23 @@ function exercises(s){
     save()
     feedback(s,entry)
   }
-  const draw=()=>renderLatihan($('#problems'),s,entry.answers,update,{...entry.results},picture)
+  const draw=()=>{
+    const problems=$('#problems')
+    renderLatihan(problems,s,entry.answers,update,{...entry.results},picture)
+    for(const prompt of problems.querySelectorAll('.ln-prompt')){
+      const lead=prompt.closest('.ln-story-lead')||prompt
+      lead.insertAdjacentHTML('afterend',listen(prompt.textContent,'Dengar soal'))
+    }
+  }
+  $('.clue').ontoggle=e=>{if(!e.target.open)sound.stop()}
   draw()
   feedback(s,entry)
   const btn=$('[data-action="submit"]')
   btn.onclick=async()=>{
     if(btn.disabled)return
     if(!navigator.onLine){$('#outcome').textContent='Kamu sedang offline. Periksa lagi setelah tersambung ke internet.';return}
+    sound.stop()
+    sound.prepare()
     const payload=JSON.stringify({id:s.id,answers:entry.answers})
     btn.disabled=true;btn.textContent='Memeriksa…'
     const controller=new AbortController()
@@ -272,7 +319,9 @@ function exercises(s){
       entry.results=data.results
       entry.score=data.correct;entry.done=data.correct===s.questions.length
       entry.updated=Date.now()
+      sound.stop()
       save();draw();feedback(s,entry)
+      sound.play(entry.done?'win':'retry')
       $('#outcome').scrollIntoView({block:'center',behavior:'smooth'})
     }catch{
       if(btn.isConnected)$('#outcome').textContent='Pemeriksaan belum berhasil. Pastikan koneksimu aktif, lalu coba lagi.'
@@ -286,6 +335,7 @@ function exercises(s){
 
 
 function stopScan(){
+  sound.stop()
   modalTicket++
   stopCamera?.()
   stopCamera=null
@@ -377,7 +427,7 @@ async function route(){
       try{
         const {openIsland}=await import('./pulau.mjs')
         if(turn!==navigation)return
-        island=openIsland($('#island'),book,cubeRecords,saveCubes,icon)
+        island=openIsland($('#island'),book,cubeRecords,saveCubes,icon,{sound,listen})
         island.select(g,step)
         island.enhance()
       }catch{
@@ -409,6 +459,21 @@ document.addEventListener('click',async event=>{
   const btn=event.target.closest('button')
   if(!btn)return
   const {action,grade,level}=btn.dataset
+  if(btn.hasAttribute('data-ucap')){
+    if(panel.open&&$('#sound-error'))$('#sound-error').textContent=''
+    sound.speak(btn)
+    return
+  }
+  if(action==='sound')soundPanel()
+  if(action==='effects'){
+    sound.toggle()
+    btn.setAttribute('aria-checked',sound.enabled)
+  }
+  if(btn.dataset.speed){
+    sound.setSlow(btn.dataset.speed==='slow')
+    panel.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',b===btn))
+  }
+  if(grade!==undefined||btn.classList.contains('ln-btn'))sound.play('tap')
   if(grade!==undefined){
     state.grade=Number(grade);save()
     const y=btn.getBoundingClientRect().top
@@ -448,6 +513,8 @@ document.addEventListener('click',async event=>{
   if(action==='reload')location.reload()
 })
 window.addEventListener('hashchange',route)
+window.addEventListener('pagehide',()=>sound.pause())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.pause()})
 window.addEventListener('online',connection)
 window.addEventListener('offline',connection)
 connection()

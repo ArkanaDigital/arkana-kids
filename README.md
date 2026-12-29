@@ -4,6 +4,14 @@ Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap 
 
 [PDF A4 lengkap](book/release/Jejak-Angka-TK-SD.pdf) · [Paket produksi](book/release/Jejak-Angka-Produksi.zip) · [Panduan cetak](book/BACA-DULU.txt) · [Indeks halaman](content/indeks.csv)
 
+## Petunjuk lisan dan efek suara
+
+Ketuk **Cara bermain** di beranda atau **Dengarkan** di halaman bab, lembar latihan, dan Pulau Kubus. Ketuk **Hentikan** untuk berhenti. Anak juga bisa membuka **Petunjuk** lalu memilih **Dengar petunjuk**, atau memilih **Dengar soal** pada soal cerita dan pilihan ganda. Coba [cerita tentang roti di halaman 34](http://127.0.0.1:3000/#/latihan/JA1-TK-03-04).
+
+Di menu **Suara**, pilih kecepatan **Pelan** atau **Biasa**, lalu tekan **Coba suara**. Efek ketukan dan gelembung bisa dimatikan sendiri. Pengaturan tersimpan di browser. Tidak ada musik atau narasi otomatis.
+
+Pembacaan memakai Web Speech API dengan suara bahasa Indonesia di perangkat jika tersedia. Sebagian perangkat membutuhkan koneksi internet atau pemasangan suara bahasa Indonesia. Aplikasi hanya membacakan teks materi dan petunjuk. Jawaban, nama pengguna, dan catatan anak tidak dikirim ke mesin suara. Efek suara disimpan oleh service worker dalam satu WAV mono kecil. Web Audio baru aktif setelah interaksi.
+
 ## Edisi bergambar TK B sampai kelas 3
 
 Seluruh 240 lembar pada empat jenjang awal memuat contoh visual dan ilustrasi bab. Ada 24 pemandangan, 17 jenis diagram, dan 54 soal cerita bergambar. Anak dapat memperbesar contoh dengan mengetuknya. Pada halaman tertentu anak juga bisa mencoret balok di layar, membandingkan pita, dan membaca jam. Semua gambar tersedia offline sesudah proses penyimpanan awal selesai.
@@ -94,6 +102,8 @@ npm run bench:3d
 ```
 
 Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browser memakai server sementara, 28 lembar per viewport, gambar halaman 11 dari PDF, dan pemutusan koneksi saat belajar.
+
+Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
 
 Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 140 KiB, draw call saat diam, batas resolusi, dan kehilangan konteks. Untuk pengukuran lokal, [benchmark](qa/performance.mjs) membuka susunan 48 kubus di viewport 375 × 880 dengan rasio piksel 3. Skrip mengambil sampel putaran lalu 20 ketukan setelah pemanasan. Waktu dihitung dari event pointerup hingga pemanggilan draw WebGL selesai di CPU. Tahap penyelesaian GPU dan penayangan frame di layar berada di luar pengukuran. Bandingkan hasil pada lingkungan yang sama saat mesin tidak menjalankan beban lain. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
 

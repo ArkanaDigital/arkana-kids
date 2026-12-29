@@ -3,7 +3,7 @@ import {tracks, check} from './misi.mjs'
 const sum=values=>values.reduce((a,b)=>a+b,0)
 const href=(g,n)=>'#/pulau/'+g+'/'+n
 
-export function openIsland(root, book, records, save, icon) {
+export function openIsland(root, book, records, save, icon, {sound,listen}) {
   const $=q=>root.querySelector(q)
   const control=name=>$('[data-play="'+name+'"]')
   let live=true, board, current, heights, mode='add', history=[], grade, step, flat=false
@@ -22,6 +22,7 @@ export function openIsland(root, book, records, save, icon) {
       <div class="play-intro">
         <div class="eyebrow" id="cube-topic"></div>
         <h2 id="cube-prompt" tabindex="-1"></h2>
+        ${listen('')}
       </div>
       <div class="cube-demo">
         <div id="cube-stage" data-view="flat">
@@ -50,7 +51,7 @@ export function openIsland(root, book, records, save, icon) {
           <button data-play="reset" class="text-btn">${icon('reset',17)} Ulangi</button>
           <button data-play="hint" class="text-btn" aria-expanded="false" aria-controls="cube-hint">${icon('help',17)} Petunjuk</button>
         </div>
-        <p id="cube-hint" hidden></p>
+        <div id="cube-hint" hidden><p></p>${listen('','Dengar petunjuk')}</div>
         <div id="cube-feedback" role="status" aria-live="polite"></div>
         <button class="btn" data-play="check">${icon('check')} Periksa susunan</button>
         <a class="btn" id="cube-next" hidden></a>
@@ -95,6 +96,10 @@ export function openIsland(root, book, records, save, icon) {
     instructions()
   }
   function instructions(){
+    describeBoard()
+    $('.play-intro .listen').dataset.ucap=current.prompt+' '+$('#cube-how').textContent
+  }
+  function describeBoard(){
     const show=!!board && !flat
     const multi=current.max>1
     const inspect=mode==='layers'
@@ -141,6 +146,7 @@ export function openIsland(root, book, records, save, icon) {
       next.href=following?href(grade,following):$('#cube-sheet').href
       next.innerHTML=following?'Misi '+following+' '+icon('arrow',20):'Coba di buku '+icon('book',20)
     }
+    return result.ok
   }
   function display(index){
     const {cols,max}=current
@@ -172,6 +178,7 @@ export function openIsland(root, book, records, save, icon) {
     history.push(heights.slice())
     if(history.length>80)history.shift()
     heights[i]=next
+    sound.play(next>value?'place':'take')
     resetFeedback()
     store()
     display(next>value?i:undefined)
@@ -193,7 +200,8 @@ export function openIsland(root, book, records, save, icon) {
     $('#cube-sheet').innerHTML=icon('book',18)+' Buku hal. '+book.worksheets[id].page
     $('#cube-topic').textContent=level.name+'  ·  '+track.title+'  ·  Misi '+n
     $('#cube-prompt').textContent=current.prompt
-    $('#cube-hint').textContent=current.hint
+    $('#cube-hint p').textContent=current.hint
+    $('#cube-hint .listen').dataset.ucap=current.hint
     $('#cube-hint').hidden=true
     control('hint').setAttribute('aria-expanded','false')
     $('.tools-stack').hidden=current.max===1
@@ -209,6 +217,10 @@ export function openIsland(root, book, records, save, icon) {
     const target=e.target.closest('button')
     if(!target)return
     const {cell,play}=target.dataset
+    if(play){
+      sound.stop()
+      if(play!=='check')sound.play('tap')
+    }
     if(cell!==undefined)change(Number(cell))
     if(play==='view'){flat=!flat;setView()}
     if(play==='top'){
@@ -235,7 +247,7 @@ export function openIsland(root, book, records, save, icon) {
       target.setAttribute('aria-expanded',!hint.hidden)
     }
     if(play==='check'){
-      evaluate()
+      sound.play(evaluate()?'win':'retry')
       if(!$('#cube-next').hidden)$('#cube-next').focus({preventScroll:true})
       const destination=control('check').hidden?$('#cube-next'):control('check')
       destination.scrollIntoView({block:'nearest'})
