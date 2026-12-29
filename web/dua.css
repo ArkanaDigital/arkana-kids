@@ -1,0 +1,86 @@
+/* Two working pans share the harbour and brass arm with Buat 5. */
+#neraca[data-mode=dua] .bob-piece[data-toy=peti]{pointer-events:auto}
+#neraca[data-mode=dua] .bob-weight{
+  pointer-events:auto;cursor:pointer;outline-offset:3px;min-width:29px;min-height:29px;
+  font-size:clamp(16px,calc(48 * var(--s)),35px);border-width:2px;z-index:1;
+}
+#neraca[data-mode=dua] .bob-drop{pointer-events:auto;cursor:pointer}
+#neraca[data-mode=dua] .bob-slot i{width:calc(145 * var(--s));height:calc(36 * var(--s))}
+#neraca[data-mode=dua] .bob-slot b{font-size:clamp(14px,calc(46 * var(--s)),26px);min-width:22px;min-height:22px}
+#neraca[data-mode=dua] .bob-piece b{border-width:2px;top:19%;left:88%;font-size:calc(50 * var(--s))}
+#neraca[data-mode=dua] .bob-piece[aria-pressed=true]{
+ border-radius:42%;outline:3px dashed white;background:#fff7b966;filter:drop-shadow(0 0 7px #fff959);z-index:4
+}
+#neraca[data-mode=dua] [data-tray]{appearance:none;background:transparent;cursor:default}
+#neraca[data-mode=dua][data-hover=tray] [data-tray],#neraca[data-mode=dua][data-choose] [data-tray]{
+ cursor:pointer;outline:3px dashed #fff6d5;outline-offset:-4px;background:#fff3
+}
+#neraca[data-mode=dua][data-hover=left] [data-zone=left],
+#neraca[data-mode=dua][data-hover=right] [data-zone=right],
+#neraca[data-mode=dua][data-choose] .bob-drop{
+ background:#92ffe98c;outline:3px dashed white;outline-offset:-5px
+}
+#neraca[data-mode=dua] .bob-weight[data-preview]::after{
+ content:attr(data-preview);background:#047a75;color:white;position:absolute;
+ top:50%;left:155%;translate:0 -50%;border-radius:25px;border:2px dashed #fff;
+ font-size:.88em;padding:.18em .27em;min-width:1.4em
+}
+#neraca[data-mode=dua] .bob-weight[data-pan=right]::after{left:auto;right:155%}
+#neraca[data-mode=dua] .bob-piece[data-mood=drag] .bob-leg{animation:dua-step .27s ease-in-out alternate 9}
+#neraca[data-mode=dua] .bob-piece[data-mood=win] .bobot-toy{animation:dua-hop .48s ease-out 2}
+#neraca[data-mode=dua] .bob-piece:is([data-toy=kamera],[data-toy=kapal],[data-toy=roket]) .bobot-toy{animation-delay:.12s}
+@keyframes dua-step{from{transform:rotate(-12deg)}to{transform:rotate(39deg)}}
+@keyframes dua-hop{0%,100%{translate:0 0}45%{translate:0 -16%}}
+.dua-count{
+ position:absolute;top:7%;left:50%;translate:-50% 0;display:flex;align-items:center;gap:.14em;
+ padding:.2em .27em;border-radius:2em;background:#126097df;color:#fff;box-shadow:0 3px 0 #094174a8;
+ border:2px solid #fff;pointer-events:none;font:900 clamp(14px,calc(48 * var(--s)),34px)/1 var(--display)
+}
+.dua-count span{display:grid;place-items:center;min-width:1.6em;height:1.45em;font-size:.94em;color:#104272;
+  background:#fdfdf9;border-radius:1em;padding:.1em .2em}
+.dua-count strong{width:1em;text-align:center;color:white}
+.dua-count.even{background:#008568}
+.dua-count.preview{border-style:dashed;background:#674198}
+#neraca[data-mode=dua] .bob-advice{width:min(94%,620px);min-height:64px}
+#neraca[data-mode=dua] .bob-advice p{flex:1}
+@media (orientation:landscape) and (max-height:550px){
+ #neraca[data-mode=dua] .bob-advice{min-height:48px;width:53%}
+ #neraca[data-mode=dua] .bob-advice p{font-size:13px}
+ #neraca[data-mode=dua] .bob-title{left:14%}
+ #neraca[data-mode=dua] .dua-count{top:2%}
+}
+@media (prefers-reduced-motion:reduce){
+ #neraca[data-mode=dua] *{animation:none!important}
+}
+#arcade[data-game=timbang] .game-steps{gap:clamp(3px,.97vw,11px)}
+#arcade[data-game=timbang] .game-steps :is(a.dua-link,a.bob-link){
+ width:auto;padding:0 .55em;white-space:nowrap;font-size:clamp(12px,3.28vw,16px);border-radius:24px;
+}
+#arcade[data-game=timbang] .game-steps a.dua-link{
+ color:#074742;background:linear-gradient(#beffea,#71e8ce);
+ box-shadow:0 4px 0 #149a8c,0 5px 8px #03527830
+}
+@media(max-width:460px),(orientation:landscape) and (max-height:500px),(min-width:840px) and (max-width:1030px){
+ #arcade[data-game=timbang] .game-steps a[data-mission]{width:clamp(30px,10.2vw,39px)}
+ #arcade[data-game=timbang] .game-steps :is(a.dua-link,a.bob-link){font-size:12px;padding:0 .41em}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #arcade[data-game=timbang] .game-steps{left:53.5%;gap:3px}
+ #arcade[data-game=timbang] .game-steps a[data-mission]{width:clamp(27px,5vw,37px)}
+}
+/* Keep both bonus levels clear of the title and the three toolbar buttons. */
+@media(max-height:500px) and (orientation:landscape) and (max-width:700px){
+ #arcade[data-game=timbang]{--hud:clamp(34px,6vw,40px)}
+ #arcade[data-game=timbang] .arc-title h1{width:min-content;text-align:center;font-size:14px;line-height:1.07}
+ #arcade[data-game=timbang] .game-steps{left:49%}
+}
+@media(max-height:500px) and (orientation:landscape) and (max-width:540px){
+ #arcade[data-game=timbang] .arc-title{visibility:hidden}
+ #arcade[data-game=timbang] .game-steps{left:42%;gap:2px}
+ #arcade[data-game=timbang] .game-steps a[data-mission]{width:25px}
+}
+@media(min-width:840px) and (max-width:1120px) and (min-height:501px){
+ #arcade[data-game=timbang]{--hud:clamp(40px,6.5dvh,48px)}
+ #arcade[data-game=timbang] .game-steps{left:52%;gap:6px}
+ #arcade[data-game=timbang] .game-steps a[data-mission]{width:40px}
+}

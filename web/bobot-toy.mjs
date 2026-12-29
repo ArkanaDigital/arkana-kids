@@ -1,6 +1,7 @@
 // The face, limbs and accessories are separate from the toy's silhouette.
 // Local origins let the body react without moving the hit area or its shadow.
 const palettes = {
+  citrus:['fff490','ffb544','ff691f','d9341f'],
   gold:['fff58e','ffca2c','f38a0f','cd5412'],
   sea:['8affec','14dac7','00a8b3','006d93'],
   berry:['ff9b76','ff4848','e52244','ac133d'],
@@ -20,6 +21,66 @@ function shading(name,radial=false){
 }
 
 const toys={
+  kompas:{
+    look:52,
+    art:`<circle cx="50" cy="11.5" r="8" stroke="#a14d18" stroke-width="7.5"/>
+      <circle cx="50" cy="11.5" r="8" stroke="url(#_gold)" stroke-width="4.8"/>
+      <path d="M44 10Q45 6 49 5" stroke="#fffbcd" stroke-width="2"/>
+      <circle cx="50" cy="49" r="36.8" fill="url(#_gold)" stroke="#ba5b11" stroke-width="2"/>
+      <circle cx="50" cy="47.5" r="35" fill="url(#_goldR)" stroke="#ffdb59" stroke-width="1.5"/>
+      <path d="M20 38Q27 18 47 16" stroke="#ffffd2" stroke-width="3.8"/>
+      <path d="M77 65Q70 76 56 79" stroke="#faab35" stroke-width="2.2"/>
+      <circle cx="50" cy="48" r="29.7" fill="#075b83" stroke="#b55c11" stroke-width="1.4"/>
+      <circle cx="50" cy="49" r="27" fill="url(#_seaR)" stroke="#38eddb" stroke-width="1.3"/>
+      <path d="M26 48H30M70 48H74M32 31L35 34M65 34L68 31M32 65L34 63M66 63L68 65M50 73V70" stroke="#eefffb" stroke-width="2.6"/>
+      <path d="M26 41Q29 32 38 28" stroke="#eafff2" stroke-width="2.3"/>
+      <g transform="rotate(26 50 34)">
+        <path d="M50 15L57 34L50 44L43 34Z" fill="#f6ffff" stroke="#125485" stroke-width="1.3"/>
+        <path d="M50 15L57 34H43Z" fill="#f4324b" stroke="#b42f3b"/>
+        <path d="M50 18V33L45 33Z" fill="#ff9659"/>
+        <circle cx="50" cy="34" r="4.1" fill="url(#_goldR)" stroke="#854a3c" stroke-width="1.3"/>
+      </g>`
+  },
+  koper:{
+    look:49,
+    art:`<path d="M36 25V17Q36 9 44 9H56Q64 9 64 17V25" stroke="#21304f" stroke-width="9.5"/>
+      <path d="M36 25V17Q36 9 44 9H56Q64 9 64 17V25" stroke="url(#_blue)" stroke-width="6.5"/>
+      <path d="M38 13Q39 8 54 9" stroke="#c5faff" stroke-width="2.2"/>
+      <rect x="12" y="21" width="76" height="62" rx="12" fill="url(#_berry)" stroke="#ad3238" stroke-width="2"/>
+      <rect x="13" y="21" width="71" height="57" rx="11" fill="url(#_citrusR)" stroke="#ce4925" stroke-width="1.2"/>
+      <path d="M16 36V32Q16 24 25 24H72" stroke="#fff2ae" stroke-width="3"/>
+      <path d="M24 22V80M76 22V80" stroke="#b6451e" stroke-width="7"/>
+      <path d="M24 22V77M76 22V77" stroke="#db432a" stroke-width="4"/>
+      <path d="M23 23V35M75 23V35" stroke="#ff996b" stroke-width="1.8"/>
+      <path d="M19 29H29V37H19ZM71 29H81V37H71Z" fill="url(#_gold)" stroke="#b25026" stroke-width="1.4"/>
+      <path d="M22 33H26M74 33H78" stroke="#b14d2b" stroke-width="2.6"/>
+      <path d="M34 29H52" stroke="#fff7aa" stroke-width="2.4" stroke-dasharray="1 4"/>
+      <g transform="rotate(-16 29 66)">
+        <rect x="17" y="59" width="24" height="14" rx="2" fill="url(#_blue)" stroke="white" stroke-width="2"/>
+        <path d="M19 71L25 62L30 68L34 64L39 71Z" fill="#e4fff4"/>
+      </g>
+      <circle cx="71" cy="66" r="9" fill="#027b92" stroke="#fffde9" stroke-width="2"/>
+      <path d="M71 59L73 64H78L74 68L75 73L71 70L67 73L68 68L64 64H69Z" fill="#ffed72"/>`
+  },
+  kamera:{
+    look:52,
+    art:`<rect x="18" y="15" width="15" height="12" rx="4" fill="url(#_berry)" stroke="#9d1b4f" stroke-width="1.6"/>
+      <rect x="69" y="13" width="12" height="12" rx="3" fill="url(#_gold)" stroke="#ad5213" stroke-width="1.6"/>
+      <path d="M73 16V21M77 16V21" stroke="#fff2a8" stroke-width="1.4"/>
+      <rect x="10" y="22" width="80" height="60" rx="12" fill="url(#_violet)" stroke="#4b2387" stroke-width="2.3"/>
+      <path d="M10 39V32Q10 22 20 22H30L36 11Q37 8 42 8H58Q63 8 64 11L70 22H80Q90 22 90 32V39Z" fill="url(#_pearl)" stroke="#51378e" stroke-width="1.8"/>
+      <path d="M14 34Q14 26 23 26H30" stroke="white" stroke-width="3"/>
+      <rect x="38" y="13" width="24" height="10" rx="2.7" fill="#393367" stroke="#272656" stroke-width="1.6"/>
+      <path d="M41 16H55L49 20H41Z" fill="#77edfe"/>
+      <circle cx="78" cy="31" r="4.2" fill="url(#_berryR)" stroke="#b22652"/>
+      <path d="M15 47V65Q15 74 20 74M85 53V69" stroke="#ddaeff" stroke-width="3.3"/>
+      <circle cx="50" cy="55.5" r="29.5" fill="#41217a"/>
+      <circle cx="50" cy="53" r="29.3" fill="url(#_ink)" stroke="#180f47" stroke-width="1.8"/>
+      <circle cx="50" cy="53" r="26.4" stroke="#bbc9ff" stroke-width="1.4" stroke-dasharray="2 4"/>
+      <circle cx="50" cy="53" r="23" fill="url(#_blueR)" stroke="#95f2ff" stroke-width="1.7"/>
+      <path d="M34 41Q42 29 57 34L52 41Q44 39 34 41Z" fill="#cffcff" opacity=".82"/>
+      <path d="M56 72Q64 69 67 63" stroke="#64e5ff" stroke-width="2.6"/>`
+  },
   kapal:{
     look:56,
     art:`<path d="M50 28V7" stroke="#93502d" stroke-width="4"/>

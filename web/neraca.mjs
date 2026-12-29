@@ -65,6 +65,8 @@ function armArt(){
   </g>`
 }
 
+// Shared artwork for the two balance activities.
+export {armArt,svg,arrow,star,bulb,at,place,translate,clamp,blend,rad}
 function panel(grade,icon){
   return `<section id="neraca" data-win="no" aria-label="Timbang Tepat">
     <div class="bob-top">

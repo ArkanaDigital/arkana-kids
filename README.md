@@ -43,6 +43,8 @@ Coba langsung di server lokal.
 
 [Mainkan Timbang Tepat](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/main/timbang/0/1) di Arena. Dalam 35 misi, anak bisa memindahkan benda antara meja dan piring kanan, mengamati jarum serta kemiringan timbangan, lalu mengubah pilihannya. Ketika beberapa benda digabungkan, angka di bawah menunjukkan bagaimana jumlahnya dibandingkan dengan beban kiri.
 
+**[Dua Piring](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/dua)** adalah level bonus untuk mencoba kedua sisi timbangan. Susun keenam benda sampai kedua piring sama berat. Seret benda atau ketuk benda lalu ketuk piring atau meja. Saat diangkat, beratnya langsung terlepas. Saat diarahkan ke piring, angka di tengah memperkirakan hasilnya. Lepaskan untuk melihat jarum bergerak. Anak bebas menukar benda dan membatalkan langkah. Dua susunan berbeda menghasilkan dua bintang tersendiri. Menukar sisi kiri dan kanan atau mengubah urutan benda dalam satu piring tetap dihitung sebagai satu cara.
+
 Pilih [Buat 5](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/neraca) di samping nomor misi untuk mencoba dua kombinasi. Berat peti di kiri adalah 5. Ketuk atau seret benda ke piring kanan. Jika terlalu berat, lihat sisi kanan turun, lalu ketuk lagi atau seret benda ke meja. Bulatan di atas timbangan mewakili satuan berat. Warna merah menunjukkan kelebihan. Tombol **Petunjuk** membantu bertahap, mulai dari demonstrasi gerakan sampai saran satu langkah. Suara memakai pengaturan Mode guru.
 
 Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan bebas. Dua bintang Buat 5 disimpan lokal dan terpisah dari 45 bintang per jenjang. Pilihan tampilan wajah dari versi sebelumnya juga dipakai di Arena.
@@ -71,7 +73,7 @@ Pada delapan papan Arena, anak dapat mengetuk, menyeret, atau memakai Tab dan En
 
 Pada delapan papan ini, panah di bawah membatalkan satu langkah, termasuk setelah misi selesai. Anak bisa mencoba cara lain tanpa kehilangan bintang. Tombol putar mengulang misi. Jika tombol putar tidak sengaja ditekan, langsung tekan panah untuk memulihkan susunan. Progres permainan dan bintang tersimpan di browser, terpisah dari progres buku.
 
-[Kontrol Arena](web/arena.mjs) menyatukan progres, suara, petunjuk dan pergantian misi. [Gesture](web/gerak.mjs) menghasilkan perintah yang bisa diputar kembali oleh [rute](web/rute.mjs) dan [target](web/target.mjs). [Tampilan papan](web/adegan.mjs) menempatkan tombol dan model pada titik yang sama. [Pengaturan karakter](web/wajah.mjs) berlaku untuk kesembilan game dan Buat 5.
+[Kontrol Arena](web/arena.mjs) menyatukan progres, suara, petunjuk dan pergantian misi. [Gesture](web/gerak.mjs) menghasilkan perintah yang bisa diputar kembali oleh [rute](web/rute.mjs) dan [target](web/target.mjs). [Tampilan papan](web/adegan.mjs) menempatkan tombol dan model pada titik yang sama. [Pengaturan karakter](web/wajah.mjs) berlaku untuk kesembilan game, Buat 5, dan Dua Piring.
 
 ### Grafik dan penggunaan offline
 
@@ -162,6 +164,8 @@ Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browse
 Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Tes [Mode guru](qa/guru.mjs) memeriksa hasil penilaian dari server, urutan efek dan rekaman, pembatalan audio, serta pengaturan. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
 
 Tes [Arena 3D](qa/arena.mjs) memeriksa delapan game pada misi pertama TK B dan misi terakhir kelas 6 di empat ukuran layar. Tes meliputi navigasi, sasaran ketuk, narasi, bintang, pemulihan offline, pergantian 2D dan kehilangan konteks WebGL. Tes [eksperimen](qa/eksperimen.mjs) mencakup drag, contoh satu langkah, koreksi, pemulihan dan mode polos. Gunakan `ARENA_SCREENSHOTS=1 npm run test:arena` untuk menyimpan tangkapan layar di `test-results/arena/`. Tes unit memeriksa penyelesaian semua 280 misi ini, 36 model, tekstur dan color grading.
+
+Tes [Dua Piring](qa/dua.mjs) memeriksa lima ukuran layar, drag antarpiring, pembatalan, tap, keyboard, dua solusi, susunan cermin, dan mode offline. Gunakan `DUA_SCREENSHOTS=1 node qa/dua.mjs` untuk menyimpan hasilnya di `test-results/dua/`. [Tes logika](tests/dua.test.mjs) memeriksa seluruh 729 kemungkinan posisi benda.
 
 Tes [Buat 5](qa/neraca.mjs) mencakup enam ukuran layar, kedua solusi, kelebihan beban, keyboard, sentuhan, drag, petunjuk, bintang, mode polos dan pemulihan offline. Gunakan `NERACA_SCREENSHOTS=1 npm run test:neraca` untuk melihat hasil di `test-results/neraca/`.
 

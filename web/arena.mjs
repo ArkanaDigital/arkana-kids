@@ -111,6 +111,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     <nav class="game-steps" aria-label="Pilih misi">
       ${game==='timbang'?'<a class="bob-link" href="#/neraca" aria-label="Timbang Tepat, buat lima">Buat 5</a>':''}
       ${stars}
+      ${game==='timbang'?'<a class="dua-link" href="#/dua" aria-label="Timbang Tepat, dua piring">Dua Piring</a>':''}
     </nav>
     <div class="play-info">
       <div class="bob-piece" aria-hidden="true" data-toy="${guides[game]}" data-mood="wave">${toy(guides[game])}</div>

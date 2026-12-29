@@ -614,7 +614,7 @@ async function route(){
   const play=path.match(/^\/pulau\/([0-6])\/([1-5])$/)
   const hub=path.match(/^\/arena(?:\/([0-6]))?$/)
   const game=path.match(/^\/main\/([a-z]+)\/([0-6])\/([1-5])$/)
-  const buatLima=path==='/neraca'
+  const buatLima=path==='/neraca',dual=path==='/dua'
   arena?.destroy()
   arena=null
   if(!play && island){island.destroy();island=null}
@@ -622,11 +622,11 @@ async function route(){
   $('#progress-link').setAttribute('aria-current',path==='/kemajuan'?'page':'false')
   const chapterMatch=path.match(/^\/bab\/([0-6])\/([1-6])$/)
   const sheet=path.startsWith('/latihan/')&&cariLembar(book,path.slice(9))
-  document.body.dataset.view=buatLima?'neraca':hub||game?'arena':play?'island':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
+  document.body.dataset.view=buatLima||dual?'neraca':hub||game?'arena':play?'island':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
   $('#home-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
-  if(buatLima){
+  if(buatLima||dual){
     try{
-      const {balanceGame}=await import('./neraca.mjs')
+      const {balanceGame}=dual?await import('./dua.mjs'):await import('./neraca.mjs')
       if(turn!==navigation)return
       arena=balanceGame({page,icon,sound,grade:state.grade})
     }catch(error){
@@ -688,10 +688,10 @@ document.addEventListener('click',async event=>{
   const btn=event.target.closest('button')
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
-    if(link&&(link.hash==='#/neraca'||/^#\/(latihan|pulau|main|arena)\//.test(link.hash))&&!event.defaultPrevented&&
+    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena)\//.test(link.hash))&&!event.defaultPrevented&&
         !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){
       event.preventDefault()
-      if(link.hash==='#/neraca')sound.prepare()
+      if(['#/neraca','#/dua'].includes(link.hash))sound.prepare()
       openLesson(link.hash)
       return
     }
@@ -713,12 +713,13 @@ document.addEventListener('click',async event=>{
   if(action==='discover')experiment(Number(btn.dataset.index))
   if(action==='menu')showDialog('Menu',`<div class="app-menu">
     <a href="#/arena/${state.grade}">${icon('cube')} Arena 3D</a>
+    <a href="#/dua">${icon('star')} Timbang Tepat · Dua Piring</a>
     <a href="#/neraca">${icon('star')} Timbang Tepat · Buat 5</a>
     <button data-action="code">${icon('hash')} Masukkan kode buku</button>
     <button data-action="scan">${icon('scan')} Pindai QR</button>
     <button data-action="help">${icon('help')} Cara menggunakan</button>
     <button data-action="install">${icon('download')} Pasang aplikasi</button>
-    </div><small class="note">Arkana Kids · Jejak Angka 2.0.0</small>`)
+    </div><small class="note">Arkana Kids · Jejak Angka 2.1.0</small>`)
   if(action==='preview'){
     $('#sound-error').textContent=''
     sound.preview()

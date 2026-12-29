@@ -1,4 +1,5 @@
 @import url('/bobot-toy.css');
+@import url('/dua.css');
 /* An edge-to-edge stage with room for iOS system bars. */
 body[data-view=neraca]{background:#7ae3fb;overflow:hidden}
 body[data-view=neraca]>.top,body[data-view=neraca] #network.offline{display:none}
