@@ -8,6 +8,7 @@
 //   node qa/petualangan.mjs E01 sembilan        sembilan pasang gambar dengan satu teknik dimatikan. tanpa=kabut,warna sebagian, tanpa=lembar menyusunnya
 //
 // Opsi kunci=nilai: l=390 t=844 mutu=sedang|hemat|tinggi arah=6 varian=0 langkah=2,4 diam=1 polos=1 tanpa=kabut keluar=folder
+// Beberapa episode sekaligus: E01,E02 atau musim0 atau semua. `rupa langkah=babak gabung=1` menyatukan potretnya dalam satu lembar.
 import {createRequire} from 'node:module'
 import {mkdir,readFile} from 'node:fs/promises'
 import {once} from 'node:events'
@@ -178,10 +179,13 @@ async function jari(id,u,alur){
 }
 
 /** Satu lembar berisi semua langkah, supaya komposisi satu episode bisa dinilai sekali lihat. */
+/** `langkah=2,4` memilih nomor langkah, `langkah=babak` memilih semua percobaan dan tandanya. */
+const dipilih=(i,l)=>!o.langkah||(o.langkah==='babak'?l.jenis==='coba'||l.jenis==='tanda':o.langkah.split(',').includes(String(i)))
+const potretSemua=[]
 async function rupa(id,u,alur){
   const f=[],ambil=async nama=>{await u.lari(0);const x=`${id}-${o.mutu==='sedang'?'':o.mutu+'-'}${nama}`;await u.potret(x);f.push(x)}
   for(const [i,l] of alur.entries()){
-    if(o.langkah&&!o.langkah.split(',').includes(String(i)))continue
+    if(!dipilih(i,l))continue
     await lompat(u,i,l)
     if(l.jenis==='coba'){
       await u.diam(2.4);await ambil(`${i}a-${l.id}`)
@@ -196,6 +200,7 @@ async function rupa(id,u,alur){
       await u.p.evaluate(()=>petualangan.cerita.maju())
     }
   }
+  if(o.gabung){potretSemua.push(...f);return}
   await lembar(f,`${id}-lembar${o.mutu==='sedang'?'':'-'+o.mutu}${o.l>o.t?'-rebah':''}`)
 }
 async function lembar(f,nama,kolom=o.l>o.t?3:6){
@@ -209,7 +214,7 @@ async function lembar(f,nama,kolom=o.l>o.t?3:6){
 
 async function beban(id,u,alur){
   for(const [i,l] of alur.entries()){
-    if(l.jenis==='tanda'||o.langkah&&!o.langkah.split(',').includes(String(i)))continue
+    if(l.jenis==='tanda'||!dipilih(i,l))continue
     await lompat(u,i,l);await u.diam(1.5)
     const h=await u.p.evaluate(()=>{
       const {M}=petualangan,{mutu}=M,i=M.renderer.info.render,simpan={...mutu},ukur=(bayang,cermin)=>{mutu.tiapBayang=1;mutu.tiapCermin=cermin?1:1e9;M.bayangKotor=!!bayang;M.renderer.shadowMap.needsUpdate=false;M.gambar();return [i.calls,i.triangles]}
@@ -294,6 +299,7 @@ try{
     for(const g of new Set(u.galat)){gagal++;cat(id,'GALAT',g)}
     await u.c.close()
   }
+  if(potretSemua.length)await lembar(potretSemua,`tinjau-${semua[0]}-${semua.at(-1)}${o.l>o.t?'-rebah':''}`)
 }finally{await peramban.close();app.close()}
 cat(gagal?gagal+' masalah':'bersih')
 process.exitCode=gagal?1:0
