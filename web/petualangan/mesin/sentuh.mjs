@@ -121,6 +121,9 @@ export function buatSentuh(M,lapisan){
   canvas.addEventListener('lostpointercapture',batalkan)
   canvas.addEventListener('wheel',roda,{passive:false})
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
+  // Ketukan jari di dekat tombol HTML digeser peramban ke tombol itu, jadi satu ketukan bisa melakukan dua hal.
+  // Semua gerakan kanvas sudah ditangani lewat pointer event di atas.
+  canvas.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
 
   /** Letakkan tombol kembaran tepat di atas bendanya. Cukup beberapa kali per detik. */
   let hitung=0
