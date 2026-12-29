@@ -24,7 +24,7 @@ export default function bangun(M,{selesai}){
   W.di({x:K},r=>{
     r.pasang('batu',tabung(.8,.62,.95,{sisi:18}),{y:-.75,z:Z0,warna:'#5b6670'});r.pasang('tembaga',tabung(.32,.32,.8,{sisi:20}),{y:.18,z:Z0,warna:'#b5663f',bahan:PATINA});r.pasang('kuningan',tabung(.28,.56,.18,{sisi:28}),{y:ATAS-.18,z:Z0,bahan:LOGAM})
     r.pasang('kayuTua',kotak(4.7,.72,.5,{r:.04}),{z:2.4,warna:'#6b533f'});for(const z of [4.05,5.75])r.pasang('batu',kotak(4.4,.22,1.15,{r:.04}),{y:-.04,z,warna:'#5b6670'});r.pasang('batu',kotak(4.4,.2,2.8,{r:.04}),{x:4.9,y:-.05,z:.9,warna:'#5b6670'})
-    r.pasang('batu',kotak(.95,.85,.85,{r:.05}),{x:-2.15,y:-.6,z:1.3,warna:'#5b6670'})
+    r.pasang('batu',kotak(.95,.85,.85,{r:.05}),{x:KERAN[0]-K,y:-.6,z:KERAN[2],warna:'#5b6670'})
     for(const s of SISI)for(const z of [-2.5,-.6])r.pasang('besi',kotak(.15,3.95,.15,{r:.02}),{x:s*1.66,y:-.45,z,bahan:BESI})
     r.pasang('tembaga',kotak(3.3,.12,2.1,{r:.03}),{y:3.42,z:BAKI[2],warna:'#b5663f',bahan:PATINA})
   })
