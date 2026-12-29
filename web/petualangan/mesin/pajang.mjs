@@ -301,6 +301,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
 
   // Perubahan keadaan -------------------------------------------------------------------------------
   const barisan=[]
+  let akibat=Promise.resolve(0)
   function tampil(baru,kejadian=[],{langsung=false}={}){
     const lama=s
     s=baru
@@ -354,8 +355,10 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     }
     sorot(null);gelembungkan();S.segarkan()
     const lapor=()=>khusus?.tampil?.(r||s,{kejadian,awal:langsung,s,baca:soal.baca?.(s)||{}})
-    if(langsung||!lamanya)lapor()
-    else barisan.push(gerak.jeda(lamanya).then(lapor))
+    // Dunia boleh mengembalikan berapa detik lagi akibatnya selesai terlihat. Umpan dan tanda beres menunggunya.
+    const detik=d=>!langsung&&typeof d==='number'&&d>0?(M.diam?min(.3,d):d):0
+    if(langsung||!lamanya)akibat=Promise.resolve(detik(lapor()))
+    else{akibat=gerak.jeda(lamanya).then(()=>detik(lapor()));barisan.push(akibat)}
     return lamanya
   }
 
@@ -445,7 +448,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
   khusus?.tampil?.(r||s,{kejadian:[],awal:true,s,baca:soal.baca?.(s)||{}})
   sorot(null);gelembungkan();S.segarkan()
 
-  return {grup,tampil,contoh,titik,kirim:coba,
+  return {grup,tampil,contoh,titik,kirim:coba,get akibat(){return akibat},
     get pilih(){return pilih},get r(){return r},lepasPilih,
     slot:(w,i)=>wadah.get(w).slot(i??max(0,r?.kosong(w)??0)).p,
     terbingkai:w=>!konfig.kamera?.wadah||konfig.kamera.wadah.includes(w),

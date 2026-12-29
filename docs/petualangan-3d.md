@@ -93,7 +93,8 @@ return {
   pasang(P){
     // bangun atau pinjam benda dunia di sini
     return {
-      tampil(r,{kejadian,awal,s,baca}){},  // dipanggil sesudah benda mendarat. awal:true berarti tanpa animasi
+      tampil(r,{kejadian,awal,s,baca}){},  // dipanggil sesudah benda mendarat. awal:true berarti tanpa animasi.
+                                           // kembalikan angka detik bila akibatnya masih berjalan: umpan dan tanda beres menunggunya
       beres(){}, lepas(){}
     }
   }
@@ -106,6 +107,7 @@ yang bergerak, dan tetap menempel sesudahnya), `coba(aksi)` (kirim gerakan dari 
 peti yang diketuk).
 
 - Semua `wadah` mendapat rupa dan sasaran sentuh otomatis. Yang perlu ditulis hanya letaknya dan **akibatnya di dunia**.
+- Satu tarikan yang membawa serombongan benda: `def.ikut:(r,id)=>[id,…]` di soal, dan semuanya terangkat bersama.
 - Benda dunia yang bertahan (jembatan, tenda, tangki) dibuat di `bangun`, bukan di `pasang`, supaya tetap ada.
 - `kamera.wadah` membatasi wadah dan alat yang harus masuk layar. Sisanya boleh di luar gambar.
 - Jarak antarpusat benda di layar minimal 30 piksel, usahakan 44. Benda tidak boleh saling menutupi titik tengahnya.

@@ -130,7 +130,7 @@ export function buatCerita(ctx){
     cincin.visible=tiang.visible=true
     for(const t of pusatTokoh()){t.aturRasa('tenang');t.lirik(p)}
     kam.setel()
-    const k=ke.kamera||{}
+    const k=ke.kamera||{},ikut=ke.ikut||k.ikut
     kam.bingkai(()=>[kila.akar.position.clone().add(new Vector3(0,-.1,0)),kila.akar.position.clone().add(new Vector3(0,1.7,0)),p.clone().add(new Vector3(-.7,0,.5)),p.clone().add(new Vector3(.7,1.8,-.5))],{putar:l.putar??T(tempat).kamera?.putar??0,angkat:l.angkat??27,longgar:1.2,dekat:6,tegak:k.jelajah?.tegak,rebah:k.jelajah?.rebah})
     let jalanSampai,sibuk=false
     const sampai=new Promise(r=>{jalanSampai=r})
@@ -140,7 +140,7 @@ export function buatCerita(ctx){
       if(!lintasan){bunyikan('tolak');kila.aturRasa('heran');hud.tulis({oleh:'kila',mode:'jelajah',tugas:l.kata,kata:'Jalan itu belum tersambung.',tombol:tombol()});return}
       bunyikan('ketuk')
       kila.lirik(null)
-      kam.ikuti(kila,{putar:kam.tergeser?0:(k.ikut?.putar??l.putar??T(tempat).kamera?.putar??0),angkat:k.ikut?.angkat??24,jarak:k.ikut?.jarak??8.5})
+      kam.ikuti(kila,{putar:kam.tergeser?0:(ikut?.putar??l.putar??T(tempat).kamera?.putar??0),angkat:ikut?.angkat??24,jarak:ikut?.jarak??8.5})
       for(const n of ['tera'])if(hadir.has(n)&&tokoh[n].akar.visible&&!Array.isArray(D.peran?.[kunci(l,i)]?.[n]))gerak.jeda(.35).then(()=>!mati&&tokoh[n].jalan(lintasan.length>2?lintasan.slice(0,-2):lintasan))
       const ya=await kila.jalan(lintasan)
       if(ya&&!mati&&kila.akar.position.distanceTo(p)<.75){sibuk='tuntas';jalanSampai()}
@@ -203,26 +203,30 @@ export function buatCerita(ctx){
       // dan umpannya tidak dibacakan bertubi-tubi.
       const nomor=++urutan,diputar=h.kejadian.some(e=>e.jenis==='putar')
       tingkat=0
-      const lama=babak.tampil(h.state,h.kejadian)||0
+      babak.tampil(h.state,h.kejadian)
+      // Tulisan dan raut Kila tidak mendahului akibat yang sedang terjadi di dunia.
+      const terlihat=babak.akibat.then(d=>d?gerak.jeda(d):true),masih=()=>!mati&&babak&&nomor===urutan
       simpan()
       segarkanTombol()
       for(const e of h.kejadian){if(e.jenis==='kemas')bunyikan('kemas',{tunda:.1});else if(e.jenis==='buka')bunyikan('buka');else if(e.jenis==='tekan')bunyikan('mesin');else if(e.jenis==='penuh')bunyikan('penuh',{tunda:.42})}
       if(h.umpan){
         const {nada,kata}=h.umpan
-        kila.aturRasa(nada==='pas'?'senang':nada==='lebih'?'heran':nada==='maju'?'semangat':'tenang')
-        gerak.jeda(min(.4,lama)).then(()=>{if(mati||!babak||nomor!==urutan)return;tampilTugas(kata,nada);hud.dengar.dataset.ucap=kata
+        terlihat.then(()=>{
+          if(!masih())return
+          kila.aturRasa(nada==='pas'?'senang':nada==='lebih'?'heran':nada==='maju'?'semangat':'tenang')
+          tampilTugas(kata,nada);hud.dengar.dataset.ucap=kata
           if(!diputar&&(h.beres||nada==='lebih'))ucapkan('guru')
           // Anak yang belum membaca tetap mendengar umpannya, tetapi hanya bila ia berhenti sejenak.
           else if(!h.beres)bacaUmpan=setTimeout(()=>!mati&&babak&&ucapkan('guru'),musimAwal||nada==='lebih'?450:1300)})
       }
       if(h.beres){
         const nilai=()=>{
-          if(nomor!==urutan||mati||!babak)return
+          if(!masih())return
           if(S.menarik)return void gerak.jeda(.2).then(nilai)
           if(diputar)ucapkan('guru')
           selesaiBabak()
         }
-        gerak.jeda(diputar?max(.5,lama+.35):lama+.35).then(nilai)
+        terlihat.then(()=>gerak.jeda(diputar?.5:.35)).then(nilai)
       }
       return h
     }

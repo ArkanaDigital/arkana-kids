@@ -65,9 +65,11 @@ export function lobby(g,{book,cubes,page,icon,pager,paginate,sound}){
   },pages.get(g)||0)}
 }
 
+const seal='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l5.6 6h8.2v8.2L40 20l-6.2 5.6v8.2h-8.2L20 39l-5.6-5.2H6.2v-8.2L0 20l6.2-4.8V7h8.2Z"/><circle cx="20" cy="20" r="7.5"/></svg>'
 const bulb='<svg viewBox="0 0 24 24" aria-hidden="true" class="bob-i"><path fill="#fff9c3" d="M9 16c0-2-4-3-4-8A7 7 0 0 1 19 8c0 5-4 6-4 8z"/><path d="M9 19h6M11 22h2M12 16v-5L10 9m2 2 2-2"/></svg>'
 
-export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
+export function playGame(game,g,n,api){
+  const {page,icon,listen,sound,toast,cubes,simpanan}=api
   const entry=games.find(row=>row[0]===game)
   if(!entry?.[3]){location.replace(hub(g));return}
   const [,name,,factory]=entry
@@ -76,7 +78,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
   let moves=Array.isArray(memory?.moves)&&(game!=='angkasa'||memory.lab)?memory.moves:[]
   let sample=Array.isArray(memory?.sample)?memory.sample:null
   let shown
-  let mission,won,reminder,live=true,flat=false,three,context
+  let mission,won,reminder,live=true,flat=false,three
   let displayed=[],level=0,hint,spoken,prior
   function replay(){
     mission=factory(game,g,n)
@@ -121,11 +123,11 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
       <div class="stage" data-mode="2d">
         <div class="set" aria-hidden="true">${scenery(game)}</div>
         <div class="pieces"></div>
-        <canvas aria-hidden="true"></canvas>
         <div class="badges" aria-hidden="true"></div>
         <svg aria-hidden="true" class="arc-path" preserveAspectRatio="none"></svg>
         <div class="arc-float" aria-hidden="true" hidden><i></i><b></b></div>
       </div>
+      <button class="arc-sign" aria-label="Lihat tanda dari ${name}" aria-haspopup="dialog" hidden>${seal}<span>Lihat tanda</span></button>
     </section>
     <div class="game-foot">
       <div id="score" role="status"></div>
@@ -141,9 +143,9 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
   </section>`)
   const root=document.querySelector('#arcade')
   const $=s=>root.querySelector(s)
-  const field=$('.stage'),board=$('.pieces'),canvas=$('canvas')
+  const field=$('.stage'),board=$('.pieces')
   const speech=$('.listen'),mode=$('.mode'),next=$('.arc-next'),undo=$('[data-do=undo]'),score=$('#score')
-  const compare=$('.arc-compare')
+  const compare=$('.arc-compare'),sign=$('.arc-sign')
   const ask=$('.arc-hint'),friend=$('.bob-piece')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   const clearFaces=initFaces(root,$('[data-action=faces]'),()=>three?.refresh())
@@ -191,7 +193,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     const tone=won?'win':answer.tone||(!answer.message?'':'retry')
     say(won?'Alhamdulillah, '+name+' misi '+n+' selesai!':answer.message||mission.prompt,tone)
     mood(won?'win':tone==='heavy'||tone==='retry'?'heavy':tapped?'land':'wave')
-    next.hidden=!won
+    next.hidden=sign.hidden=!won
     undo.disabled=(!moves.length&&!prior)
     ask.hidden=won
     undo.title=won?'Coba cara lain':'Batal'
@@ -206,7 +208,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     }
     const old=displayed
     displayed=drawPieces(field,view,tapped,won,motion.matches,tone)
-    if(three&&!flat)three.show(displayed,tapped)
+    if(three&&!flat)three.show(displayed,tapped,shown)
     if(tapped&&answer.ok&&!motion.matches&&field.dataset.mode==='2d')animateMove(field,game,tapped,old,displayed)
     if(focus){
       const target=board.querySelector('[data-piece="'+focus+'"]:enabled')||board.querySelector('button:enabled')||next
@@ -298,6 +300,17 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     reminder=setTimeout(()=>say(won?'Misi selesai!':mission.prompt),4700)
   }
   undo.onclick=()=>reset(false)
+  // A quiet invitation after the win. It never opens by itself and never blocks the next mission.
+  sign.onclick=async()=>{
+    clearTimeout(spoken)
+    sound.stop()
+    try{
+      const {bukaJurnal}=await import('./petualangan/jurnal.mjs')
+      if(!live)return
+      simpanan?.temukan(game)
+      await bukaJurnal(api,g,{langsung:game})
+    }catch{toast('Tandanya belum bisa dibuka. Coba lagi saat tersambung internet.')}
+  }
   $('[data-do=reset]').onclick=()=>reset(true)
   ask.onclick=()=>{
     if(won)return
@@ -313,10 +326,10 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
   const resize=window.ResizeObserver&&new ResizeObserver(()=>{if(hint)illustrate(field,hint,motion.matches)})
   resize?.observe(field)
   for(const button of [speech,$('[data-action=sound]')])button.addEventListener('click',()=>clearTimeout(spoken))
+  // The flat board stays playable whenever the 3D world is loading, unsupported or lost.
   function release(){
-    if(three)three.destroy()
-    else if(context&&!context.isContextLost())context.getExtension('WEBGL_lose_context')?.loseContext()
-    context=three=null
+    three?.destroy()
+    three=null
     field.dataset.mode='2d'
     mode.hidden=true
   }
@@ -327,23 +340,23 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     mode.textContent=flat?'3D':'2D'
     mode.setAttribute('aria-label','Gunakan tampilan '+mode.textContent)
     if(flat)three.pause()
-    else three.show(displayed)
+    else three.show(displayed,undefined,shown)
   }
   async function load(){
     if(!window.WebGL2RenderingContext||!window.ResizeObserver||navigator.connection?.saveData)return
     try{
-      context=canvas.getContext('webgl2',{alpha:true,antialias:devicePixelRatio<1.5,powerPreference:'low-power'})
-      if(!context)return
-      const fresh=navigator.serviceWorker&&!navigator.serviceWorker.controller
-      const {stage}=await import('./dunia.mjs')
-      if(fresh)navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage('remember-board')).catch(()=>{})
-      if(!live)return
-      if(context.isContextLost())return release()
-      three=stage(canvas,context,release)
+      const {panggung}=await import('./petualangan/bebas/panggung.mjs')
+      const world=live&&await panggung(root,{game,sound,simpanan,putus:release})
+      if(!world)return
+      if(!live)return world.destroy()
+      three=world
       mode.hidden=false
       field.dataset.mode='3d'
-      three.show(displayed)
-    }catch{release()}
+      three.show(displayed,undefined,shown)
+    }catch(error){
+      console.warn('Main bebas memakai tampilan 2D',error)
+      release()
+    }
   }
   paint()
   if(!won)sound.narrate(speech,{fallback:'soal'})

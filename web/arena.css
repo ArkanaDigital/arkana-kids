@@ -259,6 +259,12 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
 .piece.tower:after{inset:auto 0 4%;height:calc(var(--u)*.8)}
 [data-game=kastel] .badge{margin-top:calc(var(--u)*var(--h)*.48)}
 .mat{position:absolute;inset:1% 1% 33%;border-radius:26px;background:#5142958f;border:2px dashed #f5e8ff7a}
+.arc-sign{position:absolute;z-index:5;bottom:6px;left:50%;translate:-50%;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 16px 4px 8px;
+ border:0;border-radius:24px;background:#fffaf0f5;color:#0c5450;box-shadow:0 4px 18px #06182a4d;font:900 16px/1 var(--font);animation:bob-pop .4s ease-out}
+.arc-sign[hidden]{display:none}
+.arc-sign svg{width:30px;height:30px;fill:#ffca54}
+.arc-sign circle{fill:#fff6dc}
+@media(orientation:landscape) and (max-height:500px){.arc-sign{left:auto;right:4px;translate:none;font-size:14px;padding-right:12px}}
 .sparkles{overflow:hidden;z-index:4}
 .sparkles i{width:12px;height:16px;position:absolute;top:-24px;background:#ffcc38;animation:rain 1.3s ease-in forwards}
 .sparkles i:nth-child(3n){background:#74fac7}

@@ -8,6 +8,18 @@ export function modeUji(){
   return {mutu:q.get('mutu')||'sedang',saklar,arah:q.has('arah')?Number(q.get('arah')):undefined,laju:Number(q.get('laju'))||1,varian:q.has('varian')?Number(q.get('varian')):undefined,henti:q.has('henti')}
 }
 
+const gaya=new Map()
+/** Muat satu berkas CSS sekali saja, dan tunggu sampai siap supaya tampilannya tidak berkedip. */
+export function muatGaya(alamat){
+  if(!gaya.has(alamat))gaya.set(alamat,new Promise(r=>{
+    const l=document.createElement('link')
+    l.rel='stylesheet';l.href=alamat
+    l.onload=l.onerror=()=>r()
+    document.head.append(l)
+  }))
+  return gaya.get(alamat)
+}
+
 /**
  * Pada kunjungan pertama, halaman memuat berkasnya sebelum service worker ikut mengurus.
  * Beri tahu apa saja yang sudah dipakai supaya permainan yang sama bisa dibuka lagi tanpa internet.
