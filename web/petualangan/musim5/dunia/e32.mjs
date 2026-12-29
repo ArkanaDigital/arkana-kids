@@ -79,7 +79,7 @@ export default function bangun(M,{selesai}){
     r.pasang('tembaga',kotak(4.2,.05,.76,{r:.02}),{y:ATAS-.07,z:ZT+DALAM/2+.5,warna:'#5f7f86',bahan:PATINA})
     for(const [x,z,l,ry] of [[0,1.4,4.2,0],[0,2.2,4.2,0],[-2.1,1.8,.8,PI/2],[2.1,1.8,.8,PI/2]])r.pasang('kuningan',kotak(l,.09,.05,{r:.015}),{x,y:ATAS-.05,z,ry,bahan:LOGAM})
     r.pasang('kayuGelap',kotak(3.9,.12,.42,{r:.03}),{y:ATAS-.06,z:2.56})
-    for(const [y,z] of [[.42,3.42],[.04,4.08]])r.pasang('kayuTua',kotak(3.8,y,.6,{r:.02}),{z:z+.04,warna:'#8a6a4a'})
+    for(const [y,z] of [[.42,3.42],[.04,4.08]])r.pasang('kayuTua',kotak(3.8,y,.6,{r:.02}),{x:.42,z:z+.04,warna:'#8a6a4a'})
   })
   p.krat(W,{x:K-3.6,z:-2.6,ry:.3});p.krat(W,{x:K-3.5,y:.7,z:-2.6,ry:.1,s:.7});p.tong(W,{x:K-2.95,z:-3.2});p.tong(W,{x:K+3.3,z:-3.1,s:1.1});p.tong(W,{x:K+3.9,z:-2.5,s:.9})
   // Galeri: panggung jam, meja kendali, dan bangku dudukan kotak servis.
@@ -254,7 +254,7 @@ export default function bangun(M,{selesai}){
     babak:{
       'E32/kotak':{
         kamera:{putar:0,angkat:47,wadah:['rak','meja'],titik:[[K-2.3,.6,-2.6],[K+2.3,.6,-2.6],[K,1.05,-2.6],[K-2,0,5.5],[K+2.95,.2,3.6]],tegak:{titik:[[K-2.5,.6,-2.6],[K+2.5,.6,-2.6],[K,1.45,-3.1],[K,0,4.4],[K+3.25,.2,3.6]],longgar:1.02},rebah:{putar:9,angkat:46,longgar:1.02}},
-        wadah:{meja:{slot:[-1.2,0,1.2].map(x=>[K+x,ATAS+.13,2.6,0,40])},rak:{slot:(i=>[K+(i%3-1)*1.2,i<3?.6:.22,i<3?3.46:4.14,0,40])}},
+        wadah:{meja:{slot:[-1.2,0,1.2].map(x=>[K+x,ATAS+.13,2.6,0,40])},rak:{slot:(i=>[K+.42+(i%3-1)*1.2,i<3?.6:.22,i<3?3.46:4.14,0,40])}},
         pasang:()=>({tampil:(r,{awal,baca})=>belah(baca,awal),
           beres(){kini.kotak.forEach((k,i)=>M.percik(new Vector3(k.x,ATAS+.3,k.z),{jumlah:5,jenis:'bintang',warna:['#ffe08a','#fff6dc'],sebar:.5,naik:.7,umur:.8,tunda:.06*i}));M.bunyi?.('berhasil',{kuat:.4});return gerak.jeda(.9)}})
       },

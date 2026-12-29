@@ -102,10 +102,10 @@ export function daftarRupa(M){
   })
   // Potongan lensa: juring dengan titik berat di pusat bendanya, sudut tengahnya menghadap ke belakang.
   M.benda.daftarkan('potongan',(R,b)=>{
-    const a=b.nilai/120*TAU,c=.667*sin(a/2)/(a/2),n=Math.max(3,Math.ceil(a/.12)),t=a<6.2?[[0,.02-c]]:[]
+    const a=b.nilai/120*TAU,pusat=.667*sin(a/2)/(a/2),c=a<2?Math.max(pusat,.93):pusat,n=Math.max(3,Math.ceil(a/.12)),t=a<6.2?[[0,.02-c]]:[]
     for(let i=0;i<=n;i++){const q=PI/2-a/2+a*i/n;t.push([.97*cos(q),.97*sin(q)-c])}
     R.pasang('es',pahat(t,.09,{rebah:true,r:.02}),{warna:['#a9e6ff','#ffd9a0','#c9b8ff','#a8f0c8','#ffb9b0'][b.nilai%7%5],bahan:{...BENING,lapuk:[0,0,0,0]}})
-    return [0,.105,0,0,-PI/2,.3,Math.min(.62,1.15*sin(Math.min(a,PI)/2))]
+    return [0,.105,c-pusat,0,-PI/2,.3,Math.min(.62,1.15*sin(Math.min(a,PI)/2))]
   })
   // Pita bingkai E24 berdiri di sisi panjangnya, jadi panjangnya terbaca dari depan. Satu satuan dunia berarti satu meter.
   M.benda.daftarkan('pita',(R,b)=>{

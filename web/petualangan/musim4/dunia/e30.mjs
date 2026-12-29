@@ -137,7 +137,7 @@ export default function bangun(M,{selesai}){
       'E30/grafik':()=>({
         kamera:{putar:0,angkat:27,wadah:['rak','antena','skala'],titik:[[-3.4,0,1.2],[3.4,0,1.2],[-2.7,HB+1.4,-2.6],[2.7,HB+1.4,-2.6]],rebah:{angkat:22}},
         wadah:{utaraPagi:{slot:[[-1.45,.29,.4]]},utaraSore:{slot:[[-1.45,.29,-.9]]},selatanPagi:{slot:[[1.45,.29,.4]]},selatanSore:{slot:[[1.45,.29,-.9]]},rak:{slot:[-2.1,-.7,.7,2.1].map(x=>[x,.26,2.1])}},
-        alat:{antena:{di:[-1.9,0,3.5]},skala:{di:[1.5,0,3.55],panjang:1.6}},
+        alat:{antena:{di:[-1.9,0,3.5]},skala:{di:[1.5,0,4.5],panjang:1.6}},
         pasang:P=>({tampil(r,{awal,s,baca:b}){papanG[0].atur(b.utara,awal?0:.7);papanG[1].atur(b.selatan,awal?0:.7);const t=aturAntena(b.antena==='selatan'?1:0,awal);aturMenara(arahBenar(P,s)?1:0,true);return awal?0:max(.7,t)}})
       }),
       'E30/kilatan':()=>({

@@ -237,7 +237,7 @@ export const modelAlat={
     const g=new Group(),R=perakit(M,{ao:false}),J=.62,cakram=p=>bubut(p,{sisi:52}).rotateX(PI/2)
     R.pasang('kayuGelap',cakram([[0,-.08],[J+.1,-.08],[J+.13,-.03],[J+.12,.04],[0,.04]]),{y:J+.12})
     R.pasang('kuningan',cakram([[J,.03],[J+.09,.04],[J+.1,.08],[J+.04,.1],[J-.02,.08]]),{y:J+.12})
-    R.pasang('marmer',cakram([[0,.045],[J,.045]]),{y:J+.12,warna:'#fff8e6'})
+    R.pasang('marmer',cakram([[J,.045],[0,.045]]),{y:J+.12,warna:'#fff8e6'})
     for(let i=0;i<60;i++){const a=TAU*i/60,b=i%5===0;R.pasang('kayuGelap',kotak(b?.026:.01,b?.08:.04,.01,{r:0}),{x:sin(a)*(J-.06),y:J+.12+cos(a)*(J-.06)-(b?.04:.02)*1,z:.05,rz:-a})}
     R.jadi(g,{nama:'jam',diam:false})
     for(let i=1;i<=12;i++){const a=TAU*i/12,h=M.angka.tulisan(i,{tinggi:.15});h.position.set(sin(a)*(J-.2),J+.12+cos(a)*(J-.2),.058);g.add(h)}

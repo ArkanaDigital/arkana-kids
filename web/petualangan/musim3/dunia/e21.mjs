@@ -31,6 +31,8 @@ function piringCahaya(M){
   m.userData.tanpaPeta=true;M.simpanBuang(()=>m.material.dispose());return {m,u}
 }
 
+// Layar tegak yang pendek: isi babak didekatkan atau direnggangkan supaya tiap benda dan tombolnya tetap bisa disentuh.
+const pendek=()=>window.innerHeight>window.innerWidth&&window.innerHeight<660
 export default function bangun(M,{selesai}){
   const {gerak,adegan}=M,rebah=()=>M.canvas.clientWidth>M.canvas.clientHeight*1.25,R=perakit(M)
   alam(M,R,{selesai,
@@ -117,16 +119,16 @@ export default function bangun(M,{selesai}){
   susun(0)
 
   const babakRoda=(S,banyak,lebih)=>{
-    const {K,sudut:arah}=S,A=(x,y,z)=>({di:K(x,y,z),ry:arah})
+    const {K,sudut:arah}=S,A=(x,y,z)=>({di:K(x,y,z),ry:arah}),gx=pendek()?-1.9:-1
     return {
       // Prisma di baki sengaja rapat: semuanya kembar, dan yang mengambilnya tombol bagi. Jadi baki dibingkai lewat titiknya saja.
       kamera:{putar:arah+5,angkat:15,wadah:[],titik:[K(-3.75,1.7,1.45),K(-R0-.2,HY,0),K(R0+.2,HY,0),K(0,HY+R0+.2,0),K(-2.1,0,5.2),K(2.3,0,5.2)],rebah:{putar:arah+12,angkat:12}},
       wadah:Object.fromEntries([['baki',{skala:.5,soket:false,slot:i=>[...K((i%14-6.5)*.345,1.41+(2-floor(i/14)%3)*.26,1.4+(floor(i/14)%3-1)*.36),arah]}],...Array.from({length:banyak},(_,i)=>['lengan'+(i+1),{skala:.5,soket:false,slot:k=>[...K(0,HY+garis(k+1)-.115,depan(k)),arah]}])]),
-      alat:{genggam:A(-1,0,4.6),bagi:A(.95,0,4.6),kumpul:A(1.93,0,4.6),putar:A(1.5,.62,2.95),...lebih&&{lengan:A(-1.15,.62,2.95)}},
+      alat:{genggam:A(gx,0,4.6),bagi:A(.95,0,4.6),kumpul:A(1.93,0,4.6),putar:A(1.5,.62,2.95),...lebih&&{lengan:A(-1.15,.62,2.95)}},
       pasang(P){
         S.hias.visible=false;S.sisa.g.visible=true;S.lurus();const segar=Array.from({length:banyak},(_,i)=>P.ikut('lengan'+(i+1),S.lengan[i].g))
         S.susun(P.soal.baca(P.s).terbuka,true);for(const f of segar)f()
-        const g=angkaRoda(M,P,K(-1,.62,4.76),S.ry),l=lebih&&angkaRoda(M,P,K(-1.15,1.24,3.11),S.ry)
+        const g=angkaRoda(M,P,K(gx,.62,4.76),S.ry),l=lebih&&angkaRoda(M,P,K(-1.15,1.24,3.11),S.ry)
         return {tampil(r,{kejadian,awal,baca:b}){
           g.ganti(String(b.genggam));S.sisa.ganti(`${r.isi('baki').length}\nprisma`);l&&l.ganti(String(b.terbuka));if(awal||b.terbuka!==S.n)S.susun(b.terbuka,awal);S.hitung(b.isi)
           const e=kejadian.find(k=>k.jenis==='berputar'),isi=b.isi.slice(0,b.terbuka)

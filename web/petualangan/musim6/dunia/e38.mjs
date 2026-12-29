@@ -138,7 +138,7 @@ export default function bangun(M,{selesai,episode}){
       v=varian
       return {
         kamera:{putar:PB,tegak:{angkat:25},rebah:{angkat:20},titik:[B(-2.4,YA,3.4),B(2.4,YA,3.4),B(-2,4.6,-2.35),B(2,4.6,-2.35)]},
-        alat:{pisau:{di:B(-1.75,YA,2.9),ry:PB,skala:.95},ulur:{di:B(-.42,YA+.1,3),ry:PB,panjang:1.2},potong:{di:B(.72,YA,3),ry:PB,warna:'#e2553d'},satukan:{di:B(1.42,YA,3),ry:PB,warna:'#3f83cf',skala:.82}},
+        alat:{pisau:{di:B(-1.95,YA,2.9),ry:PB,skala:.95},ulur:{di:B(-.42,YA+.1,3),ry:PB,panjang:1.2},potong:{di:B(.72,YA,3),ry:PB,warna:'#e2553d'},satukan:{di:B(1.42,YA,3),ry:PB,warna:'#3f83cf',skala:.82}},
         pasang(){
           gPotong.visible=true
           return {lepas:sepi,tampil(r,{awal,baca:b}){

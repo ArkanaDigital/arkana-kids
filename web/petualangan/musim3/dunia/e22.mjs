@@ -44,7 +44,7 @@ export default function bangun(M,{selesai}){
   for(const x of [-2.7,2.8])for(const z of [-1.2,.6])R.pasang('kuninganTempa',tabung(.07,.06,4.4,{sisi:10}),{x,z})
   for(let i=0;i<10;i++)R.pasang('kain',kotak(.6,.05,2.3,{r:.02}),{x:-2.65+i*.6,y:4.42,z:-.25,rx:.14,warna:i%2?'#fff3dc':'#e98f4a'})
   for(let i=0;i<10;i++)R.pasang('kain',kotak(.6,.3,.05,{r:.02}),{x:-2.65+i*.6,y:3.98,z:.9,warna:i%2?'#fff3dc':'#e98f4a'})
-  R.pasang('kayuGelap',kotak(4.1,.1,1.14,{r:.03}),{x:.85,y:1,z:.46,warna:'#5b3a4a'});R.pasang('kain',kotak(3.95,.03,1.02,{r:.01}),{x:.85,y:1.09,z:.46,warna:'#7a3f58'});R.pasang('kain',kotak(3.95,.42,.52,{r:.03}),{x:.85,y:1.1,z:.04,warna:'#6b3550'})
+  R.pasang('kayuGelap',kotak(4.1,.1,1.14,{r:.03}),{x:.85,y:1,z:.46,warna:'#5b3a4a'});R.pasang('kain',kotak(3.95,.03,1.02,{r:.01}),{x:.85,y:1.09,z:.46,warna:'#7a3f58'});R.pasang('kain',kotak(3.95,.51,.5,{r:.03}),{x:.85,y:1.1,z:0,warna:'#6b3550'})
   R.pasang('kain',kotak(1.95,.36,1.5,{r:.1}),{x:-1.4,z:2.7,warna:'#8a4a34'});R.pasang('kuningan',kotak(.24,.2,.05,{r:.02}),{x:-1.4,z:3.47,y:.12})
   R.pasang('kayuMuda',kotak(2.1,.34,1.5,{r:.08}),{x:1.2,z:2.7,warna:'#d9b079'});R.pasang('kayuMuda',cincin(.72,.05,{sisi:30,ruas:6}).rotateX(PI/2).scale(1.3,1,1),{x:1.2,z:2.0,y:.3,warna:'#c0915c'})
   // Dua tabung timbang: belanja dan kembalian di kiri, uang yang dibayar di kanan.
@@ -113,7 +113,7 @@ export default function bangun(M,{selesai}){
     babak:{
       'E22/belanja':{
         kamera:{putar:-6,angkat:20,get titik(){return [[-2.6,3.5,.3],[2.7,3.4,-.8],[2.35,.3,3.4],...(pendek()?[]:[[-1.4,5.6,-4]])]},rebah:{putar:-10,angkat:18}},
-        wadah:{etalase:{soket:false,skala:1.25,slot:(i,r,id)=>letakRak(id||['bantalan1','bantalan2','bantalan3','kain1','kain2'][i]||'sikat1')},kotak:{slot:i=>{const b=floor(i/5);return [.85+(i%5-2)*.78,[1.55,1.13,1.33][min(b,2)],[.02,.84,.5][min(b,2)]]},skala:.78,soket:false},
+        wadah:{etalase:{soket:false,skala:1.25,slot:(i,r,id)=>letakRak(id||['bantalan1','bantalan2','bantalan3','kain1','kain2'][i]||'sikat1')},kotak:{slot:i=>{const b=floor(i/5);return [.85+(i%5-2)*.78,[1.64,1.13,1.38][min(b,2)],[-.02,.87,.5][min(b,2)]]},skala:.78,soket:false},
           dompet:{di:[-1.4,.37,2.7],slot:i=>[(i%2-.5)*.9,floor(i/6)*.06,(floor(i/2)%3-1)*.46],skala:.86,alas:false,soket:false},keranjang:{di:[1.2,.35,2.7],skala:.8,slot:i=>[(i%3-1)*.7,floor(i/6)*.3,(floor(i/3)%2-.5)*.6],soket:false}},
         pasang(){
           hiasKios.visible=false

@@ -144,7 +144,7 @@ export default function bangun(M,{selesai}){
         pasang(P){
           const m=angkaRoda(M,P,U(-1.42,.62,2.46),UR*rad),c=angkaRoda(M,P,U(1.42,.62,2.46),UR*rad)
           return {tampil(r,{kejadian,awal,baca:b}){
-            m.ganti(String(r.alat('meter')));c.ganti(String(r.alat('senti')));papanTinggi.ganti(b.tulisan)
+            m.ganti(String(r.alat('meter')));c.ganti(String(r.alat('senti')%100));papanTinggi.ganti(b.tulisan)
             const a=tinggi,e=kejadian.find(k=>k.jenis==='sinar')
             if(awal){gambarKereta(b.tinggi);if(b.menyala)pancarkan(b.tinggi===targetSoket);return 0}
             if(e){pancarkan(e.lurus);return .9}

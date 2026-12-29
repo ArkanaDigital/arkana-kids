@@ -17,7 +17,7 @@ const LT=30,L=dari(11.6,-.6,LT),ryL=LT*rad,LX=1.24,LY=.86,LAYAR=[0,5.05,-2.7],JA
 const soal=id=>naskah.alur.find(l=>l.id===id).soal,baca=(id,v)=>soal(id).baca(soal(id).awal(v%soal(id).varian))
 const pecah=q=>q.p/q.q,VS='varying vec2 vUv;varying vec3 vDunia;void main(){vUv=uv;vec4 d=modelMatrix*vec4(position,1.);vDunia=d.xyz;gl_Position=projectionMatrix*viewMatrix*d;}'
 /** Jarak titik berat juring bersudut a dari pusatnya. */
-export const berat=a=>.667*LR*sin(a/2)/(a/2)
+export const titikBerat=a=>.667*LR*sin(a/2)/(a/2),berat=a=>a<2?Math.max(titikBerat(a),.93):titikBerat(a)
 
 /** Dinding bundar: dua busur cahaya (jingga dan biru) yang memutih di tempat keduanya bertumpuk. */
 function layarBusur(M,jari){
@@ -62,7 +62,7 @@ export default function bangun(M,{selesai}){
   M.aturAir({jenis:'es',y:-.24,pusat:[5.8,-6],petak:16,bundar:4.2,dangkal:'#a9dcef',dalam:'#3a68a8'});p.batuan(R,{x:5.8,z:-1.9,y:-.4,jumlah:7,sebar:2.6,besar:.5,biji:3,bahan:'batu',warna:'#5a78bc'})
 
   // Bangku uji: dua tiang cakram dan dinding cahaya bundar ------------------------------------------------------------------
-  const lebar=()=>rebah()?2.15:pendek()?1.95:1.32
+  const lebar=()=>rebah()?2.15:pendek()?2.1:1.32
   let LB=1.32
   const layar=layarBusur(M,JARI);layar.m.position.set(...LAYAR);adegan.add(layar.m)
   R.pasang('kuninganTempa',cincin(JARI+.06,.13,{sisi:64,ruas:10}).rotateX(PI/2),{x:0,y:LAYAR[1],z:LAYAR[2]});R.pasang('batu',tabung(JARI+.2,JARI+.2,.4,{sisi:48,r:.06}).rotateX(PI/2),{y:LAYAR[1],z:LAYAR[2]-.5,warna:'#4a67ae'})
@@ -149,7 +149,7 @@ export default function bangun(M,{selesai}){
       },
       'E23/utuh':{
         kamera:{putar:30,angkat:50,titik:[L(-2.35,LY,.2),L(2.35,LY,.2),L(0,3.4,-2.4)],rebah:{putar:32,angkat:46}},
-        wadah:{kiri:{di:L(-LX,LY,.2),ry:LT,slot:juring('kiri'),soket:false},kanan:{di:L(LX,LY,.2),ry:LT,slot:juring('kanan'),soket:false},nampan:{di:L(0,.4,3),ry:LT,slot:i=>i<2?[i?1.12:-1.12,0,-.12]:[((i-2)%6-2.5)*.74,0,.62],soket:false}},
+        wadah:{kiri:{di:L(-LX,LY,.2),ry:LT,slot:juring('kiri'),soket:false},kanan:{di:L(LX,LY,.2),ry:LT,slot:juring('kanan'),soket:false},nampan:{di:L(0,.4,3),ry:LT,slot(i,r,id){const a=id?r.benda(id).nilai/120*TAU:TAU,z=titikBerat(a)-berat(a);return i<2?[i?1.12:-1.12,0,z-.12]:[((i-2)%6-2.5)*.74,0,z+.62]},soket:false}},
         alat:{cermin:{di:L(0,.39,2.95),ry:LT,skala:.95}},
         pasang(P){
           // Tulisan potongan tetap tegak ke arah kamera walau juringnya berputar.

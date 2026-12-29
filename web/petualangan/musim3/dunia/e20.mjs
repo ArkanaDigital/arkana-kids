@@ -22,7 +22,7 @@ const soal=id=>naskah.alur.find(l=>l.id===id).soal,baca=(id,v)=>soal(id).baca(so
 /** Letak kaca ke-n dari `banyak` yang sejenis di rak. Lewat dari sepuluh, barisnya bertambah ke depan. */
 function diRak(rupa,n,banyak){
   const [y,z]=TINGKAT[rupa],muat=rupa==='kubus'?5:10,b=floor(n/muat),k=n%muat,lapis=rupa==='sel'?3:rupa==='batang'?2:1
-  const jarak=banyak>muat?4/(muat-1):min(rupa==='kubus'?.84:.6,4/max(1,banyak-1)),tinggi={kubus:.67,batang:.87,sel:.135}[rupa]
+  const jarak=banyak>muat?4/(muat-1):min(rupa==='kubus'?.84:.68,4/max(1,banyak-1)),tinggi={kubus:.67,batang:.87,sel:.135}[rupa]
   return [-1.72+k*jarak+(b%lapis?.5*jarak*(b%2):0),y+floor(b/lapis)*tinggi,z+(banyak>muat&&lapis>1?(b%lapis-(lapis-1)/2)*(rupa==='sel'?.4:.42):0)]
 }
 function diMeja(rupa,n){
@@ -59,6 +59,8 @@ function papanSoket(M,l,t){
   return {m,u}
 }
 
+// Layar tegak yang pendek: isi babak didekatkan atau direnggangkan supaya tiap benda dan tombolnya tetap bisa disentuh.
+const pendek=()=>window.innerHeight>window.innerWidth&&window.innerHeight<660
 export default function bangun(M,{selesai}){
   const {gerak,adegan}=M,rebah=()=>M.canvas.clientWidth>M.canvas.clientHeight*1.25,R=perakit(M),rng=pengacak(20)
   alam(M,R,{selesai,
@@ -251,7 +253,7 @@ export default function bangun(M,{selesai}){
     },
     babak:{
       'E20/angkut':{
-        kamera:{putar:-14,angkat:25,wadah:['rak','meja'],titik:[[-1.75,.4,RZ],[1.75,.4,RZ],[0,2.6,-4.7],[-2.75,1.3,.04],[-2.75,.3,2.02]],rebah:{putar:-30,angkat:22}},
+        kamera:{putar:-14,angkat:25,wadah:['rak','meja'],get titik(){return [[-1.75,.4,RZ],[1.75,.4,RZ],[-2.75,1.3,.04],[-2.75,.3,2.02],...(pendek()?[]:[[0,2.6,-4.7]])]},rebah:{putar:-30,angkat:22}},
         wadah:{
           gerbong:{di:[0,TINGGIBAK,RZ],soket:false,slot(i,r,id){
             if(!id)return [(i%3-1)*1.04,0,0]
