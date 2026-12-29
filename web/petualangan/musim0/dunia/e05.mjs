@@ -16,7 +16,7 @@ const lensa=(n,i)=>({rupa:'lensa',nilai:n,id:'lensa'+(i+1),label:(n<0?'−':'+')
 // Tempat pemasangan yang sama dipakai di dua tempat. `ujung(sisi,n)` menerjemahkan angka menjadi titik di dunia.
 const A={y:YD,z:0,rak:2.75,ujung:(s,n)=>new Vector3(s*2.3,YD+.95+.27*n,0),label:(s,n)=>[s*1.84,YD+1.2+.27*n,.12],kila:[-2.55,YD,2.7,34],tera:[2.6,YD,2.6,-34]}
 const C={y:YB,z:BZ-1.4,rak:BZ+1.75,ujung:(s,n)=>new Vector3(s*(2.75-.115*n),.16,-38.2-1.1*n),label:(s,n)=>[s*(2.75-.115*n)+s*.15,1.15,-38.2-1.1*n],kila:[-2.5,YB,BZ+.75,30],tera:[2.5,YB,BZ+.75,-30]}
-const diRak=(T,i)=>[(i-2)*.98,T.y+.42,T.rak,0],diJalur=(T,s,i)=>[s*(i?1.7:.8),T.y+.6,T.z,0]
+const diRak=(T,i)=>[(i-2)*.98,T.y+.42,T.rak,0],diJalur=(T,s,i)=>[s*(i?1.74:.77),T.y+.6,T.z,0]
 
 /** Cermin, dudukan lensa, sinar, lampu angka dan tulisan untuk satu tempat. */
 function buatSinar(M,g,T,{besarLampu,besarAngka,halo}){
@@ -25,7 +25,7 @@ function buatSinar(M,g,T,{besarLampu,besarAngka,halo}){
     r.pasang('kayuGelap',balok(.36,.6,.36));r.pasang('kuninganTempa',tabung(.28,.32,.1,{sisi:18}),{y:.58})
     for(const s of [-1,1]){
       r.pasang('kuningan',balok(.5,.56,.05),{x:s*.19,y:.67,ry:s*PI/4});r.pasang('es',balok(.42,.48,.02),{x:s*.21,y:.71,z:.03,ry:s*PI/4})
-      for(const x of [.8,1.7]){r.pasang('kuninganTempa',tabung(.08,.055,.52,{sisi:10,r:0}),{x:s*x});r.pasang('kuningan',tabung(.29,.25,.08,{sisi:22}),{x:s*x,y:.51})}
+      for(const x of [.77,1.74]){r.pasang('kuninganTempa',tabung(.08,.055,.52,{sisi:10,r:0}),{x:s*x});r.pasang('kuningan',tabung(.29,.25,.08,{sisi:22}),{x:s*x,y:.51})}
       r.pasang('kayuGelap',balok(.3,.56,.3),{x:s*2.3});const cermin=(j,t)=>tegak?tabung(j,j,t,{sisi:24}):tabung(j,j,t,{sisi:24}).rotateX(-PI/2),l=tegak?{rz:s*PI/4}:{ry:s*PI/4}
       r.pasang('kuningan',cermin(.36,.06),{x:s*2.3+(tegak?s*.03:0),y:.91,...l});r.pasang('es',cermin(.3,.075),{x:s*2.3+(tegak?s*.03:0),y:.91,...l})
     }

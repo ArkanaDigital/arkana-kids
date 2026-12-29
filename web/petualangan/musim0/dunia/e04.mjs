@@ -20,7 +20,7 @@ const LAMPU=i=>[.2+.55*i,2.3-.275*i,0],MESIN=[-1.2,.42,.98],KUNCI=[-.6,2.06,-1.3
 export default function bangun(M,{selesai}){
   langitTeluk(M,{zenit:'#050a28',tengah:'#14245e',ufuk:'#4c68a8',bawah:'#0e1c3c',lebarUfuk:.16,nebula:['#3a4fae','#2c7fa8'],awan:.35,bintang:1.3,
     matahari:{putar:-78,angkat:40,warna:'#b4c8ff',kuat:2.1},cahayaLangit:1.25,
-    planet:[{putar:13,angkat:10.5,jari:18,jenis:'batu',warna:['#dfe4ef','#a9b3c9','#f4f4fb'],udara:'#9fb6ff',redup:1}],
+    planet:[{putar:13,angkat:7.6,jari:18,jenis:'batu',warna:['#dfe4ef','#a9b3c9','#f4f4fb'],udara:'#9fb6ff',redup:1}],
     kabut:{jauh:.0062,rendah:.012,surut:.5,mulai:18,warna:'#33477f',cahaya:'#7f95d0'}})
   M.aturAir({y:0,pusat:[6,-2],petak:54,dangkal:'#2f6f93',dalam:'#0a1740'})
   const R=perakit(M),kayu=['#a58a70','#927861','#b39a7e'],[gx,,gz]=G

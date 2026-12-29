@@ -54,7 +54,9 @@ export default function bangun(M,{selesai}){
   // Kipas penutup: irisan dua derajat, dari garis tegak searah jarum jam ----------------------------------------
   const iris=pahat([[0,0],[(RJ-.09)*sin(2.1*rad),(RJ-.09)*cos(2.1*rad)],[0,RJ-.09]],.05,{r:0})
   const kipas=x=>{const g=new Group(),m=new InstancedMesh(iris,M.bahan('cat',{warna:'#4336a0',sisi:2}),180);for(let i=0;i<180;i++){o.position.set(0,0,0);o.scale.setScalar(1);o.rotation.set(0,0,-i*2*rad);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.castShadow=true;m.frustumCulled=false;m.count=0;g.add(m);g.position.set(x,HJ,ZD+.3);adegan.add(g);return {g,atur(n){m.count=Math.round(180*n);m.visible=m.count>0}}}
-  const kiri=kipas(-XJ),kanan=kipas(XJ),tembus=g=>g?.traverse(m=>{if(m.isMesh&&m.material.emissive?.r>.2)m.castShadow=false})
+  const kiri=kipas(-XJ),kanan=kipas(XJ),tembus=g=>g?.traverse(m=>{if(m.isMesh&&m.material.emissive?.r>.2){m.castShadow=false;m.userData.tanpaPeta=true}})
+  // Muka cakram menyala tanpa menahan matahari, juga pada cakram yang tertinggal di jendela sesudah percobaannya selesai.
+  const cetak=M.benda.benda;M.benda.benda=(b,...a)=>{const g=cetak(b,...a);if(b.rupa==='cakram')tembus(g);return g}
   const contoh=[3,4,5].map(n=>{const g=new Group(),r=perakit(M,{ao:false});cakram(r,n,RJ);r.jadi(g,{nama:'cakram contoh',diam:false});tembus(g);g.position.set(-XJ,HJ-RJ,ZD+.3);adegan.add(g);return [n,g]})
   const berkas=x=>{
     const g=new CylinderGeometry(RJ,RJ,1,32,1,true),a=g.attributes.position,u=g.attributes.uv
@@ -104,7 +106,7 @@ export default function bangun(M,{selesai}){
       meja:{di:[MX-2.5,0,MZ-2.9],hadap:22,nama:'meja peta kaca',tera:[MX+2.5,0,MZ-2.9,-22],kamera:{putar:0,angkat:15,dekat:7,titik:[[MX,4.3,MZ-3.8],[MX,.8,MZ+1.6]],jelajah:{tegak:{putar:-6,angkat:32},rebah:{putar:-4,angkat:28}}},ikut:{putar:-6,angkat:24,jarak:10}},
       fondasi:{di:[-3.9,0,-1.7],hadap:56,nama:'jejak fondasi',tera:[3.9,0,-1.7,-56],kamera:{putar:0,angkat:33,dekat:7,titik:[[0,0,.2],[0,2.6,ZD]]}}
     },
-    jalan:[['jendela','meja',[[-3.6,0,1.2],[3.9,0,1.3],[5.6,0,.2],[6.7,0,-2.4]]],['meja','fondasi',[[6.7,0,-2.4],[5.6,0,.2],[3.9,0,1.3],[-3.6,0,1.2]]]],
+    jalan:[['jendela','fondasi'],['jendela','meja',[[-3.6,0,1.2],[3.9,0,1.3],[5.6,0,.2],[6.7,0,-2.4]]]],
     peran:{'E28/buka':{kila:[-.95,0,.7,12],tera:[.75,0,.95,-14]}},
     babak:{
       'E28/terang':({varian})=>{
