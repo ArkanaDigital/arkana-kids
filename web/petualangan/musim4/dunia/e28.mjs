@@ -113,7 +113,7 @@ export default function bangun(M,{selesai}){
           tinggal:true,
           kamera:{putar:0,angkat:31,wadah:['rak','arah'],titik:[[-4.1,0,-.7],[4.1,0,-.7],[-3.2,4.5,ZD],[3.2,4.5,ZD],[0,0,3.9]],rebah:{angkat:26}},
           wadah:{bingkai:{slot:(i,r,id)=>[XJ,HJ-(id==='cakramKecil'?RJ*KECIL:RJ),ZD+.3],kolom:1},rak:{skala:.42,slot:[-2.25,-.75,.75,2.25].map(x=>[x,.24,2.2,0,-10])}},
-          alat:{...Object.fromEntries([...q,'Kecil'].map(n=>['pelat'+n,{di:[xg,0,3.5],panjang:1.9,tombol:false}])),arah:{di:[-2.55,0,3.4],skala:.9}},
+          alat:{...Object.fromEntries([...q,'Kecil'].map(n=>['pelat'+n,{di:[xg,0,3.5],panjang:1.9,tombol:false}])),arah:{di:[-2.55,0,3.5],skala:.95,tombol:false}},
           pasang(P){
             const semua=[...q,'Kecil'].map(n=>'pelat'+n)
             let kini=null,asal=null
@@ -132,14 +132,15 @@ export default function bangun(M,{selesai}){
           }
         }
       },
-      'E28/garis':({varian})=>{const {baris,kolom}=awalBabak(naskah,'garis',varian).b;return {
+      'E28/garis':({varian})=>{const {baris,kolom}=awalBabak(naskah,'garis',varian).b;let siap=false;return {
         kamera:{putar:0,angkat:52,wadah:['baki'],titik:[[MX-2.5,1.4,MZ-3],[MX+2.5,1.4,MZ-3],[MX,4.3,MZ-3.8],[MX-2.4,0,4.5],[MX+2.4,0,4.5]],rebah:{angkat:44}},
         wadah:{
-          datar:{slot:i=>[MX,TM+.05,MZ+D/2-(i+1)*D/baris,i%2?180:0],kolom:baris-1,soket:false,alas:false},
-          tegak:{slot:i=>[MX-W/2+(i+1)*W/kolom,TM+.09,MZ,0],kolom:kolom-1,soket:false,alas:false},
+          datar:{slot:(j,r,id)=>{const i=id||siap?j:0;return [MX,TM+.05,MZ+D/2-(i+1)*D/baris,i%2?180:0]},kolom:baris-1,soket:false,alas:false},
+          tegak:{slot:(j,r,id)=>[MX-W/2+((id||siap?j:0)+1)*W/kolom,TM+.09,MZ,0],kolom:kolom-1,soket:false,alas:false},
           baki:{skala:.34,kolom:10,soket:false,slot:(i,r,id)=>[MX+(i%2?1.02:-1.02),.2,2.75+floor(i/2)*.4,String(id).startsWith('tegak')?90:0]}
         },
         pasang(P){
+          siap=true
           for(const id of P.r.luar()){
             const x=M.sentuh.ambil('b:'+id),d=id.startsWith('datar'),v=new Vector3()
             if(x){x.titik=()=>{const g=P.benda(id);return g?g.localToWorld(v.set(d?-W/2-.52:0,.14,d?0:D/2+.52)):v};x.jari=.3}

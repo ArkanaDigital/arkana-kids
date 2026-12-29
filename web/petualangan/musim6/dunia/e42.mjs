@@ -6,7 +6,7 @@ import * as p from '../../mesin/perabot.mjs'
 import {rumput,kerikil,bunga} from '../../mesin/hias.mjs'
 import {buatLampu,buatPendar,buatSuluh} from '../../mesin/lampu.mjs'
 import {serbukBintang} from '../../mesin/cuaca.mjs'
-import {warnaCahaya,langitFajar,enamCahaya,kapalPengangkut,lipatKecil,ruasCahaya,sayapLipat,pelaut,samarkan,pembawaCahaya,menempel} from '../dunia.mjs'
+import {warnaCahaya,langitFajar,enamCahaya,kapalPengangkut,lipatKecil,ruasCahaya,sayapLipat,pelaut,samarkan,pembawaCahaya,menempel,tanpaCermin,ringankan} from '../dunia.mjs'
 import naskah,{surat} from '../e42.mjs'
 
 const {PI,sin,cos,hypot,atan2,max,min,sqrt,abs,floor,round}=Math,rad=PI/180
@@ -51,7 +51,7 @@ export default function bangun(M,{selesai,episode}){
   const patok=[0,-14]
   M.aturAir({y:0,pusat:patok,petak:48,dangkal:'#3d62a8',dalam:'#0c1a48',buih:'#dfe9ff',ombak:.85})
   const gRute=new Group(),gTeluk=new Group(),gKota=new Group(),gHias=new Group(),gKabin=new Group(),sementara=new Vector3()
-  gKota.add(gHias);M.adegan.add(gRute,gTeluk,gKota,gKabin);gRute.name='gRute';gTeluk.name='gTeluk';gKota.name='gKota';gHias.name='gHias';gKabin.name='gKabin'
+  gKota.add(gHias);M.adegan.add(gRute,gTeluk,gKota,gKabin);gRute.name='gRute';gTeluk.name='gTeluk';gKota.name='gKota';gHias.name='gHias';gKabin.name='gKabin';const kotaKeras=[]
   let v=0,celah=2,G=[-58,-71,-71],ZL=-50.5,lipat=null,tokoh=null
 
   // Kota Balok --------------------------------------------------------------------------------------------
@@ -318,7 +318,7 @@ export default function bangun(M,{selesai,episode}){
       ruas.forEach((r,i)=>{
         const [u,w,a]=o.di((k+r/2)/km),luar=i===2?.34:.5,m=label.ruas[n++];k+=r
         // Tulisan di sisi luar lengkung, kecuali bila sisi itu sudah di tepi meja.
-        const keluar=abs(u)+luar>2.0?-1:1;m.position.set(u+s*keluar*luar*abs(sin(a))+(i===2?s*.16:0),.014,-(w+(i===2?.24:-.02)+(i===0?-.12:0)));m.ganti(r+' km')
+        const keluar=abs(u)+luar>2.0?-1:1;if(L==='B'&&i===2)m.position.set(u-.36,.014,-(w-.24));else m.position.set(u+s*keluar*luar*abs(sin(a))+(i===2?s*.16:0),.014,-(w+(i===2?.24:-.02)+(i===0?-.12:0)));m.ganti(r+' km')
         if(i<2){const [x,y]=o.di(k/km);tikMeja[(L==='A'?0:2)+i].position.set(x,-.01,-y)}
       })
     }
@@ -389,7 +389,7 @@ export default function bangun(M,{selesai,episode}){
   /** rute: meja dan asteroid · teluk: celah batu · kota: dermaga · kabin: ruang mesin. */
   function tampilkan(t){
     panggung=t
-    gRute.visible=t==='rute';gTeluk.visible=gKota.visible=t!=='kabin';gHias.visible=t==='teluk'||t==='kota';gKabin.visible=t==='kabin'
+    gRute.visible=t==='rute';gTeluk.visible=t!=='kabin'&&t!=='rute';gKota.visible=t!=='kabin';for(const o of kotaKeras)o.layers.set(t==='rute'?1:0);gHias.visible=t==='teluk'||t==='kota';gKabin.visible=t==='kabin'
     gSuluh.position.set(...({rute:[-.3,3.7,1.4],teluk:[-.3,2.5,-89.1],kota:[-.3,2.5,-89.1],kabin:[KB[0]+.7,KB[1]+3.1,KB[2]+.5]}[t]))
     patokke({rute:-14,teluk:-64,kota:-82,kabin:-30}[t])
     M.bangun(1)
@@ -694,13 +694,15 @@ export default function bangun(M,{selesai,episode}){
 
   const serbuk=serbukBintang(M,{jumlah:120,luas:[-13,.6,-100,13,8,4],warna:['#ffe0ac','#cfdcff','#ffd0b8'],besar:.8,kuat:.8})
   void serbuk
+  gRute.traverse(o=>{if(o.isMesh&&!/^(rakit|asteroid)/.test(o.name))o.layers.set(1)});teman.forEach(o=>tanpaCermin(o.g))
+  gKota.traverse(o=>{if(o.isMesh&&o.layers.mask===1)if(o.material.transparent)o.layers.set(1);else kotaKeras.push(o)})
   return {
     rona:'malam',pasca:{pajanan:1.24,vinyet:.34,mekar:.2},suasana:'teluk',lantai:'kayu',teduh:{pusat:new Vector3(-2,1,-95),jari:17},
     tanah,titik,peran,adegan,perjalanan,jalan:[['dermaga','bengkel',[[-.28,1.12,-92.3],[-.3,1.1,-93.3],[-1.11,1.05,-94.43],[-2.98,1.05,-95.6]]]],
     babak:{'E42/rute':konfigRute,'E42/pulang':konfigPulang},
     sentuhan:[...teman.map((t,i)=>({get di(){return t.g.visible?t.g.position.clone().add(new Vector3(0,.7,0)):[0,-90,0]},jari:.6,bunyi:['dekat',{nada:i*2}],saat(){t.lonjak();t.lampu.denyut(1)}})),
       {get di(){return perahu.position},jari:.8,bunyi:'cipratan',saat(){M.gerak.goyang(perahu,{kuat:.2,detik:.8,kali:2});M.air.riak(perahu.position.x,perahu.position.z,1)}}],
-    siap(x){
+    siap(x){ringankan(x.tokoh);
       tokoh=x.tokoh;lipat=tokoh.lipat
       sayap=sayapLipat(M,lipat,{buka:1})
       // Layar digulung di gelagar, rumah mesin terbuka di buritan, dan cawan di haluan siap menerima Kila.

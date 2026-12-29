@@ -29,7 +29,7 @@ function lintasan(titik){
 export default function bangun(M,{selesai}){
   langitKargo(M,{zenit:'#2c62bd',tengah:'#93b4e4',ufuk:'#ffd9a0',bawah:'#dccfa9',lebarUfuk:.2,bintang:1,nebula:['#ff9c80','#f5b3c6'],awan:.5,biji:52,
     matahari:{putar:-56,angkat:21,warna:'#ffd59c',kuat:4.7},cahayaLangit:1.22,pantulTanah:'#d8c69e',
-    planet:[{putar:12,angkat:13,jari:9,jenis:'samudra',warna:['#3c8fd2','#2b62ad','#eef6ff'],bulan:[{jari:2.1,orbit:1.8,fase:0,laju:.25,warna:'#f4e8d0',miring:1}],redup:.25}],
+    planet:[{putar:8,angkat:13,jari:9,jenis:'samudra',warna:['#3c8fd2','#2b62ad','#eef6ff'],bulan:[{jari:2.1,orbit:1.8,fase:0,laju:.25,warna:'#f4e8d0',miring:1}],redup:.25}],
     kabut:{jauh:.0026,rendah:.0005,surut:.2,mulai:42,warna:'#e6dcc4',cahaya:'#ffe4b4'}})
   M.aturAir({jenis:'lantai',y:.012,pusat:[0,2],petak:24,luas:18,kilap:.42})
   kejauhan(M,{selesai,tanpa:'E18',rel:{x0:-52,x1:52,z:-60,y:1,R:44},tiang:{dasar:-18,jarak:18},lembah:{y:-21,pusat:[0,-46]},perhentianDi:[.1,.2,.32,.64,.78,0]})
@@ -96,7 +96,8 @@ export default function bangun(M,{selesai}){
   const mistar=cetakan(M,{l:7,t:.62,piksel:90,warna:'#fff3d6'},()=>{});{const [x,y,z]=papanK(0,3.5,.03);mistar.position.set(x,y,z);mistar.rotation.x=-T;M.adegan.add(mistar)}
 
   // Loket karcis dengan timbangan uang -----------------------------------------------------------------------------------------
-  R.pasang('cat',kotak(7.8,6.3,.9,{r:.06}),{x:XB,z:-3,warna:cat.krem});R.pasang('genteng',pahat([[-4.4,0],[4.4,0],[3.5,1.3],[-3.5,1.3]],2,{r:.04}),{x:XB,y:6.4,z:-3,warna:'#b1573f'});for(const s of [-1,1])R.pasang('cat',kotak(.3,6.4,.3,{r:.04}),{x:XB+s*3.85,z:-2.4,warna:cat.teal})
+  // Dindingnya dirakit terpisah tanpa bayangan sudut: keempat sudutnya menempel pada tiang, lantai, dan atap.
+  perakit(M,{ao:false}).pasang('cat',kotak(7.8,6.3,.9,{r:.06}),{x:XB,z:-3,warna:cat.krem}).jadi(M.adegan,{nama:'dinding loket'});R.pasang('genteng',pahat([[-4.4,0],[4.4,0],[3.5,1.3],[-3.5,1.3]],2,{r:.04}),{x:XB,y:6.4,z:-3,warna:'#b1573f'});for(const s of [-1,1])R.pasang('cat',kotak(.3,6.4,.3,{r:.04}),{x:XB+s*3.85,z:-2.4,warna:cat.teal})
   R.pasang('cat',kotak(3.3,.9,.12,{r:.05}),{x:XB,y:6.62,z:-1.94,warna:cat.teal});{const m=cetakan(M,{l:3.1,t:.84,piksel:90,warna:'#fff3d6'},k=>k.huruf('LOKET',0,0,.66));m.position.set(XB,7.07,-1.86);M.adegan.add(m)}
   const kaki=(x,z,t)=>R.pasang('cat',kotak(.16,t,.16,{r:.03}),{x,z,warna:cat.gelap});for(const s of [-1,1]){kaki(XB+s*2.9,3,1.4);kaki(XB+s*2.9,1.9,2.4);kaki(XB-1.4+s*1.6,3.7,.8)}
   const kantong=buatBaki(M,{di:[XB-1.4,.4,4.5],miring:45,l:3.8,kolom:2,baris:1,px:1.8,pz:1.02,warna:cat.biru,batas:99,nomor:false}),papanL=diPapan(XB,1.36,3.4)
@@ -139,8 +140,8 @@ export default function bangun(M,{selesai}){
       stasiun:{di:[-1.1,0,5.6],hadap:8,nama:'stasiun kota',tera:[1.1,0,5.7,-8],lipat:[-3,6.6,-11,-10],lipatJauh:true,kamera:{putar:-6,angkat:10,dekat:7,titik:[[-3.8,.4,3],[5,8.4,-2.7]],rebah:{putar:4,angkat:9},jelajah:{tegak:{putar:40,angkat:19},rebah:{putar:26,angkat:17}}}},
       gerbong:{di:[XK-1.1,0,5.6],hadap:8,nama:'gerbong radio',tera:[XK+1.1,0,5.7,-8],lipat:[XK-1.4,6.4,-7,-10],lipatJauh:true,kamera:{putar:-6,angkat:10,dekat:7,titik:[[XK-3.8,.4,3],[XK+3.8,7,-2.7]],rebah:{putar:4,angkat:9},jelajah:{tegak:{putar:40,angkat:19},rebah:{putar:26,angkat:17}}}},
       loket:{di:[XB-1.1,0,6],hadap:8,nama:'loket karcis',tera:[XB+1.1,0,6.1,-8],lipat:[XB-.6,8.4,-7,-10],lipatJauh:true,kamera:{putar:-6,angkat:10,dekat:7,titik:[[XB-3.8,.4,3],[XB+3.8,7.6,-2.7]],rebah:{putar:4,angkat:9},jelajah:{tegak:{putar:-52,angkat:19},rebah:{putar:-30,angkat:17}}}},
-      menara:{di:[5.2,0,-15],hadap:10,nama:'mercusuar ketiga',tera:[7.4,0,-15.1,-12],lipat:[5.7,3.5,-20.8,-6],lipatJauh:true,kamera:{putar:14,angkat:8,dekat:7,titik:[[1.2,.4,-17],[9,7,-17]],rebah:{putar:16,angkat:8}},
-        tanda:{titik:[[3,.2,-15],[9.4,.2,-15],[3,5,-17],[9.4,5,-17]],putar:13,angkat:5}}
+      menara:{di:[5.2,0,-15],hadap:10,nama:'mercusuar ketiga',tera:[7.4,0,-15.1,-12],lipat:[5.7,3.5,-20.8,-6],lipatJauh:true,kamera:{putar:8,angkat:8,dekat:7,titik:[[1.2,.4,-17],[9,7,-17]],rebah:{putar:10,angkat:8}},
+        tanda:{titik:[[3,.2,-15],[9.4,.2,-15],[3,5,-17],[9.4,5,-17]],putar:8,angkat:5}}
     },
     jalan:[['stasiun','gerbong',[[-6,0,5.8]]],['gerbong','loket',[[-5,0,6.2],[6,0,6.2]],'E18/kabel'],['loket','stasiun',[[6,0,6]],'E18/loket'],['stasiun','menara',[[6.6,0,4.6],[8.2,0,-2],[8.2,0,-13.6]],'E18/jam']],
     peran:{

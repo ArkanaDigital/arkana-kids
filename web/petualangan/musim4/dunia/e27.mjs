@@ -101,7 +101,15 @@ export default function bangun(M,{selesai}){
     return .7
   }
   function pasangJejak(P,jauh){
-    const b0=P.konfig.baca0
+    const b0=P.konfig.baca0,w=M.sentuh.ambil('w:pita'),v=new Vector3()
+    if(w){
+      w.titik=()=>v.set(X0,.1,J.z(J.ujung/2));w.jari=J.ujung*J.S/2
+      w.ketuk=(cara,p)=>{
+        let slot=cara==='kunci'?Math.round(J.klik):-1,dekat=4900
+        if(slot<0)for(let i=0;i<=J.ujung;i++){const q=M.sentuh.layar(new Vector3(X0,.1,J.z(i))),d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<dekat){dekat=d;slot=i}}
+        if(slot>=0)P.coba({jenis:'pindah',benda:'pasak',ke:'pita',slot})
+      }
+    }
     return {tampil(r,{awal,baca:b}){
       const g=P.benda('pasak'),a=J.klik,c=b.klik
       jauh.z=J.z(max(b0.temu+4,min(J.ujung,b.jejak+3)))
@@ -184,11 +192,13 @@ export default function bangun(M,{selesai}){
         susunRoda(varian)
         const b=awalBabak(naskah,'jejak',varian).b;let temu=b.kecil;while(temu%b.besar)temu+=b.kecil
         const jauh=new Vector3(X0,.9,J.z(temu+4))
+        // Pusat pita ada di garis berangkat selama disiapkan, supaya pasak jatuh ke klik yang terdekat dari jari.
+        let siap=false
         return {baca0:{temu},tinggal:true,
           kamera:{putar:0,angkat:44,wadah:['baki'],titik:[[X0-2.5,.6,Z0+1.1],[X0+2.3,.6,Z0+1.1],jauh],rebah:{angkat:40}},
-          wadah:{baki:{slot:[[X0+1.62,.06,Z0+1.25]]},pita:{slot:i=>[X0,.05,J.z(i)],kolom:J.ujung+1,soket:false}},
+          wadah:{baki:{slot:[[X0+1.62,.06,Z0+1.25]]},pita:{slot:(i,r,id)=>[X0,.05,J.z(id||siap?i:0)],kolom:J.ujung+1,soket:false}},
           alat:{sumbu:{di:[X0-1.55,0,Z0+1.3],skala:.9}},
-          pasang:P=>pasangJejak(P,jauh)}
+          pasang(P){siap=true;return pasangJejak(P,jauh)}}
       },
       'E27/petak':()=>({
         kamera:{putar:0,angkat:36,wadah:['lebar','sorot'],titik:[[X1-2.9,3.4,-4],[X1+2.9,3.4,-4],[X1-2.9,.2,3.5],[X1+2.9,.2,3.5]],rebah:{angkat:32}},

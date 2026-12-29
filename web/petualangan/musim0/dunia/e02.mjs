@@ -17,7 +17,7 @@ const melingkar=(k,r)=>[CX+r*sin(sudut(k)),CZ-r*cos(sudut(k))]
 const BUKIT=[-8.2,-21.6],TROLI=[-2.2,Y,9.0],RAK=[6.85,Y,2.8]
 const paket=['paket1','paket2','paket3','paket4','paket5']
 // Letak paket di troli dua tingkat dan di bak pendek dekat rel putar.
-const diTroli=[[-.74,.9,-.36],[1.0,.9,-.36],[-.98,.3,.36],[.2,.3,.36],[1.06,.3,.36]]
+const diTroli=[[-.74,.9,-.36],[1.1,.9,-.36],[-1,.3,.36],[0,.3,.36],[.95,.3,.36]]
 const diBak=[[0,.2,-.92],[-.78,.2,0],[.78,.2,0],[-.62,.2,.92],[.62,.2,.92]]
 
 export default function bangun(M,{selesai}){

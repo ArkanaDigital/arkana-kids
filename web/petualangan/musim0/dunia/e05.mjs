@@ -16,7 +16,7 @@ const lensa=(n,i)=>({rupa:'lensa',nilai:n,id:'lensa'+(i+1),label:(n<0?'−':'+')
 // Tempat pemasangan yang sama dipakai di dua tempat. `ujung(sisi,n)` menerjemahkan angka menjadi titik di dunia.
 const A={y:YD,z:0,rak:2.75,ujung:(s,n)=>new Vector3(s*2.3,YD+.95+.27*n,0),label:(s,n)=>[s*1.84,YD+1.2+.27*n,.12],kila:[-2.55,YD,2.7,34],tera:[2.6,YD,2.6,-34]}
 const C={y:YB,z:BZ-1.4,rak:BZ+1.75,ujung:(s,n)=>new Vector3(s*(2.75-.115*n),.16,-38.2-1.1*n),label:(s,n)=>[s*(2.75-.115*n)+s*.15,1.15,-38.2-1.1*n],kila:[-2.5,YB,BZ+.75,30],tera:[2.5,YB,BZ+.75,-30]}
-const diRak=(T,i)=>[(i-2)*.98,T.y+.42,T.rak,0],diJalur=(T,s,i)=>[s*(i?1.62:.86),T.y+.6,T.z,0]
+const diRak=(T,i)=>[(i-2)*.98,T.y+.42,T.rak,0],diJalur=(T,s,i)=>[s*(i?1.7:.8),T.y+.6,T.z,0]
 
 /** Cermin, dudukan lensa, sinar, lampu angka dan tulisan untuk satu tempat. */
 function buatSinar(M,g,T,{besarLampu,besarAngka,halo}){
@@ -25,7 +25,7 @@ function buatSinar(M,g,T,{besarLampu,besarAngka,halo}){
     r.pasang('kayuGelap',balok(.36,.6,.36));r.pasang('kuninganTempa',tabung(.28,.32,.1,{sisi:18}),{y:.58})
     for(const s of [-1,1]){
       r.pasang('kuningan',balok(.5,.56,.05),{x:s*.19,y:.67,ry:s*PI/4});r.pasang('es',balok(.42,.48,.02),{x:s*.21,y:.71,z:.03,ry:s*PI/4})
-      for(const x of [.86,1.62]){r.pasang('kuninganTempa',tabung(.08,.055,.52,{sisi:10,r:0}),{x:s*x});r.pasang('kuningan',tabung(.29,.25,.08,{sisi:22}),{x:s*x,y:.51})}
+      for(const x of [.8,1.7]){r.pasang('kuninganTempa',tabung(.08,.055,.52,{sisi:10,r:0}),{x:s*x});r.pasang('kuningan',tabung(.29,.25,.08,{sisi:22}),{x:s*x,y:.51})}
       r.pasang('kayuGelap',balok(.3,.56,.3),{x:s*2.3});const cermin=(j,t)=>tegak?tabung(j,j,t,{sisi:24}):tabung(j,j,t,{sisi:24}).rotateX(-PI/2),l=tegak?{rz:s*PI/4}:{ry:s*PI/4}
       r.pasang('kuningan',cermin(.36,.06),{x:s*2.3+(tegak?s*.03:0),y:.91,...l});r.pasang('es',cermin(.3,.075),{x:s*2.3+(tegak?s*.03:0),y:.91,...l})
     }
@@ -168,7 +168,7 @@ export default function bangun(M,{selesai}){
       async 'E05/buka:3'({tokoh}){tokoh.kila.aturCahaya(1.2);kam([[-2.4,YD,4.3],[4.9,-.2,8],[1,3.6,6]],{putar:24,angkat:8});await M.gerak.jeda(.5)},
       async 'E05/cermin:tutup:0'(){kam([[-2.9,YD,1.8],[2.9,YD,1.8],[0,YD+5.4,0]],{putar:10,angkat:8});await M.gerak.jeda(.6)},
       async 'E05/balkon:tutup:0'(){kam([[-2.9,YB,BZ+.8],[2.9,YB,BZ+.8],[0,YB+1.7,BZ+.8],[0,0,-60]],{putar:4,angkat:17});await M.gerak.jeda(.7)},
-      async 'E05/tutup:0'(){kam([[-4,-.4,-62],[6.4,-.4,-62],[1.4,5,-63]],{putar:0,angkat:9});await M.gerak.jeda(.9)},
+      async 'E05/tutup:0'(){pajangan.kosongkan('rakB');kam([[-4,-.4,-62],[6.4,-.4,-62],[1.4,5,-63]],{putar:0,angkat:9});await M.gerak.jeda(.9)},
       async 'E05/tutup:1'(){kam([[1,YB-.6,BZ-5.2],[6.2,YB-.6,BZ-5.2],[3.4,YB+3.2,BZ-5.2]],{putar:8,angkat:9});await M.gerak.jeda(.6)},
       async 'E05/tutup:2'(){kam([[-7.2,YB,BZ+1.5],[-1.6,YB,BZ+1],[-5.3,YB+4.4,BZ+1.5]],{putar:28,angkat:9});await M.gerak.jeda(.6)},
       async 'E05/tutup:3'({tokoh}){tokoh.kila.aturCahaya(1.4);kam([[-3.2,YB,BZ+1.1],[-.4,YB,BZ+1.4],[-1.7,YB+2,BZ+1.2]],{putar:22,angkat:10});await M.gerak.jeda(.5)}

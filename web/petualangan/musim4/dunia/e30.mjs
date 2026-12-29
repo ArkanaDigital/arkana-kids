@@ -40,7 +40,7 @@ function papanBatang(M,induk,{x,arah}){
   return {g,atur(b,detik=0){
     const a=kini,ke=[...b.tinggi,b.satuan]
     if(!detik){kini=ke;gambar(ke);return}
-    if(a.some((q,i)=>q!==ke[i]))M.bunyi?.(ke[0]+ke[1]>a[0]+a[1]?'maju':'geser',{kuat:.4})
+    if(a.some((q,i)=>q!==ke[i]))M.bunyi?.(ke[0]+ke[1]>a[0]+a[1]?'maju':'kemas',{kuat:.4})
     M.gerak.dari(detik,k=>{kini=ke.map((q,i)=>a[i]+(q-a[i])*k);gambar(kini)},{ease:'halus',atas:g}).then(()=>{kini=ke;gambar(ke)})
   }}
 }
@@ -141,8 +141,8 @@ export default function bangun(M,{selesai}){
         pasang:P=>({tampil(r,{awal,s,baca:b}){papanG[0].atur(b.utara,awal?0:.7);papanG[1].atur(b.selatan,awal?0:.7);const t=aturAntena(b.antena==='selatan'?1:0,awal);aturMenara(arahBenar(P,s)?1:0,true);return awal?0:max(.7,t)}})
       }),
       'E30/kilatan':()=>({
-        kamera:{putar:-90,angkat:28,wadah:['utara','selatan','antena'],titik:[K(-3.4,0,1.2),K(3.4,0,1.2),K(-2.7,HB+1.4,-2.6),K(2.7,HB+1.4,-2.6)],rebah:{angkat:23}},
-        wadah:Object.fromEntries(['utara','selatan'].map((w,i)=>[w,{...letakK,slot:n=>[(i?1:-1)*1.45+(n%4-1.5)*.7,.32,-.3+Math.floor(n/4)*.82],kolom:8}])),
+        kamera:{putar:-90,angkat:32,wadah:['utara','selatan','antena'],titik:[K(-3.4,0,1.2),K(3.4,0,1.2),K(-2.7,HB+1.4,-2.6),K(2.7,HB+1.4,-2.6)],rebah:{angkat:23}},
+        wadah:Object.fromEntries(['utara','selatan'].map((w,i)=>[w,{...letakK,slot:n=>[(i?1:-1)*1.45+(n%4-1.5)*.7+(n<4?-.17:.17),.32,-.8+Math.floor(n/4)*1.25],kolom:8}])),
         alat:{antena:{di:K(0,0,2.5),ry:-90}},
         pasang:P=>({tampil(r,{awal,baca:b}){papanK[0].atur(b.utara,awal?0:.6);papanK[1].atur(b.selatan,awal?0:.6);const t=aturAntena(b.antena==='selatan'?1:0,awal);if(awal)aturMenara(1,true);return awal?0:max(.6,t)}})
       })

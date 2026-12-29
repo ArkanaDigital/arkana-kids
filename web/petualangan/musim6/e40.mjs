@@ -21,6 +21,7 @@ const barang=(awalan,daftar,sifat)=>Object.fromEntries(daftar.map((n,i)=>[awalan
 // ditarik, sepuluh ruasnya merenggang bersama sampai garis di panel bertemu tanda unit di tangki.
 const tangki=({penuh,persen,ada,pita:[min,max,langkah],kapsul})=>{
   const benda=barang('kapsul',kapsul,{rupa:'kapsul',nama:'kapsul daya',warna:'kuning'}),sasaran=penuh*sasaranIsi/100
+  for(const b of Object.values(benda))b.label=String(b.nilai)
   const isi=r=>ada+r.jumlah('tangki'),garis=(r,p)=>r.alat('puncak')*p/100
   return wadah({
     benda,
@@ -55,6 +56,7 @@ const tangki=({penuh,persen,ada,pita:[min,max,langkah],kapsul})=>{
 // pindah bersama dasarnya. Suar menyala kalau menerima seperempat dari daya terisi, dengan sel mana pun.
 const suar=({penuh,sel})=>{
   const benda=barang('sel',sel,{rupa:'sel',nama:'sel daya',warna:'kuning'}),terisi=penuh*sasaranIsi/100,jatah=terisi*bagianSuar/100
+  for(const b of Object.values(benda))b.label=String(b.nilai)
   const dasar=r=>r.alat('kait')?terisi:penuh
   return wadah({
     benda,

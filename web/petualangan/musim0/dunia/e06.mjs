@@ -22,7 +22,7 @@ const kain=papan(-1.15,5),peti=papan(1.86,3),cincinY=k=>YB+.95+1.05*k
 const slotInti=k=>[O[0],cincinY(k)-.34,O[1]-1.1,0],slotKecil=(n,q,i)=>[O[0]+(i-(q-1)/2)*.62,cincinY(n)-.42,O[1]-.72,0,62]
 
 export default function bangun(M,{selesai}){
-  langitTeluk(M,{zenit:'#121f5c',tengah:'#4d55a6',ufuk:'#ffb07c',bawah:'#2c4878',lebarUfuk:.1,nebula:['#8a62d0','#4f86d0'],awan:.45,bintang:1.7,
+  langitTeluk(M,{zenit:'#121f5c',tengah:'#4d55a6',ufuk:'#ffb07c',bawah:'#2c4878',lebarUfuk:.1,nebula:['#8a62d0','#4f86d0'],awan:.45,bintang:5.5,
     matahari:{putar:82,angkat:14,warna:'#ffb88c',kuat:2.7},cahayaLangit:1.3,
     planet:[{putar:-15,angkat:14.5,jari:17,jenis:'samudra',warna:['#3f8fb8','#e0b878','#7fc0a0'],udara:'#9fd8ff',redup:.95}],
     kabut:{jauh:.0055,rendah:.012,surut:.5,mulai:20,warna:'#8d86b4',cahaya:'#ffc09a'}})
@@ -128,7 +128,7 @@ export default function bangun(M,{selesai}){
     },
     jalan:[['pantai','puncak',[[-3,YP,3]]]],
     tata,
-    peran:{'E06/buka':{kila:[-.9,YP,1.7,30],tera:[.5,YP,1.9,10],lipat:[-3.6,0,6.4,-14]},'E06/derek':{lipat:false},'E06/2':{lipat:[-3.2,0,5.9,-10]},'E06/inti':{lipat:false},'E06/4':{lipat:false},'E06/tutup':{lipat:[ox+5.6,YB+.5,oz+.2,172]}},
+    peran:{'E06/buka':{kila:[-.9,YP,1.7,30],tera:[.5,YP,1.9,10],lipat:[-3.6,0,6.4,-14]},'E06/derek':{lipat:false},'E06/2':{lipat:[-3.2,0,5.9,-10]},'E06/inti':{lipat:false},'E06/inti:tutup':{kila:[ox-2.45,YB,oz-.7,-24],lipat:false},'E06/4':{lipat:false},'E06/tutup':{kila:[ox-2.45,YB,oz-.7,-24],lipat:[ox+5.6,YB+.5,oz+.2,172]}},
     perjalanan:{
       async 'E06>puncak'({tokoh}){
         tampilkan(2);bukaPeti(0,0)
@@ -163,7 +163,7 @@ export default function bangun(M,{selesai}){
         varian=((v%3)+3)%3;tampilkan(1);tampilInti();pajangan.kosongkan('inti')
         const {p:n,q}=angka[varian],{lampu}=inti[varian],jumlah=(n+1)*10+q
         return {
-          kamera:{putar:0,angkat:16,wadah:['kain','peti','inti','cekungan','kila'],titik:[[ox-3.1,YB,oz-.4],[ox+3.1,YB,oz-.4],[ox,YB,oz+2.7],[ox,cincinY(n+1)+.5,oz-1.1]],tegak:{putar:0,angkat:17},rebah:{putar:0,angkat:13}},
+          kamera:{putar:0,angkat:16,wadah:['kain','peti','inti','cekungan','kila'],titik:[[ox-3.1,YB,oz-.4],[ox+3.1,YB,oz-.4],[ox,YB,oz+2.7],[ox,cincinY(n)+.5,oz-1.1]],tegak:{putar:0,angkat:17},rebah:{putar:0,angkat:13}},
           wadah:{peti:{slot:(i,r,id)=>peti(i),soket:false,skala:1.15},kain:{slot:(i,r,id)=>koin(id)?kain(i):[ox-1.15,YB+.62,oz+2.05,0],soket:false,skala:1.15},inti:{slot:i=>slotInti(i),soket:false,skala:1.1},cekungan:{slot:i=>slotKecil(n+1,q,i),soket:false,skala:1.15}},
           alat:{kila:{di:[ox-2.45,YB+.55,oz-.7],sembunyi:true,skala:1.5}},
           pasang:P=>({

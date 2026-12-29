@@ -19,7 +19,7 @@ export default function bangun(M,{selesai,episode}){
   const R=perakit(M),bidik=pembidik(M)
   let v=0,kini=0,tokoh=null
   langitPulang(M,{zenit:'#04161f',tengah:'#11505e',ufuk:'#a6ece0',bawah:'#0a2630',lebarUfuk:.1,nebula:['#1f8f8a','#2c5f9a'],awan:.5,bintang:1.2,biji:40,
-    matahari:{putar:9,angkat:1.6,warna:'#ffe9c4',kuat:3.6},cahayaLangit:1.8,pantulTanah:'#2f6f78',kabut:{jauh:.005,rendah:.01,warna:'#2f7480',cahaya:'#c6f6ec'},
+    matahari:{putar:9,angkat:1.6,warna:'#ffe9c4',kuat:2.6},cahayaLangit:1.5,pantulTanah:'#2f6f78',kabut:{jauh:.005,rendah:.01,warna:'#2f7480',cahaya:'#8fc9c6'},
     planet:[{putar:2,angkat:17,jari:50,jenis:'samudra',warna:['#0d3a48','#14606c','#071f2a'],laju:.001,udara:'#8ff5e8'}]})
   M.aturAir({y:0,pusat:[4,-10],petak:56,dangkal:'#2f8f96',dalam:'#06222c',buih:'#cff8f0',ombak:.45})
   const suar=tandon(R,{x:3,z:-30})
@@ -44,7 +44,16 @@ export default function bangun(M,{selesai,episode}){
   garisP.position.set(-.12,0,TZ+.93);garisS.position.set(-.12,0,TZ+.93);garisU.position.set(1.05,0,TZ+.93)
   const tik=deret(M,kotak(.12,.016,.03,{r:0}),M.bahan('marmer',{warna:'#fff4de'}),40),tik5=deret(M,kotak(.22,.03,.03,{r:0}),M.bahan('marmer',{warna:'#fff4de'}),10)
   const angka=urut(8,i=>{const n=M.angka.tulisan(String(i*50),{tinggi:.19,warna:'#fff1cf',maks:.5});n.position.set(1.4,0,TZ+.62);M.adegan.add(n);return n})
-  const persenP=pelat(M,{l:.74,t:.32,tinggi:.22,warna:'#35e0c8'}),sasaranP=pelat(M,{l:.74,t:.32,tinggi:.22,warna:'#ffc24d'}),penuhP=pelat(M,{l:.82,t:.32,tinggi:.22}),isiP=pelat(M,{l:1.0,t:.34,tinggi:.23,warna:'#ff8a5a'})
+  // Angka pada kapsul dan sel harus terbaca di telepon, jadi pelatnya selebar badannya.
+  M.benda.daftarkan('kapsul',r=>{
+    r.pasang('kuninganTempa',tabung(.2,.23,.1,{sisi:20,r:.03}));r.pasang('cat',tabung(.2,.2,.42,{sisi:22,r:.05}),{y:.08,warna:'#ffc94a',bahan:{pancar:'#ffab2e',terang:.55}});r.pasang('kuningan',tabung(.21,.12,.12,{sisi:20,r:.03}),{y:.48})
+    r.pasang('marmer',kotak(.44,.32,.04,{r:.05}),{y:.12,z:.225,warna:'#fff4de',bahan:{pancar:'#ffe9bd',terang:.4}});return [0,.28,.255,0,0,.27,.38]
+  })
+  M.benda.daftarkan('sel',r=>{
+    for(const y of [0,.36])r.pasang('kuningan',tabung(.15,.15,.07,{sisi:18,r:.02}),{y});r.pasang('cat',tabung(.13,.13,.32,{sisi:18,r:.02}),{y:.05,warna:'#ffc94a',bahan:{pancar:'#ffab2e',terang:.55}});r.pasang('kuningan',tabung(.05,.05,.05,{sisi:10}),{y:.43})
+    r.pasang('marmer',kotak(.32,.22,.03,{r:.04}),{y:.145,z:.135,warna:'#fff4de',bahan:{pancar:'#ffe9bd',terang:.4}});return [0,.255,.16,0,0,.2,.28]
+  })
+  const persenP=pelat(M,{terang:.5,l:.74,t:.32,tinggi:.22,warna:'#35e0c8'}),sasaranP=pelat(M,{terang:.5,l:.74,t:.32,tinggi:.22,warna:'#ffc24d'}),penuhP=pelat(M,{terang:.5,l:.82,t:.32,tinggi:.22}),isiP=pelat(M,{terang:.5,l:1.0,t:.34,tinggi:.23,warna:'#ff8a5a'})
   const tangki={puncak:100,isi:90,g:{}}
   function gambarTangki(puncak,isi){
     const k=KU[v],h=puncak*k/10,d=DATA[v],z=TZ+.7
@@ -73,7 +82,7 @@ export default function bangun(M,{selesai,episode}){
   const kolom=new Mesh(tabung(.21,.21,1,{sisi:24}),cahaya),isiSuar=new Mesh(tabung(.2,.2,1,{sisi:24}),cahaya);kolom.position.set(...B(-2,Y1,-1.2));isiSuar.position.set(...B(1.95,Y1,-1.2));M.adegan.add(kolom,isiSuar)
   const pitaS=deret(M,kotak(.24,1,.06,{r:0}),M.bahan('kain',{warna:'#f3ead2',pancar:'#ffe9bd',terang:.25}),3),seperempat=balok(.26,1,.07,M.bahan('kain',{warna:'#ffb63a',pancar:'#ffae34',terang:.7})),sinar=balok(2.5,.045,.04,lampuBahan('#ffc24d'))
   seperempat.position.set(...B(-.82,Y1,-1.2));sinar.position.set(...B(.45,Y1,-.95))
-  const kapasitasP=pelat(M,{l:.86,t:.34,tinggi:.22}),terisiP=pelat(M,{l:.86,t:.34,tinggi:.22,warna:'#ff8a5a'}),bagianP=pelat(M,{l:.66,t:.32,tinggi:.22,warna:'#ffc24d'}),keSuarP=pelat(M,{l:1.0,t:.36,tinggi:.24,warna:'#35e0c8',di:B(1.9,Y1+2.66,-1.1)})
+  const kapasitasP=pelat(M,{terang:.5,l:1.14,t:.42,tinggi:.29}),terisiP=pelat(M,{terang:.5,l:1.14,t:.42,tinggi:.29,warna:'#ff8a5a'}),bagianP=pelat(M,{terang:.5,l:.8,t:.4,tinggi:.28,warna:'#ffc24d'}),keSuarP=pelat(M,{terang:.5,l:1.14,t:.42,tinggi:.29,warna:'#35e0c8',di:B(1.42,Y1+2.66,-1.1)})
   const daya={sisa:120,suar:0,dasar:150,g:{}}
   function gambarDaya(sisa,ke,dasar){
     const k=KS[v],q=dasar*k/4,d=DATA[v]
@@ -126,7 +135,7 @@ export default function bangun(M,{selesai,episode}){
     },
     'E40/suar':({varian})=>{
       v=varian
-      const rak=x=>({slot:urut(6,i=>B(x+.62*(i%3-1),i<3?YD+.57:YD+.17,i<3?.9:1.5)),jarak:[.58,.5],soket:false})
+      const rak=x=>({slot:urut(6,i=>B(x+.62*(i%3-1),i<3?YD+.57:YD+.17,i<3?.9:1.5)),jarak:[.58,.5],skala:1.45,soket:false})
       return {
         kamera:{tegak:{angkat:16},rebah:{angkat:12},titik:[B(-2.4,YD,2),B(2.4,YD,2),B(-2.4,4.9,-1.2),B(2.4,4.9,-1.2)]},
         wadah:{tangki:rak(-1.33),suar:rak(1.34)},
@@ -154,7 +163,7 @@ export default function bangun(M,{selesai,episode}){
   }
   const lipatDi=[-1.1,0,-6.2,0],dek={lipat:lipatDi,lipatJauh:true,lantai:'logam'}
   return {
-    rona:'malam',pasca:{pajanan:1.26,vinyet:.34,mekar:.22},suasana:'orbit',lantai:'logam',
+    rona:'malam',pasca:{pajanan:1.14,vinyet:.34,mekar:.22},suasana:'orbit',lantai:'logam',
     tanah(x,z){const [a,b]=B.balik(x,z);return abs(x)<4&&z<2.1&&z>-4.6||abs(a)<2.9&&b<2.7&&b>-4.1||x>3.9&&x<7.3&&abs(z+.85)<.8?YD:-9},
     titik:{
       stasiun:{di:[-2,YD,-.3],hadap:16,tera:[2,YD,-.3,-16],...dek,nama:'stasiun daya',kamera:{angkat:11,titik:[[-2.6,YD,-.4],[2.6,YD,-.4],[0,5,TZ]],jelajah:{tegak:{putar:12,angkat:20},rebah:{putar:10,angkat:16}}}},

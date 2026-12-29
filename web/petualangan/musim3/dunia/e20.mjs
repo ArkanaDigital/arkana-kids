@@ -30,6 +30,8 @@ function diMeja(rupa,n){
   const b=floor(n/5),k=n%5
   return rupa==='batang'?[-.34+k*.3+(b%2)*.12,LEDGE+floor(b/2)*.7,MZ-.2+(b%2)*.38]:[1.2+k*.33+(b%2)*.1,LEDGE+floor(b/2)*.115,MZ-.16+(b%2)*.34]
 }
+// Mesin masih menanyakan tempat benda yang baru saja dibuka, padahal bendanya sudah tidak ada. Jadi tempat terakhirnya diingat.
+const ingat={},letakAda=(r,id,cari)=>r.benda(id)?ingat[id]=cari():ingat[id]||[0,.6,0]
 const jenisDi=(r,w,id)=>{const k=r.benda(id).rupa,s=r.isi(w).filter(x=>r.benda(x).rupa===k);return [k,s.indexOf(id),s.length]}
 
 /** Papan soket: tiga petak berisi seratus, tiap petak sepuluh lajur, tiap lajur sepuluh. Yang berlebih tidak bersoket. */
@@ -252,11 +254,14 @@ export default function bangun(M,{selesai}){
         kamera:{putar:-14,angkat:25,wadah:['rak','meja'],titik:[[-1.75,.4,RZ],[1.75,.4,RZ],[0,2.6,-4.7],[-2.75,1.3,.04],[-2.75,.3,2.02]],rebah:{putar:-30,angkat:22}},
         wadah:{
           gerbong:{di:[0,TINGGIBAK,RZ],soket:false,slot(i,r,id){
-            if(!id||r.benda(id).rupa==='baki')return [((id?Number(id.slice(4))-1:i%3)-1)*1.04,0,0]
-            const s=r.isi('gerbong').filter(x=>r.benda(x).rupa!=='baki'),n=s.indexOf(id);return [-1.35+(n%6)*.54,floor(n/12)*.4,floor(n/6)%2?.24:-.2]
+            if(!id)return [(i%3-1)*1.04,0,0]
+            return letakAda(r,id,()=>{
+              if(r.benda(id).rupa==='baki')return [(Number(id.slice(4))-2)*1.04,0,0]
+              const s=r.isi('gerbong').filter(x=>r.benda(x).rupa!=='baki'),n=s.indexOf(id);return [-1.35+(n%6)*.54,floor(n/12)*.4,floor(n/6)%2?.24:-.2]
+            })
           }},
-          rak:{soket:false,slot(i,r,id){if(id)return diRak(...jenisDi(r,'rak',id));const n=max(8,r.isi('rak').length);return i===0||i>=n-1?[0,1.15,.04]:[-1.8+((i-1)%5)*.9,[.2,.6,1.1][floor((i-1)/5)%3],[2.02,1,.04][floor((i-1)/5)%3]]}},
-          meja:{soket:false,skala:.8,slot(i,r,id){if(id)return diMeja(...jenisDi(r,'meja',id));return i===0||i>=7?[1.7,LEDGE+.1,MZ+.1]:[-2.2+i*.62,LEDGE+.1,MZ+.1]}}
+          rak:{soket:false,slot(i,r,id){if(id)return letakAda(r,id,()=>diRak(...jenisDi(r,'rak',id)));const n=max(8,r.isi('rak').length);return i===0||i>=n-1?[0,1.15,.04]:[-1.8+((i-1)%5)*.9,[.2,.6,1.1][floor((i-1)/5)%3],[2.02,1,.04][floor((i-1)/5)%3]]}},
+          meja:{soket:false,skala:.8,slot(i,r,id){if(id)return letakAda(r,id,()=>diMeja(...jenisDi(r,'meja',id)));return i===0||i>=7?[1.7,LEDGE+.1,MZ+.1]:[-2.2+i*.62,LEDGE+.1,MZ+.1]}}
         },
         pasang(P){
           susunHiasan(null);kosongkanBaki()

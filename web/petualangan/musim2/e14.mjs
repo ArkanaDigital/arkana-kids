@@ -69,7 +69,7 @@ const lift=({muatan:awal,tujuan})=>{
       if(e.jenis==='buka')return {nada:'kurang',kata:'Bungkusnya terbuka. Isinya masih sepuluh.'}
       if(e.jenis==='kemas')return {nada:'maju',kata:isiTukar[e.wadah]+(e.wadah==='ratusan'?' Penjepitnya memegang erat.':'')}
       if(!ruang.includes(e.ke))return {nada:'kurang',kata:'Muatannya kembali ke rak.'}
-      return sesak(r)?{nada:'maju',kata:'Bakinya penuh dan bergetar. Pintu penukarnya berkedip.'}:{nada:'maju',kata:'Bakinya bertambah isi. Penjepitnya belum bisa memegang.'}
+      return sesak(r)?{nada:'maju',kata:'Bakinya penuh dan bergetar!'}:{nada:'maju',kata:'Bakinya bertambah isi. Penjepitnya belum bisa memegang.'}
     },
     langkah,
     petunjuk(r){

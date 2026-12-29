@@ -253,13 +253,13 @@ export default function bangun(M,{selesai}){
     tata({varian,langkah}){langkahKini=langkah;mula(varian)},
     babak:{
       'E32/kotak':{
-        kamera:{putar:0,angkat:47,wadah:['rak','meja'],titik:[[K-2.3,.6,-2.6],[K+2.3,.6,-2.6],[K,1.05,-2.6],[K-2,0,4.4]],tegak:{titik:[[K-2.5,.6,-2.6],[K+2.5,.6,-2.6],[K,1.45,-3.1],[K,0,4.4],[K+2.75,.2,3.6],[K-2.75,.2,3.6]],longgar:1.02},rebah:{putar:9,angkat:46,longgar:1.02}},
+        kamera:{putar:0,angkat:47,wadah:['rak','meja'],titik:[[K-2.3,.6,-2.6],[K+2.3,.6,-2.6],[K,1.05,-2.6],[K-2,0,5.5],[K+2.95,.2,3.6]],tegak:{titik:[[K-2.5,.6,-2.6],[K+2.5,.6,-2.6],[K,1.45,-3.1],[K,0,4.4],[K+3.25,.2,3.6]],longgar:1.02},rebah:{putar:9,angkat:46,longgar:1.02}},
         wadah:{meja:{slot:[-1.2,0,1.2].map(x=>[K+x,ATAS+.13,2.56,0,.7])},rak:{slot:(i=>[K+(i%3-1)*1.2,i<3?.6:.22,i<3?3.42:4.1,0,.7])}},
         pasang:()=>({tampil:(r,{awal,baca})=>belah(baca,awal),
           beres(){kini.kotak.forEach((k,i)=>M.percik(new Vector3(k.x,ATAS+.3,k.z),{jumlah:5,jenis:'bintang',warna:['#ffe08a','#fff6dc'],sebar:.5,naik:.7,umur:.8,tunda:.06*i}));M.bunyi?.('berhasil',{kuat:.4});return gerak.jeda(.9)}})
       },
       'E32/irama':{
-        kamera:{putar:0,angkat:15,wadah:['pompa1','pompa2'],titik:[[-2.95,.1,1.9],[2.95,.1,1.9],[-3.1,4.6,-1.6],[3.1,4.6,-1.6],[0,0,2.5]],tegak:{longgar:1.02},rebah:{putar:12,angkat:13,longgar:1.02}},
+        kamera:{putar:0,angkat:15,wadah:['pompa1','pompa2'],titik:[[-2.95,.1,1.9],[2.95,.1,1.9],[-3.1,4.6,-1.6],[3.1,4.6,-1.6],[0,0,4.3]],tegak:{longgar:1.02},rebah:{putar:12,angkat:13,longgar:1.02}},
         alat:{pompa1:kendali[0].konfig,pompa2:kendali[1].konfig},
         pasang(){
           for(const k of kendali)k.g.visible=false

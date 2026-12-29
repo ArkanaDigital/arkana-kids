@@ -99,6 +99,8 @@ export default function bangun(M,{selesai}){
   const besar={miring:50,l:1.9,px:.95,pz:1,lapis:.42},rakan={miring:50,kolom:4,baris:3,l:3.5,px:.86,pz:.95,warna:'#8f6a45',batas:99,nomor:false}
   const bakiLift=XT.map((x,i)=>buatBaki(M,{...besar,di:[x,YL,ZL+.9],...(i?{}:{batas:99,induk:kandang,lapis:.6})})),rolLift=[1.36,3.74].map(x=>buatRol(M,{di:[x,YL,ZL+.84],miring:50,l:4.95}))
   const rak=[.63,4.19].map(x=>buatBaki(M,{...rakan,di:[x,.5,ZL+3.35]})),SL=[.85,.9,1.7]
+  // Baris depan rak batang diisi dari tengah, karena pojok kirinya dekat gambar pembicara di panel.
+  const urutRak=i=>[0,1,2,3,4,5,6,7,10,9,11,8][i]??i
   const nyalaNol=[1,2].map(i=>buatLampu(M,{di:[0,.16,.02],s:.5,pendar:.55,warna:'#c8fff2',pancar:'#35d6b4',terang:4.4,induk:bakiLift[i].g}))
   const letakGerobak=(kind,n)=>kind===0?[-.96,.1,-.52-.72*n]:kind===1?[-.36+.66*(n%2),.1,-.3-.42*floor(n/2)]:[.8+.29*(n%2),.1,-.3-.42*floor(n/2)]
   const SG=[.6,.6,.98]
@@ -249,19 +251,19 @@ export default function bangun(M,{selesai}){
     },
     babak:{
       'E14/gabung':()=>({
-        kamera:{wadah:[...RUANG,'timur','barat'],titik:[[-3.75,0,2.6],[3.75,0,2.6],[-4,6.1,-4.6],[4,6.1,-4.6]],putar:0,angkat:18,tegak:{angkat:20},rebah:{angkat:15}},
+        kamera:{wadah:RUANG,titik:[[-3.75,0,2.6],[3.75,0,2.6],[-4,6.1,-4.6],[4,6.1,-4.6]],putar:0,angkat:18,tegak:{angkat:20},rebah:{angkat:15}},
         wadah:{...Object.fromEntries(GUDANG.map((w,i)=>[w,{slot:slotGerobak(i),skala:.6,soket:false}])),...wadahBaki(baki)},
         alat:{timur:{di:[2.95,0,2.3],skala:1.5},barat:{di:[-2.95,0,2.3],skala:1.5}},
         pasang(P){
           // Selama masih di gerobak, muatannya digambar sebagai satu tumpukan padat.
-          const padat=(i,ya)=>{gerobak[i].isi.g.visible=ya};muatGerobak(v)
+          const padat=(i,ya)=>{gerobak[i].isi.g.visible=ya},tampak=(id,ya)=>{const g=P.benda(id);if(g)g.visible=ya};muatGerobak(v)
           RUANG.forEach((w,i)=>P.ikut(w,baki[i].g))
           P.tiap(dt=>{for(const b of baki)b.tik(dt)})
           pantau(P,(r,lama)=>{
             GUDANG.forEach((w,i)=>{
               const pergi=Object.keys(lama.b).filter(id=>lama.b[id][0]===w)
               if(pergi.length&&!r.banyak(w)){
-                padat(i,false);for(const id of pergi)P.benda(id).visible=true
+                padat(i,false);for(const id of pergi)tampak(id,true)
                 M.bunyi?.('tuang');M.bunyi?.('rantai',{kuat:.6});gerobak[i].miring(1)
                 luncurkan(M,P,pergi,(_,a,b)=>[.42,.72].map((f,k)=>new Vector3(a.x+(b.x-a.x)*f,[4.42,4.02][k],[-2.5,-1.35][k])))
               }else if(!pergi.length&&r.banyak(w))gerobak[i].miring(0)
@@ -269,7 +271,7 @@ export default function bangun(M,{selesai}){
             putarRol(P,r,rol,lama)
           })
           return {tampil(r,{awal,baca,kejadian}){
-            ringkas(P);baki.forEach((b,i)=>b.atur(baca.angka[i],awal));GUDANG.forEach((w,i)=>{const ada=r.isi(w);padat(i,ada.length>0);for(const id of ada)P.benda(id).visible=false})
+            ringkas(P);baki.forEach((b,i)=>b.atur(baca.angka[i],awal));GUDANG.forEach((w,i)=>{const ada=r.isi(w);padat(i,ada.length>0);for(const id of ada)tampak(id,false)})
             if(awal){gerobak.forEach((o,i)=>o.pasang(r.banyak(GUDANG[i])?0:1));return}
             if(kejadian.some(e=>e.jenis==='tuang'))M.kam.hentak(.015)
             return kejadian.some(e=>e.jenis==='kemas'||e.jenis==='buka')?.6:.45
@@ -286,8 +288,8 @@ export default function bangun(M,{selesai}){
         }
       }),
       'E14/lift':()=>({
-        kamera:{titik:[[-1.1,.3,ZL+3.4],[5.9,.3,ZL+3.4],[-1.1,7.2,ZL-2.2],[5.9,7.2,ZL-2.2]],putar:0,angkat:20,longgar:.94,rebah:{putar:-10,angkat:16,longgar:1.02}},
-        wadah:{...wadahBaki(bakiLift,SL),rakBatang:{slot:rak[0].slot,skala:.8,soket:false},rakSel:{slot:rak[1].slot,skala:1.6,soket:false}},
+        kamera:{titik:[[-1.1,0,ZL+3.4],[5.9,0,ZL+3.4],[-1.1,7.2,ZL-2.2],[5.9,7.2,ZL-2.2]],putar:0,angkat:20,longgar:.94,rebah:{putar:-10,angkat:16,longgar:1.02}},
+        wadah:{...wadahBaki(bakiLift,SL),rakBatang:{slot:i=>rak[0].slot(urutRak(i)),skala:.8,soket:false},rakSel:{slot:rak[1].slot,skala:1.6,soket:false}},
         pasang(P){
           tahap='lift';gerbongDi(ZL+7.4);isiGerbong(null)
           RUANG.forEach((w,i)=>P.ikut(w,i?bakiLift[i].g:kandang))
@@ -317,7 +319,7 @@ export default function bangun(M,{selesai}){
         tahap='selesai';gerbongDi(ZL+7.4);isiGerbong(null);bakiLift.forEach((b,i)=>b.atur(i?0:TUJUAN[v]/100,true));nyalaNol.forEach(l=>l.atur(1,{detik:0}))
         kandang.userData.isi?.lepas();const ada=isiAkhir(keadaan,'ratusan'),balik=new Vector3(0,tinggi,0)
         kandang.userData.isi=tumpukan(M,ada.map((rupa,i)=>({rupa,di:bakiLift[0].slot(i),skala:SL[0]})),kandang)
-        sisa?.lepas();sisa=tumpukan(M,[['rakBatang',0,.8],['rakSel',1,1.6]].flatMap(([w,k,skala])=>isiAkhir(keadaan,w).map((rupa,i)=>({rupa,di:rak[k].slot(i),skala}))))
+        sisa?.lepas();sisa=tumpukan(M,[['rakBatang',0,.8],['rakSel',1,1.6]].flatMap(([w,k,skala])=>isiAkhir(keadaan,w).map((rupa,i)=>({rupa,di:rak[k].slot(k?i:urutRak(i)),skala}))))
         gerobak.forEach(o=>o.pasang(0));mengalir=true
         if(langsung){aturLift(PUNCAK);rangkaDi(true)}
       }

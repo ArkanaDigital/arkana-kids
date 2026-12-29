@@ -44,7 +44,7 @@ export default function bangun(M,{selesai}){
   for(let i=0;i<9;i++){const [x,y,z]=S(-1.6+i*.4,-.45,YA-.33);R.pasang('kain',kotak(.2,.16,.02,{r:0}),{x,y,z,warna:i%2?'#fbeed2':'#e0402c'})}
   // Pelabuhan di kejauhan, tempat gulung-gulung terang menunggu.
   bongkahan(R,5.6,{x:21,z:-19,y:.6,jauh:true,biji:21})
-  for(let i=0;i<36;i++){const a=i*2.4,r=.7+3.7*((i*.618)%1);R.pasang('lampu',tabung(.32,.32,.6,{sisi:9}),{x:21+r*Math.cos(a),y:.6,z:-19+r*Math.sin(a),bahan:i%3?{warna:'#3d8df2',pancar:'#1f6fff',terang:.75}:{warna:'#f2ab3c',pancar:'#ff9526',terang:.6}})}
+  for(let i=0;i<36;i++){const a=i*2.4,r=.6+3.9*Math.sqrt(i/36),di={x:21+r*Math.cos(a),y:.6,z:-19+r*Math.sin(a)};R.pasang('cat',tabung(.42,.42,.62,{sisi:12}),{...di,warna:i%3?'#3d8df2':'#f2ab3c',bahan:{pancar:i%3?'#1f6fff':'#ff9526',terang:.5}});R.pasang('kayu',tabung(.13,.13,.7,{sisi:7}),di)}
   for(const [x,z,s,b] of [[-14.6,-2.6,1.6,1],[-13.2,-4.2,1.2,2],[1.4,-9.1,1.5,3]])p.pohon(R,{x,y:YB,z,s,jenis:'cemara',biji:b,warna:'#8fc0b6'})
   gugusKristal(R,{x:-15.4,y:0,z:3.6,jumlah:7,besar:1.7,sebar:1,biji:4});gugusKristal(R,{x:14.8,y:0,z:4.2,jumlah:5,besar:1.2,sebar:.7,biji:7})
   R.jadi(M.adegan,{nama:'tangga pasar'})
@@ -178,13 +178,12 @@ export default function bangun(M,{selesai}){
         }
       },
       'E10/turun':()=>({
-        kamera:{putar:PQ,angkat:13,titik:[Q(-2.7,0,.4),Q(2.6,0,.4),Q(-2.7,0,4.5),Q(-1.8,-5.2,.8),Q(1.8,-5.2,.8)],rebah:{angkat:11}},
+        kamera:{putar:PQ,angkat:13,titik:[Q(-2.7,0,.4),Q(2.6,0,.4),Q(-2.7,0,4.5),Q(-1.7,-5.8,.7),Q(1.7,-5.8,.7)],rebah:{angkat:11}},
         wadah:{},
-        alat:Object.fromEntries(WARNA.map((_,j)=>['papan'+(j+3),{di:Q(0,-5.2,2.08-j*.56),ry:PQ,skala:1}])),
+        alat:Object.fromEntries(WARNA.map((_,j)=>['papan'+(j+3),{di:Q((j%2-.5)*.6,-4-j*.8,1.5-j*.35),ry:PQ,skala:1}])),
         pasang(P){
           P.rakit(r=>{
-            WARNA.forEach((warna,j)=>{const [x,y,z]=Q(0,-5.2,2-j*.56);r.pasang('mainan',kotak(2.5,.09,.42,{r:.03}),{x,y,z,ry:PQ*rad,warna})})
-            for(const s of [-1,1]){const [x,,z]=Q(s*1.02,-5.06);r.pasang('kayuGelap',kotak(.14,1.52,.16,{r:.03,serat:'y'}),{x,y:YB-.04,z,ry:PQ*rad})}
+            WARNA.forEach((warna,j)=>{const [x,y,z]=Q((j%2-.5)*.6,-4-j*.8,1.42-j*.35);r.pasang('mainan',kotak(2.5,.09,.46,{r:.03}),{x,y,z,ry:PQ*rad,warna});r.pasang('kayuGelap',kotak(2.3,y-YB+.05,.38,{r:.04}),{x,y:YB-.04,z,ry:PQ*rad})})
           })
           return {tampil(r,{awal,baca}){
             turun.atur(baca.tinggi,{langsung:awal,satuan:UQ,selisih:-baca.beda})

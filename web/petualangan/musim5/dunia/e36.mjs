@@ -43,7 +43,8 @@ export default function bangun(M,{selesai}){
   /** Pintu antarsaluran: 0 tertutup sampai bibir, 1 terangkat di atas muka air. Airnya tidak bergerak. */
   function angkatPintu(k){terbuka=k;const bawah=DASAR+bibir*LITER+.12-3.6,atas=DASAR+rataAir+.3;for(const g of pintu)g.position.y=bawah+(atas-bawah)*k;for(const i of [0,1])airP.pasang(i,k>.02?rataAir:0);emas.visible=k>.5;emas.position.y=DASAR+rataAir-.025}
 
-  deret(M,kaca(1.02,3.5,.92),3,{nama:'kaca siklus'}).tata(SIK.map(x=>({x,y:DASAR,z:ZA})));deret(M,R=>{for(const y of [0,3.46])for(const s of SISI)R.pasang('kuningan',kotak(1.08,.07,.07,{r:0}),{y,z:s*.47,bahan:LOGAM});for(const x of SISI)for(const z of SISI)R.pasang('kuningan',kotak(.06,3.5,.06,{r:0}),{x:x*.52,z:z*.47,bahan:LOGAM})},3,{nama:'rangka siklus'}).tata(SIK.map(x=>({x,y:DASAR,z:ZA})))
+  const kacaS=deret(M,kaca(1.02,3.5,.92),3,{nama:'kaca siklus'}),rangkaS=deret(M,R=>{for(const y of [0,3.46])for(const s of SISI)R.pasang('kuningan',kotak(1.08,.07,.07,{r:0}),{y,z:s*.47,bahan:LOGAM});for(const x of SISI)for(const z of SISI)R.pasang('kuningan',kotak(.06,3.5,.06,{r:0}),{x:x*.52,z:z*.47,bahan:LOGAM})},3,{nama:'rangka siklus'})
+  for(const d of [kacaS,rangkaS])d.tata(SIK.map(x=>({x,y:DASAR,z:ZA})))
   const airM=kolomAir(M,{geometri:kotak(.96,1,.86,{r:0}),banyak:3}),papanM=papanAngka(M,{banyak:3,l:.95,t:.42,tinggi:.31}),papanS=papanAngka(M,{banyak:3,l:1.05,t:.33,tinggi:.22})
   airM.tata(SIK.map(x=>({x,y:DASAR,z:ZA})));papanM.tata(SIK.map(x=>({x,y:DASAR+3.12,z:ZA+.5})));papanS.tata(SIK.map(x=>({x,y:DASAR+3.62,z:ZA+.4})));TIGA.forEach(i=>papanS.ganti(i,'siklus '+(i+1)))
   // Batang emas = rata-rata tiga siklus. Garis hijau laut = target. Papannya di kiri, supaya kolomnya tetap terbaca.
@@ -79,6 +80,9 @@ export default function bangun(M,{selesai}){
   const Lk=perakit(M),lampu=[[K+4.4,2.4,2.9],[-3.4,2.2,.2]].map(([x,z,ry])=>p.tiangLentera(Lk,{x,z,y:-.04,ry,nyala:null})).map(di=>buatLampu(M,{di,s:.85,pendar:1.4,nyala:1}));Lk.jadi(M.adegan,{nama:'lentera'})
   kejauhan(M,{selesai,tanpa:['menara','kincir'],geser:[0,-1,-6]})
   const alatG=alatTetap(M,'tuas',{di:TUAS}),dudukan=buatPendar(M,{jari:.75,warna:'#ffcf70',kuat:0});M.adegan.add(dudukan);dudukan.visible=false
+  // Perabot kecil di daratan tidak perlu dipantulkan danau.
+  const lembaran=L=>L.flatMap(o=>{const h=[];o.traverse(x=>x.isMesh&&h.push(x));return h})
+  tanpaCermin([...[kacaR,tiangR,bibirR,kacaS,rangkaS].flatMap(d=>d.daftar),...[papanR,papanM,papanS,papanB,papanT].flatMap(q=>[...q.D.daftar,...lembaran(q.teks.map(t=>t.g))]),airR.mesh,airP.mesh,airM.mesh,...lembaran([batang,sasaran,...pintu,alatG.g])])
   const baca=(id,s)=>naskah.alur.find(l=>l.id===id).soal.baca(s),mulai=(id,v)=>{const {soal}=naskah.alur.find(l=>l.id===id);return soal.baca(soal.awal(v))}
   function aturRata(b,langsung){b.tinggi.forEach((v,i)=>{langsung?airR.pasang(i,v*LITER):airR.atur(i,v*LITER,{detik:.7});papanR.ganti(i,v+' L')})}
   function aturSiklus(b,langsung){

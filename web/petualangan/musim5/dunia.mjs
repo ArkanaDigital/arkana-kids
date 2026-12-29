@@ -553,7 +553,7 @@ const rupa={
     R.pasang('polos',kotak(.6,h,.4,{r:0}),{y:.05,warna:'#2f8fe6'})
     R.pasang('tembaga',kotak(.7,.06,.5,{r:.02}),{warna:'#c0744a',bahan:PATINA})
     for(const s of [-1,1]){R.pasang('tembaga',kotak(.7,h+.12,.05,{r:.015}),{z:s*.225,warna:'#c0744a',bahan:PATINA});R.pasang('tembaga',kotak(.05,h+.12,.5,{r:.015}),{x:s*.325,warna:'#c0744a',bahan:PATINA})}
-    R.pasang('marmer',kotak(.7,.36,.03,{r:.012}),{y:.02,z:.265,warna:'#fff6e0'})
+    R.pasang('polos',kotak(.7,.36,.03,{r:.012}),{y:.02,z:.265,warna:'#fff6e0'})
     return [0,.2,.287,0,0,.29,.62]
   }
 }

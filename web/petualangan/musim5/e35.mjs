@@ -87,8 +87,8 @@ const geser=({volume,garis,mula})=>{
       if(!selisih)return catat.length===2&&kejadian.some(k=>k.jenis==='catat')
         ?{nada:'pas',kata:'Dua alas yang berbeda, dan airnya sama-sama tepat di garis emas!'}
         :{nada:'maju',kata:`Tepat di garis emas. Alas ${panjang} × ${lebar} cm tercatat. Bingkai kedua masih kosong.`}
-      const gerak=!k?'':k.ke>k.dari?'Alasnya melebar, airnya turun. ':'Alasnya menyempit, airnya naik. '
-      return selisih>0?{nada:'kurang',kata:gerak+'Permukaannya di bawah garis emas.'}:{nada:'lebih',kata:gerak+'Permukaannya di atas garis emas.'}
+      const gerak=!k?'Airnya':k.ke>k.dari?'Airnya turun,':'Airnya naik,'
+      return selisih>0?{nada:'kurang',kata:gerak+' masih di bawah garis emas.'}:{nada:'lebih',kata:gerak+' masih di atas garis emas.'}
     },
     langkah(r){
       const kini=[r.alat('panjang'),r.alat('lebar')],beda=c=>c.filter((x,i)=>x!==kini[i]).length

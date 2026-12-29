@@ -133,11 +133,11 @@ export default function bangun(M,{selesai}){
         const l=pt(),sk=l/.5,ids=Object.keys(def.benda).filter(id=>id.startsWith('pita')),n=id=>def.benda[id].panjang,di={},baris=[[]]
         let isi=0
         for(const id of ids){const q=n(id)*.4;if(isi&&isi+q>4.3){baris.push([]);isi=0}baris.at(-1).push(id);isi+=q+.24}
-        baris.forEach((q,j)=>{let x=-2.6;for(const id of q){di[id]=[x+n(id)*.2,1.98-j*.66-(3-baris.length)*.2];x+=n(id)*.4+.24}})
-        const koin=Array.from({length:def.wadah.kantong.muat},(_,i)=>[...B((i%4-1.5)*.64-.25,-4.1,YB+.72-Math.floor(i/4)*.6),PB,62])
+        baris.forEach((q,j)=>{let x=-2.6;for(const id of q){di[id]=[x+n(id)*.2,1.98-j*.66-(3-baris.length)*.5];x+=n(id)*.4+.24}})
+        const koin=Array.from({length:def.wadah.kantong.muat},(_,i)=>[...B((i%4-1.5)*.7-.25,-3.7-Math.floor(i/4)*1.15,YB+.5-Math.floor(i/4)*.22),PB,60])
         return {
           tinggal:true,
-          kamera:{putar:PB,angkat:13,titik:[B(-2.65,-1.6,.6),B(2.85,-1.6,.6),B(-2.5,0,YQ+.85),B(2.5,0,YQ+.85),B(-1.9,-4.1,.5),B(1.3,-4.1,.5)],rebah:{angkat:11}},
+          kamera:{putar:PB,angkat:13,titik:[B(-2.65,-1.6,.6),B(2.85,-1.6,.6),B(-2.5,0,YQ+.85),B(2.5,0,YQ+.85),B(-1.9,-5.2,.5),B(1.3,-5.2,.5)],rebah:{angkat:11}},
           wadah:{
             kios:{slot:(i,r,id)=>[...B(di[id||ids[min(i,ids.length-1)]][0],-1.6,di[id||ids[min(i,ids.length-1)]][1]),PB],soket:false,skala:.8},
             celah:{slot:(i,r,id)=>[...B(-1.8+((r?.isi?mulaiDi(r,'celah',id):i)+(id?n(id):1)/2)*l,-.08,YQ-.32*sk),PB],soket:false,skala:sk},
@@ -147,10 +147,10 @@ export default function bangun(M,{selesai}){
           pasang(P){
             pasangPita(false)
             P.rakit(r=>{
-              const o={ry:PB*rad}
-              r.pasang('kayu',kotak(4.7,2.2,.08,{r:.03}),{...kaki(B,-.45,-1.36),y:YB,warna:'#8a5d39',...o});baris.forEach((q,j)=>r.pasang('kayu',kotak(4.6,.05,.36,{r:.015}),{...kaki(B,-.45,-1.56),y:di[q[0]][1]-.06,warna:'#d3a067',...o}))
-              r.pasang('cat',kotak(4.9,.12,.5,{r:.03}),{...kaki(B,-.45,-1.5),y:YB+2.18,warna:'#e2553d',...o})
-              r.pasang('kayu',kotak(3,1.3,.08,{r:.03}),{...kaki(B,-.25,-3.86),y:YB-.05,rx:-.2,warna:'#7a4f86',...o})
+              const o={ry:PB*rad},tr=di[baris[0][0]][1]+.72-YB
+              r.pasang('kayu',kotak(4.7,tr,.08,{r:.03}),{...kaki(B,-.45,-1.36),y:YB,warna:'#8a5d39',...o});baris.forEach((q,j)=>r.pasang('kayu',kotak(4.6,.05,.36,{r:.015}),{...kaki(B,-.45,-1.56),y:di[q[0]][1]-.06,warna:'#d3a067',...o}))
+              r.pasang('cat',kotak(4.9,.12,.5,{r:.03}),{...kaki(B,-.45,-1.5),y:YB+tr-.02,warna:'#e2553d',...o})
+              for(const j of [0,1]){r.pasang('kayu',kotak(3.1,.66,.07,{r:.03}),{...kaki(B,-.25,-3.79-j*1.15),y:YB+.21-j*.22,rx:-.5,warna:'#7a4f86',...o});r.pasang('kayuGelap',kotak(3.1,.26-j*.2,.5,{r:.02}),{...kaki(B,-.25,-3.72-j*1.15),y:YB-.05,...o})}
             })
             for(const id of ids){
               const g=P.benda(id),q=def.benda[id]

@@ -19,7 +19,7 @@ function diMeja(i,r,id){
   const rol=k=>k<24?V((k%8-3.5)*.54,dV(3-floor(k/8)),y0(3-floor(k/8))):V((k%8-3.5)*.54,-2.7,YB+floor((k-24)/8)*.33)
   if(!id||!r?.isi)return [...rol(min(i,23)),PV]
   const k=urutJenis(r,'meja',id)
-  if(r.benda(id).rupa==='gulung')return [...rol(k),PV]
+  if(r.benda(id)?.rupa==='gulung')return [...rol(k),PV]
   const sempit=r.isi('meja').filter(x=>r.benda(x).rupa==='gulung').length>16
   return [...(k<4?V((k-1.5)*1.13,dV(0),y0(0)):sempit?V((k-5.5)*1.13,-2.7,YB):V((k-5.5)*1.13,dV(1),y0(1))),PV]
 }
@@ -27,15 +27,16 @@ const diSatuan=i=>[...(i<9?V(1.28+(i%3-1)*.5,.35,2.36+floor(i/3)*.5):V(.25+(i-9)
 function diAlas(i,r,id){
   const b=n=>[dX(n),y0(n)],ikat=k=>X((k%5-2)*.94,...b(5-floor(k/5)%2)),rol=k=>X((k%8-3.5)*.56,...b(3-floor(k/8)%2))
   if(!id||!r?.isi)return [...(i<10?ikat(i):rol(i%16)),PW]
-  const k=urutJenis(r,'alas',id),j=r.benda(id).rupa
-  if(j==='bal')return [...X(0,...b(4)),PW]
+  const k=urutJenis(r,'alas',id),j=r.benda(id)?.rupa
+  if(!j)return [...ikat(i%10),PW]
+  if(j==='bal')return [...X(0,...b(2)),PW]
   if(j==='ikat'){const q=ikat(k);q[1]+=floor(k/10)*.3;return [...q,PW]}
   if(k>15&&k<20)return [...X([-2.35,-1.85,1.85,2.35][k-16],dX(1),YB),PW]
   const q=rol(k%16);q[1]+=k<16?0:.33;return [...q,PW]
 }
 function diKereta(i,r,id){
   const k=id&&r?.isi?urutJenis(r,'kereta',id):i
-  if(id&&r?.isi&&r.benda(id).rupa!=='gulung')return [...X([0,-.94,.94][k%3],dX(1),y0(1)),PW]
+  if(id&&r?.isi&&r.benda(id)?.rupa!=='gulung')return [...X([0,-.94,.94][k%3],dX(1),y0(1)),PW]
   return [...X((k%5-2)*.54,dX(floor(k/5)%2),y0(floor(k/5)%2)+floor(k/10)*.3),PW]
 }
 

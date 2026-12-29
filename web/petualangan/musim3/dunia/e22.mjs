@@ -127,7 +127,7 @@ export default function bangun(M,{selesai}){
       },
       'E22/poles':{
         kamera:{putar:-23,angkat:17,wadah:['keranjang','poros','gantungan','alarm'],titik:[T(-2.2,.2,2),T(2.2,.2,2),T(0,8,-2)],rebah:{putar:-30,angkat:14}},
-        wadah:{keranjang:{di:T(0,.27,3.05),ry:TR,slot:i=>[(i%3-1)*.8,0,floor(i/3)*.3],soket:false},poros:{di:tempatBintang,ry:TR,slot:i=>[i?.5:-.5,-.3,0,90]},gantungan:{di:T(0,2.98,.16),ry:TR,slot:()=>[0,0,0],skala:.95}},
+        wadah:{keranjang:{di:T(0,.27,3.05),ry:TR,slot:i=>[(i%3-1)*.96,0,floor(i/3)*.3],soket:false},poros:{di:tempatBintang,ry:TR,slot:i=>[i?.5:-.5,-.3,0,90]},gantungan:{di:T(0,2.98,.16),ry:TR,slot:()=>[0,0,0],skala:.95}},
         alat:{alarm:{di:T(1,.58,1.5),ry:TR,skala:1.15},nyala:{di:T(-1.75,.58,1.5),ry:TR}},
         pasang(){return {tampil(r,{kejadian,awal,baca:b}){
           papanAlarm.ganti(`alarm ${jam(b.alarm)}`)

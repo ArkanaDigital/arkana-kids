@@ -30,7 +30,7 @@ export default function bangun(M,{selesai,episode}){
   for(const x of [-3.9,0,3.9])R.pasang('kayuGelap',kotak(.26,.34,13.3,{r:.03}),{x,z:-3.2,y:YD-.46})
   for(let i=0;i<6;i++)for(const x of [-3.9,3.9])R.pasang('kayuGelap',tabung(.19,.17,2.6,{sisi:10}),{x,z:3-i*2.5,y:-1.6})
   for(const x of [-.62,.62])R.pasang('besi',kotak(.1,.1,11.4,{r:.02}),{x,y:YD,z:-4.1})
-  for(const a of [1.05,-1.2]){R.pasang('kayuGelap',kotak(2.4,.2,.36,{r:.03}),{y:YD+.08,z:LIPAT[2]+a});for(const s of [-1,1])R.pasang('kayuGelap',kotak(.2,1.1,.32,{r:.03}),{x:s*.48,y:YD+.2,z:LIPAT[2]+a,rz:-s*.46})}
+  for(const a of [.3,-1.35]){R.pasang('kayuGelap',kotak(2.4,.2,.36,{r:.03}),{y:YD+.08,z:LIPAT[2]+a});for(const s of [-1,1])R.pasang('kayuGelap',kotak(.2,1.1,.32,{r:.03}),{x:s*.48,y:YD+.2,z:LIPAT[2]+a,rz:-s*.46})}
   for(const z of [.9,-2,-4.9,-7.8,-10.4])R.pasang('kayuTua',tali(urut(17,i=>[3.5*cos(PI*i/16),YD-.1+5.5*abs(sin(PI*i/16))**.8,z]),{r:.16,sisi:9,ruas:46}))
   for(const a of [26,58,90,122,154])R.pasang('kayuGelap',kotak(.13,.13,12,{r:.02}),{x:3.5*cos(a*rad),y:YD-.1+5.5*sin(a*rad)**.8,z:-4.75})
   R.pasang('kayuGelap',kotak(4.5,.36,.62,{r:.04}),{z:1.5,y:YD})
@@ -185,7 +185,7 @@ export default function bangun(M,{selesai,episode}){
     'E38/buka:3'(){bidik([[-2.4,YD,-.6],[2.4,YD,-.6],[0,5,-3]],{angkat:9},[0,3])},
     async 'E38/pasang:beres'(){
       const y=lipat.akar.position.y
-      M.bunyi?.('gelar');await M.gerak.dari(1.4,k=>{lipat.akar.position.y=y+.34*sin(k*PI)},{ease:'sinus',atas:miring})
+      M.bunyi?.('layar');await M.gerak.dari(1.4,k=>{lipat.akar.position.y=y+.34*sin(k*PI)},{ease:'sinus',atas:miring})
     },
     'E38/tutup:0'(){
       M.gerak.dari(3,k=>lintasan(k),{ease:'halus',atas:tumbuh}).then(ya=>{if(ya===false&&garisKini<1)lintasan(1)})

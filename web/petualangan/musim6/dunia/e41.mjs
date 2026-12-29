@@ -36,7 +36,7 @@ export default function bangun(M,{selesai,episode}){
   })
   const jarum=[[.34,.075],[.55,.045]].map(([t,l])=>{const m=new Mesh(kotak(l,t,.03,{r:.01}),M.bahan('kayuGelap',{warna:'#23305c'}));m.position.set(-2.7,7.15,-5.6);M.adegan.add(m);return m})
   const putarJam=m=>{jarum[0].rotation.z=-m/720*2*PI;jarum[1].rotation.z=-(m%60)/60*2*PI}
-  const papanJarak=pelat(M,{l:1.5,t:.52,tinggi:.36,di:[-2.7,3.35,-5.64]}),papanLaju=pelat(M,{l:1.7,t:.52,tinggi:.34,di:[-2.7,2.62,-5.6],warna:'#8fd0ff'})
+  const papanJarak=pelat(M,{terang:.42,l:1.5,t:.52,tinggi:.36,di:[-2.7,3.35,-5.64]}),papanLaju=pelat(M,{terang:.42,l:1.7,t:.52,tinggi:.34,di:[-2.7,2.62,-5.6],warna:'#ffd27a'})
   for(const x of [-1.7,1.7])tiang(R,GERBANG[0]+x,-9.4,3.3);R.pasang('marmer',kotak(4.4,.45,.7,{r:.05}),{x:GERBANG[0],z:-9.4,y:3.5,...batuan})
   const lampu=[lampuTiang(M,R,{x:-3.6,y:YD,z:.5}),lampuTiang(M,R,{x:3.6,y:YD,z:.5})]
 
@@ -66,11 +66,11 @@ export default function bangun(M,{selesai,episode}){
   const air=new Mesh(kotak(3.8,.05,3.75,{r:0}),M.bahan('es',{warna:'#7cc6e2',pancar:'#2f86b0',terang:.35})),ukur=new Mesh(tabung(.1,.1,1,{sisi:14}),M.bahan('lampu',{pancar:'#45b8e6',warna:'#d4f3ff',terang:1.2})),curahB=M.bahan('es',{warna:'#d6f3ff',pancar:'#8fdcff',terang:.6})
   air.receiveShadow=true;ukur.position.set(...B(-2.35,YR,-1.05));M.adegan.add(air,ukur)
   const curah=KATUP.map(x=>{const m=new Mesh(tabung(1,1,1,{sisi:12}),curahB),h=buatPendar(M,{jari:.75,warna:'#d6f3ff',kuat:.7});m.position.set(...B(x,1,-4.6));h.position.copy(m.position);m.visible=h.visible=false;M.adegan.add(m,h);return {m,h}}),luap=[-.68,.68].map(x=>{const m=new Mesh(kotak(.9,.95,.05,{r:0}),curahB);m.position.set(...B(x,.36,-.71));m.visible=false;M.adegan.add(m);return m})
-  const literP=pelat(M,{l:1.1,t:.4,tinggi:.27,tiang:2.12,di:B(-2.2,YR,-1.2),warna:'#8fd0ff'}),debitP=KATUP.map(x=>pelat(M,{l:1.22,t:.34,tinggi:.215,di:B(x,YR,-.85)}))
+  const literP=pelat(M,{terang:.42,l:1.75,t:.4,tinggi:.27,tiang:2.12,di:B(-2.2,YR,-1.2),warna:'#ffd27a'}),tibaP=pelat(M,{terang:.42,l:1.62,t:.44,tinggi:.27,di:B(-1.0,4.07,-5.4),warna:'#ff8a6a'}),kiniP=pelat(M,{terang:.42,l:1.62,t:.44,tinggi:.27,di:B(1.0,4.07,-5.4)}),debitP=KATUP.map(x=>pelat(M,{terang:.42,l:1.22,t:.34,tinggi:.215,di:B(x,YR,-.85)}))
   let muka=0
   function isiBak(k,penuh){
     muka=.12+1.05*min(1,k);air.position.set(...B(0,muka-.05,-3.08));ukur.scale.y=max(.01,2*min(1,k))
-    if(penuh)literP.ganti(round(k*penuh)+' L')
+    if(penuh)literP.ganti(round(k*penuh)+' / '+penuh+' L')
     for(const {m,h} of curah){m.scale.y=3.6-muka;m.position.y=muka;h.position.y=muka+.12}
   }
 
@@ -81,7 +81,7 @@ export default function bangun(M,{selesai,episode}){
   const bendera=new Group(),br=perakit(M,{ao:false}),manik=new Group(),mr=perakit(M,{ao:false}),hm=buatPendar(M,{jari:.5,warna:'#ffcf86',kuat:1})
   br.pasang('kuninganTempa',tabung(.022,.028,.86,{sisi:7}));br.pasang('kain',pahat([[0,0],[.46,.15],[0,.3]],.03,{r:.006}),{x:.01,y:.54,warna:'#e2553d',bahan:{pancar:'#e2553d',terang:.3}});br.jadi(bendera,{nama:'bendera',diam:false});mr.pasang('lampu',bola(.09,{sisi:14}),{y:-.07,bahan:{pancar:'#ffb64a',warna:'#fff3d6',terang:3}});mr.jadi(manik,{nama:'manik waktu',diam:false,bayang:false});manik.add(hm)
   bendera.position.set(0,YW,.2);manik.position.set(0,YW+.05,.24);M.adegan.add(bendera,manik)
-  const benderaP=pelat(M,{l:.86,t:.34,tinggi:.24,warna:'#ff8a6a'}),jamT=urut(5,i=>{const n=M.angka.tulisan('',{tinggi:.18,warna:'#fff1cf',maks:.7});n.position.set(X(i*15),YW-.24,.33);M.adegan.add(n);return n}),catatP=urut(3,()=>pelat(M,{l:.8,t:.32,tinggi:.22,warna:'#8fd0ff'}))
+  const benderaP=pelat(M,{terang:.42,l:.86,t:.34,tinggi:.24,warna:'#ff8a6a'}),jamT=urut(5,i=>{const n=M.angka.tulisan('',{tinggi:.18,warna:'#fff1cf',maks:.7});n.position.set(X(i*15),YW-.24,.33);M.adegan.add(n);return n}),catatP=urut(3,()=>pelat(M,{terang:.42,l:.8,t:.32,tinggi:.22,warna:'#ffd27a'}))
   const waktu={m:0}
   function jalankan(ke,f,langsung){
     const dari=waktu.m,di=x=>{waktu.m=x;f(x)}
@@ -104,7 +104,7 @@ export default function bangun(M,{selesai,episode}){
     air.position.y=muka-.05+.008*sin(t*1.3)
   })
 
-  const sepi=()=>{for(const o of [benderaP,papanJarak,papanLaju,literP,...debitP,...catatP])o.ganti('')},DUDUK=B(0,1.02,-3.05)
+  const sepi=()=>{for(const o of [benderaP,papanJarak,papanLaju,literP,tibaP,kiniP,...debitP,...catatP])o.ganti('')},DUDUK=B(0,1.02,-3.05)
   function masuk(){const q=DUDUK;kapal.position.set(q[0],q[1],q[2]);kapal.rotation.y=-PI/2;kapal.scale.setScalar(.84)}
   function susun(n){
     const d=DATA[v]
@@ -132,13 +132,14 @@ export default function bangun(M,{selesai,episode}){
     'E41/bak':({varian})=>{
       v=varian
       return {
-        kamera:{tegak:{angkat:27},rebah:{angkat:21},titik:[B(-2.6,0,2.3),B(2.6,0,2.3),B(-2.6,3.6,-1.5),B(2.6,3.6,-1.5),B(0,3.9,-6)]},
-        alat:{...Object.fromEntries(KATUP.map((x,i)=>['katup'+(i+1),{di:B(x,.35,-.2),skala:.95}])),waktu:{di:B(-1.35,.08,1.75),skala:.9},jalan:{di:B(.35,.08,1.85),warna:'#2f9e8f'},mundur:{di:B(1.35,.08,1.85),warna:'#3f83cf',skala:.86}},
+        kamera:{tegak:{angkat:27},rebah:{angkat:21},titik:[B(-2.6,0,2.3),B(2.6,0,2.3),B(-2.6,3.6,-1.5),B(2.6,3.6,-1.5),B(0,4.55,-5.4)]},
+        alat:{...Object.fromEntries(KATUP.map((x,i)=>['katup'+(i+1),{di:B(x,.35,-.2),skala:.95}])),waktu:{di:B(-1.35,.08,1.75),skala:.9},jalan:{di:B(.62,.08,1.85),warna:'#2f9e8f'},mundur:{di:B(1.6,.08,1.85),warna:'#3f83cf',skala:.86}},
         pasang(){
           const d=DATA[v]
           suluh.position.set(...B(-.2,3.7,.4));bukaPintu(0);waktu.m=0;layarkan(datar(HULU),datar(MUARA),0)
           debitP.forEach((o,i)=>o.ganti(d.pipa[i]+' L/menit'))
           return {lepas:sepi,tampil(r,{awal,s,baca:b}){
+            tibaP.ganti('tiba '+b.pukulTiba);kiniP.ganti('kini '+b.pukulKini)
             curah.forEach(({m,h},i)=>{m.userData.lebar=.011*d.pipa[i];const ya=!!s.a['katup'+(i+1)];if(ya&&!m.visible&&!awal)M.bunyi?.('tuang');m.visible=h.visible=ya})
             const t=jalankan(b.kini-b.mulai,m=>{
               isiBak(antara(b.perMenit,m,q=>q.air)/b.penuh,b.penuh);layarkan(datar(HULU),datar(MUARA),min(1,antara(b.perMenit,m,q=>q.letak)/b.jarak))
@@ -161,13 +162,13 @@ export default function bangun(M,{selesai,episode}){
       await M.gerak.dari(2.4,k=>{const n=min(1,k*1.5);kapal.position.set(a.x+(q[0]-a.x)*k,q[1]*n*n*(3-2*n),a.z+(q[2]-a.z)*k);kapal.rotation.y=h+(-PI/2-h)*k;kapal.scale.setScalar(1-.16*k)},{ease:'halus',atas:kapal})
     },
     'E41/tutup:0'(){suluh.position.set(...C(.6,3.4,.2));bidik([C(-3.2,YD,-1),C(3.2,YD,-1),C(0,6,-12)],{putar:4,angkat:9},[5,0])},
-    'E41/tutup:1'(){bidik([C(-.4,.9,-1.9),C(2.4,.9,-1.9),C(1.1,3.2,-1.4)],{putar:24,angkat:16},[-6,0])},
-    'E41/tutup:2'(){bidik.pada(tokoh.lipat,2.4,2.8,[7,0],{putar:-14,angkat:9})},
+    'E41/tutup:1'(){bidik([C(.2,1,-1.9),C(2.2,1,-1.9),C(1.2,2.5,-1)],{putar:166,angkat:19},[-8,0])},
+    'E41/tutup:2'(){bidik.pada(tokoh.lipat,2.4,2.8,[7,0],{putar:152,angkat:9})},
     'E41/tutup:3'(){bidik([C(.1,1,-1),C(2.4,1,-1),C(1.2,2.9,-1.2)],{putar:146,angkat:12,longgar:1.25},[-10,0],12)}
   }
   const lipatDi=C(-1,0,-2.05,0),dek={lipat:lipatDi,lipatJauh:true}
   return {
-    rona:'fajar',pasca:{pajanan:1.2,vinyet:.3,mekar:.2},suasana:'teluk',lantai:'kayu',
+    rona:'senja',pasca:{pajanan:1.2,vinyet:.3,mekar:.2},suasana:'teluk',lantai:'kayu',
     tanah(x,z){
       const [a,b]=B.balik(x,z),[c,d]=C.balik(x,z)
       if(abs(x)<4.05&&z<1.2&&z>-2.95)return YD
@@ -176,7 +177,7 @@ export default function bangun(M,{selesai,episode}){
       return abs(c)<3.2&&d<1.85&&d>-1?YD:x>4&&x<8.2&&abs(z+1.9)<1.3?YD+.12:-9
     },
     titik:{
-      menara:{di:[-1.95,YD,-1.25],hadap:14,tera:[1.95,YD,-1.25,-14],...dek,nama:'dermaga menara',lantai:'kayu',kamera:{angkat:12,titik:[[-2.6,YD,-1.2],[2.6,YD,-1.2],[-1,6.4,-6]],jelajah:{tegak:{putar:12,angkat:20},rebah:{putar:10,angkat:16}}}},
+      menara:{di:[-2.8,YD,-1.1],hadap:16,tera:[2.8,YD,-1.1,-16],...dek,nama:'dermaga menara',lantai:'kayu',kamera:{angkat:12,titik:[[-2.6,YD,-1.2],[2.6,YD,-1.2],[-1,6.4,-6]],jelajah:{tegak:{putar:12,angkat:20},rebah:{putar:10,angkat:16}}}},
       bak:{di:B(-2.45,YR,-2.9),hadap:24,tera:B(2.45,YR,-2.9,-24),...dek,nama:'bak pintu pasang',lantai:'batu',kamera:{angkat:19,titik:[B(-2.7,YR,-1.4),B(2.7,YR,-1.4),B(0,4,-5.4)],jelajah:{tegak:{putar:-18,angkat:20},rebah:{putar:-14,angkat:16}}},
         tanda:{titik:[B(-2.7,YR-.2,-1.6),B(2.7,YR-.2,-1.6),B(0,4,-5.4)],putar:20,angkat:17,rebah:{putar:18,angkat:13}}},
       haluan:{di:C(1.55,YD,-.75),hadap:196,tera:C(.2,YD,-.55,150),...dek,nama:'haluan Lipat',lantai:'kayu',kamera:{angkat:12}},

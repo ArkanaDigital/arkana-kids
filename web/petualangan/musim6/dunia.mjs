@@ -117,10 +117,16 @@ export function kilaKecil(R,{s=1,...letak}={}){
   })
 }
 
+/** Benda kecil cukup digambar sekali: lapisan 1 dilihat kamera utama, tidak oleh cermin air. */
+export const tanpaCermin=(...isi)=>isi.forEach(o=>o.traverse(x=>{if(x.isMesh)x.layers.set(1)}))
+
 /** Jejak cahaya lurus di permukaan laut dari a ke b ([x,z]). Panjangnya diatur tanpa membuat bentuk baru. */
+/** Bagian kecil tokoh yang tak berbayang juga tak perlu dicerminkan. */
+export const ringankan=tokoh=>{for(const k of ['kila','tera','lipat'])tokoh[k].akar.traverse(x=>{if(x.isMesh&&!x.castShadow)x.layers.set(1)})}
+
 export function ruasCahaya(M,{warna='#8fd0ff',tebal=.07,lebar=1.1,y=.07}={}){
   const g=new Group(),inti=new Mesh(M.tabungSatuan??=tabung(1,1,1,{sisi:7,r:0}).rotateZ(-PI/2),M.bahan('lampu',{unik:true,pancar:warna,warna,terang:3})),k=new Mesh(M.lembarSatuan??=new PlaneGeometry(1,1).rotateX(-PI/2),M.pendar({warna,kuat:.8}))
-  inti.userData.tanpaPeta=k.userData.tanpaPeta=true;k.renderOrder=3;inti.castShadow=false
+  inti.userData.tanpaPeta=k.userData.tanpaPeta=true;k.renderOrder=3;inti.castShadow=false;tanpaCermin(inti,k)
   g.add(inti,k);g.visible=false;M.adegan.add(g)
   const o={g,a:null,b:null,panjang:0,kuat:1,
     letakkan(a,b){o.a=a;o.b=b;o.panjang=Math.hypot(b[0]-a[0],b[1]-a[1]);g.position.set(a[0],y,a[1]);g.rotation.y=-atan2(b[1]-a[1],b[0]-a[0])},
@@ -321,8 +327,8 @@ export const sumbu=(x0,z0,putar=0)=>{
 }
 
 /** Pelat krem bertulisan gelap, dengan atau tanpa tiang. Isi kosong berarti pelatnya disimpan. */
-export function pelat(M,{l=.9,t=.42,tinggi=.26,warna='#ffd27a',tiang=0,di,ry=0,rx=0,induk=M.adegan,isi=''}={}){
-  const g=new Group(),k=new Group(),a=new Mesh(kotak(l,t,.06,{r:.045,ruas:2}),M.bahan('marmer',{unik:true,warna:'#fff4de',lapuk:[0,0,0,0],pancar:warna,terang:.2})),n=M.angka.tulisan('',{tinggi,warna:'#1e2f42',maks:l*.88})
+export function pelat(M,{l=.9,t=.42,tinggi=.26,warna='#ffd27a',tiang=0,terang=.2,di,ry=0,rx=0,induk=M.adegan,isi=''}={}){
+  const g=new Group(),k=new Group(),a=new Mesh(kotak(l,t,.06,{r:.045,ruas:2}),M.bahan('marmer',{unik:true,warna:'#fff4de',lapuk:[0,0,0,0],pancar:warna,terang})),n=M.angka.tulisan('',{tinggi,warna:'#1e2f42',maks:l*.88})
   a.castShadow=true;n.position.set(0,t/2,.036);k.add(a,n);k.position.y=tiang;k.rotation.x=rx;g.add(k)
   if(tiang)g.add(new Mesh(tabung(.035,.045,tiang+.05,{sisi:8}),M.bahan('kuninganTempa')))
   if(di)g.position.set(di[0],di[1],di[2])

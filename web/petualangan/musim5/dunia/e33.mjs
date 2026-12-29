@@ -150,7 +150,7 @@ export default function bangun(M,{selesai}){
     tata({varian,langkah}){langkahKini=langkah;mula(varian);if(langkah>1)keadaanCakram(langkah>3?'roda':'meja')},
     babak:{
       'E33/potong':{
-        kamera:{putar:0,angkat:27,wadah:['pisau1','pisau2','garis'],titik:[[P[0]-2.5,2.1,-.3],[P[0]+2.5,2.1,-.3],[P[0],4.35,-1.4]],tegak:{longgar:1.03},rebah:{putar:7,longgar:1.02}},
+        kamera:{putar:0,angkat:27,wadah:['pisau1','pisau2','garis'],titik:[[P[0]-2.5,2.1,-.3],[P[0]+2.5,2.1,-.3],[P[0],4.35,-1.4],[P[0],0,6.1]],tegak:{longgar:1.03},rebah:{putar:7,longgar:1.02}},
         alat:{garis:{di:GARIS_POTONG},pisau1:{di:PISAU[0],panjang:2,warna:WARNA[0]},pisau2:{di:PISAU[1],panjang:2,warna:WARNA[1]}},
         pasang(){
           keadaanCakram('meja')
@@ -168,7 +168,7 @@ export default function bangun(M,{selesai}){
       },
       'E33/celah':{
         tegak:true,
-        kamera:{putar:0,angkat:18,wadah:['rak','garis'],titik:[[-2.6,2,-2.2],[2.6,2,-2.2],[0,4.85,-2.2]],tegak:{longgar:1.02},rebah:{putar:8,angkat:13,longgar:1.02,wadah:['rak'],titik:[[-2.7,2,-2.2],[0,4.85,-2.2],[0,-.5,-2.2],[2.9,.1,2.8],[6.7,2.2,1.9]]}},
+        get kamera(){const R=rebah();return {putar:R?8:0,angkat:R?13:18,wadah:['rak','garis'],titik:[[-2.7,2,-2.2],[0,4.85,-2.2],...R?[[0,-.5,-2.2],[6.6,2.2,1.9]]:[[2.6,2,-2.2],[-2.2,.7,5.3],[0,0,7]]],longgar:1.02}},
         wadah:{rak:{slot:(i,r,id)=>rumah(r,id||'bilah'+(i+1)),soket:false,skala:SKALA},celah:{slot:diCelah,skala:1}},
         alat:{garis:{di:GARIS}},
         pasang(P){
