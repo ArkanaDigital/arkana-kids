@@ -124,8 +124,8 @@ table('Satu kotak penuh','Tiap kotak penuh berisi 10 pensil. Gabungkan dengan pe
 run('Mampir di sepuluh','Pada 6 + 7, pecah 7 jadi 4 dan 3. Hitung 6 + 4 = 10, lalu 10 + 3 = 13.',[(8,2,1),(9,1,6),(5,5,4),(7,3,8)])
 calc('Lewati sepuluh','Hitung dengan membuat 10 terlebih dahulu.','Pada 9 + 5, ambil 1 dari 5 untuk melengkapi 9. Kini 10 + 4 = 14.','+',[(9,2),(8,4),(7,6),(9,7),(8,8),(7,5),(6,9),(9,9)])
 comp('Dua jumlah','Hitung kiri dan kanan secara terpisah. Nilainya bisa sama meski urutannya berbeda.','+',[((6,4),(5,5)),((7,4),(9,1)),((5,8),(9,6)),((7,9),(8,7)),((8,9),(9,8))])
-story('Kiriman di kios','Garisbawahi jumlah semula dan jumlah yang datang. Hitung keduanya bersama.',[
-('Ada 8 buku di rak. Datang 5 buku baru. Berapa buku di rak sekarang?','13 buku'),('Kotak berisi 7 pensil biru dan 9 pensil merah. Ada berapa pensil seluruhnya?','16 pensil'),('Ada 6 paket kecil, 4 paket sedang, dan 8 paket besar. Berapa jumlah paket?','18 paket')])
+story('Kiriman di kios','Temukan banyak benda di setiap kelompok. Jumlahkan semua kelompok, satu per satu.',[
+('Ada 8 buku di rak. Lalu 5 buku baru ditaruh di rak itu. Ada berapa buku di rak sekarang?','13 buku'),('Kotak berisi 7 pensil biru dan 9 pensil merah. Ada berapa pensil seluruhnya?','16 pensil'),('Ada 6 paket kecil, 4 paket sedang, dan 8 paket besar. Berapa jumlah paket?','18 paket')])
 run('Perjalanan ke 20','Hitung satu panah setiap kali. Saat mencapai 10, pakai 10 sebagai awal langkah baru.',[(1,2,3,1,3,4,2,1,3)])
 
 bab(1,'Kurang sampai 20','Menentukan sisa dan selisih sampai 20 serta mengecek hasil dengan penjumlahan.')
@@ -137,8 +137,8 @@ run('Turun lewat 10','Untuk 14 − 6, ambil 4 dulu agar tersisa 10. Ambil lagi 2
 calc('Mundur melintasi 10','Hitung sisanya. Berhenti sebentar di 10 jika perlu.','Pada 12 − 5, kurangi 2 dulu sampai 10, lalu kurangi 3 lagi.','−',[(11,4),(12,6),(13,8),(14,5),(15,7),(16,9),(17,9),(18,9)])
 gap('Berapa yang diambil?','Cari berapa yang harus diambil agar sisanya cocok.','Untuk 12 − berapa = 8, hitung dari 8 ke 12. Selisihnya 4.','−',[(9,4),(11,3),(14,7),(16,8),(19,6)])
 comp('Bandingkan sisa','Misalnya 13 − 4 = 9. Karena 9 < 10, maka 13 − 4 < 10.','−',[((11,1),10),((14,6),9),((17,5),(16,7)),((12,5),(15,8)),((18,9),(20,8))])
-story('Selisih di gudang','Untuk melihat selisih, pasangkan benda satu per satu. Hitung benda yang tidak berpasangan.',[
-('Ada 14 botol dan 9 tutup. Jika tiap botol perlu 1 tutup, berapa tutup lagi yang dibutuhkan?','5 tutup'),('Ada 18 kursi dan 12 meja. Berapa selisih banyak kursi dan meja?','6'),('Ada 20 kotak. Sebanyak 7 kotak dikirim pagi dan 5 sore. Berapa kotak tersisa?','8 kotak')])
+story('Selisih di gudang','Apa yang dicari, selisih atau sisa? Untuk mencari selisih, pasangkan benda satu per satu.',[
+('Ada 14 botol dan 9 tutup. Jika tiap botol perlu 1 tutup, berapa tutup lagi yang dibutuhkan?','5 tutup'),('Ada 18 kursi dan 12 meja. Berapa selisih banyak kursi dan meja?','6'),('Ada 20 kotak. Pagi hari dikirim 7 kotak. Sore hari dikirim 5 kotak lagi. Berapa kotak tersisa?','8 kotak')])
 run('Dari gudang ke toko','Setelah mengurangi, cek dengan penjumlahan. Jika 9 − 3 = 6, maka 6 + 3 = 9.',[(20,-3,-4,-2,5,-7,4,-5,-3)])
 
 
@@ -157,18 +157,18 @@ run('Zig-zag ke bukit','Cari dua tanda yang berulang. Cek hasilmu setiap dua pan
 
 bab(1,'Puluhan dan satuan','Menyusun dan membandingkan bilangan sampai 100 dengan kelompok sepuluh.')
 mate('Ikat sepuluh','Satu ikat berisi 10 sedotan. Dua ikat berarti 20 sedotan.',[(f'{n} ikat',n*10) for n in [1,3,5,8,10]],'Tarik garis dari jumlah ikat ke banyak sedotan. Satu ikat berisi 10 sedotan.')
-pat('Lompatan puluhan','Mulai dari 10, lalu 20, lalu 30. Catat apa yang berubah di tempat puluhan.',[(0,10),(20,10),(50,10),(100,-10)])
+pat('Lompatan puluhan','Perhatikan dua bilangan pertama. Apakah setiap langkah bertambah 10 atau berkurang 10?',[(0,10),(20,10),(50,10),(100,-10)])
 table('Susun dua angka','Gabungkan puluhan dan satuan menjadi satu bilangan.','Tiga puluhan dan 4 satuan membentuk 34.',['Puluhan','Satuan','Bilangan'],lambda a,b:a*10+b,[(2,1),(4,6),(5,0),(7,7),(8,2),(9,9)])
 choose('Temukan puluhannya','Lingkari banyak puluhan dalam setiap bilangan.','Di bilangan 68 ada 6 puluhan dan 8 satuan.',[(f'Berapa puluhan dalam {n}?',opts,n//10) for n,opts in [(23,[3,2,5]),(41,[4,1,5]),(56,[6,1,5]),(70,[0,7,1]),(92,[9,2,7])]])
 gap('Cari satuannya','Tentukan banyak satuan untuk melengkapi bilangan.','Pada 83, delapan puluhan membentuk 80. Sisanya 3 satuan.','+',[(20,9),(40,3),(50,6),(70,0),(90,5)])
-comp('Puluhan dulu','Bandingkan puluhan dulu. Jika sama, bandingkan satuannya. Misalnya 47 > 45.',None,[(25,30),(52,25),(59,59),(61,69),(80,79),(99,100)])
-order('Urutan nomor loker','Cari puluhan terkecil. Jika ada yang sama, lihat satuannya.',[(34,28,41,15),(62,26,60,20),(78,87,77,88),(97,100,89,98)])
-order('Nomor dari ujung','Pada bilangan dua angka, cek puluhan lebih dahulu sebelum melihat satuan.',[(42,39,47,54),(69,66,96,99),(91,100,89,90)],True)
+comp('Puluhan dulu','Bilangan tiga angka lebih besar daripada bilangan dua angka. Jika sama panjang, cek dari kiri.',None,[(25,30),(52,25),(59,59),(61,69),(80,79),(99,100)])
+order('Urutan nomor loker','Dahulukan bilangan dua angka. Bandingkan puluhannya, lalu satuannya.',[(34,28,41,15),(62,26,60,20),(78,87,77,88),(97,100,89,98)])
+order('Nomor dari ujung','Dahulukan bilangan tiga angka jika ada. Lalu bandingkan puluhan dan satuan.',[(42,39,47,54),(69,66,96,99),(91,100,89,90)],True)
 run('Sepuluh ke depan','Menambah 10 pada 36 menghasilkan 46. Angka satuannya tetap.',[(22,10,1,10),(58,1,1,-10),(81,-10,-1,10),(79,10,10,1)])
 run('Melintasi puluhan','Saat satuan 9 bertambah 1, terbentuk satu puluhan baru. Misalnya 49 + 1 = 50.',[(39,1,10,10,-1,10,1,10,-1,10,1,10)])
 
 bab(1,'Ukuran dan belanja','Membandingkan panjang dengan satuan yang sama dan menghitung uang dalam kelipatan Rp100.')
-choose('Pilih cara mengukur','Lingkari cara yang membuat hasil pengukuran bisa dibandingkan.','Letakkan balok sama panjang dari ujung ke ujung. Jangan sisakan celah.',[
+choose('Pilih cara mengukur','Lingkari cara yang membuat hasil pengukuran bisa dibandingkan.','Coba ukur satu pita dua kali. Apa yang terjadi jika ada celah di antara balok?',[
 ('Di mana pengukuran pita dimulai?',['Di tengah','Di ujung','Di luar pita'],'Di ujung'),('Bagaimana balok ukur disusun?',['Bertumpuk','Berjarak','Berdempetan'],'Berdempetan'),('Agar adil, panjang semua balok ukur harus ...',['Sama','Berbeda','Acak'],'Sama'),('Pita mana terpanjang jika balok ukur sama?',['4 balok','6 balok','5 balok'],'6 balok')])
 comp('Lebih panjang atau pendek?','Pita sepanjang 9 balok lebih panjang daripada pita sepanjang 5 balok yang sama.',None,[(4,7),(10,8),(6,6),(11,12),(16,13)])
 pages[-1]['ask']='Panjang pita diukur dengan balok yang sama. Bandingkan dengan <, >, atau =.'
@@ -192,9 +192,9 @@ choose('Nilai angka lima','Lingkari nilai angka 5 sesuai tempatnya di setiap bil
 page('Pisahkan bagiannya','Isi bilangan yang hilang untuk menguraikan setiap bilangan.','Contohnya 346 = 300 + 40 + 6. Perhatikan tempat angka nol.','gap',[
 ['274 = 200 +','+ 4',70],['600 + 80 +','= 681',1],['863 =','+ 60 + 3',800],['307 = 300 +','+ 7',0],['990 =','+ 90 + 0',900]])
 comp('Nilai di kedua sisi','Mulai dari ratusan. Jika sama, periksa puluhan, lalu satuannya.',None,[(215,315),(426,409),(563,563),(690,609),(807,870),(909,990)])
-order('Kotak bernomor','Semua nomor di bawah 200 mendahului nomor yang dimulai dari 200.',[(208,172,185,308),(451,415,405,450),(898,889,988,899)])
-pat('Berganti nilai tempat','Bandingkan dua bilangan berurutan. Cek apakah langkahnya 1, 10, atau 100.',[(196,1),(270,10),(125,100),(930,-10),(801,-100)])
-run('Melewati batas ratusan','Saat 399 ditambah 1, sepuluh satuan membentuk satu puluhan baru dan hasilnya 400.',[(189,10,1,100),(502,-2,-10,-100),(794,6,10,-1)])
+order('Kotak bernomor','Cari angka ratusan yang terkecil. Jika sama, bandingkan puluhan, lalu satuannya.',[(208,172,185,308),(451,415,405,450),(898,889,988,899)])
+pat('Berganti nilai tempat','Periksa apakah polanya naik atau turun. Berapa besar setiap lompatan, 1, 10, atau 100?',[(196,1),(270,10),(125,100),(930,-10),(801,-100)])
+run('Melewati batas ratusan','Saat 399 + 1, tukar 10 satuan jadi 1 puluhan dan 10 puluhan jadi 1 ratusan. Hasilnya 400.',[(189,10,1,100),(502,-2,-10,-100),(794,6,10,-1)])
 choose('Selidiki kode loker','Gunakan semua petunjuk. Pilih kode loker yang sesuai.','Kode 705 punya 7 ratusan, 0 puluhan, dan 5 satuan.',[
 ('Enam ratusan dan dua satuan',[620,206,602],602),('Antara 390 dan 400, satuannya 4',[394,404,340],394),('Satu lebih kecil dari 700',[701,699,690],699),('Sepuluh lebih besar dari 491',[591,492,501],501),('Terbesar dari angka 2, 8, 4 tanpa pengulangan',[842,824,482],842)])
 run('Lintasan ratusan','Untuk maju atau mundur 100, perhatikan angka ratusan. Lalu periksa puluhan dan satuan.',[(295,5,100,-10,1,100,9,100,-1,-100,10,1)])
@@ -204,7 +204,7 @@ calc('Puluhan bertemu puluhan','Jumlahkan puluhannya, lalu tulis hasil lengkap.'
 mate('Puluhan dan sisa satuan','Pisahkan 32 + 15 menjadi 30 + 10 dan 2 + 5. Hasilnya 47.',[q('+',x) for x in [(24,12),(35,13),(42,27),(65,21),(71,18)]])
 table('Tukar sepuluh satuan','Gabungkan kedua paket. Jika ada 10 satuan, tukar dengan 1 puluhan.','Pada 28 + 5, ambil 2 dari 5 untuk mencapai 30. Tambahkan 3 lagi menjadi 33.',['Paket A','Paket B','Jumlah'],lambda a,b:a+b,[(17,4),(36,8),(49,6),(58,7),(75,9),(93,7)])
 run('Pecah bilangan kedua','Uraikan 26 jadi 20 dan 6. Untuk 48 + 26, hitung 48 + 20 = 68, lalu 68 + 6 = 74.',[(26,30,5),(47,20,8),(58,40,6),(69,50,9)],'Tambahkan puluhan dulu, dilanjutkan dengan satuan. Tulis kedua hasil.')
-calc('Penjumlahan bersusun','Susun satuan di bawah satuan dan puluhan di bawah puluhan. Hitung jumlahnya.','Pada 57 + 36, satuan 7 + 6 menjadi 13. Simpan 1 puluhan. Hasilnya 93.','+',[(25,19),(37,28),(48,43),(56,39),(67,44),(89,56)])
+calc('Penjumlahan bersusun','Jumlahkan dari kolom satuan, lalu puluhan. Tulis hasilnya di bawah garis.','Pada 57 + 36, satuan 7 + 6 menjadi 13. Simpan 1 puluhan. Hasilnya 93.','+',[(25,19),(37,28),(48,43),(56,39),(67,44),(89,56)])
 judge('Cek simpanan','Periksa apakah 10 satuan sudah ditukar dengan 1 puluhan. Periksa juga puluhannya.','+',[((56,27),-10),((81,39),0),((135,24),0),((146,37),-10),((182,49),-100)])
 calc('Tambah bilangan tiga angka','Jumlahkan satuan, puluhan, lalu ratusan. Catat pertukaran di kertasmu.','Pada 246 + 172, jumlah puluhannya 11. Tukar 10 puluhan dengan 1 ratusan. Hasilnya 418.','+',[(123,214),(246,132),(154,268),(365,154),(437,285),(579,386)])
 comp('Mana yang lebih besar?','Kadang satu sisi naik dan sisi lain turun. Hitung kedua jumlah sebelum memilih tanda.','+',[((126,68),200),((183,17),(148,52)),((268,93),(301,49)),((375,246),(419,207)),((586,279),(667,198))])
@@ -235,7 +235,7 @@ run('Dua kali lipat','Dua kali lipat berarti menjumlahkan bilangan dengan diriny
 calc('Barisan kursi','Kalikan banyak baris dengan banyak kursi per baris. Tulis jumlah semua kursi.','Tiga baris dengan 7 kursi per baris berarti 7 + 7 + 7 = 21 kursi.','×',[(3,4),(4,5),(3,8),(4,7),(6,3),(7,4),(6,6),(8,6)])
 comp('Balik susunannya','Bayangkan susunan ubin diputar. Banyaknya tetap sama, jadi 2 × 7 = 7 × 2.','×',[((3,5),(5,3)),((4,6),(4,7)),((8,3),(7,3)),((5,8),(8,5)),((9,6),(7,8))])
 judge('Periksa hasil kali','Untuk memeriksa 7 × 8, tambahkan 8 pada hasil 6 × 8.','×',[((6,7),0),((8,8),-8),((7,9),0),((9,8),2),((9,9),0)])
-gap('Isi setiap wadah','Temukan banyak benda per wadah. Pastikan semua wadah berisi sama banyak.','Jika 5 wadah berisi 35 benda, cari berapa kali 5 agar menjadi 35. Jawabannya 7.','×',[(3,4),(4,8),(6,5),(7,7),(8,9)])
+gap('Isi setiap wadah','Temukan banyak benda per wadah. Pastikan semua wadah berisi sama banyak.','Misalnya, 5 wadah berisi 35 benda. Lima kali berapa sama dengan 35?','×',[(3,4),(4,8),(6,5),(7,7),(8,9)])
 story('Persiapan pameran','Catat banyak kelompok dan isi tiap kelompok. Jika ada benda lepas, tambahkan setelahnya.',[
 ('Ada 6 papan. Setiap papan memuat 7 kartu. Berapa kartu yang dipajang?','42 kartu'),('Ada 8 baris kursi, masing-masing 9 kursi. Ada 4 kursi tambahan. Berapa jumlah semua kursi?','76 kursi'),('Lima rak masing-masing menampung 8 karya. Dua meja masing-masing memuat 6 karya. Berapa jumlah semua karya?','52 karya')])
 
@@ -254,7 +254,7 @@ story('Paket untuk kelas','Periksa apa yang dicari. Apakah isi tiap paket atau b
 ('Sebanyak 48 pensil dibagi sama rata ke dalam 6 kotak. Berapa pensil di tiap kotak?','8 pensil'),('Ada 63 buku tulis. Tiap paket berisi 7 buku. Berapa paket yang bisa dibuat?','9 paket'),('Ada 56 kartu. Delapan disimpan. Sisanya dibagi rata ke 6 kelas. Berapa kartu untuk tiap kelas?','8 kartu')])
 
 bab(2,'Waktu, panjang, dan uang','Memecahkan persoalan sehari-hari tentang waktu, panjang, dan nilai uang rupiah.')
-mate('Jam dan menit','Dua jam sama dengan 60 + 60 menit. Setiap jam berisi 60 menit.',[('Setengah jam','30 menit'),('Satu jam','60 menit'),('Satu setengah jam','90 menit'),('Dua jam','120 menit'),('Tiga jam','180 menit')],'Tarik garis untuk memasangkan lama waktu yang sama.')
+mate('Jam dan menit','Empat jam sama dengan 4 kali 60 menit. Untuk setengah jam, bagilah 60 menjadi dua.',[('Setengah jam','30 menit'),('Satu jam','60 menit'),('Satu setengah jam','90 menit'),('Dua jam','120 menit'),('Tiga jam','180 menit')],'Tarik garis untuk memasangkan lama waktu yang sama.')
 def jam(x):return f'{x//60:02d}.{x%60:02d}'
 table('Kapan selesai?','Tambahkan lama kegiatan dalam menit. Tulis waktu selesai seperti 09.15.','Mulai pukul 07.50 selama 20 menit. Setelah 10 menit pukul 08.00, lalu 10 menit lagi 08.10.',['Mulai','Lama (menit)','Selesai'],lambda u,d:jam(int(u[:2])*60+int(u[3:])+d),[('07.00',30),('08.15',20),('10.30',30),('13.40',35),('15.25',60)])
 choose('Lama perjalanan','Lingkari lama perjalanan dari waktu berangkat hingga tiba pada hari yang sama.','Dari 08.45 ke 09.10, hitung 15 menit ke 09.00, lalu 10 menit lagi. Total 25 menit.',[(f'Berangkat {jam(x)}. Tiba {jam(x+d)}.',[f'{m} menit' for m in opts],f'{d} menit') for x,d,opts in [(420,20,[10,20,30]),(495,45,[30,35,45]),(575,30,[30,40,50]),(670,50,[40,50,60]),(850,75,[65,70,75])]])
@@ -264,9 +264,9 @@ page('Satukan satuan','Ubah semua ukuran ke cm. Bandingkan dengan <, >, atau =.'
 run('Pita ukur','Mulai dari angka yang tercetak. Semua langkah menunjukkan panjang dalam cm.',[(125,75,-30,40),(340,-50,10,-80),(510,-110,65,-25)],'Hitung panjang pita setelah disambung (+) atau dipotong (−). Isi hasil dalam cm.')
 mate('Uang bernilai sama','Dua lembar Rp1.000 senilai dengan empat koin Rp500.',[('2 koin Rp200','Rp400'),('3 koin Rp500','Rp1.500'),('5 koin Rp200','Rp1.000'),('4 lembar Rp2.000','Rp8.000'),('2 lembar Rp5.000','Rp10.000')],'Tarik garis dari setiap kumpulan uang ke nilai total yang sama.')
 table('Hitung kembalian','Kurangi uang bayar dengan harga. Isi kolom kembalian dalam rupiah.','Membayar Rp5.000 untuk barang Rp3.500 menghasilkan kembalian Rp1.500.',['Bayar','Harga','Kembalian'],lambda a,b:rp(int(a[2:].replace('.',''))-int(b[2:].replace('.',''))),[(rp(a),rp(b)) for a,b in [(2000,1000),(2000,1500),(5000,2000),(5000,3800),(10000,6500)]])
-choose('Cukup untuk dua barang?','Pilih keterangan yang tepat jika kamu punya Rp5.000 untuk dua barang.','Jumlahkan kedua harga, lalu bandingkan dengan Rp5.000.',[(f'Harganya {rp(x)} dan {rp(y)}.',['Pas','Kurang','Ada sisa'],'Pas' if x+y==5000 else 'Kurang' if x+y>5000 else 'Ada sisa') for x,y in [(2000,3000),(1500,2500),(3500,2000),(1200,3800),(2800,2600)]])
+choose('Cukup untuk dua barang?','Kamu punya Rp5.000. Apakah uangmu pas, kurang, atau ada sisa untuk dua barang?','Jumlahkan kedua harga, lalu bandingkan dengan Rp5.000.',[(f'Harganya {rp(x)} dan {rp(y)}.',['Pas','Kurang','Ada sisa'],'Pas' if x+y==5000 else 'Kurang' if x+y>5000 else 'Ada sisa') for x,y in [(2000,3000),(1500,2500),(3500,2000),(1200,3800),(2800,2600)]])
 story('Persiapan hari kegiatan','Pilih satuan yang sesuai. Periksa apakah waktu, ukuran, atau uang yang ditanyakan.',[
-('Kegiatan mulai pukul 08.35 dan berlangsung 40 menit. Pukul berapa kegiatan berakhir?','09.15'),('Ada tali 3 m. Sebanyak 85 cm dipakai untuk spanduk dan 65 cm untuk kotak. Berapa cm sisanya?','150 cm'),('Dua map seharga Rp1.500 per map dan satu pena Rp2.500 dibayar Rp10.000. Berapa kembaliannya?','Rp4.500')])
+('Kegiatan mulai pukul 08.35 dan berlangsung 40 menit. Pukul berapa kegiatan berakhir?','09.15'),('Ada tali 3 m. Sebanyak 85 cm dipakai untuk spanduk dan 65 cm untuk kotak. Berapa cm sisanya?','150 cm'),('Kamu membeli 2 map seharga Rp1.500 per map dan 1 pena seharga Rp2.500. Kamu membayar Rp10.000. Berapa kembaliannya?','Rp4.500')])
 
 for _g,_chs in chapters.items():
     assert len(_chs)==6

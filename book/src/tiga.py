@@ -98,7 +98,7 @@ cmp('Besar atau kecil?','Bandingkan ratusan lebih dahulu. Jika sama, periksa pul
 order('Nomor loker','Bayangkan bilangan itu berjajar di garis angka. Nomor kecil ada di kiri.',[(120,102,210,201),(491,419,414,441),(603,630,636,606),(990,1000,999,909)])
 pat('Naik dan turun tangga','Selisih 216 ke 226 adalah 10. Lanjutkan dengan lompatan yang sama.',[(114,1),(306,10),(842,-10),(500,100)])
 path('Lewat batas ratusan','Dari 391, tambahkan 9 untuk sampai ke 400. Lanjutkan dari 400.','184 +10 +6 +5|320 -20 -1 +10|605 -5 -10 -1|889 +1 +10 +100')
-choice('Tebak nomor peti','Coret pilihan yang tidak cocok dengan salah satu petunjuk.',[
+choice('Tebak nomor peti','Periksa tiap pilihan. Pilih bilangan yang memenuhi semua petunjuk.',[
 ('Angkanya di antara 379 dan 381. Nomor berapa?','378|380|382',2),
 ('Pilih yang lebih dari 520 dan kurang dari 530.','502|532|525',3),
 ('Nomor mana yang 10 di bawah 700?','690|699|710',1),
@@ -124,7 +124,7 @@ story('Paket untuk dibagikan','Tulis hitunganmu. Sertakan satuan pada setiap jaw
 ('Dari 850 kotak, 237 dikirim pagi hari dan 348 dikirim siang hari. Berapa kotak belum dikirim?','265 kotak'),
 ('Targetnya 600 botol. Ada 176 botol di rak dan 294 di meja. Berapa lagi yang dibutuhkan?','130 botol')])
 ch(3,'Kali dan bagi','Menghubungkan perkalian dengan pembagian dalam kelompok yang sama banyak.')
-match('Jumlah berulang','5 + 5 + 5 berarti ada 3 kelompok berisi 5, sehingga dapat ditulis 3 × 5.',[('4 + 4 + 4','3 × 4'),('8 + 8','2 × 8'),('3 + 3 + 3 + 3 + 3','5 × 3'),('7 + 7 + 7','3 × 7')],'Pasangkan dengan perkaliannya. Faktor pertama menunjukkan banyak kelompok.')
+match('Jumlah berulang','5 + 5 + 5 berarti ada 3 kelompok berisi 5, sehingga dapat ditulis 3 × 5.',[('4 + 4 + 4','3 × 4'),('8 + 8','2 × 8'),('3 + 3 + 3 + 3 + 3','5 × 3'),('7 + 7 + 7','3 × 7')],'Pasangkan penjumlahan dengan perkalian. Faktor pertama menunjukkan banyak kelompok.')
 calc('Dua, lima, sepuluh','Untuk mencari 5 × 8, hitung setengah dari 10 × 8.','2*7 5*4 10*3 5*9 2*8 10*7 5*6 2*9 5*7 10*10')
 pat('Lompatan perkalian','Jika bilangan bertambah 3 tiap kali, lanjutkan dengan menambahkan 3 lagi.',[(3,3),(4,4),(6,6),(8,8)])
 calc('Lengkapi susunan','Jika 6 × 7 terasa sulit, pecah menjadi (5 × 7) + (1 × 7).','3*6 4*8 6*6 7*4 8*6 9*5 7*7 8*9 9*7 9*9')
@@ -167,7 +167,7 @@ choice('Bagian yang sama besar','Penyebut menunjukkan banyak bagian sama besar. 
 ('Satu dari lima bagian sama besar ditulis apa?','1/5|5/5|1/4',1),
 ('Dua dari tiga bagian sama besar ditulis apa?','3/2|1/3|2/3',3),
 ('Tiga dari delapan bagian sama besar ditulis apa?','8/3|3/8|3/5',2)])
-match('Baca pecahannya','2/5 dibaca dua perlima.',[('Satu perempat','1/4'),('Tiga perlima','3/5'),('Dua pertujuh','2/7'),('Lima perenam','5/6'),('Empat persembilan','4/9')],'Tarik garis dari nama pecahan ke bentuk angkanya.')
+match('Baca pecahannya','2/5 dibaca dua perlima.',[('Satu perempat','1/4'),('Tiga perlima','3/5'),('Dua pertujuh','2/7'),('Lima perenam','5/6'),('Empat persembilan','4/9')],'Pasangkan nama pecahan dengan bentuk angkanya.')
 table('Petak berwarna','Tulis pecahan petak berwarna. Pakai jumlah semua petak sebagai penyebut.','Jika 3 dari 7 petak yang sama besar diwarnai, bagian berwarna adalah 3/7.','Semua petak|Berwarna|Pecahan',[(b,a,f'{a}/{b}') for a,b in [(1,3),(2,5),(3,4),(4,7),(5,8)]])
 cmp('Penyebut kembar','Jika penyebut sama, pembilang lebih besar berarti bagian lebih banyak.','1/3|2/3 3/4|1/4 3/5|3/5 4/7|5/7 7/8|6/8',True)
 order('Susun bagian pita','Gunakan pembilang untuk mengurutkan pecahan dengan penyebut sama.',[('2/4','3/4','1/4'),('4/5','2/5','3/5','1/5'),('3/8','7/8','1/8','5/8')])
@@ -180,7 +180,7 @@ story('Pecahan di ruang karya','Tulis pecahan atau jumlah sesuai pertanyaan. Sem
 ('Ada 24 manik. Seperempatnya dipakai untuk hiasan. Berapa manik yang dipakai?','6 manik'),
 ('Ada 30 kartu. Sepertiganya berwarna biru dan sisanya putih. Berapa kartu putih?','20 kartu')])
 ch(3,'Panjang dan berat','Mengubah satuan panjang dan berat serta menggunakannya dalam perhitungan bertahap.')
-match('Meter ke sentimeter','1 m = 100 cm. Jadi 2 m 4 cm sama dengan 204 cm.',[('1 m 5 cm','105 cm'),('2 m 30 cm','230 cm'),('3 m','300 cm'),('4 m 50 cm','450 cm'),('5 m 8 cm','508 cm')],'Tarik garis antara dua ukuran panjang yang sama.')
+match('Meter ke sentimeter','1 m = 100 cm. Jadi 2 m 4 cm sama dengan 204 cm.',[('1 m 5 cm','105 cm'),('2 m 30 cm','230 cm'),('3 m','300 cm'),('4 m 50 cm','450 cm'),('5 m 8 cm','508 cm')],'Pasangkan dua ukuran panjang yang sama.')
 units('Pita dalam sentimeter','4 m 7 cm berarti 400 cm ditambah 7 cm.',[(str(a)+' m '+str(b)+' cm =','cm',100*a+b) for a,b in [(1,25),(2,60),(3,9),(5,44),(8,8)]])
 table('Gulung kembali','Setiap 100 cm menjadi 1 m. Berapa sentimeter sisanya?','Panjang 348 cm sama dengan 3 m dan 48 cm. Tulis 48 pada kolom sisa.','Panjang (cm)|Meter utuh|Sisa (cm)',[(x,x//100,x%100) for x in (125,282,304,500,675,909)])
 cmp('Samakan satuan panjang','Semua hasil dalam cm. Bentuk 3 × 100 + 8 berarti 3 m 8 cm atau 308 cm.','2*100|190 4*100|450 3*100+45|345 8*100+5|850 5*100+75|570')
@@ -190,7 +190,7 @@ choice('Berat di timbangan','Satu kilogram sama dengan 1.000 gram. Setengah kilo
 ('Berapa gram dalam 2 kg 300 g?','2.300|2.030|2.003',1),
 ('Berapa kilogram dalam 4.000 g?','40|4|400',2)])
 gap('Isi karung','Lengkapi berat sampai 1 kg. Misalnya, 720 g masih perlu 280 g.',[(f'{x} g + ? g = 1 kg',1000-x) for x in (300,550,675,805,937)])
-judge('Timbang ulang','Bilangan pada kedua sisi dalam gram. Jumlahkan kantong kecil dahulu.','450+550|0 1000-650|-100 3*250|0 4*200+125|-50 2000-1250|100')
+judge('Timbang ulang','Semua berat dalam gram. Jika ada perkalian, kerjakan perkalian lebih dahulu.','450+550|0 1000-650|-100 3*250|0 4*200+125|-50 2000-1250|100')
 path('Sisa kawat di bengkel','Misalnya, 3 m kawat dipotong 70 cm. Sisa kawat 300 − 70 = 230 cm.','600 -85 -115 +50 -70 -30 -95 +45 -100','Mulai dari 600 cm. Tambahkan sambungan dan kurangi potongan sesuai tanda.')
 table('Paket bahan kering','Kalikan banyak bungkus dengan isi per bungkus. Tambahkan berat dus kosong.','Dua bungkus isi 100 g di dalam dus 40 g memiliki berat 2 × 100 + 40 = 240 g.','Bungkus|Isi (g)|Dus (g)|Total (g)',[(a,b,c,a*b+c) for a,b,c in [(2,150,30),(3,200,55),(4,125,80),(5,120,75),(6,150,95)]])
 story('Ukur sebelum mengemas','Ubah ke satuan yang sama sebelum menjumlahkan atau mengurangi.','Ubah ke gram atau sentimeter terlebih dahulu. Periksa kembali satuan yang diminta.',[
@@ -247,23 +247,23 @@ match('Bilangan dan faktornya','Faktor 10 adalah 1, 2, 5, dan 10. Semua membagi 
 choice('Tepat habis','Jika 30 dibagi 4 tersisa 2. Itu sebabnya 4 tidak termasuk faktor dari 30.',[
 ('Manakah faktor dari 21?','4|5|7',3),('Manakah yang bukan faktor dari 24?','6|9|12',2),('Manakah faktor bersama dari 28 dan 42?','7|8|12',1),('Manakah kelipatan bersama dari 6 dan 8?','18|32|48',3)])
 path('Dari faktor ke kelipatan','Jika 24 dibagi 6 lalu dikali 9, hasilnya 4 × 9 = 36.','32 /4 *5 /8|54 /9 *7 /3|72 /6 *8 /4|90 /5 *4 /9','Bagi dengan sebuah faktor, kalikan, lalu bagi lagi tanpa sisa.')
-table('Susunan ubin','Hitung susunan persegi dan persegi panjang. Putaran pola yang sama dihitung sekali.','Untuk 12 ubin, pasangannya 1 × 12, 2 × 6, dan 3 × 4. Ada 3 susunan.','Ubin|Contoh|Banyak cara',[(n,'1 × '+str(n),sum(n%i==0 for i in range(1,n+1) if i*i<=n)) for n in [7,9,16,18,24]])
+table('Susunan ubin','Susun semua ubin menjadi persegi atau persegi panjang. Hitung susunan yang diputar sekali saja.','Dengan 12 ubin ada 3 cara, yakni 1 × 12, 2 × 6, dan 3 × 4. Bentuk yang diputar tetap sama.','Ubin|Contoh|Banyak cara',[(n,'1 × '+str(n),sum(n%i==0 for i in range(1,n+1) if i*i<=n)) for n in [7,9,16,18,24]])
 choice('Dua syarat sekaligus','Buat dua daftar pendek. Cari bilangan yang ada di keduanya.',[
 ('Faktor dari 36 sekaligus kelipatan 4 ialah ...','8|12|16',2),('Kelipatan 5 yang juga membagi 45 ialah ...','15|20|25',1),('Bilangan antara 40 dan 60 yang habis dibagi 6 dan 8?','42|54|48',3),('Kelipatan 7 di bawah 50 yang memiliki faktor 6?','35|42|49',2)])
 story('Membagi tanpa sisa','Gunakan daftar faktor atau kelipatan untuk memeriksa setiap kemungkinan.','Bila tiap paket harus sama banyak dan tidak ada sisa, banyak paket harus membagi totalnya.',[
 ('Ada 32 amplop. Pilih isi 5, 6, atau 8 amplop per pak agar habis terbagi. Berapa isi tiap pak?','8 amplop'),
-('Kurang dari 30 boks, tetapi lebih dari 15, bisa ditata per 4 atau per 6 tanpa sisa. Berapa boks?','24 boks'),
+('Ada lebih dari 15 dan kurang dari 30 boks. Jumlahnya habis dibagi 4 dan juga habis dibagi 6. Berapa boks?','24 boks'),
 ('Enam puluh lembar kertas dibagi rata ke 7, 8, 9, atau 10 map tanpa sisa. Berapa lembar per map?','6 lembar')])
 ch(4,'Pecahan senilai','Menemukan pecahan senilai, menyederhanakan, dan membandingkan pecahan.')
-match('Dikali dua','Mengalikan pembilang dan penyebut dengan bilangan yang sama tidak mengubah nilainya.',[(f'{a}/{b}',f'{2*a}/{2*b}') for a,b in [(1,2),(2,3),(3,4),(2,5),(5,6)]],'Tarik garis ke pecahan senilai yang pembilang dan penyebutnya dua kali semula.')
+match('Dikali dua','Kalikan pembilang dan penyebut dengan 2. Nilai pecahannya tetap sama.',[(f'{a}/{b}',f'{2*a}/{2*b}') for a,b in [(1,2),(2,3),(3,4),(2,5),(5,6)]],'Pasangkan tiap pecahan dengan pecahan senilai yang pembilang dan penyebutnya dua kali semula.')
 gap('Lengkapi pembilang','Jika 2/7 diubah ke penyebut 21, kalikan 7 dan 2 masing-masing dengan 3. Hasilnya 6/21.',[(f'{a}/{b} = ? / {b*c}',a*c) for a,b,c in [(1,3,2),(3,4,3),(2,5,4),(5,8,5),(4,9,6)]],'Tulis pembilang untuk membuat dua pecahan senilai.')
 gap('Penyebut yang hilang','Pembilang 3 menjadi 12 karena dikali 4. Penyebut juga harus dikali 4.',[(f'{a}/{b} = {a*c} / ?',b*c) for a,b,c in [(2,7,2),(4,5,3),(1,6,5),(7,8,4),(3,10,6)]],'Tulis penyebut untuk membuat dua pecahan senilai.')
-path('Perkecil kedua bilangan','Misalnya, sederhanakan 8/12 dengan membagi 8 dan 12 oleh 2, lalu oleh 2 lagi.','12 /2 /3|18 /2 /3|20 /2 /5|30 /2 /5','Dua baris pertama menyederhanakan 12/18. Dua baris terakhir untuk 20/30.')
+path('Perkecil kedua bilangan','Mulai dengan pembilang, lalu penyebut. Bagi keduanya dengan bilangan yang sama pada setiap langkah.','12 /2 /3|18 /2 /3|20 /2 /5|30 /2 /5','Sederhanakan 12/18 dan 20/30. Ikuti panah untuk pembilang dan penyebut tiap pecahan.')
 choice('Bentuk paling sederhana','Bagi pembilang dan penyebut sampai faktor bersama keduanya hanya 1.',[
 ('Bentuk paling sederhana dari 4/8 ialah ...','2/4|1/2|1/4',2),('Bentuk paling sederhana dari 9/12 ialah ...','3/4|2/3|6/8',1),('Bentuk paling sederhana dari 12/20 ialah ...','6/10|4/5|3/5',3),('Bentuk paling sederhana dari 15/35 ialah ...','5/7|3/7|3/5',2)])
-table('Pecahan dari kumpulan','Bagi jumlah bagian terpilih dan total dengan faktor bersama terbesarnya.','Enam kartu dari 10 kartu berarti 6/10. Bagi 6 dan 10 dengan 2 untuk mendapat 3/5.','Terpilih|Total|Pecahan',[(a,b,str(Fraction(a,b))) for a,b in [(2,8),(6,9),(8,20),(15,18),(18,30),(21,49)]])
+table('Pecahan dari kumpulan','Tulis bagian yang terpilih sebagai pecahan paling sederhana.','Enam kartu dari 10 kartu berarti 6/10. Bagi 6 dan 10 dengan 2 untuk mendapat 3/5.','Terpilih|Total|Pecahan',[(a,b,str(Fraction(a,b))) for a,b in [(2,8),(6,9),(8,20),(15,18),(18,30),(21,49)]])
 cmp('Satu ukuran pembanding','Untuk membandingkan 2/3 dan 5/6, ubah 2/3 menjadi 4/6.', '1/2|3/6 2/3|3/9 3/4|7/8 2/5|4/10 5/6|3/4 3/8|2/5',True)
-judge('Nilainya tetap atau berubah?','Kalikan atau bagi pembilang dan penyebut dengan bilangan yang sama.',[('1/2','3/6','3/6'),('3/5','6/15','9/15'),('4/6','2/3','2/3'),('7/8','21/32','28/32'),('8/12','4/6','4/6')])
+judge('Nilainya tetap atau berubah?','Kalikan atau bagi pembilang dan penyebut dengan bilangan yang sama selain nol.',[('1/2','3/6','3/6'),('3/5','6/15','9/15'),('4/6','2/3','2/3'),('7/8','21/32','28/32'),('8/12','4/6','4/6')])
 pages[-1]['ask']='Lingkari Benar atau Salah. Jika salah, ubah hanya pembilang pecahan kanan.'
 order('Jajar pecahan','Ubah ke penyebut yang sama di kertas lain. Salin kembali pecahan aslinya secara urut.',[('3/4','1/2','1/4'),('2/3','5/6','1/2','1/3'),('3/5','1/2','4/5','3/10')])
 story('Ukuran berbeda, nilai sama','Gunakan pecahan senilai untuk membandingkan atau mencari banyak bagian.','Jika 1/4 pita sama dengan 2 ruas, maka seluruh pita terdiri dari 8 ruas sama panjang.',[
@@ -277,7 +277,7 @@ choice('Tepi atau permukaan?','Keliling mengukur panjang tepi. Luas mengukur bes
 ('Apa satuan luas jika sisi diukur dalam cm?','cm|cm²|kg',2),
 ('Apa satuan panjang pagar di sekitar lapangan?','m²|m|liter',2)])
 table('Keliling empat sisi','Jumlahkan keempat sisi persegi panjang. Semua ukuran dalam cm.','Dua sisi 9 cm dan dua sisi 4 cm memberi keliling 9 + 4 + 9 + 4 = 26 cm.','Panjang|Lebar|Keliling',[(a,b,2*(a+b)) for a,b in [(5,3),(9,5),(12,7),(15,8),(23,14)]])
-match('Pagar persegi','Semua sisi persegi sama panjang. Kelilingnya 4 kali panjang sisi.',[(f'Sisi {n} m',f'{4*n} m') for n in [6,9,13,18,25]],'Tarik garis dari panjang sisi persegi ke kelilingnya.')
+match('Pagar persegi','Semua sisi persegi sama panjang. Kelilingnya 4 kali panjang sisi.',[(f'Sisi {n} m',f'{4*n} m') for n in [6,9,13,18,25]],'Pasangkan panjang sisi persegi dengan kelilingnya.')
 calc('Petak pada lantai','Susunan 4 baris dan 6 kolom berisi 24 petak. Jika tiap petak 1 m², luasnya 24 m².','3*7 5*9 6*6 9*8 12*4 14*5 11*11 15*12','Kalikan panjang dengan lebar lantai persegi panjang. Tulis luas dalam m².')
 table('Luas lembar kertas','Hitung luas selembar kertas persegi panjang dari panjang dan lebarnya.','Kertas 7 cm × 6 cm memiliki luas 42 cm². Kali ini gunakan satuan persegi.','Panjang (cm)|Lebar (cm)|Luas (cm²)',[(a,b,a*b) for a,b in [(8,3),(10,7),(12,9),(16,8),(25,11)]])
 path('Mengitari halaman','Untuk halaman 10 m × 7 m, tambahkan panjang dan lebar lalu kalikan 2.','8 +4 *2|14 +9 *2|20 +16 *2|35 +28 *2','Mulai dari panjang halaman dalam meter. Hitung kelilingnya melalui dua panah.')
@@ -295,17 +295,17 @@ story('Rencana ruang baca','Tentukan kapan kamu perlu menghitung keliling atau l
 ch(4,'Membaca data','Membaca tabel, membandingkan data, dan memeriksa kesimpulan dengan perhitungan.')
 table('Kunjungan dua sesi','Jumlahkan pengunjung pagi dan sore pada setiap hari.','Baca satu baris sampai selesai. Jika pagi ada 24 dan sore 13 pengunjung, total hari itu 37.','Hari|Pagi|Sore|Total',[('Senin',32,25,57),('Selasa',26,38,64),('Rabu',41,19,60),('Kamis',36,28,64),('Jumat',29,18,47)])
 choice('Pilih data yang sesuai','Baca data sebelum memilih. Perhatikan bedanya “paling sedikit” dan “paling banyak”.',[
-('Rak A 28, B 35, C 31 buku. Rak mana terbanyak?','A|B|C',2),
-('Meja P 16, Q 21, R 15 buku. Mana paling sedikit?','P|Q|R',3),
+('Rak A 28, B 35, C 31 buku. Rak mana terbanyak?','Rak A|Rak B|Rak C',2),
+('Meja P 16, Q 21, R 15 buku. Mana paling sedikit?','Meja P|Meja Q|Meja R',3),
 ('Ada 24, 28, 18, dan 21 map. Berapa yang terbanyak?','28|24|21',1),
 ('Buku masuk 12, 17, 17, 13. Mana yang paling sering?','12|17|13',2)])
 order('Data dari beberapa rak','Urutkan dari kiri ke kanan tanpa menghilangkan nilai terkecil.',[(38,22,19,46),(51,47,53,35,41),(108,79,106,89,95),(225,179,250,235,128)])
 table('Selisih penjualan','Berapa selisih banyak buku terjual di kios A dan B?','Bandingkan kedua kios dalam satu baris. Kurangi nilai terbesar dengan yang lebih kecil.','Jenis|Kios A|Kios B|Selisih',[(s,a,b,abs(a-b)) for s,a,b in [('Buku tulis',85,67),('Buku kotak',52,84),('Kamus',28,28),('Atlas',73,45),('Buku gambar',127,138)]])
-match('Simbol pada diagram','Setiap tanda + mewakili 4 dus. Jadi, dua tanda + mewakili 8 dus.',[(' '.join('+'*i),f'{i*4} dus') for i in (1,3,4,5,7)],'Hubungkan baris tanda dengan jumlah dus yang diwakilinya.')
+match('Simbol pada diagram','Hitung tanda plus di tiap baris. Dua tanda plus berarti 2 × 4 = 8 dus.',[(' '.join('+'*i),f'{i*4} dus') for i in (1,3,4,5,7)],'Setiap tanda plus mewakili 4 dus. Pasangkan tiap baris dengan jumlah dusnya.')
 gap('Cari data yang tertutup','Jika total selama dua hari 95 dan hari pertama 38, hari kedua ada 95 − 38 = 57.',[(f'{x} + ? = {y}',y-x) for x,y in [(27,74),(58,110),(92,176),(124,273),(189,362)]],'Cari jumlah paket pada hari kedua dari jumlah hari pertama dan total dua hari.')
-path('Catatan keluar masuk','Setiap kiriman masuk menambah stok. Setiap penyaluran mengurangi stok.','180 +32 -47 +65 -30 -25 +55 -74 +86 -29 +47 -60','Awalnya ada 180 buku. Ikuti catatan masuk dan keluar untuk mencari stok akhir.')
-table('Buku yang belum kembali','Dari pinjaman tiap hari, 25 buku sudah kembali. Berapa yang belum kembali?','Jumlahkan pinjaman pagi dan sore pada hari yang sama, lalu kurangi 25.','Hari|Keluar pagi|Keluar sore|Belum kembali',[('Senin',24,18,17),('Selasa',28,32,35),('Rabu',32,19,26),('Kamis',30,26,31),('Jumat',39,41,55)])
-choice('Kesimpulan yang tepat','Tolak pernyataan jika ada satu angka saja yang tidak mendukungnya.',[
+path('Catatan keluar masuk','Setiap kiriman masuk menambah stok. Setiap penyaluran mengurangi stok.','180 +32 -47 +65 -30 -25 +55 -74 +86 -29 +47 -60','Awalnya ada 180 buku. Ikuti panah dan isi jumlah buku yang tersisa di setiap pos.')
+table('Buku yang belum kembali','Dari buku yang dipinjam tiap hari, 25 sudah kembali. Berapa buku yang belum kembali tiap hari?','Jumlahkan pinjaman pagi dan sore pada hari yang sama, lalu kurangi 25.','Hari|Keluar pagi|Keluar sore|Belum kembali',[('Senin',24,18,17),('Selasa',28,32,35),('Rabu',32,19,26),('Kamis',30,26,31),('Jumat',39,41,55)])
+choice('Kesimpulan yang tepat','Baca pertanyaannya dahulu. Untuk melihat kapan data turun, bandingkan tiap nilai dengan nilai sebelumnya.',[
 ('Data 13, 18, 25, 31. Berapa selisih 31 dan 13?','12|18|19',2),
 ('Data 25, 19, 34, 30. Ada berapa nilai di atas 25?','1|2|3',2),
 ('Jumlah harian 15, 24, 21. Berapa totalnya?','60|61|59',1),

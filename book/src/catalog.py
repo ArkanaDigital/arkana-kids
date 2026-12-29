@@ -29,7 +29,6 @@ for a in q:
  if a['title']=='Bangun menaramu':
   a.update(title='Lingkaran kecil',ask='Lihat angka di kiri. Gambar lingkaran sebanyak angka itu, satu per petak.')
  if a['title']=='Satu per satu':a['hint']='Sentuh setiap balok satu kali. Sebutkan angkanya sambil menghitung.'
- if a['title']=='Pilih jalan pulang':a['hint']='Cari hasil yang sama dengan angka tujuan di sebelah kanan.'
  if a['title']=='Susun dan jumlahkan':a['hint']='Periksa kolom satuan di paling kanan, lalu puluhan, ratusan, dan ribuan.'
  if a['kind']=='calc' and a['title'] in ['Penjumlahan bersusun','Tukar satu puluhan','Tukar satu ratusan','Tambah bilangan tiga angka','Simpan satu puluhan','Tukar puluhan','Susun dan jumlahkan','Kirim dan terima']:
   a['layout']='column_arithmetic'

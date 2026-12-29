@@ -67,3 +67,19 @@ test('Matching has one board prompt; long paths start with just the first step',
   assert.match(speak(20), /dua.*tambah satu/)
   assert.doesNotMatch(speak(20), /tambah dua/)
 })
+
+test('Tens and ones are described before the arrows, without supplying the answer',()=>{
+  assert.match(speak(61),/satu kantong dan dua keping lepas.*sepuluh keping.*lingkaran awal.*tambah dua, lalu kurang satu/i)
+  assert.match(speak(61,1),/dua kantong dan satu keping lepas.*tambah satu, lalu tambah dua/i)
+  assert.match(speak(61,2),/tiga kantong tanpa keping lepas/i)
+  assert.doesNotMatch(speak(61),/dua belas/)
+  assert.doesNotMatch(speak(61,1),/dua puluh satu/)
+})
+
+test('The current question retains its unit, fraction role and pictogram key',()=>{
+  assert.match(speak(124),/balok yang sama/)
+  assert.match(speak(189),/ke sentimeter/)
+  assert.match(speak(292,0),/Pembilang dari dua belas per delapan belas/)
+  assert.match(speak(292,3),/Penyebut dari dua puluh per tiga puluh/)
+  assert.match(speak(313),/tanda plus mewakili empat dus/)
+})

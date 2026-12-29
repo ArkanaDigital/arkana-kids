@@ -20,6 +20,18 @@ function narasiTabel(sheet, q, instruction) {
   return `${data.join('. ')}. ${instruction}`
 }
 
+// The same context accompanies the current row in the UI and the spoken prompt.
+export function comparisonContext(sheet) {
+  const split = sheet.instruction.indexOf('Bandingkan dengan')
+  return split > 0 ? sheet.instruction.slice(0, split).trimEnd() + ' ' : ''
+}
+export function stepContext(sheet, index) {
+  if (sheet.page === 292) {
+    const start = index - index % 2
+    return `${index % 2 ? 'Penyebut' : 'Pembilang'} dari ${sheet.questions[start].start}/${sheet.questions[start+1].start}`
+  }
+  return ''
+}
 export function narasiSoal(sheet, index, instruction = sheet.instruction) {
   const q = sheet.questions[index]
   switch (sheet.kind) {
@@ -38,12 +50,15 @@ export function narasiSoal(sheet, index, instruction = sheet.instruction) {
       return q.change < 0
         ? `Ketuk ${-q.change} titik untuk mencoretnya. Berapa titik yang tersisa?`
         : `Ketuk petak kosong untuk menambah ${q.change} titik. Berapa titik sekarang?`
-    case 'gold':
-      return `Tiap kantong berisi ${q.units_per_bag} keping. Hitung semua keping, termasuk yang di luar kantong. Tulis jumlahnya, lalu ikuti panah.`
+    case 'gold': {
+      const items = q.loose ? `${q.bags} kantong dan ${q.loose} keping lepas` : `${q.bags} kantong tanpa keping lepas`
+      const count = q.loose ? 'Lalu hitung satu untuk tiap keping lepas.' : 'Hitung semua isi kantong.'
+      return `Ada ${items}. Tiap kantong berisi ${q.units_per_bag} keping. ${count} Tulis jumlahnya di lingkaran awal. Setelah itu, ${q.operations.join(', lalu ')}.`
+    }
     case 'pick':
       return `Mana yang lebih besar, ${q.left} atau ${q.right}?`
     case 'compare':
-      return `Bandingkan ${q.left} dengan ${q.right}. Pilih tanda yang tepat, ya.`
+      return `${comparisonContext(sheet)}Bandingkan ${q.left} dengan ${q.right}. Pilih tanda yang tepat, ya.`
     case 'story':
       return sheet.grade === 0 ? `Yuk, dengarkan ceritanya. ${q.text}` : q.text
     case 'choice': {
@@ -62,8 +77,10 @@ export function narasiSoal(sheet, index, instruction = sheet.instruction) {
     case 'order':
       return `${instruction} ${q.values.join(', ')}.`
     case 'chain':
-    case 'bridge':
-      return `Mulai dari ${q.start}, lalu ${q.operations.join(', lalu ')}. Tulis hasilnya di setiap pos.`
+    case 'bridge': {
+      const context = stepContext(sheet, index)
+      return (context ? context + '. ' : '') + `Mulai dari ${q.start}, lalu ${q.operations.join(', lalu ')}. Tulis hasilnya di setiap pos.`
+    }
     case 'trail':
       return `Mulai dari ${q.start}. Langkah pertama, ${q.operations[0]}. Ikuti panah berikutnya dan isi setiap pos.`
     case 'fork':

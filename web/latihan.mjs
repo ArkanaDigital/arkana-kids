@@ -1,3 +1,5 @@
+import {stepContext} from './narasi.mjs';
+
 // All state sent to the host is keyed by the printed question ID.
 // The exercises contain no solutions. Only the caller can supply a verdict.
 function el(tag, cls, ...children) {
@@ -66,7 +68,7 @@ function entry(q, index, answers, onChange, results) {
     onChange(q.id, value);
   };
   const top = box('ln-top', span('ln-no', index + 1), verdict);
-  return {q, index, ordinal, card, verdict, top, value: answers?.[q.id], save};
+  return {q, index, ordinal, card, verdict, top, verified: results?.[q.id] === true, value: answers?.[q.id], save};
 }
 
 // The ten-frame can also be used as a counting aid with the keyboard.
@@ -204,11 +206,39 @@ function clock(time) {
     make('circle',{cx:30,cy:30,r:2.5,fill:'#173551'}));
   return span('ln-clock-label',drawing,time);
 }
-function treasure(q) {
-  const display = box('ln-coins');
-  for (let i = 0; i < q.bags; i++) display.append(span('ln-bag', q.units_per_bag));
-  for (let i = 0; i < q.loose; i++) display.append(span('ln-coin'));
-  return named(display, q.bags + ' kantong dan ' + q.loose + ' keping lepas');
+function treasure({q,verified}) {
+  // A counting aid stays separate from the child's own three answers.
+  const display = named(box('ln-coins'), 'Benda untuk menghitung jumlah awal');
+  display.setAttribute('role','group');
+  const prompt = 'Ketuk benda untuk menghitung';
+  const meter = span('ln-counted',prompt);
+  meter.setAttribute('role','status');
+  const values = [...Array(q.bags).fill(q.units_per_bag), ...Array(q.loose).fill(1)];
+  if (verified) {
+    meter.classList.add('complete');
+    meter.textContent = values.join(' + ') + ' = ' + values.reduce((a,b)=>a+b,0) + ' keping';
+  }
+  const selected = new Set();
+  for (const [i,n] of values.entries()) {
+    if (i) display.append(span('ln-coin-plus','+'));
+    const bag = i < q.bags;
+    const label = bag ? `Kantong ${i+1}, isi ${n} keping` : `Keping lepas ${i+1-q.bags}, nilai 1`;
+    const part = named(el('button','ln-piece',span(bag ? 'ln-bag' : 'ln-coin', n)),label);
+    part.type = 'button';
+    mark(part,false);
+    part.addEventListener('click', () => {
+      if (selected.has(i)) selected.delete(i);
+      else selected.add(i);
+      mark(part,selected.has(i));
+      const amount = [...selected].reduce((sum,j)=>sum+values[j],0);
+      const done = selected.size === values.length;
+      meter.classList.toggle('complete',done);
+      meter.textContent = done ? 'Awal = ' + amount + ' keping' :
+        selected.size ? 'Terhitung ' + amount + ' keping' : prompt;
+    });
+    display.append(part);
+  }
+  return box('ln-treasure',display,meter);
 }
 function fractionBar(n, d) {
   const bar = box('ln-ruler');
@@ -287,6 +317,10 @@ function route(e, sheet, ops = e.q.operations, save = e.save, prior = e.value, s
       node.classList.add('ln-stop');
     }
     if (i === count - 1) node.classList.add('ln-finish');
+    if (gold && (i === 0 || i === count - 1)) {
+      const tag = i === 0 ? 'Awal' : 'Akhir';
+      node = el('label','ln-stage',span('',tag),node);
+    }
     place(node, x, y);
   }
   return road;
@@ -311,7 +345,9 @@ function routes(e, sheet) {
     return result;
   }
   const body = box('ln-journey');
-  if (sheet.kind === 'gold') body.append(treasure(q));
+  if (sheet.kind === 'gold') body.append(treasure(e));
+  const context = stepContext(sheet, e.index);
+  if (context) body.append(span('ln-caption',context));
   if (sheet.kind === 'bridge') {
     const sum = q.operations.reduce((n, v) => n + Number(v.replace('−','-')), 0);
     body.append(box('ln-equation', q.start, sum < 0 ? '−' : '+', Math.abs(sum)));

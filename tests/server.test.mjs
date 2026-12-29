@@ -194,3 +194,20 @@ test('HTTPS reverse proxy origin is explicit, never inferred from forwarded requ
     proxied.close()
   }
 })
+
+test('Context-specific optional units respect object, dimension and the current step', async () => {
+  await expectAnswer('TK-06-01', 1, [['12 keping','14 keping','13 keping']], [['12 kantong','14','13'],['10','12','11']])
+  await expectAnswer('S1-02-05', 1, ['11 pensil'], ['11 buku'])
+  await expectAnswer('S1-04-02', 1, ['4 ubin'], ['4 pensil'])
+  await expectAnswer('S1-06-10', 3, ['3 koin Rp100','3 koin','3'], ['3 koin Rp500','Rp3'])
+  await expectAnswer('S2-05-02', 1, ['3 kancing'], ['3 kotak'])
+  await expectAnswer('S3-04-06', 1, ['Rp1.000','1000 rupiah'], ['Rp1','1.000 gram'])
+  const fix = correct => ({valid:false,correct})
+  await expectAnswer('S3-04-09', 2, [fix('Rp2.300')], [fix('2300 liter')])
+  await expectAnswer('S3-06-07', 2, [fix('350 g'),fix('350 gram')], [fix('350 kg')])
+  await expectAnswer('S4-05-04', 1, ['21 m²','21 meter persegi'], ['21 m','21 cm²'])
+  await expectAnswer('S5-05-07', 1, [['40 cm²','8 cm']], [['40 cm','8 cm²']])
+  await expectAnswer('S5-06-09', 1, ['40 paket'], ['40 cm'])
+  await expectAnswer('S6-05-05', 1, [['2 jam','120 menit']], [['2 menit','120 jam']])
+  await expectAnswer('S6-05-07', 4, ['7,5 liter per menit','7.5 L/menit'], ['7,5 liter','7,5 liter/jam'])
+})

@@ -1904,8 +1904,8 @@
       "answer_page": 446,
       "kind": "gold",
       "title": "Satu kantong penuh",
-      "instruction": "Tiap kantong berisi 10 keping. Tulis jumlah awal, lalu ikuti panah.",
-      "hint": "Satu kantong dan dua keping lepas bernilai 12 keping.",
+      "instruction": "Hitung 10 untuk tiap kantong dan 1 untuk tiap keping lepas. Isi lingkaran awal, lalu ikuti panah.",
+      "hint": "Mulai dari 10. Hitung satu langkah lagi untuk tiap keping lepas.",
       "questions": [
         {
           "id": "JA1-TK-04-01-01",
@@ -1949,7 +1949,7 @@
       "kind": "order",
       "title": "Urutan perahu",
       "instruction": "Susun dari yang terkecil ke yang terbesar. Tulis satu bilangan per kotak.",
-      "hint": "Untuk bilangan belasan, bandingkan satuannya.",
+      "hint": "Lihat angka puluhan dulu. Jika sama, bandingkan angka satuan.",
       "questions": [
         {
           "id": "JA1-TK-04-02-01",
@@ -2565,7 +2565,7 @@
       "questions": [
         {
           "id": "JA1-TK-05-07-01",
-          "text": "Gudang berisi 12 lampu. Datang 6 lampu, lalu 4 dipasang. Berapa yang masih di gudang?"
+          "text": "Gudang berisi 12 lampu. Datang 6 lampu, lalu 4 dikirim ke menara. Berapa yang masih di gudang?"
         },
         {
           "id": "JA1-TK-05-07-02",
@@ -2587,7 +2587,7 @@
       "kind": "fork",
       "title": "Pilih jalan pulang",
       "instruction": "Hitung jalur atas dan bawah. Lingkari hasil akhir yang sama dengan tujuan.",
-      "hint": "Cari hasil yang sama dengan angka tujuan di sebelah kanan.",
+      "hint": "Cocokkan hasil akhir tiap jalur dengan angka tujuan.",
       "questions": [
         {
           "id": "JA1-TK-05-08-01",
@@ -2715,8 +2715,8 @@
       "answer_page": 448,
       "kind": "gold",
       "title": "Membuka kantong",
-      "instruction": "Tiap kantong berisi 10 keping. Tulis jumlah awal, lalu ikuti panah.",
-      "hint": "Dua kantong dan satu keping lepas berarti 20 + 1 = 21.",
+      "instruction": "Hitung 10 untuk tiap kantong dan 1 untuk tiap keping lepas. Isi lingkaran awal, lalu ikuti panah.",
+      "hint": "Hitung isi kantong, lalu tambah keping lepas satu per satu. Itulah jumlah awal.",
       "questions": [
         {
           "id": "JA1-TK-06-01-01",
@@ -2798,7 +2798,7 @@
       "kind": "pick",
       "title": "Mana yang lebih banyak?",
       "instruction": "Lingkari bilangan yang lebih besar di setiap pasangan.",
-      "hint": "Tiga puluhan dan empat satuan ditulis 34.",
+      "hint": "Bandingkan angka puluhan. Jika sama, pilih yang satuannya lebih banyak.",
       "questions": [
         {
           "id": "JA1-TK-06-03-01",
@@ -2831,8 +2831,8 @@
       "answer_page": 448,
       "kind": "gold",
       "title": "Keping emas",
-      "instruction": "Tiap kantong berisi 10 keping. Tulis jumlah awal, lalu ikuti panah.",
-      "hint": "Saat menambah 10, tambahkan satu kantong penuh.",
+      "instruction": "Hitung 10 untuk tiap kantong dan 1 untuk tiap keping lepas. Isi lingkaran awal, lalu ikuti panah.",
+      "hint": "Hitung semua keping dulu. Panah +10 menambah satu kantong. Panah −10 mengambil satu kantong.",
       "questions": [
         {
           "id": "JA1-TK-06-04-01",
@@ -2950,7 +2950,7 @@
       "kind": "sign",
       "title": "Sandi pulau",
       "instruction": "Lingkari satu pilihan di atas setiap panah agar hasilnya tepat.",
-      "hint": "Perhatikan perubahan angka puluhan dan satuan secara bergantian.",
+      "hint": "Bila jumlahnya bertambah, pilih tanda tambah. Bila berkurang, pilih tanda kurang.",
       "questions": [
         {
           "id": "JA1-TK-06-07-01",
@@ -3018,7 +3018,7 @@
       "kind": "fork",
       "title": "Jalur ke peti",
       "instruction": "Hitung jalur atas dan bawah. Lingkari hasil akhir yang sama dengan tujuan.",
-      "hint": "Sesudah menemukan hasil yang cocok, coba terangkan kedua caramu.",
+      "hint": "Ceritakan mengapa hanya satu jalur yang mencapai tujuan.",
       "questions": [
         {
           "id": "JA1-TK-06-08-01",
@@ -3979,11 +3979,11 @@
       "kind": "story",
       "title": "Kiriman di kios",
       "instruction": "Baca setiap cerita. Tulis caramu menghitung dan jawab pertanyaannya.",
-      "hint": "Garisbawahi jumlah semula dan jumlah yang datang. Hitung keduanya bersama.",
+      "hint": "Temukan banyak benda di setiap kelompok. Jumlahkan semua kelompok, satu per satu.",
       "questions": [
         {
           "id": "JA1-S1-02-09-01",
-          "text": "Ada 8 buku di rak. Datang 5 buku baru. Berapa buku di rak sekarang?"
+          "text": "Ada 8 buku di rak. Lalu 5 buku baru ditaruh di rak itu. Ada berapa buku di rak sekarang?"
         },
         {
           "id": "JA1-S1-02-09-02",
@@ -4372,7 +4372,7 @@
       "kind": "story",
       "title": "Selisih di gudang",
       "instruction": "Baca setiap cerita. Tulis caramu menghitung dan jawab pertanyaannya.",
-      "hint": "Untuk melihat selisih, pasangkan benda satu per satu. Hitung benda yang tidak berpasangan.",
+      "hint": "Apa yang dicari, selisih atau sisa? Untuk mencari selisih, pasangkan benda satu per satu.",
       "questions": [
         {
           "id": "JA1-S1-03-09-01",
@@ -4384,7 +4384,7 @@
         },
         {
           "id": "JA1-S1-03-09-03",
-          "text": "Ada 20 kotak. Sebanyak 7 kotak dikirim pagi dan 5 sore. Berapa kotak tersisa?"
+          "text": "Ada 20 kotak. Pagi hari dikirim 7 kotak. Sore hari dikirim 5 kotak lagi. Berapa kotak tersisa?"
         }
       ]
     },
@@ -4948,7 +4948,7 @@
       "kind": "pattern",
       "title": "Lompatan puluhan",
       "instruction": "Temukan pola setiap baris. Isi dua bilangan berikutnya.",
-      "hint": "Mulai dari 10, lalu 20, lalu 30. Catat apa yang berubah di tempat puluhan.",
+      "hint": "Perhatikan dua bilangan pertama. Apakah setiap langkah bertambah 10 atau berkurang 10?",
       "questions": [
         {
           "id": "JA1-S1-05-02-01",
@@ -5161,7 +5161,7 @@
       "kind": "compare",
       "title": "Puluhan dulu",
       "instruction": "Isi kotak dengan <, >, atau = untuk membandingkan kedua sisi.",
-      "hint": "Bandingkan puluhan dulu. Jika sama, bandingkan satuannya. Misalnya 47 > 45.",
+      "hint": "Bilangan tiga angka lebih besar daripada bilangan dua angka. Jika sama panjang, cek dari kiri.",
       "questions": [
         {
           "id": "JA1-S1-05-06-01",
@@ -5205,7 +5205,7 @@
       "kind": "order",
       "title": "Urutan nomor loker",
       "instruction": "Urutkan bilangan pada setiap baris dari yang terkecil.",
-      "hint": "Cari puluhan terkecil. Jika ada yang sama, lihat satuannya.",
+      "hint": "Dahulukan bilangan dua angka. Bandingkan puluhannya, lalu satuannya.",
       "questions": [
         {
           "id": "JA1-S1-05-07-01",
@@ -5255,7 +5255,7 @@
       "kind": "order",
       "title": "Nomor dari ujung",
       "instruction": "Urutkan bilangan pada setiap baris dari yang terbesar.",
-      "hint": "Pada bilangan dua angka, cek puluhan lebih dahulu sebelum melihat satuan.",
+      "hint": "Dahulukan bilangan tiga angka jika ada. Lalu bandingkan puluhan dan satuan.",
       "questions": [
         {
           "id": "JA1-S1-05-08-01",
@@ -5379,7 +5379,7 @@
       "kind": "choice",
       "title": "Pilih cara mengukur",
       "instruction": "Lingkari cara yang membuat hasil pengukuran bisa dibandingkan.",
-      "hint": "Letakkan balok sama panjang dari ujung ke ujung. Jangan sisakan celah.",
+      "hint": "Coba ukur satu pita dua kali. Apa yang terjadi jika ada celah di antara balok?",
       "questions": [
         {
           "id": "JA1-S1-06-01-01",
@@ -6077,7 +6077,7 @@
       "kind": "order",
       "title": "Kotak bernomor",
       "instruction": "Urutkan bilangan pada setiap baris dari yang terkecil.",
-      "hint": "Semua nomor di bawah 200 mendahului nomor yang dimulai dari 200.",
+      "hint": "Cari angka ratusan yang terkecil. Jika sama, bandingkan puluhan, lalu satuannya.",
       "questions": [
         {
           "id": "JA1-S2-01-06-01",
@@ -6118,7 +6118,7 @@
       "kind": "pattern",
       "title": "Berganti nilai tempat",
       "instruction": "Temukan pola setiap baris. Isi dua bilangan berikutnya.",
-      "hint": "Bandingkan dua bilangan berurutan. Cek apakah langkahnya 1, 10, atau 100.",
+      "hint": "Periksa apakah polanya naik atau turun. Berapa besar setiap lompatan, 1, 10, atau 100?",
       "questions": [
         {
           "id": "JA1-S2-01-07-01",
@@ -6182,7 +6182,7 @@
       "kind": "chain",
       "title": "Melewati batas ratusan",
       "instruction": "Ikuti panah dari kiri ke kanan. Setiap baris punya angka awal sendiri.",
-      "hint": "Saat 399 ditambah 1, sepuluh satuan membentuk satu puluhan baru dan hasilnya 400.",
+      "hint": "Saat 399 + 1, tukar 10 satuan jadi 1 puluhan dan 10 puluhan jadi 1 ratusan. Hasilnya 400.",
       "questions": [
         {
           "id": "JA1-S2-01-08-01",
@@ -6500,7 +6500,7 @@
       "answer_page": 456,
       "kind": "calc",
       "title": "Penjumlahan bersusun",
-      "instruction": "Susun satuan di bawah satuan dan puluhan di bawah puluhan. Hitung jumlahnya.",
+      "instruction": "Jumlahkan dari kolom satuan, lalu puluhan. Tulis hasilnya di bawah garis.",
       "hint": "Pada 57 + 36, satuan 7 + 6 menjadi 13. Simpan 1 puluhan. Hasilnya 93.",
       "questions": [
         {
@@ -7492,7 +7492,7 @@
       "kind": "gap",
       "title": "Isi setiap wadah",
       "instruction": "Temukan banyak benda per wadah. Pastikan semua wadah berisi sama banyak.",
-      "hint": "Jika 5 wadah berisi 35 benda, cari berapa kali 5 agar menjadi 35. Jawabannya 7.",
+      "hint": "Misalnya, 5 wadah berisi 35 benda. Lima kali berapa sama dengan 35?",
       "questions": [
         {
           "id": "JA1-S2-04-09-01",
@@ -7978,7 +7978,7 @@
       "kind": "match",
       "title": "Jam dan menit",
       "instruction": "Tarik garis untuk memasangkan lama waktu yang sama.",
-      "hint": "Dua jam sama dengan 60 + 60 menit. Setiap jam berisi 60 menit.",
+      "hint": "Empat jam sama dengan 4 kali 60 menit. Untuk setengah jam, bagilah 60 menjadi dua.",
       "questions": [
         {
           "id": "JA1-S2-06-01-01",
@@ -8360,7 +8360,7 @@
       "answer_page": 460,
       "kind": "choice",
       "title": "Cukup untuk dua barang?",
-      "instruction": "Pilih keterangan yang tepat jika kamu punya Rp5.000 untuk dua barang.",
+      "instruction": "Kamu punya Rp5.000. Apakah uangmu pas, kurang, atau ada sisa untuk dua barang?",
       "hint": "Jumlahkan kedua harga, lalu bandingkan dengan Rp5.000.",
       "questions": [
         {
@@ -8432,7 +8432,7 @@
         },
         {
           "id": "JA1-S2-06-10-03",
-          "text": "Dua map seharga Rp1.500 per map dan satu pena Rp2.500 dibayar Rp10.000. Berapa kembaliannya?"
+          "text": "Kamu membeli 2 map seharga Rp1.500 per map dan 1 pena seharga Rp2.500. Kamu membayar Rp10.000. Berapa kembaliannya?"
         }
       ]
     },
@@ -8829,7 +8829,7 @@
       "kind": "choice",
       "title": "Tebak nomor peti",
       "instruction": "Lingkari huruf di depan jawaban yang benar.",
-      "hint": "Coret pilihan yang tidak cocok dengan salah satu petunjuk.",
+      "hint": "Periksa tiap pilihan. Pilih bilangan yang memenuhi semua petunjuk.",
       "questions": [
         {
           "id": "JA1-S3-01-09-01",
@@ -9330,7 +9330,7 @@
       "answer_page": 463,
       "kind": "match",
       "title": "Jumlah berulang",
-      "instruction": "Pasangkan dengan perkaliannya. Faktor pertama menunjukkan banyak kelompok.",
+      "instruction": "Pasangkan penjumlahan dengan perkalian. Faktor pertama menunjukkan banyak kelompok.",
       "hint": "5 + 5 + 5 berarti ada 3 kelompok berisi 5, sehingga dapat ditulis 3 × 5.",
       "questions": [
         {
@@ -10281,7 +10281,7 @@
       "answer_page": 465,
       "kind": "match",
       "title": "Baca pecahannya",
-      "instruction": "Tarik garis dari nama pecahan ke bentuk angkanya.",
+      "instruction": "Pasangkan nama pecahan dengan bentuk angkanya.",
       "hint": "2/5 dibaca dua perlima.",
       "questions": [
         {
@@ -10648,7 +10648,7 @@
       "answer_page": 466,
       "kind": "match",
       "title": "Meter ke sentimeter",
-      "instruction": "Tarik garis antara dua ukuran panjang yang sama.",
+      "instruction": "Pasangkan dua ukuran panjang yang sama.",
       "hint": "1 m = 100 cm. Jadi 2 m 4 cm sama dengan 204 cm.",
       "questions": [
         {
@@ -10918,7 +10918,7 @@
       "kind": "judge",
       "title": "Timbang ulang",
       "instruction": "Lingkari Benar atau Salah. Jika salah, tulis hasil yang benar.",
-      "hint": "Bilangan pada kedua sisi dalam gram. Jumlahkan kantong kecil dahulu.",
+      "hint": "Semua berat dalam gram. Jika ada perkalian, kerjakan perkalian lebih dahulu.",
       "questions": [
         {
           "id": "JA1-S3-06-07-01",
@@ -12279,8 +12279,8 @@
       "answer_page": 469,
       "kind": "table",
       "title": "Susunan ubin",
-      "instruction": "Hitung susunan persegi dan persegi panjang. Putaran pola yang sama dihitung sekali.",
-      "hint": "Untuk 12 ubin, pasangannya 1 × 12, 2 × 6, dan 3 × 4. Ada 3 susunan.",
+      "instruction": "Susun semua ubin menjadi persegi atau persegi panjang. Hitung susunan yang diputar sekali saja.",
+      "hint": "Dengan 12 ubin ada 3 cara, yakni 1 × 12, 2 × 6, dan 3 × 4. Bentuk yang diputar tetap sama.",
       "questions": [
         {
           "id": "JA1-S4-03-08-01",
@@ -12392,7 +12392,7 @@
         },
         {
           "id": "JA1-S4-03-10-02",
-          "text": "Kurang dari 30 boks, tetapi lebih dari 15, bisa ditata per 4 atau per 6 tanpa sisa. Berapa boks?"
+          "text": "Ada lebih dari 15 dan kurang dari 30 boks. Jumlahnya habis dibagi 4 dan juga habis dibagi 6. Berapa boks?"
         },
         {
           "id": "JA1-S4-03-10-03",
@@ -12409,8 +12409,8 @@
       "answer_page": 470,
       "kind": "match",
       "title": "Dikali dua",
-      "instruction": "Tarik garis ke pecahan senilai yang pembilang dan penyebutnya dua kali semula.",
-      "hint": "Mengalikan pembilang dan penyebut dengan bilangan yang sama tidak mengubah nilainya.",
+      "instruction": "Pasangkan tiap pecahan dengan pecahan senilai yang pembilang dan penyebutnya dua kali semula.",
+      "hint": "Kalikan pembilang dan penyebut dengan 2. Nilai pecahannya tetap sama.",
       "questions": [
         {
           "id": "JA1-S4-04-01-01",
@@ -12528,8 +12528,8 @@
       "answer_page": 470,
       "kind": "chain",
       "title": "Perkecil kedua bilangan",
-      "instruction": "Dua baris pertama menyederhanakan 12/18. Dua baris terakhir untuk 20/30.",
-      "hint": "Misalnya, sederhanakan 8/12 dengan membagi 8 dan 12 oleh 2, lalu oleh 2 lagi.",
+      "instruction": "Sederhanakan 12/18 dan 20/30. Ikuti panah untuk pembilang dan penyebut tiap pecahan.",
+      "hint": "Mulai dengan pembilang, lalu penyebut. Bagi keduanya dengan bilangan yang sama pada setiap langkah.",
       "questions": [
         {
           "id": "JA1-S4-04-04-01",
@@ -12624,7 +12624,7 @@
       "answer_page": 470,
       "kind": "table",
       "title": "Pecahan dari kumpulan",
-      "instruction": "Bagi jumlah bagian terpilih dan total dengan faktor bersama terbesarnya.",
+      "instruction": "Tulis bagian yang terpilih sebagai pecahan paling sederhana.",
       "hint": "Enam kartu dari 10 kartu berarti 6/10. Bagi 6 dan 10 dengan 2 untuk mendapat 3/5.",
       "questions": [
         {
@@ -12730,7 +12730,7 @@
       "kind": "judge",
       "title": "Nilainya tetap atau berubah?",
       "instruction": "Lingkari Benar atau Salah. Jika salah, ubah hanya pembilang pecahan kanan.",
-      "hint": "Kalikan atau bagi pembilang dan penyebut dengan bilangan yang sama.",
+      "hint": "Kalikan atau bagi pembilang dan penyebut dengan bilangan yang sama selain nol.",
       "questions": [
         {
           "id": "JA1-S4-04-08-01",
@@ -12938,7 +12938,7 @@
       "answer_page": 471,
       "kind": "match",
       "title": "Pagar persegi",
-      "instruction": "Tarik garis dari panjang sisi persegi ke kelilingnya.",
+      "instruction": "Pasangkan panjang sisi persegi dengan kelilingnya.",
       "hint": "Semua sisi persegi sama panjang. Kelilingnya 4 kali panjang sisi.",
       "questions": [
         {
@@ -13346,18 +13346,18 @@
           "id": "JA1-S4-06-02-01",
           "text": "Rak A 28, B 35, C 31 buku. Rak mana terbanyak?",
           "options": [
-            "A",
-            "B",
-            "C"
+            "Rak A",
+            "Rak B",
+            "Rak C"
           ]
         },
         {
           "id": "JA1-S4-06-02-02",
           "text": "Meja P 16, Q 21, R 15 buku. Mana paling sedikit?",
           "options": [
-            "P",
-            "Q",
-            "R"
+            "Meja P",
+            "Meja Q",
+            "Meja R"
           ]
         },
         {
@@ -13502,8 +13502,8 @@
       "answer_page": 472,
       "kind": "match",
       "title": "Simbol pada diagram",
-      "instruction": "Hubungkan baris tanda dengan jumlah dus yang diwakilinya.",
-      "hint": "Setiap tanda + mewakili 4 dus. Jadi, dua tanda + mewakili 8 dus.",
+      "instruction": "Setiap tanda plus mewakili 4 dus. Pasangkan tiap baris dengan jumlah dusnya.",
+      "hint": "Hitung tanda plus di tiap baris. Dua tanda plus berarti 2 × 4 = 8 dus.",
       "questions": [
         {
           "id": "JA1-S4-06-05-01",
@@ -13582,7 +13582,7 @@
       "answer_page": 472,
       "kind": "trail",
       "title": "Catatan keluar masuk",
-      "instruction": "Awalnya ada 180 buku. Ikuti catatan masuk dan keluar untuk mencari stok akhir.",
+      "instruction": "Awalnya ada 180 buku. Ikuti panah dan isi jumlah buku yang tersisa di setiap pos.",
       "hint": "Setiap kiriman masuk menambah stok. Setiap penyaluran mengurangi stok.",
       "questions": [
         {
@@ -13615,7 +13615,7 @@
       "answer_page": 472,
       "kind": "table",
       "title": "Buku yang belum kembali",
-      "instruction": "Dari pinjaman tiap hari, 25 buku sudah kembali. Berapa yang belum kembali?",
+      "instruction": "Dari buku yang dipinjam tiap hari, 25 sudah kembali. Berapa buku yang belum kembali tiap hari?",
       "hint": "Jumlahkan pinjaman pagi dan sore pada hari yang sama, lalu kurangi 25.",
       "questions": [
         {
@@ -13676,7 +13676,7 @@
       "kind": "choice",
       "title": "Kesimpulan yang tepat",
       "instruction": "Lingkari huruf di depan jawaban yang benar.",
-      "hint": "Tolak pernyataan jika ada satu angka saja yang tidak mendukungnya.",
+      "hint": "Baca pertanyaannya dahulu. Untuk melihat kapan data turun, bandingkan tiap nilai dengan nilai sebelumnya.",
       "questions": [
         {
           "id": "JA1-S4-06-09-01",
@@ -14546,7 +14546,7 @@
       "answer_page": 474,
       "kind": "choice",
       "title": "KPK atau FPB?",
-      "instruction": "Lingkari hasilnya. Tentukan dulu apakah soal memakai FPB atau KPK.",
+      "instruction": "Lingkari nilai FPB atau KPK yang diminta dalam tiap soal.",
       "hint": "Untuk paket identik terbanyak, cari FPB. Untuk pertemuan pertama berikutnya, cari KPK.",
       "questions": [
         {
@@ -15529,7 +15529,7 @@
         },
         {
           "id": "JA1-S5-04-10-03",
-          "text": "Tiga botol berisi 1,25 liter per botol. Setelah 600 ml dituang, berapa liter sisanya?"
+          "text": "Tiap botol berisi 1,25 liter. Dari 3 botol diambil total 600 ml. Berapa liter air tersisa?"
         }
       ]
     },
@@ -16319,7 +16319,7 @@
       "answer_page": 478,
       "kind": "table",
       "title": "Target tiga hari",
-      "instruction": "Target rata-rata 40 paket per hari. Berapa paket yang dibutuhkan pada hari ketiga?",
+      "instruction": "Berapa paket pada hari ketiga agar rata-ratanya tepat 40 paket per hari?",
       "hint": "Jumlah target tiga hari = 3 × 40 = 120 paket. Kurangi jumlah dua hari pertama.",
       "questions": [
         {
@@ -16486,7 +16486,7 @@
       "kind": "chain",
       "title": "Jalur dua arah",
       "instruction": "Ikuti panah dari kiri ke kanan. Tulis hasil di setiap pos.",
-      "hint": "Saat menelusuri balik, batalkan operasi terakhir lebih dulu. Cek hasil di jalur bawahnya.",
+      "hint": "Jalur 1 dan 2 saling membalik. Begitu juga jalur 3 dan 4. Cocokkan hasil akhir dengan angka awal pasangannya.",
       "questions": [
         {
           "id": "JA1-S6-01-03-01",
@@ -16755,7 +16755,7 @@
       "page": 391,
       "answer_page": 479,
       "kind": "trail",
-      "title": "Lintasan tiga gerbang",
+      "title": "Lintasan 15 langkah",
       "instruction": "Ikuti arah panah sampai finis. Tulis hasil di setiap pos.",
       "hint": "Selepas setiap pembagian, kalikan kembali untuk memeriksa hasil sebelum melanjutkan.",
       "questions": [
@@ -16860,7 +16860,7 @@
       "answer_page": 480,
       "kind": "calc",
       "title": "Dua bagian atau lebih",
-      "instruction": "Kalikan pecahan dengan bilangan bulat. Sederhanakan hasilnya.",
+      "instruction": "Kalikan. Tulis hasilnya sebagai bilangan bulat atau pecahan paling sederhana.",
       "hint": "Untuk 3/5 × 20, hitung 20 ÷ 5 = 4, lalu 4 × 3 = 12.",
       "questions": [
         {
@@ -17521,8 +17521,8 @@
         }
       ],
       "headers": [
-        "Biru",
-        "Putih",
+        "Rasio biru",
+        "Rasio putih",
         "Total ubin",
         "Ubin biru"
       ]
@@ -17773,7 +17773,7 @@
       "page": 415,
       "answer_page": 482,
       "kind": "order",
-      "title": "Berbeda bentuk, satu nilai",
+      "title": "Pecahan, desimal, dan persen",
       "instruction": "Urutkan dari nilai paling kecil ke paling besar.",
       "hint": "Ubah semuanya ke persen dahulu. Misalnya 1/8 = 0,125 = 12,5%.",
       "questions": [
@@ -17869,7 +17869,7 @@
       "page": 417,
       "answer_page": 482,
       "kind": "compare",
-      "title": "Sama persen, beda total",
+      "title": "Bandingkan hasil persen",
       "instruction": "Bandingkan kedua nilai. Tulis <, >, atau = di tengah.",
       "hint": "Hitung nilai di kiri dan kanan secara terpisah. Total acuannya bisa berbeda.",
       "questions": [
@@ -18612,7 +18612,7 @@
       "answer_page": 484,
       "kind": "table",
       "title": "Nilai yang sering muncul",
-      "instruction": "Modus adalah nilai yang paling sering muncul. Temukan modus setiap baris data.",
+      "instruction": "Gabungkan data awal dan akhir tiap baris. Cari nilai yang paling sering muncul.",
       "hint": "Pada data 6, 7, 6, 8, 7, 6, angka 6 muncul tiga kali. Jadi modusnya 6.",
       "questions": [
         {
@@ -18854,7 +18854,7 @@
         },
         {
           "id": "JA1-S6-06-09-02",
-          "text": "Lantai 60 m² akan ditutup ubin persegi bersisi 50 cm tanpa celah. Berapa ubin yang diperlukan?"
+          "text": "Lantai 60 m² ditutup ubin persegi bersisi 50 cm tanpa celah atau potongan. Berapa ubin yang diperlukan?"
         },
         {
           "id": "JA1-S6-06-09-03",

@@ -150,9 +150,11 @@ def tick(x,y):
  line(x-5,y-2,x-1,y+3,T,2.3);line(x-1,y+3,x+6,y-6,T,2.3)
 def gold(x,y,n,factor=1):
  count=n//10;ones=n%10
- start=x-((count-1)*46+ones*27+(35 if ones else 0))*factor/2
+ # Print the same addition of tens and ones shown on screen.
+ start=x-((count-1)*57+((ones-1)*39+50 if ones else 0))*factor/2
  for i in range(count):
-  d=start+i*46*factor
+  d=start+i*57*factor
+  if i:center(d-28.5*factor,y+7*factor,'+',15*factor,'P',T)
   c.saveState();c.translate(d,H-y);c.scale(factor,factor)
   draw(Y,NAVY,1.45);q=c.beginPath();q.moveTo(-7,11);q.lineTo(-13,21);q.lineTo(13,21);q.lineTo(7,11)
   q.curveTo(26,-3,26,-20,10,-20);q.lineTo(-10,-20);q.curveTo(-26,-20,-26,-3,-7,11);q.close()
@@ -160,8 +162,11 @@ def gold(x,y,n,factor=1):
   c.setFillColor(HexColor(NAVY));c.setFont('P',14);c.drawCentredString(0,-12,'10')
   c.restoreState()
  for i in range(ones):
-  d=start+((count-1)*46+42+i*27)*factor
-  circ(d,y,11*factor,'#FFDF83',NAVY,1.3);circ(d,y,7.7*factor,None,'#AD680C',1)
+  d=start+((count-1)*57+50+i*39)*factor
+  center(d-(19.5 if i else 21)*factor,y+7*factor,'+',15*factor,'P',T)
+  circ(d,y+2*factor,12*factor,'#FFDF83',NAVY,1.25)
+  circ(d,y+2*factor,9.4*factor,None,'#AD680C',.75)
+  center(d,y+7*factor,'1',14*factor,'P',NAVY)
 def wrap(s,w,sz,font='B'):
  words=s.split();ls=[];a=''
  for t in words:
@@ -407,7 +412,9 @@ def tkrow(typ,r,y,j,h):
    op(xc-29,y-11,abs(int(v[1:])),20);op(xc+29,y-11,-abs(int(v[1:])),20)
  elif typ=='gold':
   n,ops,a=r;gold(301,y-39,n,1)
-  row([112,300,488],y+29,[None]*3,ops,28,fs=21)
+  center(112,y-10,'Awal',13,'P',T)
+  center(488,y-10,'Akhir',13,'P',T)
+  row([112,300,488],y+29,[None]*3,ops,28,fs=21,last='end')
  elif typ=='bridge':
   n,ops,a=r;dd=a[-1]-n
   txt(83,y-34,f'{n} {f(dd)[0]} {abs(dd)}',20,'P')

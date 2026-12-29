@@ -33,7 +33,9 @@ const unitAliases = new Map([
   ['l', 'liter'], ['l/menit', 'liter/menit'], ['kilometer', 'km'], ['meter', 'm'],
   ['sentimeter', 'cm'], ['meter persegi', 'm2'], ['sentimeter persegi', 'cm2'],
   ['sentimeter kubik', 'cm3'], ['kilogram', 'kg'], ['gram', 'g'],
-  ['km/j', 'km/jam'], ['km per jam', 'km/jam']
+  ['km/j', 'km/jam'], ['km per jam', 'km/jam'],
+  ['liter per menit', 'liter/menit'], ['l per menit', 'liter/menit'],
+  ['keping emas','keping'], ['m persegi','m2'], ['cm persegi','cm2'], ['cm kubik','cm3']
 ])
 const unitName = unit => unitAliases.get(unit) || unit
 
@@ -47,7 +49,23 @@ function measure(s) {
   return value && {...value, unit}
 }
 
-function implicitUnit(sheet, question) {
+// Numeric keys can have a unit specified only in the prompt. Identical column
+// headings (e.g. 'Sisa') need different units in different contexts.
+const taskUnits = {
+  'JA1-S1-02-05':'pensil', 'JA1-S1-03-04':'buku', 'JA1-S1-04-02':'ubin',
+  'JA1-S2-03-05':'barang', 'JA1-S2-05-02':'kancing', 'JA1-S2-06-06':'cm',
+  'JA1-S3-02-08':'lembar', 'JA1-S3-03-05':'kancing', 'JA1-S3-04-05':'menit',
+  'JA1-S3-04-06':'rp', 'JA1-S3-04-09':'rp', 'JA1-S3-06-07':'g', 'JA1-S3-06-08':'cm',
+  'JA1-S4-01-09':'m', 'JA1-S4-02-09':'barang', 'JA1-S4-03-08':'cara',
+  'JA1-S4-05-04':'m2', 'JA1-S4-05-06':'m', 'JA1-S4-06-01':'pengunjung',
+  'JA1-S4-06-04':'buku', 'JA1-S4-06-06':'paket',
+  'JA1-S5-04-04':'m', 'JA1-S5-05-07':['cm2','cm'], 'JA1-S5-05-08':'cm3',
+  'JA1-S5-06-09':'paket', 'JA1-S6-05-05':['jam','menit'], 'JA1-S6-05-08':'menit'
+}
+function implicitUnit(sheet, question, step) {
+  const unit = taskUnits[sheet.id]
+  if (unit) return Array.isArray(unit) ? unit[step] : unit
+  if (sheet.kind === 'gold') return 'keping'
   if (sheet.kind === 'gap') return question.suffix.match(/^(cm|m|kg|g|menit)\b/i)?.[0]
   if (sheet.kind === 'story') {
     // A few early stories have bare numeric keys. The text names the counted item.
@@ -62,9 +80,10 @@ function implicitUnit(sheet, question) {
   })[header]
 }
 
-function scalar(answer, expected, sheet, question) {
+function scalar(answer, expected, sheet, question, step) {
   if (typeof answer !== 'string' || answer.length > 96) return false
-  const input = normalize(answer)
+  let input = normalize(answer)
+  if (question.id === 'JA1-S1-06-10-03') input = input.replace(/ koin rp\.?\s*100$/, ' koin')
   const key = normalize(String(expected))
   if (!input) return false
   if (input === key) return true
@@ -79,7 +98,7 @@ function scalar(answer, expected, sheet, question) {
   const wanted = measure(key)
   const got = measure(input)
   if (!wanted || !got) return false
-  if (got.unit && got.unit !== (wanted.unit || implicitUnit(sheet, question))) return false
+  if (got.unit && got.unit !== (wanted.unit || implicitUnit(sheet, question, step))) return false
   if (sheet.kind === 'order' && wanted.unit === '%' && !got.unit) return false
 
   // Preserve a specified denominator, a selection, or an explicitly requested form.
@@ -96,7 +115,7 @@ function scalar(answer, expected, sheet, question) {
 
 function list(answer, expected, sheet, question) {
   return Array.isArray(answer) && answer.length === expected.length &&
-    expected.every((value, i) => scalar(answer[i], value, sheet, question))
+    expected.every((value, i) => scalar(answer[i], value, sheet, question, i))
 }
 
 function grade(answer, expected, sheet, question) {

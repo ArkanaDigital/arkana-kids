@@ -157,7 +157,7 @@ def draw(b, grade, chapter, sheet, pg, top):
         result('Tujuan  '+str(start+(up,down)[target]),449,17,160)
     elif kind == 'G':
         n = args[0]
-        b.gold(248,y,n,.81 if n>=30 else .87)
+        b.gold(244,y,n,.67 if n>=30 else .83)
         result(f'{n//10*10} + {n%10} = {n}' if len(args)==1 else f'{n}   {args[1]}',441,19,182)
     elif kind == 'T':
         a,c = args
@@ -345,7 +345,7 @@ def alt(grade,chapter,sheet):
         _,up,down,target=args
         return prefix+f'Dari {n}, jalur atas {delta(up)} menjadi {n+up}. Jalur bawah {delta(down)} menjadi {n+down}. Tujuannya {n+(up,down)[target]}.'
     if kind=='G':
-        return prefix+f'{n//10} kantong berisi 10 keping per kantong dan {n%10} keping lepas. Jumlahnya {n} keping.'+(f' Dibaca {c}.' if c else '')
+        return prefix+f'Ada {n//10} kantong dan {n%10} keping lepas. Tiap kantong berisi 10 keping. Jumlahnya {n} keping.'+(f' Dibaca {c}.' if c else '')
     if kind=='T':
         return prefix+f'Baris atas berisi {n} petak. Baris bawah berisi {c} petak. {n} {compare(n,c)} {c}.'
     if kind=='N':

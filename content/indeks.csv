@@ -367,7 +367,7 @@ JA1-S6-01-05,Kelas 6 SD,1,Hitung maju dan mundur,5,Tebak angka awal,387,479,gap,
 JA1-S6-01-06,Kelas 6 SD,1,Hitung maju dan mundur,6,Masuk ke mesin hitung,388,479,table,5
 JA1-S6-01-07,Kelas 6 SD,1,Hitung maju dan mundur,7,Di mana letak kurung?,389,479,judge,5
 JA1-S6-01-08,Kelas 6 SD,1,Hitung maju dan mundur,8,Setara setelah diubah,390,479,compare,5
-JA1-S6-01-09,Kelas 6 SD,1,Hitung maju dan mundur,9,Lintasan tiga gerbang,391,479,trail,1
+JA1-S6-01-09,Kelas 6 SD,1,Hitung maju dan mundur,9,Lintasan 15 langkah,391,479,trail,1
 JA1-S6-01-10,Kelas 6 SD,1,Hitung maju dan mundur,10,Titik berangkat,392,479,story,3
 JA1-S6-02-01,Kelas 6 SD,2,Kali dan bagi pecahan,1,Satu bagian dari banyak,393,480,match,5
 JA1-S6-02-02,Kelas 6 SD,2,Kali dan bagi pecahan,2,Dua bagian atau lebih,394,480,calc,8
@@ -391,9 +391,9 @@ JA1-S6-03-09,Kelas 6 SD,3,Rasio dan skala,9,Rute pada peta,411,481,table,5
 JA1-S6-03-10,Kelas 6 SD,3,Rasio dan skala,10,Dari denah ke lokasi,412,481,story,3
 JA1-S6-04-01,Kelas 6 SD,4,Persen dalam keseharian,1,Dari seratus petak,413,482,match,5
 JA1-S6-04-02,Kelas 6 SD,4,Persen dalam keseharian,2,Letak koma pada persen,414,482,choice,4
-JA1-S6-04-03,Kelas 6 SD,4,Persen dalam keseharian,3,"Berbeda bentuk, satu nilai",415,482,order,4
+JA1-S6-04-03,Kelas 6 SD,4,Persen dalam keseharian,3,"Pecahan, desimal, dan persen",415,482,order,4
 JA1-S6-04-04,Kelas 6 SD,4,Persen dalam keseharian,4,Hitung bagian pilihan,416,482,calc,8
-JA1-S6-04-05,Kelas 6 SD,4,Persen dalam keseharian,5,"Sama persen, beda total",417,482,compare,5
+JA1-S6-04-05,Kelas 6 SD,4,Persen dalam keseharian,5,Bandingkan hasil persen,417,482,compare,5
 JA1-S6-04-06,Kelas 6 SD,4,Persen dalam keseharian,6,Misi selesai,418,482,table,6
 JA1-S6-04-07,Kelas 6 SD,4,Persen dalam keseharian,7,Lewat satu persen,419,482,chain,4
 JA1-S6-04-08,Kelas 6 SD,4,Persen dalam keseharian,8,Periksa persen sisa,420,482,judge,5

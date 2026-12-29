@@ -234,3 +234,36 @@ test('each illustrated trail uses one decorative picture per turn',()=>{
     assert.ok(pictures.every((image,i)=>image.alt==='' && image.src===trail[i%2]));
   }
 });
+
+test('All nine tens-and-ones pictures count independently of the three answer fields',()=>{
+  const gold = Object.values(worksheets).filter(s=>s.kind==='gold');
+  assert.deepEqual(gold.map(s=>s.page),[41,61,64]);
+  for(const sheet of gold) {
+    const {root,answers}=setup(sheet);
+    sheet.questions.forEach((q,i)=>{
+      const card=root.find('ln-item')[i];
+      const pieces=card.find('ln-piece'), meter=card.find('ln-counted')[0];
+      const values=[...Array(q.bags).fill(10),...Array(q.loose).fill(1)];
+      assert.deepEqual(pieces.map(el=>Number(el.textContent)),values);
+      assert.equal(card.find('ln-coin-plus').length,values.length-1);
+      assert.deepEqual(card.find('ln-stage').map(el=>el.firstChild.textContent),['Awal','Akhir']);
+      assert.doesNotMatch(meter.textContent,/\d/);
+      let total=0;
+      for(const piece of pieces) {
+        piece.click();
+        total+=Number(piece.textContent);
+        assert.equal(piece.getAttribute('aria-pressed'),'true');
+        assert.ok(meter.textContent.includes(total+' keping'));
+      }
+      assert.equal(total,keys[sheet.id][q.id][0]);
+      assert.equal(meter.textContent,'Awal = '+total+' keping');
+      pieces[0].click();
+      assert.equal(meter.textContent,'Terhitung '+(total-10)+' keping');
+      assert.equal(pieces[0].getAttribute('aria-pressed'),'false');
+      assert.ok(card.find('ln-answer').every(input=>input.value===''));
+      const graded=setup(sheet,{}, {[q.id]:true}).root.find('ln-item')[i];
+      assert.equal(graded.find('ln-counted')[0].textContent,values.join(' + ')+' = '+total+' keping');
+    });
+    assert.deepEqual(answers,{});
+  }
+});

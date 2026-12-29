@@ -70,7 +70,7 @@ export function questionVoice(sheet) {
   switch (sheet.kind) {
     case 'count': return {clip: 'hitung'}
     case 'fill': return {clip: 'isi'}
-    case 'match': return {clip: 'pasangan'}
+    case 'match': return {fallback: 'pasangan'}
     case 'compare': return {fallback: 'banding'}
     case 'trail': case 'chain': case 'bridge': return {fallback: 'panah'}
     default: return {fallback: 'soal'}

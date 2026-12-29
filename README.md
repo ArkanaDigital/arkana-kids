@@ -16,6 +16,8 @@ Gunakan **Sebelumnya** dan **Berikutnya** di peta, daftar lembar dan catatan kem
 
 **Periksa** memberi umpan balik untuk soal aktif. Pada halaman terakhir, **Periksa jawaban** menilai selembar penuh. Ketuk **Ke soal** untuk memperbaiki jawaban atau **Lembar berikutnya** setelah selesai. Menu nomor halaman di kanan atas juga membuka lembar lain dan pilihan untuk mengulang. **Contoh**, **Petunjuk**, dan **Ruang coret** terbuka di jendela terpisah.
 
+Di [Membuka kantong](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/latihan/JA1-TK-06-01) serta halaman 41 dan 64, setiap kantong bernilai 10 dan setiap keping lepas bernilai 1. Ketuk benda untuk menghitung atau ketuk kembali untuk membatalkan. Anak mengisi **Awal** sendiri, baru mengikuti panah. Setelah jawabannya benar, persamaan di bawah gambar menunjukkan asal jumlah awal.
+
 ## Petunjuk lisan dan efek suara
 
 **Mode guru** aktif saat pertama kali menggunakan aplikasi. Saat anak membuka soal, berganti nomor, membuka **Petunjuk**, atau memasuki misi baru di Arena 3D, aplikasi membacakan petunjuk. Ketuk **Hentikan** untuk berhenti atau **Dengarkan** untuk mengulang. Saat membuka tautan langsung atau QR, browser mungkin meminta satu ketukan lebih dulu. Coba [latihan menghitung](http://127.0.0.1:3000/#/latihan/JA1-TK-01-01) dan [cerita tentang roti](http://127.0.0.1:3000/#/latihan/JA1-TK-03-04).
@@ -160,6 +162,8 @@ npm run bench:3d
 ```
 
 Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browser memakai server sementara, 28 lembar per viewport, gambar halaman 11 dari PDF, dan pemutusan koneksi saat belajar.
+
+Jalankan `npm run test:layouts` untuk mengecek [semua tampilan lembar](qa/layouts.mjs) pada tiga ukuran layar. Setiap ukuran dimulai dengan profil kosong agar posisi soal yang tersimpan tidak memengaruhi hasil.
 
 Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Tes [Mode guru](qa/guru.mjs) memeriksa hasil penilaian dari server, urutan efek dan rekaman, pembatalan audio, serta pengaturan. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
 

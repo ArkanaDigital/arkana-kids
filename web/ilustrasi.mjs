@@ -228,7 +228,7 @@ export const images = {
   "JA1-TK-04-01": {
     "hero": "/assets/belajar/tk-4.webp",
     "demo": "/assets/belajar/contoh-41.webp",
-    "alt": "Contoh. 1 kantong berisi 10 keping per kantong dan 2 keping lepas. Jumlahnya 12 keping.",
+    "alt": "Contoh. Ada 1 kantong dan 2 keping lepas. Tiap kantong berisi 10 keping. Jumlahnya 12 keping.",
     "rows": [],
     "trail": []
   },
@@ -380,7 +380,7 @@ export const images = {
   "JA1-TK-06-01": {
     "hero": "/assets/belajar/tk-6.webp",
     "demo": "/assets/belajar/contoh-61.webp",
-    "alt": "Contoh. 2 kantong berisi 10 keping per kantong dan 3 keping lepas. Jumlahnya 23 keping.",
+    "alt": "Contoh. Ada 2 kantong dan 3 keping lepas. Tiap kantong berisi 10 keping. Jumlahnya 23 keping.",
     "rows": [],
     "trail": []
   },
@@ -394,14 +394,14 @@ export const images = {
   "JA1-TK-06-03": {
     "hero": "/assets/belajar/tk-6.webp",
     "demo": "/assets/belajar/contoh-63.webp",
-    "alt": "Contoh. 3 kantong berisi 10 keping per kantong dan 4 keping lepas. Jumlahnya 34 keping.",
+    "alt": "Contoh. Ada 3 kantong dan 4 keping lepas. Tiap kantong berisi 10 keping. Jumlahnya 34 keping.",
     "rows": [],
     "trail": []
   },
   "JA1-TK-06-04": {
     "hero": "/assets/belajar/tk-6.webp",
     "demo": "/assets/belajar/contoh-64.webp",
-    "alt": "Contoh. 2 kantong berisi 10 keping per kantong dan 2 keping lepas. Jumlahnya 22 keping.",
+    "alt": "Contoh. Ada 2 kantong dan 2 keping lepas. Tiap kantong berisi 10 keping. Jumlahnya 22 keping.",
     "rows": [],
     "trail": []
   },
@@ -476,7 +476,7 @@ export const images = {
   "JA1-S1-01-04": {
     "hero": "/assets/belajar/kelas-1-1.webp",
     "demo": "/assets/belajar/contoh-76.webp",
-    "alt": "Contoh. 1 kantong berisi 10 keping per kantong dan 2 keping lepas. Jumlahnya 12 keping. Dibaca dua belas.",
+    "alt": "Contoh. Ada 1 kantong dan 2 keping lepas. Tiap kantong berisi 10 keping. Jumlahnya 12 keping. Dibaca dua belas.",
     "rows": [],
     "trail": []
   },

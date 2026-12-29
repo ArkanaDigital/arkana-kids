@@ -155,7 +155,7 @@ tab('Faktor persekutuan terbesar','Tulis faktor persekutuan terbesar (FPB) tiap 
 tab('Kapan bertemu lagi?','Isi kelipatan persekutuan terkecil (KPK) tiap pasangan.',
     'Kelipatan positif pertama yang sama dari 3 dan 4 adalah 12. Jadi KPK-nya 12.',
     'Bilangan A|Bilangan B|KPK',[(a,b,math.lcm(a,b)) for a,b in pairs2])
-choice('KPK atau FPB?','Lingkari hasilnya. Tentukan dulu apakah soal memakai FPB atau KPK.',
+choice('KPK atau FPB?','Lingkari nilai FPB atau KPK yang diminta dalam tiap soal.',
        'Untuk paket identik terbanyak, cari FPB. Untuk pertemuan pertama berikutnya, cari KPK.',[
        'FPB dari 42 dan 63|7|14|!21',
        'KPK dari 10 dan 14|!70|140|2',
@@ -233,7 +233,7 @@ judge('Audit timbangan','Bila membagi desimal dengan 10, geser koma satu tempat 
 story('Takaran tepat','Ubah semua ukuran ke satuan yang diminta sebelum menjumlahkan atau mengurangi.',
       'Massa dus berisi alat tulis 2,75 kg. Ditambahkan 850 g pensil. Berapa kilogram massa totalnya kini?|3,6 kg',
       'Tali 5 m dipotong dua kali, sepanjang 1,35 m dan 0,8 m. Berapa meter sisa tali?|2,85 m',
-      'Tiga botol berisi 1,25 liter per botol. Setelah 600 ml dituang, berapa liter sisanya?|3,15 liter')
+      'Tiap botol berisi 1,25 liter. Dari 3 botol diambil total 600 ml. Berapa liter air tersisa?|3,15 liter')
 
 chap(5,'Luas dan volume','Menghitung luas bangun datar dan volume balok, termasuk jika ada ukuran yang hilang.')
 m('Pasangkan satuannya','Tarik garis untuk memasangkan ukuran yang setara.',
@@ -296,7 +296,7 @@ g('Catatan yang terhapus','Cari nilai yang hilang agar rata-ratanya sesuai.',
   '(8 + _ ) ÷ 2 = 11;14|(12 + 6 + _ ) ÷ 3 = 10;12|(25 + _ + 18) ÷ 3 = 22;23|(14 + 21 + 15 + _ ) ÷ 4 = 20;30')
 judge('Uji rata-rata','Cek dengan mengalikan rata-rata usulan dengan banyak data. Hasilnya harus sama dengan total.',
       '(6 + 8 + 10) ÷ 3=8|(12 + 0 + 6) ÷ 3=9|(15 + 17 + 22) ÷ 3=19|(9 + 11 + 6 + 2) ÷ 4=7')
-tab('Target tiga hari','Target rata-rata 40 paket per hari. Berapa paket yang dibutuhkan pada hari ketiga?',
+tab('Target tiga hari','Berapa paket pada hari ketiga agar rata-ratanya tepat 40 paket per hari?',
     'Jumlah target tiga hari = 3 × 40 = 120 paket. Kurangi jumlah dua hari pertama.',
     'Tim|Hari 1|Hari 2|Hari 3',[(i,a,b,120-a-b) for i,a,b in [('A',45,35),('B',39,28),('C',54,38),('D',46,57),('E',21,32)]])
 story('Laporan akhir pekan','Bedakan angka per hari dan total. Perhatikan apakah soalnya meminta selisih atau rata-rata.',
@@ -311,7 +311,7 @@ m('Pasangan pembalik','Tarik garis ke operasi yang mengembalikan bilangan ke nil
 g('Bagian yang tertutup','Buka satu langkah operasi menggunakan kebalikannya.',
   'Jika 15 × ? = 225, maka ? = 225 ÷ 15 = 15.',
   '_ + 385 = 900;515|750 − _ = 285;465|_ × 12 = 456;38|864 ÷ _ = 27;32|_ ÷ 14 = 65;910')
-chain('Jalur dua arah','Saat menelusuri balik, batalkan operasi terakhir lebih dulu. Cek hasil di jalur bawahnya.',
+chain('Jalur dua arah','Jalur 1 dan 2 saling membalik. Begitu juga jalur 3 dan 4. Cocokkan hasil akhir dengan angka awal pasangannya.',
       '28 *6 -48 :5|24 *5 +48 :6|64 :8 +27 *9|315 :9 -27 *8')
 choice('Langkah mundur pertama','Untuk mencari nilai awal, operasi mana yang harus dilakukan pertama?',
        'Sesudah bilangan dikali 3 lalu ditambah 8, batalkan penambahan 8 terlebih dahulu.',[
@@ -329,7 +329,7 @@ judge('Di mana letak kurung?','Kerjakan kurung dahulu. Untuk perkalian dan pemba
       '72 ÷ (3 × 4)=6|72 ÷ 3 × 4=6|180 − 45 ÷ 5=27|(180 − 45) ÷ 5=27|12 × (9 + 6) ÷ 5=36')
 compare('Setara setelah diubah','Gunakan sifat distributif. Misalnya 6 × 23 = 6 × 20 + 6 × 3.',
         '8 × 32;8 × 30 + 2|23 × 11;23 × 10 + 23|14 × 99;14 × 100 − 1|18 × 25;9 × 50|45 × 12;45 × 10 + 80')
-chain('Lintasan tiga gerbang','Selepas setiap pembagian, kalikan kembali untuk memeriksa hasil sebelum melanjutkan.',
+chain('Lintasan 15 langkah','Selepas setiap pembagian, kalikan kembali untuk memeriksa hasil sebelum melanjutkan.',
       '36 *7 +48 :12 *9 -81 :8 +32 *6 :5 -12 *4 +96 :3 -60 *7')
 story('Titik berangkat','Tuliskan operasi sesuai cerita lalu telusuri mundur dari hasil terakhir.',
       'Setelah 35 buku dipinjamkan, sisanya dibagi rata ke 8 rak berisi 24 buku per rak. Berapa buku semula?|227 buku',
@@ -340,7 +340,7 @@ chap(6,'Kali dan bagi pecahan','Menghitung bagian dari suatu jumlah dan menentuk
 m('Satu bagian dari banyak','Hubungkan pecahan dari setiap jumlah dengan nilai yang sesuai.',
   'Untuk mencari 1/6 dari 42, bagi 42 dengan 6. Hasilnya 7.',
   '1/2 dari 36=18|1/3 dari 45=15|1/4 dari 32=8|1/5 dari 60=12|1/8 dari 80=10')
-c('Dua bagian atau lebih','Kalikan pecahan dengan bilangan bulat. Sederhanakan hasilnya.',
+c('Dua bagian atau lebih','Kalikan. Tulis hasilnya sebagai bilangan bulat atau pecahan paling sederhana.',
   'Untuk 3/5 × 20, hitung 20 ÷ 5 = 4, lalu 4 × 3 = 12.',
   '2/3 × 15|3/4 × 28|5/6 × 24|4/7 × 35|7/8 × 16|5/9 × 63|3/10 × 25|7/12 × 30')
 tab('Porsi bahan','Tiap loyang perlu sejumlah tepung yang sama. Tulis total dalam kg.',
@@ -390,7 +390,7 @@ chain('Ubah banyak porsi','Dari 300 ml untuk 2 porsi, hitung 300 ÷ 2 × 5 = 750
       ask='Mulai dari volume dalam ml. Cari volume satu porsi, lalu volume untuk porsi baru.')
 tab('Dua warna ubin','Bagi total sesuai rasio biru terhadap putih. Berapa jumlah ubin biru?',
     'Rasio 2 banding 3 berarti ada 5 bagian. Jika total 40, ubin biru ada 40 ÷ 5 × 2 = 16.',
-    'Biru|Putih|Total ubin|Ubin biru',[(a,b,(a+b)*k,a*k) for a,b,k in [(1,2,9),(2,5,6),(3,4,10),(5,3,12),(7,5,11)]])
+    'Rasio biru|Rasio putih|Total ubin|Ubin biru',[(a,b,(a+b)*k,a*k) for a,b,k in [(1,2,9),(2,5,6),(3,4,10),(5,3,12),(7,5,11)]])
 story('Dari rasio ke selisih','Untuk mencari nilai satu bagian, selisih jumlah dibagi dengan selisih banyak bagian.',
       'Rasio buku biru terhadap buku hijau 5 banding 3. Selisihnya 14 buku. Berapa banyak buku hijau?|21 buku',
       'Panjang dua tali berbanding 7 dan 4. Selisihnya 18 m. Berapa panjang tali yang lebih panjang?|42 m',
@@ -416,13 +416,13 @@ choice('Letak koma pada persen','Pilih nilai yang sama dengan bilangan di soal.'
        '0,04 sama dengan ...|40%|0,4%|!4%',
        '85% sama dengan ...|!0,85|8,5|0,085',
        '1,25 sama dengan ...|12,5%|!125%|1,25%'])
-order('Berbeda bentuk, satu nilai','Urutkan dari nilai paling kecil ke paling besar.',
+order('Pecahan, desimal, dan persen','Urutkan dari nilai paling kecil ke paling besar.',
       'Ubah semuanya ke persen dahulu. Misalnya 1/8 = 0,125 = 12,5%.',
       '0,3 1/2 20% 45%|3/4 0,9 68% 4/5|0,05 1/4 7% 0,2|110% 0,98 5/4 1')
 c('Hitung bagian pilihan','Tentukan nilai dari setiap persentase.',
   'Untuk 15% dari 80, gabungkan 10% dari 80 dan 5% dari 80. Hasilnya 8 + 4 = 12.',
   '10% dari 250|50% dari 94|25% dari 160|75% dari 48|15% dari 120|35% dari 240|12% dari 350|5% dari 750',True)
-compare('Sama persen, beda total','Hitung nilai di kiri dan kanan secara terpisah. Total acuannya bisa berbeda.',
+compare('Bandingkan hasil persen','Hitung nilai di kiri dan kanan secara terpisah. Total acuannya bisa berbeda.',
         '20% dari 80;10% dari 160|25% dari 60;20% dari 100|40% dari 150;50% dari 90|5% dari 400;25% dari 80|75% dari 64;30% dari 180')
 tab('Misi selesai','Hitung persentase tugas yang sudah selesai pada setiap baris.',
     'Sebanyak 18 dari 24 tugas berarti 18 ÷ 24 × 100% = 75%.',
@@ -486,7 +486,7 @@ choice('Pilih rencana hitung','Lingkari bentuk hitungan yang menjawab pertanyaan
 m('Median catatan','Tarik garis dari setiap kumpulan data ke mediannya.',
   'Urutkan data. Median adalah nilai tengah. Jika ada dua nilai tengah, ambil rata-ratanya.',
   '7, 3, 5=5|10, 7, 15=10|8, 4, 9, 6=7|5, 12, 8, 14, 9=9|18, 12, 14, 16=15')
-tab('Nilai yang sering muncul','Modus adalah nilai yang paling sering muncul. Temukan modus setiap baris data.',
+tab('Nilai yang sering muncul','Gabungkan data awal dan akhir tiap baris. Cari nilai yang paling sering muncul.',
     'Pada data 6, 7, 6, 8, 7, 6, angka 6 muncul tiga kali. Jadi modusnya 6.',
     'Data awal|Data akhir|Modus',[['3, 4, 4','5, 6',4],['8, 9, 7','9, 9',9],['5, 4, 5','4, 5',5],['12, 9, 10','9, 12, 12',12],['15, 14, 13','13, 14, 13',13]])
 g('Capai rata-rata','Tentukan nilai yang harus ditambahkan agar rata-rata tepat sesuai target.',
@@ -504,7 +504,7 @@ story('Rencana cetak buku','Hitung kebutuhan keseluruhan dahulu. Jika satu kemas
       'Perlu 1.260 lembar kertas. Jika satu pak berisi 250 lembar, berapa pak paling sedikit yang harus dibeli?|6 pak')
 story('Rancang ruang baca','Gunakan skala untuk panjang sebenarnya. Setelah itu hitung luas dengan satuan yang sama.',
       'Ruang baca pada denah 8 cm × 6 cm, skala 1 banding 100. Berapa luas ruang sebenarnya?|48 m²',
-      'Lantai 60 m² akan ditutup ubin persegi bersisi 50 cm tanpa celah. Berapa ubin yang diperlukan?|240 ubin',
+      'Lantai 60 m² ditutup ubin persegi bersisi 50 cm tanpa celah atau potongan. Berapa ubin yang diperlukan?|240 ubin',
       'Dibutuhkan 180 ubin ditambah 10% cadangan. Ubin dijual per dus isi 12. Berapa dus minimal yang dibeli?|17 dus')
 story('Pameran hasil karya','Pisahkan jumlah awal, bagian yang terpakai, dan sisa. Uji jawaban dengan cara terbalik.',
       'Dari 240 kartu, 25% dipajang. Sisanya dibagi ke 9 meja secara merata. Berapa kartu per meja?|20 kartu',

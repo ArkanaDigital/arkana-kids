@@ -219,6 +219,10 @@ body .mast{height:55px;min-height:0;gap:10px;flex-wrap:nowrap;padding:0}
 .task.paged .outcome span{margin-left:auto}
 .task.paged .task-actions{gap:8px;border-top:1px solid var(--line);padding-top:11px;margin:4px 0 0;flex-wrap:nowrap;justify-content:space-between}
 .task-actions .turn-prev{min-width:46px}
+.lesson .tools button.voice-prompt[aria-pressed=false]{outline:0;box-shadow:inset 0 0 0 2px #dd981c;background:#fff1be}
+.lesson .tools button.voice-prompt[aria-pressed=false]:focus-visible{outline:3px solid var(--teal)}
+.lesson .tools button.voice-prompt::after{display:none}
+body[data-view=task] .toast{bottom:calc(78px + env(safe-area-inset-bottom));font-size:14px;padding:8px 12px}
 .task-actions .btn,.task-actions .turn-next,.task-actions .turn-prev{display:flex;min-height:48px;padding:8px 15px;gap:7px;align-items:center;justify-content:center}
 .task-actions .btn:not(.primary)[data-action=submit]{background:white;color:var(--teal);border:1px solid #b8d6cb;box-shadow:0 2px #dce9e6}
 .task-actions :is(.turn-next,#advance,.primary){flex:1}
