@@ -1,0 +1,18 @@
+JEJAK ANGKA  /  EDISI 1
+Paket produksi buku latihan matematika untuk TK B sampai kelas 6 SD
+
+Gunakan PDF utuh 488 halaman untuk membaca atau mencetak satu contoh buku. Untuk produksi terpisah, kirim kepada percetakan hanya kedua file di folder Cetak. Simpan folder Data-PWA untuk tim pengembang.
+
+CETAK
+
+• Isi-A4.pdf memuat 484 halaman. Halaman pertama di file ini bernomor 3 dan berada di sisi kanan. Halaman terakhir bernomor 486. Cetak bolak-balik dengan pembalikan sisi panjang, pada ukuran sebenarnya 100%, A4 tegak 210 × 297 mm. Margin dalam lebih lebar dan bergantian menurut sisi jilid. Jangan menambahkan halaman kosong di awal isi.
+• Sampul-A4.pdf memuat empat sisi dalam urutan baca. Urutannya adalah sampul depan, bagian dalam depan untuk identitas pemilik, bagian dalam belakang untuk piagam, lalu sampul belakang. Saat membuat bentangan luar, tempatkan halaman 4 di kiri dan halaman 1 di kanan. Pada bentangan dalam, letakkan halaman 2 di kiri dan halaman 3 di kanan.
+• Warna sumber RGB. Font tertanam. Latar tepi putih, ukuran halaman sama dengan ukuran potong. Belum ada bentangan punggung, tanda potong, atau bleed khusus mesin. Mintalah percetakan mengukur ketebalan 242 lembar isi sesuai kertas dan jilid yang dipilih, lalu menyiapkan punggung dan profil warna sesuai mesin. Gunakan bahan yang nyaman ditulis, termasuk pada dua sisi dalam sampul.
+• Untuk cetak contoh, periksa halaman bernomor 11, 30, 149, 240, 324, 439 dan 484. Perhatikan ketajaman panah, perbedaan arsir, kemudahan menulis di dekat jilid dan keterbacaan kode QR. Uji juga satu eksemplar lengkap yang sudah dijilid sebelum produksi massal.
+• Nama penulis, penerbit, logo, harga, ISBN dan barcode dagang tidak dicantumkan. Siapkan identitas penerbitan serta peninjauan editorial akhir sebelum penjualan.
+
+KONTEN DIGITAL
+
+• Ada 42 bab, 420 lembar beridentitas tetap, dan 1.838 butir atau rangkaian. Satu rangkaian dapat memuat beberapa isian.
+• QR memuat teks kode lembar. Belum ada alamat web atau layanan PWA yang dipublikasikan. Modul pencarian dan data telah disiapkan agar pemindai di PWA kelak bisa membuka latihan yang sesuai, juga saat offline.
+• Jangan distribusikan ZIP ini kepada pembeli. Data-PWA/server berisi seluruh kunci jawaban. Dokumentasi pengembang tersedia di Data-PWA/README.md.

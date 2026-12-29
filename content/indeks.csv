@@ -1,0 +1,421 @@
+﻿id,jenjang,bab,materi,lembar,judul,halaman,halaman_kunci,model,butir
+JA1-TK-01-01,TK B,1,Kota Balok,1,Satu per satu,11,443,count,3
+JA1-TK-01-02,TK B,1,Kota Balok,2,Menara kecil,12,443,count,3
+JA1-TK-01-03,TK B,1,Kota Balok,3,Lingkaran kecil,13,443,draw,4
+JA1-TK-01-04,TK B,1,Kota Balok,4,Kecil lalu besar,14,443,order,3
+JA1-TK-01-05,TK B,1,Kota Balok,5,Satu balok lagi,15,443,blocks,3
+JA1-TK-01-06,TK B,1,Kota Balok,6,Satukan dua kelompok,16,443,blocks,3
+JA1-TK-01-07,TK B,1,Kota Balok,7,Balok dipindah,17,443,blocks,3
+JA1-TK-01-08,TK B,1,Kota Balok,8,Ketika semua habis,18,443,blocks,3
+JA1-TK-01-09,TK B,1,Kota Balok,9,Lompatan pertama,19,443,chain,3
+JA1-TK-01-10,TK B,1,Kota Balok,10,Keluar dari kota,20,443,trail,1
+JA1-TK-02-01,TK B,2,Stasiun Kereta,1,Balok di peron,21,444,count,3
+JA1-TK-02-02,TK B,2,Stasiun Kereta,2,Berapa paketnya?,22,444,draw,4
+JA1-TK-02-03,TK B,2,Stasiun Kereta,3,Nomor gerbong,23,444,order,3
+JA1-TK-02-04,TK B,2,Stasiun Kereta,4,Peron mana lebih ramai?,24,444,pick,4
+JA1-TK-02-05,TK B,2,Stasiun Kereta,5,Paket baru,25,444,dots,3
+JA1-TK-02-06,TK B,2,Stasiun Kereta,6,Paket diturunkan,26,444,dots,3
+JA1-TK-02-07,TK B,2,Stasiun Kereta,7,Dua baris penuh,27,444,fill,3
+JA1-TK-02-08,TK B,2,Stasiun Kereta,8,Pasangan sepuluh,28,444,fill,3
+JA1-TK-02-09,TK B,2,Stasiun Kereta,9,Naik dan turun,29,444,chain,3
+JA1-TK-02-10,TK B,2,Stasiun Kereta,10,Kereta berangkat!,30,444,trail,1
+JA1-TK-03-01,TK B,3,Bukit Tenda,1,Bekal dari kota,31,445,blocks,3
+JA1-TK-03-02,TK B,3,Bukit Tenda,2,Isi tas bekal,32,445,dots,3
+JA1-TK-03-03,TK B,3,Bukit Tenda,3,Pasangkan lentera,33,445,match,4
+JA1-TK-03-04,TK B,3,Bukit Tenda,4,Di dalam tenda,34,445,story,3
+JA1-TK-03-05,TK B,3,Bukit Tenda,5,Mendaki bukit,35,445,chain,3
+JA1-TK-03-06,TK B,3,Bukit Tenda,6,Tambah atau kurang?,36,445,sign,3
+JA1-TK-03-07,TK B,3,Bukit Tenda,7,Kembali ke tenda,37,445,chain,3
+JA1-TK-03-08,TK B,3,Bukit Tenda,8,Periksa catatan bekal,38,445,judge,4
+JA1-TK-03-09,TK B,3,Bukit Tenda,9,Dua perubahan,39,445,story,3
+JA1-TK-03-10,TK B,3,Bukit Tenda,10,Jalan setapak,40,445,trail,1
+JA1-TK-04-01,TK B,4,Dermaga,1,Satu kantong penuh,41,446,gold,3
+JA1-TK-04-02,TK B,4,Dermaga,2,Urutan perahu,42,446,order,3
+JA1-TK-04-03,TK B,4,Dermaga,3,Peti yang lebih penuh,43,446,pick,4
+JA1-TK-04-04,TK B,4,Dermaga,4,Isi perahu sampai 10,44,446,fill,3
+JA1-TK-04-05,TK B,4,Dermaga,5,Singgah di sepuluh,45,446,bridge,3
+JA1-TK-04-06,TK B,4,Dermaga,6,Bongkar muatan,46,446,bridge,3
+JA1-TK-04-07,TK B,4,Dermaga,7,Pasangkan peti,47,446,match,4
+JA1-TK-04-08,TK B,4,Dermaga,8,Menuju laut lepas,48,446,chain,3
+JA1-TK-04-09,TK B,4,Dermaga,9,Layar berubah arah,49,446,sign,3
+JA1-TK-04-10,TK B,4,Dermaga,10,Layar terkembang,50,446,trail,1
+JA1-TK-05-01,TK B,5,Mercusuar,1,Cahaya paling jauh,51,447,pick,4
+JA1-TK-05-02,TK B,5,Mercusuar,2,Pasangan di menara,52,447,match,4
+JA1-TK-05-03,TK B,5,Mercusuar,3,Catatan penjaga,53,447,judge,4
+JA1-TK-05-04,TK B,5,Mercusuar,4,Sinyal yang cocok,54,447,sign,3
+JA1-TK-05-05,TK B,5,Mercusuar,5,Naik tangga menara,55,447,chain,3
+JA1-TK-05-06,TK B,5,Mercusuar,6,Dua jalur cahaya,56,447,fork,2
+JA1-TK-05-07,TK B,5,Mercusuar,7,Di gudang menara,57,447,story,3
+JA1-TK-05-08,TK B,5,Mercusuar,8,Pilih jalan pulang,58,447,fork,3
+JA1-TK-05-09,TK B,5,Mercusuar,9,Tangga berputar,59,447,trail,1
+JA1-TK-05-10,TK B,5,Mercusuar,10,Keliling menara,60,447,trail,1
+JA1-TK-06-01,TK B,6,Pulau Harta,1,Membuka kantong,61,448,gold,3
+JA1-TK-06-02,TK B,6,Pulau Harta,2,Nomor peti,62,448,order,3
+JA1-TK-06-03,TK B,6,Pulau Harta,3,Mana yang lebih banyak?,63,448,pick,4
+JA1-TK-06-04,TK B,6,Pulau Harta,4,Keping emas,64,448,gold,3
+JA1-TK-06-05,TK B,6,Pulau Harta,5,Sepuluh demi sepuluh,65,448,chain,3
+JA1-TK-06-06,TK B,6,Pulau Harta,6,Hitung isi peti,66,448,match,4
+JA1-TK-06-07,TK B,6,Pulau Harta,7,Sandi pulau,67,448,sign,3
+JA1-TK-06-08,TK B,6,Pulau Harta,8,Jalur ke peti,68,448,fork,2
+JA1-TK-06-09,TK B,6,Pulau Harta,9,Kode peti harta,69,448,trail,1
+JA1-TK-06-10,TK B,6,Pulau Harta,10,Harta ditemukan!,70,448,trail,1
+JA1-S1-01-01,Kelas 1 SD,1,Bilangan sampai 20,1,Angka dan nama,73,449,match,5
+JA1-S1-01-02,Kelas 1 SD,1,Bilangan sampai 20,2,Hitung isi kotak,74,449,choice,5
+JA1-S1-01-03,Kelas 1 SD,1,Bilangan sampai 20,3,Satu langkah lagi,75,449,pattern,4
+JA1-S1-01-04,Kelas 1 SD,1,Bilangan sampai 20,4,Dari 11 sampai 20,76,449,match,5
+JA1-S1-01-05,Kelas 1 SD,1,Bilangan sampai 20,5,Tetangga di sebelah kanan,77,449,table,6
+JA1-S1-01-06,Kelas 1 SD,1,Bilangan sampai 20,6,Mana yang lebih banyak?,78,449,compare,6
+JA1-S1-01-07,Kelas 1 SD,1,Bilangan sampai 20,7,Barisan pendek,79,449,order,4
+JA1-S1-01-08,Kelas 1 SD,1,Bilangan sampai 20,8,Turun dari puncak,80,449,order,3
+JA1-S1-01-09,Kelas 1 SD,1,Bilangan sampai 20,9,Maju dan mundur,81,449,chain,3
+JA1-S1-01-10,Kelas 1 SD,1,Bilangan sampai 20,10,Tebak nomornya,82,449,choice,5
+JA1-S1-02-01,Kelas 1 SD,2,Tambah sampai 20,1,Tambah satu atau dua,83,450,calc,6
+JA1-S1-02-02,Kelas 1 SD,2,Tambah sampai 20,2,Gabungkan dua kelompok,84,450,match,5
+JA1-S1-02-03,Kelas 1 SD,2,Tambah sampai 20,3,Jika ditambah nol,85,450,calc,8
+JA1-S1-02-04,Kelas 1 SD,2,Tambah sampai 20,4,Genapkan menjadi sepuluh,86,450,gap,5
+JA1-S1-02-05,Kelas 1 SD,2,Tambah sampai 20,5,Satu kotak penuh,87,450,table,5
+JA1-S1-02-06,Kelas 1 SD,2,Tambah sampai 20,6,Mampir di sepuluh,88,450,chain,4
+JA1-S1-02-07,Kelas 1 SD,2,Tambah sampai 20,7,Lewati sepuluh,89,450,calc,8
+JA1-S1-02-08,Kelas 1 SD,2,Tambah sampai 20,8,Dua jumlah,90,450,compare,5
+JA1-S1-02-09,Kelas 1 SD,2,Tambah sampai 20,9,Kiriman di kios,91,450,story,3
+JA1-S1-02-10,Kelas 1 SD,2,Tambah sampai 20,10,Perjalanan ke 20,92,450,trail,1
+JA1-S1-03-01,Kelas 1 SD,3,Kurang sampai 20,1,Ambil beberapa balok,93,451,calc,6
+JA1-S1-03-02,Kelas 1 SD,3,Kurang sampai 20,2,Berapa sisanya?,94,451,match,5
+JA1-S1-03-03,Kelas 1 SD,3,Kurang sampai 20,3,Habis atau tetap?,95,451,judge,4
+JA1-S1-03-04,Kelas 1 SD,3,Kurang sampai 20,4,Rak buku,96,451,table,5
+JA1-S1-03-05,Kelas 1 SD,3,Kurang sampai 20,5,Turun lewat 10,97,451,chain,4
+JA1-S1-03-06,Kelas 1 SD,3,Kurang sampai 20,6,Mundur melintasi 10,98,451,calc,8
+JA1-S1-03-07,Kelas 1 SD,3,Kurang sampai 20,7,Berapa yang diambil?,99,451,gap,5
+JA1-S1-03-08,Kelas 1 SD,3,Kurang sampai 20,8,Bandingkan sisa,100,451,compare,5
+JA1-S1-03-09,Kelas 1 SD,3,Kurang sampai 20,9,Selisih di gudang,101,451,story,3
+JA1-S1-03-10,Kelas 1 SD,3,Kurang sampai 20,10,Dari gudang ke toko,102,451,trail,1
+JA1-S1-04-01,Kelas 1 SD,4,Pasangan dan pola,1,Teman menuju 10,103,452,match,5
+JA1-S1-04-02,Kelas 1 SD,4,Pasangan dan pola,2,Dua warna ubin,104,452,table,5
+JA1-S1-04-03,Kelas 1 SD,4,Pasangan dan pola,3,Pasangan tersembunyi,105,452,gap,5
+JA1-S1-04-04,Kelas 1 SD,4,Pasangan dan pola,4,Cek dua bagian,106,452,judge,5
+JA1-S1-04-05,Kelas 1 SD,4,Pasangan dan pola,5,Lompatan sepasang,107,452,pattern,4
+JA1-S1-04-06,Kelas 1 SD,4,Pasangan dan pola,6,Hitung mundur,108,452,pattern,5
+JA1-S1-04-07,Kelas 1 SD,4,Pasangan dan pola,7,Tebak besar lompatan,109,452,choice,4
+JA1-S1-04-08,Kelas 1 SD,4,Pasangan dan pola,8,Maju lalu mundur,110,452,chain,3
+JA1-S1-04-09,Kelas 1 SD,4,Pasangan dan pola,9,Berbagai lompatan,111,452,pattern,5
+JA1-S1-04-10,Kelas 1 SD,4,Pasangan dan pola,10,Zig-zag ke bukit,112,452,trail,1
+JA1-S1-05-01,Kelas 1 SD,5,Puluhan dan satuan,1,Ikat sepuluh,113,453,match,5
+JA1-S1-05-02,Kelas 1 SD,5,Puluhan dan satuan,2,Lompatan puluhan,114,453,pattern,4
+JA1-S1-05-03,Kelas 1 SD,5,Puluhan dan satuan,3,Susun dua angka,115,453,table,6
+JA1-S1-05-04,Kelas 1 SD,5,Puluhan dan satuan,4,Temukan puluhannya,116,453,choice,5
+JA1-S1-05-05,Kelas 1 SD,5,Puluhan dan satuan,5,Cari satuannya,117,453,gap,5
+JA1-S1-05-06,Kelas 1 SD,5,Puluhan dan satuan,6,Puluhan dulu,118,453,compare,6
+JA1-S1-05-07,Kelas 1 SD,5,Puluhan dan satuan,7,Urutan nomor loker,119,453,order,4
+JA1-S1-05-08,Kelas 1 SD,5,Puluhan dan satuan,8,Nomor dari ujung,120,453,order,3
+JA1-S1-05-09,Kelas 1 SD,5,Puluhan dan satuan,9,Sepuluh ke depan,121,453,chain,4
+JA1-S1-05-10,Kelas 1 SD,5,Puluhan dan satuan,10,Melintasi puluhan,122,453,trail,1
+JA1-S1-06-01,Kelas 1 SD,6,Ukuran dan belanja,1,Pilih cara mengukur,123,454,choice,4
+JA1-S1-06-02,Kelas 1 SD,6,Ukuran dan belanja,2,Lebih panjang atau pendek?,124,454,compare,5
+JA1-S1-06-03,Kelas 1 SD,6,Ukuran dan belanja,3,Sambung dua pita,125,454,table,5
+JA1-S1-06-04,Kelas 1 SD,6,Ukuran dan belanja,4,Di meja kerajinan,126,454,story,3
+JA1-S1-06-05,Kelas 1 SD,6,Ukuran dan belanja,5,Seratus demi seratus,127,454,match,5
+JA1-S1-06-06,Kelas 1 SD,6,Ukuran dan belanja,6,Harga satu stiker,128,454,choice,5
+JA1-S1-06-07,Kelas 1 SD,6,Ukuran dan belanja,7,Kotak koin,129,454,table,5
+JA1-S1-06-08,Kelas 1 SD,6,Ukuran dan belanja,8,Isi dompet,130,454,chain,3
+JA1-S1-06-09,Kelas 1 SD,6,Ukuran dan belanja,9,Pas atau belum?,131,454,choice,5
+JA1-S1-06-10,Kelas 1 SD,6,Ukuran dan belanja,10,Belanja di bazar,132,454,story,3
+JA1-S2-01-01,Kelas 2 SD,1,Dari satuan ke ratusan,1,Paket seratus,135,455,match,5
+JA1-S2-01-02,Kelas 2 SD,1,Dari satuan ke ratusan,2,Kode tiga angka,136,455,table,6
+JA1-S2-01-03,Kelas 2 SD,1,Dari satuan ke ratusan,3,Nilai angka lima,137,455,choice,5
+JA1-S2-01-04,Kelas 2 SD,1,Dari satuan ke ratusan,4,Pisahkan bagiannya,138,455,gap,5
+JA1-S2-01-05,Kelas 2 SD,1,Dari satuan ke ratusan,5,Nilai di kedua sisi,139,455,compare,6
+JA1-S2-01-06,Kelas 2 SD,1,Dari satuan ke ratusan,6,Kotak bernomor,140,455,order,3
+JA1-S2-01-07,Kelas 2 SD,1,Dari satuan ke ratusan,7,Berganti nilai tempat,141,455,pattern,5
+JA1-S2-01-08,Kelas 2 SD,1,Dari satuan ke ratusan,8,Melewati batas ratusan,142,455,chain,3
+JA1-S2-01-09,Kelas 2 SD,1,Dari satuan ke ratusan,9,Selidiki kode loker,143,455,choice,5
+JA1-S2-01-10,Kelas 2 SD,1,Dari satuan ke ratusan,10,Lintasan ratusan,144,455,trail,1
+JA1-S2-02-01,Kelas 2 SD,2,Penjumlahan bertahap,1,Puluhan bertemu puluhan,145,456,calc,6
+JA1-S2-02-02,Kelas 2 SD,2,Penjumlahan bertahap,2,Puluhan dan sisa satuan,146,456,match,5
+JA1-S2-02-03,Kelas 2 SD,2,Penjumlahan bertahap,3,Tukar sepuluh satuan,147,456,table,6
+JA1-S2-02-04,Kelas 2 SD,2,Penjumlahan bertahap,4,Pecah bilangan kedua,148,456,chain,4
+JA1-S2-02-05,Kelas 2 SD,2,Penjumlahan bertahap,5,Penjumlahan bersusun,149,456,calc,6
+JA1-S2-02-06,Kelas 2 SD,2,Penjumlahan bertahap,6,Cek simpanan,150,456,judge,5
+JA1-S2-02-07,Kelas 2 SD,2,Penjumlahan bertahap,7,Tambah bilangan tiga angka,151,456,calc,6
+JA1-S2-02-08,Kelas 2 SD,2,Penjumlahan bertahap,8,Mana yang lebih besar?,152,456,compare,5
+JA1-S2-02-09,Kelas 2 SD,2,Penjumlahan bertahap,9,Bagian yang belum tercatat,153,456,gap,5
+JA1-S2-02-10,Kelas 2 SD,2,Penjumlahan bertahap,10,Hari pengiriman,154,456,story,3
+JA1-S2-03-01,Kelas 2 SD,3,Pengurangan bertahap,1,Kurangi puluhan utuh,155,457,calc,6
+JA1-S2-03-02,Kelas 2 SD,3,Pengurangan bertahap,2,Pasangkan selisih,156,457,match,5
+JA1-S2-03-03,Kelas 2 SD,3,Pengurangan bertahap,3,Lewati puluhan bulat,157,457,chain,4
+JA1-S2-03-04,Kelas 2 SD,3,Pengurangan bertahap,4,Tukar satu puluhan,158,457,calc,6
+JA1-S2-03-05,Kelas 2 SD,3,Pengurangan bertahap,5,Barang keluar,159,457,table,5
+JA1-S2-03-06,Kelas 2 SD,3,Pengurangan bertahap,6,Tukar satu ratusan,160,457,calc,6
+JA1-S2-03-07,Kelas 2 SD,3,Pengurangan bertahap,7,Nol di tengah,161,457,judge,5
+JA1-S2-03-08,Kelas 2 SD,3,Pengurangan bertahap,8,Pulihkan stok awal,162,457,gap,5
+JA1-S2-03-09,Kelas 2 SD,3,Pengurangan bertahap,9,Naik turun di gudang,163,457,trail,1
+JA1-S2-03-10,Kelas 2 SD,3,Pengurangan bertahap,10,Selisih dan sisa,164,457,story,3
+JA1-S2-04-01,Kelas 2 SD,4,Kelompok dan perkalian,1,Kelompok yang sama,165,458,match,5
+JA1-S2-04-02,Kelas 2 SD,4,Kelompok dan perkalian,2,Kotak berisi balok,166,458,table,5
+JA1-S2-04-03,Kelas 2 SD,4,Kelompok dan perkalian,3,Kelipatan di rel,167,458,pattern,5
+JA1-S2-04-04,Kelas 2 SD,4,Kelompok dan perkalian,4,"Kali dua, lima, sepuluh",168,458,calc,8
+JA1-S2-04-05,Kelas 2 SD,4,Kelompok dan perkalian,5,Dua kali lipat,169,458,chain,4
+JA1-S2-04-06,Kelas 2 SD,4,Kelompok dan perkalian,6,Barisan kursi,170,458,calc,8
+JA1-S2-04-07,Kelas 2 SD,4,Kelompok dan perkalian,7,Balik susunannya,171,458,compare,5
+JA1-S2-04-08,Kelas 2 SD,4,Kelompok dan perkalian,8,Periksa hasil kali,172,458,judge,5
+JA1-S2-04-09,Kelas 2 SD,4,Kelompok dan perkalian,9,Isi setiap wadah,173,458,gap,5
+JA1-S2-04-10,Kelas 2 SD,4,Kelompok dan perkalian,10,Persiapan pameran,174,458,story,3
+JA1-S2-05-01,Kelas 2 SD,5,Pembagian merata,1,Bagi sama rata,175,459,choice,4
+JA1-S2-05-02,Kelas 2 SD,5,Pembagian merata,2,Isi tiap kotak,176,459,table,5
+JA1-S2-05-03,Kelas 2 SD,5,Pembagian merata,3,Berapa bungkus?,177,459,match,5
+JA1-S2-05-04,Kelas 2 SD,5,Pembagian merata,4,"Bagi dua, lima, sepuluh",178,459,calc,8
+JA1-S2-05-05,Kelas 2 SD,5,Pembagian merata,5,Setengah dari setengah,179,459,chain,4
+JA1-S2-05-06,Kelas 2 SD,5,Pembagian merata,6,Bagi dengan perkalian,180,459,calc,8
+JA1-S2-05-07,Kelas 2 SD,5,Pembagian merata,7,Pasang kembali,181,459,judge,5
+JA1-S2-05-08,Kelas 2 SD,5,Pembagian merata,8,Pembagi yang hilang,182,459,gap,5
+JA1-S2-05-09,Kelas 2 SD,5,Pembagian merata,9,Bongkar lalu susun,183,459,trail,1
+JA1-S2-05-10,Kelas 2 SD,5,Pembagian merata,10,Paket untuk kelas,184,459,story,3
+JA1-S2-06-01,Kelas 2 SD,6,"Waktu, panjang, dan uang",1,Jam dan menit,185,460,match,5
+JA1-S2-06-02,Kelas 2 SD,6,"Waktu, panjang, dan uang",2,Kapan selesai?,186,460,table,5
+JA1-S2-06-03,Kelas 2 SD,6,"Waktu, panjang, dan uang",3,Lama perjalanan,187,460,choice,5
+JA1-S2-06-04,Kelas 2 SD,6,"Waktu, panjang, dan uang",4,Meter dan sentimeter,188,460,table,5
+JA1-S2-06-05,Kelas 2 SD,6,"Waktu, panjang, dan uang",5,Satukan satuan,189,460,compare,5
+JA1-S2-06-06,Kelas 2 SD,6,"Waktu, panjang, dan uang",6,Pita ukur,190,460,chain,3
+JA1-S2-06-07,Kelas 2 SD,6,"Waktu, panjang, dan uang",7,Uang bernilai sama,191,460,match,5
+JA1-S2-06-08,Kelas 2 SD,6,"Waktu, panjang, dan uang",8,Hitung kembalian,192,460,table,5
+JA1-S2-06-09,Kelas 2 SD,6,"Waktu, panjang, dan uang",9,Cukup untuk dua barang?,193,460,choice,5
+JA1-S2-06-10,Kelas 2 SD,6,"Waktu, panjang, dan uang",10,Persiapan hari kegiatan,194,460,story,3
+JA1-S3-01-01,Kelas 3 SD,1,Bilangan sampai 1.000,1,Dengar dan baca,197,461,choice,4
+JA1-S3-01-02,Kelas 3 SD,1,Bilangan sampai 1.000,2,Bangun bilangan,198,461,table,5
+JA1-S3-01-03,Kelas 3 SD,1,Bilangan sampai 1.000,3,Uraian di rak angka,199,461,match,5
+JA1-S3-01-04,Kelas 3 SD,1,Bilangan sampai 1.000,4,Bagian yang hilang,200,461,gap,5
+JA1-S3-01-05,Kelas 3 SD,1,Bilangan sampai 1.000,5,Besar atau kecil?,201,461,compare,5
+JA1-S3-01-06,Kelas 3 SD,1,Bilangan sampai 1.000,6,Nomor loker,202,461,order,4
+JA1-S3-01-07,Kelas 3 SD,1,Bilangan sampai 1.000,7,Naik dan turun tangga,203,461,pattern,4
+JA1-S3-01-08,Kelas 3 SD,1,Bilangan sampai 1.000,8,Lewat batas ratusan,204,461,chain,4
+JA1-S3-01-09,Kelas 3 SD,1,Bilangan sampai 1.000,9,Tebak nomor peti,205,461,choice,5
+JA1-S3-01-10,Kelas 3 SD,1,Bilangan sampai 1.000,10,Nomor di gudang,206,461,story,3
+JA1-S3-02-01,Kelas 3 SD,2,Tambah dan kurang,1,Gabungkan ratusan,207,462,calc,8
+JA1-S3-02-02,Kelas 3 SD,2,Tambah dan kurang,2,Kurangi per tempat,208,462,match,5
+JA1-S3-02-03,Kelas 3 SD,2,Tambah dan kurang,3,Simpan satu puluhan,209,462,calc,8
+JA1-S3-02-04,Kelas 3 SD,2,Tambah dan kurang,4,Tukar puluhan,210,462,calc,8
+JA1-S3-02-05,Kelas 3 SD,2,Tambah dan kurang,5,Bandingkan kedua sisi,211,462,compare,5
+JA1-S3-02-06,Kelas 3 SD,2,Tambah dan kurang,6,Balikkan hitungan,212,462,gap,5
+JA1-S3-02-07,Kelas 3 SD,2,Tambah dan kurang,7,Periksa catatan stok,213,462,judge,5
+JA1-S3-02-08,Kelas 3 SD,2,Tambah dan kurang,8,Stok kertas,214,462,table,5
+JA1-S3-02-09,Kelas 3 SD,2,Tambah dan kurang,9,Jalur menuju seribu,215,462,trail,1
+JA1-S3-02-10,Kelas 3 SD,2,Tambah dan kurang,10,Paket untuk dibagikan,216,462,story,3
+JA1-S3-03-01,Kelas 3 SD,3,Kali dan bagi,1,Jumlah berulang,217,463,match,4
+JA1-S3-03-02,Kelas 3 SD,3,Kali dan bagi,2,"Dua, lima, sepuluh",218,463,calc,10
+JA1-S3-03-03,Kelas 3 SD,3,Kali dan bagi,3,Lompatan perkalian,219,463,pattern,4
+JA1-S3-03-04,Kelas 3 SD,3,Kali dan bagi,4,Lengkapi susunan,220,463,calc,10
+JA1-S3-03-05,Kelas 3 SD,3,Kali dan bagi,5,Bungkus sama banyak,221,463,table,6
+JA1-S3-03-06,Kelas 3 SD,3,Kali dan bagi,6,Pasangan yang hilang,222,463,gap,5
+JA1-S3-03-07,Kelas 3 SD,3,Kali dan bagi,7,"Beda cara, sama hasil?",223,463,compare,5
+JA1-S3-03-08,Kelas 3 SD,3,Kali dan bagi,8,Pindah rak,224,463,chain,4
+JA1-S3-03-09,Kelas 3 SD,3,Kali dan bagi,9,Hitungan yang cocok,225,463,choice,4
+JA1-S3-03-10,Kelas 3 SD,3,Kali dan bagi,10,Persiapan pameran,226,463,story,3
+JA1-S3-04-01,Kelas 3 SD,4,Waktu dan uang,1,Menit dalam satu jam,227,464,match,5
+JA1-S3-04-02,Kelas 3 SD,4,Waktu dan uang,2,Jam menjadi menit,228,464,gap,5
+JA1-S3-04-03,Kelas 3 SD,4,Waktu dan uang,3,Jadwal keberangkatan,229,464,table,5
+JA1-S3-04-04,Kelas 3 SD,4,Waktu dan uang,4,Kapan selesai?,230,464,choice,4
+JA1-S3-04-05,Kelas 3 SD,4,Waktu dan uang,5,Hitung sisa waktu,231,464,chain,4
+JA1-S3-04-06,Kelas 3 SD,4,Waktu dan uang,6,Berapa rupiah?,232,464,calc,8
+JA1-S3-04-07,Kelas 3 SD,4,Waktu dan uang,7,Dua dompet,233,464,compare,5
+JA1-S3-04-08,Kelas 3 SD,4,Waktu dan uang,8,Kembalian di kios,234,464,table,5
+JA1-S3-04-09,Kelas 3 SD,4,Waktu dan uang,9,Cek struk belanja,235,464,judge,5
+JA1-S3-04-10,Kelas 3 SD,4,Waktu dan uang,10,Sore di toko buku,236,464,story,3
+JA1-S3-05-01,Kelas 3 SD,5,Mengenal pecahan,1,Bagian yang sama besar,237,465,choice,4
+JA1-S3-05-02,Kelas 3 SD,5,Mengenal pecahan,2,Baca pecahannya,238,465,match,5
+JA1-S3-05-03,Kelas 3 SD,5,Mengenal pecahan,3,Petak berwarna,239,465,table,5
+JA1-S3-05-04,Kelas 3 SD,5,Mengenal pecahan,4,Penyebut kembar,240,465,compare,5
+JA1-S3-05-05,Kelas 3 SD,5,Mengenal pecahan,5,Susun bagian pita,241,465,order,3
+JA1-S3-05-06,Kelas 3 SD,5,Mengenal pecahan,6,Satu bagian saja,242,465,compare,5
+JA1-S3-05-07,Kelas 3 SD,5,Mengenal pecahan,7,Dari besar ke kecil,243,465,order,3
+JA1-S3-05-08,Kelas 3 SD,5,Mengenal pecahan,8,Lengkapi satu utuh,244,465,gap,5
+JA1-S3-05-09,Kelas 3 SD,5,Mengenal pecahan,9,Bagian dari kumpulan,245,465,chain,4
+JA1-S3-05-10,Kelas 3 SD,5,Mengenal pecahan,10,Pecahan di ruang karya,246,465,story,3
+JA1-S3-06-01,Kelas 3 SD,6,Panjang dan berat,1,Meter ke sentimeter,247,466,match,5
+JA1-S3-06-02,Kelas 3 SD,6,Panjang dan berat,2,Pita dalam sentimeter,248,466,gap,5
+JA1-S3-06-03,Kelas 3 SD,6,Panjang dan berat,3,Gulung kembali,249,466,table,6
+JA1-S3-06-04,Kelas 3 SD,6,Panjang dan berat,4,Samakan satuan panjang,250,466,compare,5
+JA1-S3-06-05,Kelas 3 SD,6,Panjang dan berat,5,Berat di timbangan,251,466,choice,4
+JA1-S3-06-06,Kelas 3 SD,6,Panjang dan berat,6,Isi karung,252,466,gap,5
+JA1-S3-06-07,Kelas 3 SD,6,Panjang dan berat,7,Timbang ulang,253,466,judge,5
+JA1-S3-06-08,Kelas 3 SD,6,Panjang dan berat,8,Sisa kawat di bengkel,254,466,trail,1
+JA1-S3-06-09,Kelas 3 SD,6,Panjang dan berat,9,Paket bahan kering,255,466,table,5
+JA1-S3-06-10,Kelas 3 SD,6,Panjang dan berat,10,Ukur sebelum mengemas,256,466,story,3
+JA1-S4-01-01,Kelas 4 SD,1,Sampai sepuluh ribu,1,Empat tempat angka,259,467,table,5
+JA1-S4-01-02,Kelas 4 SD,1,Sampai sepuluh ribu,2,Nilai sebuah angka,260,467,choice,4
+JA1-S4-01-03,Kelas 4 SD,1,Sampai sepuluh ribu,3,Ribuan yang tersembunyi,261,467,gap,5
+JA1-S4-01-04,Kelas 4 SD,1,Sampai sepuluh ribu,4,Selisih satu angka,262,467,compare,5
+JA1-S4-01-05,Kelas 4 SD,1,Sampai sepuluh ribu,5,Nomor kiriman,263,467,order,3
+JA1-S4-01-06,Kelas 4 SD,1,Sampai sepuluh ribu,6,Melintasi ribuan,264,467,pattern,4
+JA1-S4-01-07,Kelas 4 SD,1,Sampai sepuluh ribu,7,Susun dan jumlahkan,265,467,calc,6
+JA1-S4-01-08,Kelas 4 SD,1,Sampai sepuluh ribu,8,Pengurangan di arsip,266,467,judge,5
+JA1-S4-01-09,Kelas 4 SD,1,Sampai sepuluh ribu,9,Peta ketinggian,267,467,chain,3
+JA1-S4-01-10,Kelas 4 SD,1,Sampai sepuluh ribu,10,Target sepuluh ribu,268,467,story,3
+JA1-S4-02-01,Kelas 4 SD,2,Operasi campuran,1,"Sama kuat, dari kiri",269,468,calc,6
+JA1-S4-02-02,Kelas 4 SD,2,Operasi campuran,2,Kali dan bagi bergantian,270,468,match,5
+JA1-S4-02-03,Kelas 4 SD,2,Operasi campuran,3,Mana yang dikerjakan dulu?,271,468,choice,5
+JA1-S4-02-04,Kelas 4 SD,2,Operasi campuran,4,Kali dan bagi lebih dulu,272,468,calc,8
+JA1-S4-02-05,Kelas 4 SD,2,Operasi campuran,5,Efek tanda kurung,273,468,compare,5
+JA1-S4-02-06,Kelas 4 SD,2,Operasi campuran,6,"Empat pos, empat langkah",274,468,chain,4
+JA1-S4-02-07,Kelas 4 SD,2,Operasi campuran,7,Buka kurungnya,275,468,gap,5
+JA1-S4-02-08,Kelas 4 SD,2,Operasi campuran,8,Uji urutan operasi,276,468,judge,5
+JA1-S4-02-09,Kelas 4 SD,2,Operasi campuran,9,Paket dan satuan,277,468,table,5
+JA1-S4-02-10,Kelas 4 SD,2,Operasi campuran,10,Rancang perhitungannya,278,468,story,3
+JA1-S4-03-01,Kelas 4 SD,3,Kelipatan dan faktor,1,Kelipatan berurutan,279,469,pattern,4
+JA1-S4-03-02,Kelas 4 SD,3,Kelipatan dan faktor,2,Kelipatan keberapa?,280,469,table,5
+JA1-S4-03-03,Kelas 4 SD,3,Kelipatan dan faktor,3,Cari kelipatan,281,469,choice,4
+JA1-S4-03-04,Kelas 4 SD,3,Kelipatan dan faktor,4,Pasangkan faktor,282,469,gap,5
+JA1-S4-03-05,Kelas 4 SD,3,Kelipatan dan faktor,5,Bilangan dan faktornya,283,469,match,5
+JA1-S4-03-06,Kelas 4 SD,3,Kelipatan dan faktor,6,Tepat habis,284,469,choice,4
+JA1-S4-03-07,Kelas 4 SD,3,Kelipatan dan faktor,7,Dari faktor ke kelipatan,285,469,chain,4
+JA1-S4-03-08,Kelas 4 SD,3,Kelipatan dan faktor,8,Susunan ubin,286,469,table,5
+JA1-S4-03-09,Kelas 4 SD,3,Kelipatan dan faktor,9,Dua syarat sekaligus,287,469,choice,4
+JA1-S4-03-10,Kelas 4 SD,3,Kelipatan dan faktor,10,Membagi tanpa sisa,288,469,story,3
+JA1-S4-04-01,Kelas 4 SD,4,Pecahan senilai,1,Dikali dua,289,470,match,5
+JA1-S4-04-02,Kelas 4 SD,4,Pecahan senilai,2,Lengkapi pembilang,290,470,gap,5
+JA1-S4-04-03,Kelas 4 SD,4,Pecahan senilai,3,Penyebut yang hilang,291,470,gap,5
+JA1-S4-04-04,Kelas 4 SD,4,Pecahan senilai,4,Perkecil kedua bilangan,292,470,chain,4
+JA1-S4-04-05,Kelas 4 SD,4,Pecahan senilai,5,Bentuk paling sederhana,293,470,choice,4
+JA1-S4-04-06,Kelas 4 SD,4,Pecahan senilai,6,Pecahan dari kumpulan,294,470,table,6
+JA1-S4-04-07,Kelas 4 SD,4,Pecahan senilai,7,Satu ukuran pembanding,295,470,compare,6
+JA1-S4-04-08,Kelas 4 SD,4,Pecahan senilai,8,Nilainya tetap atau berubah?,296,470,judge,5
+JA1-S4-04-09,Kelas 4 SD,4,Pecahan senilai,9,Jajar pecahan,297,470,order,3
+JA1-S4-04-10,Kelas 4 SD,4,Pecahan senilai,10,"Ukuran berbeda, nilai sama",298,470,story,3
+JA1-S4-05-01,Kelas 4 SD,5,Keliling dan luas,1,Tepi atau permukaan?,299,471,choice,4
+JA1-S4-05-02,Kelas 4 SD,5,Keliling dan luas,2,Keliling empat sisi,300,471,table,5
+JA1-S4-05-03,Kelas 4 SD,5,Keliling dan luas,3,Pagar persegi,301,471,match,5
+JA1-S4-05-04,Kelas 4 SD,5,Keliling dan luas,4,Petak pada lantai,302,471,calc,8
+JA1-S4-05-05,Kelas 4 SD,5,Keliling dan luas,5,Luas lembar kertas,303,471,table,5
+JA1-S4-05-06,Kelas 4 SD,5,Keliling dan luas,6,Mengitari halaman,304,471,chain,4
+JA1-S4-05-07,Kelas 4 SD,5,Keliling dan luas,7,Cari sisi yang hilang,305,471,gap,5
+JA1-S4-05-08,Kelas 4 SD,5,Keliling dan luas,8,Periksa ukuran karpet,306,471,judge,5
+JA1-S4-05-09,Kelas 4 SD,5,Keliling dan luas,9,"Sama keliling, beda luas",307,471,choice,4
+JA1-S4-05-10,Kelas 4 SD,5,Keliling dan luas,10,Rencana ruang baca,308,471,story,3
+JA1-S4-06-01,Kelas 4 SD,6,Membaca data,1,Kunjungan dua sesi,309,472,table,5
+JA1-S4-06-02,Kelas 4 SD,6,Membaca data,2,Pilih data yang sesuai,310,472,choice,4
+JA1-S4-06-03,Kelas 4 SD,6,Membaca data,3,Data dari beberapa rak,311,472,order,4
+JA1-S4-06-04,Kelas 4 SD,6,Membaca data,4,Selisih penjualan,312,472,table,5
+JA1-S4-06-05,Kelas 4 SD,6,Membaca data,5,Simbol pada diagram,313,472,match,5
+JA1-S4-06-06,Kelas 4 SD,6,Membaca data,6,Cari data yang tertutup,314,472,gap,5
+JA1-S4-06-07,Kelas 4 SD,6,Membaca data,7,Catatan keluar masuk,315,472,trail,1
+JA1-S4-06-08,Kelas 4 SD,6,Membaca data,8,Buku yang belum kembali,316,472,table,5
+JA1-S4-06-09,Kelas 4 SD,6,Membaca data,9,Kesimpulan yang tepat,317,472,choice,5
+JA1-S4-06-10,Kelas 4 SD,6,Membaca data,10,Laporan akhir pekan,318,472,story,3
+JA1-S5-01-01,Kelas 5 SD,1,Bilangan dan operasi,1,Nilai setiap angka,321,473,choice,5
+JA1-S5-01-02,Kelas 5 SD,1,Bilangan dan operasi,2,Urutan nomor tiket,322,473,order,3
+JA1-S5-01-03,Kelas 5 SD,1,Bilangan dan operasi,3,Lompatan ribuan,323,473,pattern,4
+JA1-S5-01-04,Kelas 5 SD,1,Bilangan dan operasi,4,Kirim dan terima,324,473,calc,8
+JA1-S5-01-05,Kelas 5 SD,1,Bilangan dan operasi,5,Yang belum tercatat,325,473,gap,5
+JA1-S5-01-06,Kelas 5 SD,1,Bilangan dan operasi,6,Peti dan kemasan,326,473,table,5
+JA1-S5-01-07,Kelas 5 SD,1,Bilangan dan operasi,7,Bengkel angka,327,473,chain,3
+JA1-S5-01-08,Kelas 5 SD,1,Bilangan dan operasi,8,Mana yang lebih besar?,328,473,compare,5
+JA1-S5-01-09,Kelas 5 SD,1,Bilangan dan operasi,9,Uji urutan operasi,329,473,judge,5
+JA1-S5-01-10,Kelas 5 SD,1,Bilangan dan operasi,10,Gudang perlengkapan,330,473,story,3
+JA1-S5-02-01,Kelas 5 SD,2,Faktor dan kelipatan,1,Membagi tanpa sisa,331,474,choice,5
+JA1-S5-02-02,Kelas 5 SD,2,Faktor dan kelipatan,2,Tangga kelipatan,332,474,pattern,5
+JA1-S5-02-03,Kelas 5 SD,2,Faktor dan kelipatan,3,Bongkar bilangan,333,474,match,5
+JA1-S5-02-04,Kelas 5 SD,2,Faktor dan kelipatan,4,Sampai di satu,334,474,chain,4
+JA1-S5-02-05,Kelas 5 SD,2,Faktor dan kelipatan,5,Faktor persekutuan terbesar,335,474,table,6
+JA1-S5-02-06,Kelas 5 SD,2,Faktor dan kelipatan,6,Kapan bertemu lagi?,336,474,table,6
+JA1-S5-02-07,Kelas 5 SD,2,Faktor dan kelipatan,7,KPK atau FPB?,337,474,choice,4
+JA1-S5-02-08,Kelas 5 SD,2,Faktor dan kelipatan,8,Dua kunci satu pasangan,338,474,gap,4
+JA1-S5-02-09,Kelas 5 SD,2,Faktor dan kelipatan,9,Paket yang sama,339,474,story,3
+JA1-S5-02-10,Kelas 5 SD,2,Faktor dan kelipatan,10,Bersama lagi,340,474,story,3
+JA1-S5-03-01,Kelas 5 SD,3,Pecahan berbeda penyebut,1,Keping yang setara,341,475,match,5
+JA1-S5-03-02,Kelas 5 SD,3,Pecahan berbeda penyebut,2,Pembilang yang hilang,342,475,gap,5
+JA1-S5-03-03,Kelas 5 SD,3,Pecahan berbeda penyebut,3,Pita mana lebih panjang?,343,475,compare,6
+JA1-S5-03-04,Kelas 5 SD,3,Pecahan berbeda penyebut,4,Dari kecil ke besar,344,475,order,4
+JA1-S5-03-05,Kelas 5 SD,3,Pecahan berbeda penyebut,5,Sambung potongan,345,475,calc,8
+JA1-S5-03-06,Kelas 5 SD,3,Pecahan berbeda penyebut,6,Berapa yang tersisa?,346,475,calc,8
+JA1-S5-03-07,Kelas 5 SD,3,Pecahan berbeda penyebut,7,Pemeriksa pecahan,347,475,judge,5
+JA1-S5-03-08,Kelas 5 SD,3,Pecahan berbeda penyebut,8,Jalur potongan,348,475,chain,3
+JA1-S5-03-09,Kelas 5 SD,3,Pecahan berbeda penyebut,9,Pecahan yang tersembunyi,349,475,gap,5
+JA1-S5-03-10,Kelas 5 SD,3,Pecahan berbeda penyebut,10,Potongan dan sisa,350,475,story,3
+JA1-S5-04-01,Kelas 5 SD,4,Desimal dalam ukuran,1,Persepuluhan dan perseratusan,351,476,choice,4
+JA1-S5-04-02,Kelas 5 SD,4,Desimal dalam ukuran,2,Pecahan ke desimal,352,476,match,5
+JA1-S5-04-03,Kelas 5 SD,4,Desimal dalam ukuran,3,Nol di ujung kanan,353,476,compare,6
+JA1-S5-04-04,Kelas 5 SD,4,Desimal dalam ukuran,4,Catatan panjang pita,354,476,order,4
+JA1-S5-04-05,Kelas 5 SD,4,Desimal dalam ukuran,5,Loncat di garis desimal,355,476,pattern,5
+JA1-S5-04-06,Kelas 5 SD,4,Desimal dalam ukuran,6,Sejajarkan koma,356,476,calc,8
+JA1-S5-04-07,Kelas 5 SD,4,Desimal dalam ukuran,7,Meter dan sentimeter,357,476,gap,5
+JA1-S5-04-08,Kelas 5 SD,4,Desimal dalam ukuran,8,Estafet pengukuran,358,476,chain,4
+JA1-S5-04-09,Kelas 5 SD,4,Desimal dalam ukuran,9,Audit timbangan,359,476,judge,5
+JA1-S5-04-10,Kelas 5 SD,4,Desimal dalam ukuran,10,Takaran tepat,360,476,story,3
+JA1-S5-05-01,Kelas 5 SD,5,Luas dan volume,1,Pasangkan satuannya,361,477,match,5
+JA1-S5-05-02,Kelas 5 SD,5,Luas dan volume,2,Lantai persegi panjang,362,477,table,5
+JA1-S5-05-03,Kelas 5 SD,5,Luas dan volume,3,Mencari sisi yang hilang,363,477,gap,5
+JA1-S5-05-04,Kelas 5 SD,5,Luas dan volume,4,Separuh persegi panjang,364,477,choice,4
+JA1-S5-05-05,Kelas 5 SD,5,Luas dan volume,5,Dua cara membagi bidang,365,477,compare,5
+JA1-S5-05-06,Kelas 5 SD,5,Luas dan volume,6,Tumpukan kubus satuan,366,477,table,5
+JA1-S5-05-07,Kelas 5 SD,5,Luas dan volume,7,Dari tinggi ke panjang,367,477,chain,4
+JA1-S5-05-08,Kelas 5 SD,5,Luas dan volume,8,Cek isi kotak,368,477,judge,5
+JA1-S5-05-09,Kelas 5 SD,5,Luas dan volume,9,Bagian yang tertutup,369,477,story,3
+JA1-S5-05-10,Kelas 5 SD,5,Luas dan volume,10,Berapa liter muat?,370,477,story,3
+JA1-S5-06-01,Kelas 5 SD,6,Membaca dan mengolah data,1,Lihat catatan harian,371,478,choice,4
+JA1-S5-06-02,Kelas 5 SD,6,Membaca dan mengolah data,2,Susun hasil pencatatan,372,478,order,4
+JA1-S5-06-03,Kelas 5 SD,6,Membaca dan mengolah data,3,Buku yang belum kembali,373,478,table,5
+JA1-S5-06-04,Kelas 5 SD,6,Membaca dan mengolah data,4,Jumlah ke rata-rata,374,478,match,5
+JA1-S5-06-05,Kelas 5 SD,6,Membaca dan mengolah data,5,Jumlah dibagi banyak data,375,478,calc,6
+JA1-S5-06-06,Kelas 5 SD,6,Membaca dan mengolah data,6,Dari rata-rata ke sisa,376,478,chain,4
+JA1-S5-06-07,Kelas 5 SD,6,Membaca dan mengolah data,7,Catatan yang terhapus,377,478,gap,4
+JA1-S5-06-08,Kelas 5 SD,6,Membaca dan mengolah data,8,Uji rata-rata,378,478,judge,4
+JA1-S5-06-09,Kelas 5 SD,6,Membaca dan mengolah data,9,Target tiga hari,379,478,table,5
+JA1-S5-06-10,Kelas 5 SD,6,Membaca dan mengolah data,10,Laporan akhir pekan,380,478,story,3
+JA1-S6-01-01,Kelas 6 SD,1,Hitung maju dan mundur,1,Pasangan pembalik,383,479,match,5
+JA1-S6-01-02,Kelas 6 SD,1,Hitung maju dan mundur,2,Bagian yang tertutup,384,479,gap,5
+JA1-S6-01-03,Kelas 6 SD,1,Hitung maju dan mundur,3,Jalur dua arah,385,479,chain,4
+JA1-S6-01-04,Kelas 6 SD,1,Hitung maju dan mundur,4,Langkah mundur pertama,386,479,choice,4
+JA1-S6-01-05,Kelas 6 SD,1,Hitung maju dan mundur,5,Tebak angka awal,387,479,gap,5
+JA1-S6-01-06,Kelas 6 SD,1,Hitung maju dan mundur,6,Masuk ke mesin hitung,388,479,table,5
+JA1-S6-01-07,Kelas 6 SD,1,Hitung maju dan mundur,7,Di mana letak kurung?,389,479,judge,5
+JA1-S6-01-08,Kelas 6 SD,1,Hitung maju dan mundur,8,Setara setelah diubah,390,479,compare,5
+JA1-S6-01-09,Kelas 6 SD,1,Hitung maju dan mundur,9,Lintasan tiga gerbang,391,479,trail,1
+JA1-S6-01-10,Kelas 6 SD,1,Hitung maju dan mundur,10,Titik berangkat,392,479,story,3
+JA1-S6-02-01,Kelas 6 SD,2,Kali dan bagi pecahan,1,Satu bagian dari banyak,393,480,match,5
+JA1-S6-02-02,Kelas 6 SD,2,Kali dan bagi pecahan,2,Dua bagian atau lebih,394,480,calc,8
+JA1-S6-02-03,Kelas 6 SD,2,Kali dan bagi pecahan,3,Porsi bahan,395,480,table,5
+JA1-S6-02-04,Kelas 6 SD,2,Kali dan bagi pecahan,4,Pecahan dibagi rata,396,480,calc,8
+JA1-S6-02-05,Kelas 6 SD,2,Kali dan bagi pecahan,5,Pecahan berantai,397,480,chain,3
+JA1-S6-02-06,Kelas 6 SD,2,Kali dan bagi pecahan,6,Berapa potongan utuh?,398,480,choice,4
+JA1-S6-02-07,Kelas 6 SD,2,Kali dan bagi pecahan,7,Lebih besar atau kecil?,399,480,compare,5
+JA1-S6-02-08,Kelas 6 SD,2,Kali dan bagi pecahan,8,Cari keseluruhannya,400,480,gap,5
+JA1-S6-02-09,Kelas 6 SD,2,Kali dan bagi pecahan,9,Cek arah pembagian,401,480,judge,5
+JA1-S6-02-10,Kelas 6 SD,2,Kali dan bagi pecahan,10,Ukuran di dapur,402,480,story,3
+JA1-S6-03-01,Kelas 6 SD,3,Rasio dan skala,1,Urutan dalam rasio,403,481,choice,4
+JA1-S6-03-02,Kelas 6 SD,3,Rasio dan skala,2,Rasio yang senilai,404,481,match,5
+JA1-S6-03-03,Kelas 6 SD,3,Rasio dan skala,3,Satu sisi belum diketahui,405,481,gap,5
+JA1-S6-03-04,Kelas 6 SD,3,Rasio dan skala,4,Harga per buah,406,481,table,5
+JA1-S6-03-05,Kelas 6 SD,3,Rasio dan skala,5,Ubah banyak porsi,407,481,chain,4
+JA1-S6-03-06,Kelas 6 SD,3,Rasio dan skala,6,Dua warna ubin,408,481,table,5
+JA1-S6-03-07,Kelas 6 SD,3,Rasio dan skala,7,Dari rasio ke selisih,409,481,story,3
+JA1-S6-03-08,Kelas 6 SD,3,Rasio dan skala,8,Skala pada denah,410,481,match,5
+JA1-S6-03-09,Kelas 6 SD,3,Rasio dan skala,9,Rute pada peta,411,481,table,5
+JA1-S6-03-10,Kelas 6 SD,3,Rasio dan skala,10,Dari denah ke lokasi,412,481,story,3
+JA1-S6-04-01,Kelas 6 SD,4,Persen dalam keseharian,1,Dari seratus petak,413,482,match,5
+JA1-S6-04-02,Kelas 6 SD,4,Persen dalam keseharian,2,Letak koma pada persen,414,482,choice,4
+JA1-S6-04-03,Kelas 6 SD,4,Persen dalam keseharian,3,"Berbeda bentuk, satu nilai",415,482,order,4
+JA1-S6-04-04,Kelas 6 SD,4,Persen dalam keseharian,4,Hitung bagian pilihan,416,482,calc,8
+JA1-S6-04-05,Kelas 6 SD,4,Persen dalam keseharian,5,"Sama persen, beda total",417,482,compare,5
+JA1-S6-04-06,Kelas 6 SD,4,Persen dalam keseharian,6,Misi selesai,418,482,table,6
+JA1-S6-04-07,Kelas 6 SD,4,Persen dalam keseharian,7,Lewat satu persen,419,482,chain,4
+JA1-S6-04-08,Kelas 6 SD,4,Persen dalam keseharian,8,Periksa persen sisa,420,482,judge,5
+JA1-S6-04-09,Kelas 6 SD,4,Persen dalam keseharian,9,Belanja sesuai rencana,421,482,story,3
+JA1-S6-04-10,Kelas 6 SD,4,Persen dalam keseharian,10,Berapa nilai awal?,422,482,story,3
+JA1-S6-05-01,Kelas 6 SD,5,"Waktu, jarak, dan debit",1,Bagian dari satu jam,423,483,match,5
+JA1-S6-05-02,Kelas 6 SD,5,"Waktu, jarak, dan debit",2,Waktu berangkat dan tiba,424,483,gap,5
+JA1-S6-05-03,Kelas 6 SD,5,"Waktu, jarak, dan debit",3,Jarak yang ditempuh,425,483,table,5
+JA1-S6-05-04,Kelas 6 SD,5,"Waktu, jarak, dan debit",4,Berapa kecepatannya?,426,483,choice,4
+JA1-S6-05-05,Kelas 6 SD,5,"Waktu, jarak, dan debit",5,Ubah ke menit,427,483,chain,4
+JA1-S6-05-06,Kelas 6 SD,5,"Waktu, jarak, dan debit",6,Perjalanan dan jeda,428,483,story,3
+JA1-S6-05-07,Kelas 6 SD,5,"Waktu, jarak, dan debit",7,Air mengalir,429,483,table,5
+JA1-S6-05-08,Kelas 6 SD,5,"Waktu, jarak, dan debit",8,Cek waktu pengisian,430,483,judge,5
+JA1-S6-05-09,Kelas 6 SD,5,"Waktu, jarak, dan debit",9,Dua keran,431,483,compare,5
+JA1-S6-05-10,Kelas 6 SD,5,"Waktu, jarak, dan debit",10,Mengisi bak bersama,432,483,story,3
+JA1-S6-06-01,Kelas 6 SD,6,Misi pemecahan masalah,1,Pilih rencana hitung,433,484,choice,4
+JA1-S6-06-02,Kelas 6 SD,6,Misi pemecahan masalah,2,Median catatan,434,484,match,5
+JA1-S6-06-03,Kelas 6 SD,6,Misi pemecahan masalah,3,Nilai yang sering muncul,435,484,table,5
+JA1-S6-06-04,Kelas 6 SD,6,Misi pemecahan masalah,4,Capai rata-rata,436,484,gap,4
+JA1-S6-06-05,Kelas 6 SD,6,Misi pemecahan masalah,5,Cek pilihan penyelesaian,437,484,judge,5
+JA1-S6-06-06,Kelas 6 SD,6,Misi pemecahan masalah,6,Hasil dari dua strategi,438,484,compare,5
+JA1-S6-06-07,Kelas 6 SD,6,Misi pemecahan masalah,7,Lintasan pengecekan,439,484,trail,1
+JA1-S6-06-08,Kelas 6 SD,6,Misi pemecahan masalah,8,Rencana cetak buku,440,484,story,3
+JA1-S6-06-09,Kelas 6 SD,6,Misi pemecahan masalah,9,Rancang ruang baca,441,484,story,3
+JA1-S6-06-10,Kelas 6 SD,6,Misi pemecahan masalah,10,Pameran hasil karya,442,484,story,3
