@@ -35,8 +35,8 @@ export default function bangun(M,{selesai}){
   R.pasang('kayu',kotak(7.6,BY-.1,1.1,{r:.04}),{x:.55,warna:'#a8693f'});R.pasang('marmer',kotak(7.8,.1,1.3,{r:.03}),{x:.55,y:BY-.1,warna:'#f3ecf6'});R.pasang('kuninganTempa',kotak(.6,HP,.5,{r:.04}),{x:X0-.32,y:BY,z:ZP})
   for(let c=0;c<=450;c+=10)R.pasang('kuninganTempa',kotak(.02,c%50?.12:.24,.02,{r:0}),{x:X0+c*SP,y:BY-(c%50?.24:.36),z:.66})
   adegan.add(deretTulisan(M,['0','1 m','2 m','3 m','4 m'],[0,100,200,300,400].map(c=>[X0+c*SP,BY-.52,.6,0,0]),{tinggi:.24,warna:'#fff1cf',terang:1.2}))
-  for(const x of [-3.2,1.7])R.pasang('kuninganTempa',kotak(.12,4,.12,{r:.03}),{x,z:-1.62});for(const y of [1.86,2.6,3.34])R.pasang('kayu',kotak(4.9,.08,.34,{r:.02}),{x:-.75,y,z:-1.52,warna:'#8a5a3c'});R.pasang('kuningan',kotak(5.1,.1,.16,{r:.03}),{x:-.75,y:3.98,z:-1.62})
-  const papanKeliling=papanAngka(M,'keliling 2 m',{di:[X0+.5,.48,1.02],l:1.7,t:.4,tinggi:.27}),papanTotal=papanAngka(M,'pita 0 cm',{di:[.2,.48,1.02],l:1.7,t:.4,tinggi:.27})
+  for(const x of [-3.2,1.7])R.pasang('kuninganTempa',kotak(.12,5.15,.12,{r:.03}),{x,z:-1.62});for(const y of [1.86,2.96,4.06])R.pasang('kayu',kotak(4.9,.08,.34,{r:.02}),{x:-.75,y,z:-1.52,warna:'#8a5a3c'});R.pasang('kuningan',kotak(5.1,.1,.16,{r:.03}),{x:-.75,y:5.12,z:-1.62})
+  const papanKeliling=papanAngka(M,'keliling 2 m',{di:[X0+.5,.48,1.02],l:1.7,t:.4,tinggi:.29,tinta:'#070b14'}),papanTotal=papanAngka(M,'pita 0 cm',{di:[.2,.48,1.02],l:1.7,t:.4,tinggi:.29,tinta:'#070b14'})
   const lensa=new Group(),Q=perakit(M,{ao:false}) // jari-jari satu satuan, lalu diskala menurut kelilingnya
   Q.pasang('kuninganTempa',cincin(.93,.07,{sisi:56,ruas:9}).rotateX(PI/2));Q.pasang('kaca',tabung(.9,.9,.08,{sisi:48,r:0}).rotateX(PI/2),{z:-.04,warna:'#bff0ff',bahan:{kaca:[.4,.85],pancar:'#7fdcff',terang:.25,tanpaBayang:true}});Q.pasang('kuningan',bintang(.52,.1,{r:.02}),{z:.02});Q.pasang('mainan',kotak(.2,.34,.16,{r:.04}),{y:-1,z:.02,warna:'#e2553d',bahan:{pancar:'#e2553d',terang:.6}})
   Q.jadi(lensa,{nama:'lensa',diam:false});adegan.add(lensa)
@@ -47,7 +47,7 @@ export default function bangun(M,{selesai}){
   R.di({x:11.4,z:-2.8,ry:NR*rad},r=>{
     r.pasang('marmer',kotak(2.2,.34,1.5,{r:.08}),{warna:'#e6dfee'});r.pasang('kuninganTempa',bubut([[.5,0],[.5,.12],[.24,.36],[.17,2.2],[.26,3.6],[.12,YB-.36]],{sisi:22}),{y:.34,z:-.12})
     r.pasang('batu',tabung(1.12,1.12,.24,{sisi:40,r:.05}).rotateX(PI/2),{y:6.15,z:-.8,warna:'#5a74b8'});r.pasang('kuningan',cincin(1.1,.07,{sisi:44,ruas:8}).rotateX(PI/2),{y:6.15,z:-.55});r.pasang('kuninganTempa',tabung(.11,.11,5.2,{sisi:10}),{z:-.8});r.pasang('marmer',tabung(.98,.98,.04,{sisi:40}).rotateX(PI/2),{y:6.15,z:-.56,warna:'#24306a'})
-    r.pasang('kayu',kotak(4.9,.5,1.75,{r:.05}),{z:3,warna:'#a8693f'});r.pasang('marmer',kotak(5,.08,1.85,{r:.03}),{z:3,y:.5,warna:'#f3ecf6'})
+    r.pasang('kayu',kotak(4.9,.5,1.75,{r:.05}),{z:3,warna:'#a8693f'});r.pasang('marmer',kotak(5,.08,1.85,{r:.03}),{z:3,y:.5,warna:'#f3ecf6'});r.pasang('marmer',kotak(4.5,.62,.8,{r:.03}),{z:2.5,y:.57,warna:'#e6dfee'})
   })
   const lengan=new Group(),A=perakit(M,{ao:false});A.pasang('kuningan',kotak(LB*2+.3,.15,.18,{r:.05}),{y:-.075});A.pasang('kuningan',bintang(.32,.24,{r:.04}));for(const s of [-1,1])A.pasang('kuninganTempa',bola(.12,{sisi:12}),{x:s*LB,y:-.12});A.jadi(lengan,{nama:'lengan neraca',diam:false})
   lengan.position.set(...N(0,YB,0));lengan.rotation.order='YXZ';lengan.rotation.y=NR*rad;adegan.add(lengan)
@@ -108,18 +108,18 @@ export default function bangun(M,{selesai}){
       bingkai:{di:[-.7,0,4.2],hadap:-14,nama:'bangku ukur',lipatJauh:true,tera:[.7,0,4.4,-26],lipat:[4.7,.6,-2.6,-26],kamera:{putar:-20,angkat:12,dekat:6.4,titik:[[0,3.4,-1.5]],rebah:{putar:-28,angkat:10}}},
       neraca:{di:N(-.7,0,5),hadap:-12,nama:'neraca raksasa',lipatJauh:true,tera:orang(N,NR,.7,5.1,-10),lipat:orang(N,NR,-3.9,.6,10).map((x,i)=>i===1?.6:x),kamera:{putar:-14,angkat:11,dekat:6.6,titik:[N(0,6.6,-.6)],rebah:{putar:-22,angkat:10}}},
       menara:{di:U(-.55,0,2),hadap:-6,nama:'puncak menara',lipatJauh:true,tera:[...U(.75,0,2.1),-20],lipat:[...U(-5.2,-.2,-1.6),6],kamera:{putar:-12,angkat:9,dekat:6.6,titik:[U(0,5.2,ZT)],rebah:{putar:-16,angkat:6}},
-        tanda:{titik:[[21.4,-.2,-4.6],[27.2,3.2,-4.6]],putar:-4,angkat:7,rebah:{titik:[[8,-6,-4.6],[28,3.4,-4.6]],putar:-4,angkat:6}}}
+        tanda:{titik:[[21.4,-.2,-4.6],[27.2,3.2,-4.6]],putar:-4,angkat:7,rebah:{titik:[[14.5,-1.85,-4.6],[22.5,5.25,-4.6]],putar:-4,angkat:6}}}
     },
     jalan:[['bingkai','neraca',[[3.2,0,3.8],[6,0,2.8]]],['neraca','menara',[]]],tata({varian}){susun(varian)},
     peran:{
-      'E24/pita':{get kila(){return rebah()?[-4.3,0,1.6,40]:[-.95,0,1.8,150]},get tera(){return rebah()?[4.6,0,1.8,-50]:false},lipat:[4.9,1.6,-3.2,-28]},'E24/pita:tutup':{kila:[-.7,0,4.2,-14],tera:[.7,0,4.4,-26],lipat:[4.7,.6,-2.6,-26]},
-      'E24/timbang':{get kila(){return rebah()?orang(N,NR,-3.7,2.4,30):orang(N,NR,-.02,1.45,180)},get tera(){return rebah()?orang(N,NR,3.7,2.2,-30):false},lipat:orang(N,NR,-5.4,-2.6,10).map((x,i)=>i===1?1.4:x)},'E24/timbang:tutup':{kila:orang(N,NR,-.7,5,6),tera:orang(N,NR,.7,5.1,-10),lipat:orang(N,NR,-3.9,.6,10).map((x,i)=>i===1?.6:x)},
+      'E24/pita':{get kila(){return rebah()?[-4.3,0,1.6,40]:[-2.57,0,3.2,150]},get tera(){return rebah()?[4.6,0,1.8,-50]:false},lipat:[4.9,1.6,-3.2,-28]},'E24/pita:tutup':{kila:[-.7,0,4.2,-14],tera:[.7,0,4.4,-26],lipat:[4.7,.6,-2.6,-26]},
+      'E24/timbang':{get kila(){return rebah()?orang(N,NR,-3.7,2.4,30):orang(N,NR,-2.55,1.3,30)},get tera(){return rebah()?orang(N,NR,3.7,2.2,-30):false},lipat:orang(N,NR,-5.4,-2.6,10).map((x,i)=>i===1?1.4:x)},'E24/timbang:tutup':{kila:orang(N,NR,-.7,5,6),tera:orang(N,NR,.7,5.1,-10),lipat:orang(N,NR,-3.9,.6,10).map((x,i)=>i===1?.6:x)},
       'E24/kerek':{kila:[...U(-1.9,0,-.1),20],get tera(){return rebah()?[...U(-2.6,0,.9),20]:false},lipat:[...U(-6.2,1.4,-3.4),6]}
     },
     babak:{
       'E24/pita':{
-        kamera:{putar:-36,angkat:20,titik:[[X0-.4,.2,1],[1.9,.3,1.9],[1.6,4,-1.6],[-3.1,4,-1.6]],rebah:{putar:-16,angkat:17}},
-        wadah:{gantungan:{soket:false,skala:1.25,slot:(i,r,id)=>{const n=id?Number(id.slice(4))-1:i%6;return [n%2?.38:-1.9,1.94+(n>>1)*.74,-1.42]}},
+        kamera:{putar:-36,angkat:20,titik:[[X0-.4,.2,1],[1.9,.3,1.9],[1.6,5.1,-1.6],[-3.1,5.1,-1.6]],rebah:{putar:-16,angkat:17}},
+        wadah:{gantungan:{soket:false,skala:1.4,slot:(i,r,id)=>{const n=id?Number(id.slice(4))-1:i%6;return [n%2?.5:-1.85,1.94+(n>>1)*1.1,-1.42]}},
           meja:{soket:false,skala:SP*100,slot(i,r,id){if(!id)return [i?2.2:X0+.4,BY,ZP];const k=r.isi('meja'),a=k.slice(0,k.indexOf(id)).reduce((s,x)=>s+r.benda(x).nilai,0);return [X0+(a+r.benda(id).nilai/2)*SP,BY,ZP]}}},
         alat:{satuan:{di:[1.75,0,1.75]}},
         pasang(P){return {tampil(r,{awal,baca:b}){
@@ -131,7 +131,7 @@ export default function bangun(M,{selesai}){
       },
       'E24/timbang':{
         kamera:{putar:NR+4,angkat:16,titik:[N(-2.8,1.2,0),N(2.8,1.2,0),N(0,7.2,-.6),N(-2.3,.3,3.8),N(2.3,.3,3.8)],rebah:{putar:NR-4,angkat:14}},
-        wadah:{rak:{di:N(0,.58,3),ry:NR,kolom:5,jarak:[.92,.78],skala:.86,alas:false,soket:false},kiri:{di:N(-LB,YP,0),ry:NR,slot:diPiring,skala:.78,soket:false},kanan:{di:N(LB,YP,0),ry:NR,slot:diPiring,skala:.78,soket:false}},
+        wadah:{rak:{di:N(0,.58,3),ry:NR,slot:i=>[(i%5-2)*.92,i<5?.62:0,i<5?-.5:.45],skala:.86,soket:false},kiri:{di:N(-LB,YP,0),ry:NR,slot:diPiring,skala:.78,soket:false},kanan:{di:N(LB,YP,0),ry:NR,slot:diPiring,skala:.78,soket:false}},
         pasang(P){return {tampil(r,{awal,baca:b}){
           const a=miring,t=b.miring,beda=abs(a-t)>.01;P.turun('kanan',-turunKanan(t),awal?0:.9,'lenting');P.turun('kiri',turunKanan(t),awal?0:.9,'lenting')
           if(awal||!beda)gambarNeraca(t);else{M.bunyi?.('letak',{bahan:'logam',kuat:.6});gerak.dari(.9,k=>gambarNeraca(campur(a,t,k)),{ease:'lenting',atas:lengan})}

@@ -49,7 +49,7 @@ export default function bangun(M,{selesai}){
   alam(M,R,{selesai,
     langit:{zenit:'#101a52',tengah:'#2a4796',ufuk:'#77bfd6',bawah:'#1d2f66',lebarUfuk:.24,awan:.4,bintang:1,cahayaLangit:1.25,pantulTanah:'#3b5fa8',
       matahari:{putar:-120,angkat:10,warna:'#ffb79c',kuat:1.9},kabut:{jauh:.012,rendah:.05,surut:.4,mulai:9,warna:'#4a76b4',cahaya:'#a9d6ea'},
-      planet:[{putar:-30,angkat:9.5,jari:30,jenis:'batu',warna:['#9fb0d4','#e6edf8','#6d7fae'],udara:'#b9d2ff',biji:4},planetEs({putar:62,angkat:12,jari:26})]},
+      planet:[{putar:-30,angkat:8,jari:30,jenis:'batu',warna:['#9fb0d4','#e6edf8','#6d7fae'],udara:'#b9d2ff',biji:4},planetEs({putar:62,angkat:12,jari:26})]},
     nebula:{nebula:['#2f8fa6','#4a55c8'],kuat:.8,bintang:1},
     pulau:{x:5.4,z:-1.4,jari:15,biji:23,tinggi:()=>-.4,tepi:.14,bentuk:a=>1+.15*cos(2*a)+.05*sin(5*a),dalam:9},
     gugus:[[-3.7,-4.2,3.4,2],[3.9,-3.8,2.6,5],[-5.8,.6,2.2,7],[-5.2,4.6,1.4,3],[5.6,-10.2,3,9],[9.4,-8.6,2.4,4],[16.6,-6.6,3.2,6],[17.8,1.6,2.1,8],[5.7,3.2,1.2,11]],luas:[-12,-16,24,12],kristal:210,warnaKristal:['#5fa8f2','#8fe0f2','#7f8cf0','#4f86ea'],
@@ -122,7 +122,7 @@ export default function bangun(M,{selesai}){
     titik:{
       bangku:{di:[-.7,0,5.1],hadap:6,nama:'bangku cahaya',lipatJauh:true,tera:[.7,0,5.2,-10],lipat:[-3.5,.6,-.6,14],kamera:{putar:6,angkat:12,dekat:6.4,titik:[[0,6.4,-2.7]],rebah:{putar:14,angkat:10}}},
       lensa:{di:L(-.7,0,4.8),hadap:34,nama:'bangku lensa',lipatJauh:true,tera:[...L(.7,0,4.9),20],lipat:[...L(3.6,.6,-.4),20],kamera:{putar:30,angkat:13,dekat:6.6,titik:[L(0,3.4,-2.4)],rebah:{putar:36,angkat:11}},
-        tanda:{titik:[L(-1.6,1.4,-5),L(1.6,4.6,-5)],putar:30,angkat:5,rebah:{titik:[L(-7,-1.5,-5),L(3,3.6,-5)],putar:22,angkat:5}}}
+        tanda:{titik:[L(-1.6,1.4,-5),L(1.6,4.6,-5)],putar:30,angkat:5,rebah:{titik:[L(-7,-1.5,-5),L(3,3.6,-5)],putar:55,angkat:5}}}
     },
     jalan:[['bangku','lensa',[[2.6,0,4.6],[5,0,3.9],[7.6,0,3.7]]]],tata({varian}){susun(varian)},
     peran:{

@@ -91,10 +91,10 @@ export function daftarRupa(M){
   // Alat pemoles E22 dengan label harga di depan: bantalan bulat, kain lipat, sikat.
   M.benda.daftarkan('bantalan',R=>{
     R.pasang('kain',tabung(.28,.28,.15,{sisi:26,r:.05}).rotateX(PI/2),{y:.3,z:-.075,warna:'#fff0cf'});R.pasang('kuninganTempa',tabung(.1,.1,.21,{sisi:18}).rotateX(PI/2),{y:.36,z:-.1})
-    return [0,.1,.17,0,0,.21,.86]
+    return [0,.1,.17,0,0,.25,1]
   })
-  M.benda.daftarkan('kain',R=>{for(let i=0;i<4;i++)R.pasang('kain',kotak(.56-.02*i,.1,.36,{r:.045}),{y:i*.095,warna:i%2?'#8fd8e6':'#5fb4d6'});return [0,.14,.21,0,0,.21,.86]})
-  M.benda.daftarkan('sikat',R=>{R.pasang('kayu',kotak(.58,.12,.24,{r:.05}),{y:.24,warna:'#b06a3c'});for(let i=0;i<7;i++)R.pasang('kain',kotak(.062,.25,.19,{r:.02}),{x:(i-3)*.074,warna:i%2?'#f3d9a0':'#e6c27c'});return [0,.14,.15,0,0,.21,.86]})
+  M.benda.daftarkan('kain',R=>{for(let i=0;i<4;i++)R.pasang('kain',kotak(.56-.02*i,.1,.36,{r:.045}),{y:i*.095,warna:i%2?'#8fd8e6':'#5fb4d6'});return [0,.14,.21,0,0,.25,1]})
+  M.benda.daftarkan('sikat',R=>{R.pasang('kayu',kotak(.58,.12,.24,{r:.05}),{y:.24,warna:'#b06a3c'});for(let i=0;i<7;i++)R.pasang('kain',kotak(.062,.25,.19,{r:.02}),{x:(i-3)*.074,warna:i%2?'#f3d9a0':'#e6c27c'});return [0,.14,.15,0,0,.25,1]})
   // Cakram berpintu E23. Pintunya digambar dunia di atas muka cakram, karena jumlah yang terbuka berubah-ubah.
   M.benda.daftarkan('cakram',R=>{
     R.pasang('kuninganTempa',cincin(.8,.075,{sisi:52,ruas:10}).rotateX(PI/2),{y:.84});R.pasang('polos',tabung(.78,.78,.05,{sisi:44}).rotateX(PI/2),{y:.84,z:-.06,warna:'#1b2550'});R.pasang('kuningan',tabung(.13,.13,.14,{sisi:18}).rotateX(PI/2),{y:.84,z:.03})
@@ -271,11 +271,11 @@ export function pelataran(R,x,z,r,{y=0,bahan='ubin',warna,opsi={},tebal=.7,tepi=
 }
 
 /** Papan tulisan marmer berbingkai kuningan, terbaca juga di tempat gelap. `di` titik tengahnya. */
-export function papanAngka(M,teks,{di,ry=0,rx=0,l=1.2,t=.42,tinggi=.26,induk=M.adegan}){
+export function papanAngka(M,teks,{di,ry=0,rx=0,l=1.2,t=.42,tinggi=.26,tinta='#23303f',induk=M.adegan}){
   const g=new Group(),R=perakit(M,{ao:false})
   R.pasang('marmer',kotak(l,t,.05,{r:.018}),{y:-t/2,...PLAT});R.pasang('kuningan',kotak(l+.1,t+.1,.035,{r:.018}),{y:-t/2-.05,z:-.025})
   R.jadi(g,{nama:'papan angka',diam:false})
-  const h=M.angka.tulisan(String(teks),{tinggi,warna:'#23303f',maks:l-.12});h.position.z=.04;g.add(h)
+  const h=M.angka.tulisan(String(teks),{tinggi,warna:tinta,maks:l-.12});h.position.z=.04;g.add(h)
   g.position.set(...di);g.rotation.set(rx,ry,0,'YXZ');induk.add(g)
   return {g,ganti:x=>h.ganti(String(x)),warna:w=>h.aturWarna?.(w)}
 }

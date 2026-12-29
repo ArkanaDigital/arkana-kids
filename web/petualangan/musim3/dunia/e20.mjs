@@ -249,7 +249,7 @@ export default function bangun(M,{selesai}){
     },
     babak:{
       'E20/angkut':{
-        kamera:{putar:-14,angkat:25,wadah:['rak','meja'],titik:[[-1.75,.4,RZ],[1.75,.4,RZ],[0,2.6,-4.7]],rebah:{putar:-30,angkat:22}},
+        kamera:{putar:-14,angkat:25,wadah:['rak','meja'],titik:[[-1.75,.4,RZ],[1.75,.4,RZ],[0,2.6,-4.7],[-2.75,1.3,.04],[-2.75,.3,2.02]],rebah:{putar:-30,angkat:22}},
         wadah:{
           gerbong:{di:[0,TINGGIBAK,RZ],soket:false,slot(i,r,id){
             if(!id||r.benda(id).rupa==='baki')return [((id?Number(id.slice(4))-1:i%3)-1)*1.04,0,0]
@@ -270,7 +270,7 @@ export default function bangun(M,{selesai}){
         }
       },
       'E20/periksa':{
-        kamera:{putar:55,angkat:22,titik:[C(-1.5,.7,1),C(1.6,.7,1),C(0,4,TZ),[JALUR,.2,-.4],[JALUR,2.2,-1.2]],rebah:{putar:46,angkat:19}},
+        kamera:{putar:55,angkat:22,titik:[C(-1.5,.7,1),C(1.6,.7,1),C(0,-.1,1.7),C(0,4,TZ),[JALUR,.2,-.4],[JALUR,2.2,-1.2]],rebah:{putar:46,angkat:19}},
         wadah:{
           rak:{di:C(0,.765,-.36),ry:CR,soket:false,slot(i,r,id){if(!id)return [0,0,0];const s=r.isi('rak');return [(s.indexOf(id)-(s.length-1)/2)*.9,0,0]}},
           gerbong:{di:C(-1.16,.765,.5),ry:CR,slot:()=>[0,0,0],soket:false},meja:{di:C(1.16,.765,.5),ry:CR,slot:()=>[0,0,0],soket:false},pintu:{soket:false,slot:()=>letakGanjal(ganjalJenis)}

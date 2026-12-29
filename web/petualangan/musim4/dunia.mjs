@@ -63,7 +63,6 @@ export function teleskopTegak(R,letak={}){
 }
 /** Keadaan awal satu percobaan pada satu varian, dibaca dari naskahnya sendiri. */
 export const awalBabak=(naskah,id,v)=>{const soal=naskah.alur.find(l=>l.id===id).soal,s=soal.awal(v);return {soal,s,b:soal.baca(s)}}
-export const sifatAwan={rona:ronaAwan,pasca:pascaAwan,suasana:'awan',lantai:'batu',tanah:()=>0}
 
 // Bentuk dasar -------------------------------------------------------------------------------------------
 /** Titik di lingkaran lantai: 0 ke arah kamera, 90 ke kanan, 180 ke belakang. */
@@ -80,6 +79,8 @@ export const ubinLangit={a:[.56,.5,.8],b:[.25,.24,.52],skala:.42},ubinMalam={a:[
 /** Kontras tinggi dan warna penuh: putih hanya untuk matahari dan api lentera. */
 export const ronaAwan={angkat:[.002,-.003,.018],tengah:[1,.99,1],terang:[1.05,1,.93],jenuh:1.18,kontras:1.12}
 export const pascaAwan={pajanan:.86,mekar:.15,vinyet:.3}
+/** Sifat dunia yang sama di seluruh musim. */
+export const sifatAwan={rona:ronaAwan,pasca:pascaAwan,suasana:'awan',lantai:'batu',tanah:()=>0}
 
 /** Lantai teras: marmer, sabuk ubin bintang, dan garis kuningan yang memusat. `y` adalah permukaannya. */
 export function lantaiBusur(R,{r0,r1,y=0,dari=0,ke=360,t=.24,sabuk=null,jari=0,tepi=true}){

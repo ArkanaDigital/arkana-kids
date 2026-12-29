@@ -67,10 +67,9 @@ export default function bangun(M,{selesai}){
       for(const s of [-1,1])r.pasang('marmer',kotak(.7,HY-1.6,.8,{r:.08}),{x:s*1.9,z:-.9,warna:'#7f95d2'});r.pasang('marmer',kotak(6.2,.46,1.7,{r:.08}),{z:-.9,warna:'#5f78bf'});r.pasang('kuningan',bintang(.4,.12,{r:.03}),{y:HY+R0+.62,z:-.6})
       r.pasang('kayuGelap',kotak(5.3,.1,1.24,{r:.03}),{y:1.3,z:1.4,warna:'#33316a'});for(const s of [-1,1]){r.pasang('kuningan',kotak(5.3,.14,.05,{r:.015}),{y:1.34,z:1.4+s*.62});r.pasang('kuninganTempa',kotak(.14,1.3,.9,{r:.03}),{x:s*2.3,z:1.4})}
       r.pasang('kayuGelap',kotak(5.3,.58,1.1,{r:.05}),{z:2.95,warna:'#33316a'});r.pasang('kuningan',kotak(5.4,.05,1.2,{r:.02}),{z:2.95,y:.57})
-      for(const [a,l] of [[.95,.86],[1.93,.94]])r.di({x:a,z:5.12,rx:-.6},q=>q.pasang('marmer',kotak(l,.26,.04,{r:.012}),PLAT));r.pasang('marmer',kotak(.86,.26,.04,{r:.012}),{x:1.5,y:.16,z:3.52,...PLAT})
+      
     })
-    const [cy,cz]=[.13*cos(.6)+.05*sin(.6),-.13*sin(.6)+.05*cos(.6)]
-    label('bagi',.95,cy,5.12+cz,-.6);label('kumpulkan',1.93,cy,5.12+cz,-.6);label('putar',1.5,.29,3.57,0);for(const n of [3,6,9,12])label(String(n),0,HY+garis(n),-.39,0)
+    papanAngka(M,'bagi',{di:K(.95,.26,5.02),ry,rx:-.6,l:.84,t:.28,tinggi:.2});papanAngka(M,'kumpulkan',{di:K(1.95,.26,5.02),ry,rx:-.6,l:.98,t:.28,tinggi:.19});papanAngka(M,'putar',{di:K(1.5,.36,3.56),ry,l:.84,t:.28,tinggi:.2});for(const n of [3,6,9,12])label(String(n),0,HY+garis(n),-.39,0)
     rotor.position.set(...K(0,HY,0));rotor.rotation.order='YXZ';rotor.rotation.y=ry;adegan.add(rotor)
     for(let i=0;i<9;i++){const g=new Group(),a=new Mesh(...LENGAN),h=M.angka.tulisan('0',{tinggi:.36,warna:'#fff3d2',terang:1.7});a.castShadow=true;h.position.set(0,3.02,.12);g.add(a,h);rotor.add(g);lengan.push({g,h})}
     const hias=kembar(M,PRISMA,42,{induk:rotor,nama:'prisma roda'}),S={K,sudut:arah,ry,u,rotor,lengan,hias,n:6}
@@ -143,7 +142,7 @@ export default function bangun(M,{selesai}){
     titik:{
       rotor:{di:[-.8,0,6.5],hadap:8,nama:'roda pemantul',lipatJauh:true,tera:[.6,0,6.7,-8],lipat:[-4.9,.7,3.4,16],kamera:{putar:8,angkat:11,dekat:7,titik:[[0,HY+2.4,0]],rebah:{putar:14,angkat:10}}},
       cermin:{di:S2.K(-.8,0,6.5),hadap:-32,nama:'roda besar',lipatJauh:true,tera:orang(S2,.6,6.7,-8),lipat:orang(S2,5,1.4,-14),kamera:{putar:-32,angkat:11,dekat:7,titik:[S2.K(0,HY+2.4,0)],rebah:{putar:-28,angkat:10}},
-        tanda:{titik:[S2.K(-3.4,1.2,0),S2.K(3.4,HY+R0+.3,0)],putar:-34,angkat:8,rebah:{titik:[S2.K(-13,-4.5,0),S2.K(3.6,HY+R0+.4,0)]}}}
+        tanda:{titik:[S2.K(-3.4,1.2,0),S2.K(3.4,HY+R0+.3,0)],putar:-34,angkat:8,rebah:{titik:[S2.K(-12,.1,0),S2.K(-4,HY+R0+1.7,0)]}}}
     },
     jalan:[['rotor','cermin',[[3.2,0,6.6],[6,0,4.2]]]],tata({varian}){susun(varian)},
     peran:{

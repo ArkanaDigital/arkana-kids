@@ -139,3 +139,15 @@ test('tukar tempat, wadah terkunci, alat dan tombol',()=>{
   assert(p.lakukan({jenis:'putar',alat:'jam',nilai:900}).tolak)
   assert.equal(p.lakukan({jenis:'terbang'}).tolak,'Gerakan itu tidak dikenal.')
 })
+
+test('Semua dunia episode dan tempat Main bebas bisa dimuat tanpa peramban', async () => {
+  const dasar = new URL('../web/petualangan/', import.meta.url)
+  for (let g = 0; g < 7; g++) for (let b = 1; b <= 6; b++) {
+    const id = String(g * 6 + b).padStart(2, '0')
+    for (const berkas of [`musim${g}/dunia.mjs`, `musim${g}/dunia/e${id}.mjs`])
+      assert.equal(typeof (await import(new URL(berkas, dasar))).default, 'function', berkas)
+  }
+  for (const nama of ['laut', 'angkasa', 'pasar', 'kereta', 'ingatan', 'kastel', 'timbang', 'pola'])
+    assert.equal(typeof (await import(new URL(`bebas/${nama}.mjs`, dasar))).default, 'function', nama)
+  assert.equal(typeof (await import(new URL('bebas/pulau.mjs', dasar))).createBoard, 'function')
+})

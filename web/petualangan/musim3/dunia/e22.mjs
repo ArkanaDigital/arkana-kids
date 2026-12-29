@@ -14,6 +14,8 @@ const soal=id=>naskah.alur.find(l=>l.id===id).soal,baca=(id,v)=>soal(id).baca(so
 const jam=m=>`${floor(m/60)}.${String(m%60).padStart(2,'0')}`
 const sudut=m=>{const f=(m-360)/720;return {putar:205+(f-.54)*220,angkat:10+34*sin(PI*f)}}
 
+// Layar tegak yang pendek: pemandangan boleh terpotong supaya benda tetap cukup besar untuk disentuh.
+const pendek=()=>window.innerHeight>window.innerWidth&&window.innerHeight<660
 export default function bangun(M,{selesai}){
   const {gerak,adegan}=M,rebah=()=>M.canvas.clientWidth>M.canvas.clientHeight*1.25,R=perakit(M)
   alam(M,R,{selesai,
@@ -42,14 +44,14 @@ export default function bangun(M,{selesai}){
   for(const x of [-2.7,2.8])for(const z of [-1.2,.6])R.pasang('kuninganTempa',tabung(.07,.06,4.4,{sisi:10}),{x,z})
   for(let i=0;i<10;i++)R.pasang('kain',kotak(.6,.05,2.3,{r:.02}),{x:-2.65+i*.6,y:4.42,z:-.25,rx:.14,warna:i%2?'#fff3dc':'#e98f4a'})
   for(let i=0;i<10;i++)R.pasang('kain',kotak(.6,.3,.05,{r:.02}),{x:-2.65+i*.6,y:3.98,z:.9,warna:i%2?'#fff3dc':'#e98f4a'})
-  R.pasang('kayuGelap',kotak(4.1,.1,1.02,{r:.03}),{x:.85,y:1,z:.42,warna:'#5b3a4a'});R.pasang('kain',kotak(3.95,.03,.9,{r:.01}),{x:.85,y:1.09,z:.42,warna:'#7a3f58'})
+  R.pasang('kayuGelap',kotak(4.1,.1,1.14,{r:.03}),{x:.85,y:1,z:.46,warna:'#5b3a4a'});R.pasang('kain',kotak(3.95,.03,1.02,{r:.01}),{x:.85,y:1.09,z:.46,warna:'#7a3f58'});R.pasang('kain',kotak(3.95,.42,.52,{r:.03}),{x:.85,y:1.1,z:.04,warna:'#6b3550'})
   R.pasang('kain',kotak(1.95,.36,1.5,{r:.1}),{x:-1.4,z:2.7,warna:'#8a4a34'});R.pasang('kuningan',kotak(.24,.2,.05,{r:.02}),{x:-1.4,z:3.47,y:.12})
   R.pasang('kayuMuda',kotak(2.1,.34,1.5,{r:.08}),{x:1.42,z:2.7,warna:'#d9b079'});R.pasang('kayuMuda',cincin(.72,.05,{sisi:30,ruas:6}).rotateX(PI/2).scale(1.3,1,1),{x:1.42,z:2.0,y:.3,warna:'#c0915c'})
   // Dua tabung timbang: belanja dan kembalian di kiri, uang yang dibayar di kanan.
   const TX=[-2.3,-1.42]
   for(const x of TX){R.pasang('kuninganTempa',tabung(.24,.2,.1,{sisi:20}),{x,y:1,z:.35});R.pasang('kuninganTempa',tabung(.2,.12,.12,{sisi:20}),{x,y:TABUNG+2.42,z:.35});R.pasang('kaca',tabung(.17,.17,2.4,{sisi:20,r:0}),{x,y:TABUNG,z:.35,bahan:{tanpaBayang:true}})}
   const isiTabung=[['#ffd08a','#ff9a2e'],['#a8e6ff','#2fa8e8'],['#c9ffd9','#38c97c']].map(([w,q],i)=>{const m=new Mesh(tabung(.125,.125,1,{sisi:16,r:0}),M.bahan('lampu',{warna:w,pancar:q,terang:1.5}));m.position.set(TX[i>1?1:0],TABUNG,.35);m.userData.tanpaPeta=true;adegan.add(m);return m})
-  papanAngka(M,'belanja\n+ kembali',{di:[TX[0]-.05,.52,.94],l:.92,t:.56,tinggi:.17});papanAngka(M,'bayar',{di:[TX[1]+.02,.52,.94],l:.72,t:.56,tinggi:.24})
+  papanAngka(M,'belanja\n+ kembali',{di:[TX[0]-.05,.52,.94],l:.92,t:.56,tinggi:.17,tinta:'#070b14'});papanAngka(M,'bayar',{di:[TX[1]+.02,.52,.94],l:.72,t:.56,tinggi:.24,tinta:'#070b14'})
   let nilaiTabung=[0,0,0]
   const gambarTabung=n=>{nilaiTabung=n;const [a,b,c]=n;isiTabung[0].scale.y=max(.001,a);isiTabung[1].scale.y=max(.001,b);isiTabung[1].position.y=TABUNG+a;isiTabung[2].scale.y=max(.001,c)}
   gambarTabung([0,0,0])
@@ -70,8 +72,8 @@ export default function bangun(M,{selesai}){
     for(let i=0;i<12;i++)r.pasang('kuninganTempa',kotak(i%3?.05:.1,i%3?.2:.34,.03,{r:.01}),{x:1.62*sin(TAU*i/12),y:JY+1.62*cos(TAU*i/12),z:-1.73,rz:-TAU*i/12})
     r.pasang('kuninganTempa',tabung(.13,.06,1.35,{sisi:12}).rotateX(PI/2),{y:JY,z:-1.74});r.pasang('kuningan',bola(.13,{sisi:12}),{y:JY-.13,z:-1.7})
   })
-  const papanMulai=papanAngka(M,'mulai 14.20',{di:T(-.82,1.36,.64),ry:ryT,l:1.55,t:.4,tinggi:.27}),papanLama=papanAngka(M,'55 menit',{di:T(-.82,.86,.64),ry:ryT,l:1.55,t:.4,tinggi:.27})
-  const papanAlarm=papanAngka(M,'alarm 14.20',{di:T(1,2.36,1.4),ry:ryT,l:1.45,t:.34,tinggi:.24})
+  const papanMulai=papanAngka(M,'mulai 14.20',{di:T(-.82,1.36,.64),ry:ryT,l:1.55,t:.4,tinggi:.29,tinta:'#070b14'}),papanLama=papanAngka(M,'55 menit',{di:T(-.82,.86,.64),ry:ryT,l:1.55,t:.4,tinggi:.29,tinta:'#070b14'})
+  const papanAlarm=papanAngka(M,'alarm 14.20',{di:T(1,2.36,1.4),ry:ryT,l:1.45,t:.36,tinggi:.27,tinta:'#070b14'})
   const tempatBintang=T(0,TY,0),prisma=buatLampu(M,{di:tempatBintang,bentuk:bintang(.4,.3,{r:.05}).rotateY(ryT),warna:'#f2fdff',padam:'#7d8397',pancar:'#6fd6ff',terang:1.5,pendar:1.1,nyala:0})
   const panas=buatPendar(M,{jari:1.4,warna:'#ff6a2a',kuat:0});panas.position.set(...tempatBintang);panas.visible=false;adegan.add(panas)
   const poros=new Group(),W=perakit(M,{ao:false});for(const s of [-1,1])for(let i=0;i<4;i++)W.pasang('kuningan',kotak(.1,.3,.12,{r:.02}),{x:s*.92,y:.1*cos(TAU*i/4)-.15*(i%2?0:1),z:.16*sin(TAU*i/4),rx:TAU*i/4})
@@ -101,17 +103,17 @@ export default function bangun(M,{selesai}){
     titik:{
       kios:{di:[-.6,0,4.5],hadap:4,nama:'kios kaca',lipatJauh:true,tera:[.7,0,4.7,-10],lipat:[3.6,.7,-1.6,-20],kamera:{putar:-9,angkat:11,dekat:6.6,titik:[[-1.4,6.2,-4]],rebah:{putar:-20,angkat:10}}},
       pemoles:{di:T(-.6,0,4.6),hadap:-20,nama:'mesin pemoles',lipatJauh:true,tera:[...T(.75,0,4.7),-34],lipat:[...T(-4.2,.8,.4),-10],kamera:{putar:-27,angkat:12,dekat:6.6,titik:[T(0,7,-2)],rebah:{putar:-36,angkat:10}},
-        tanda:{titik:[T(-2.6,.2,1.6),T(0,8,-2)],putar:-30,angkat:9,rebah:{titik:[T(-6,-1,0),T(0,8,-2)]}}}
+        tanda:{titik:[T(-2.6,.2,1.6),T(0,8,-2)],putar:-30,angkat:9,rebah:{titik:[T(-8.5,3.2,0),T(-.5,8.7,0)]}}}
     },
     jalan:[['kios','pemoles',[[3.4,0,4.2],[6.4,0,3.6]]]],tata({varian}){susun(varian)},
     peran:{
-      'E22/belanja':{kila:[.02,0,1.72,196],get tera(){return rebah()?[3.5,0,1.5,-70]:false},lipat:[4.6,2.2,-3.4,-18]},'E22/belanja:tutup':{kila:[-.6,0,4.5,4],tera:[.7,0,4.7,-10],lipat:[3.6,.7,-1.6,-20]},
+      'E22/belanja':{kila:[0,0,3.95,-8],get tera(){return rebah()?[3.5,0,1.5,-70]:false},lipat:[4.6,2.2,-3.4,-18]},'E22/belanja:tutup':{kila:[-.6,0,4.5,4],tera:[.7,0,4.7,-10],lipat:[3.6,.7,-1.6,-20]},
       'E22/poles':{kila:[...T(-2.55,0,.7),10],get tera(){return rebah()?[...T(2.9,0,.9),-40]:false},lipat:false}
     },
     babak:{
       'E22/belanja':{
-        kamera:{putar:-6,angkat:20,titik:[[-2.6,3.5,.3],[2.7,3.4,-.8],[-1.4,5.6,-4]],rebah:{putar:-10,angkat:18}},
-        wadah:{etalase:{soket:false,skala:1.25,slot:(i,r,id)=>letakRak(id||['bantalan1','bantalan2','bantalan3','kain1','kain2'][i]||'sikat1')},kotak:{di:[.85,1.13,.42],kolom:5,jarak:[.78,.44],skala:.78,alas:false,soket:false},
+        kamera:{putar:-6,angkat:20,get titik(){return [[-2.6,3.5,.3],[2.7,3.4,-.8],...(pendek()?[]:[[-1.4,5.6,-4]])]},rebah:{putar:-10,angkat:18}},
+        wadah:{etalase:{soket:false,skala:1.25,slot:(i,r,id)=>letakRak(id||['bantalan1','bantalan2','bantalan3','kain1','kain2'][i]||'sikat1')},kotak:{slot:i=>{const b=floor(i/5);return [.85+(i%5-2)*.78,[1.55,1.13,1.33][min(b,2)],[.02,.84,.5][min(b,2)]]},skala:.78,soket:false},
           dompet:{di:[-1.4,.37,2.7],slot:i=>[(i%2-.5)*.9,floor(i/6)*.06,(floor(i/2)%3-1)*.46],skala:.86,alas:false,soket:false},keranjang:{di:[1.42,.35,2.7],slot:i=>[(i%3-1)*.66,floor(i/6)*.3,(floor(i/3)%2-.5)*.6],soket:false}},
         pasang(){
           hiasKios.visible=false
