@@ -143,7 +143,8 @@ async function jari(id,u,alur){
     },o.l<360||o.t<450?24:30)){cat(nama,'JANGKAUAN',m);gagal++}
     let n=0,sama=0
     for(;n<90;n++){
-      await u.lari(0)
+      // Kartu yang membesar membuat kamera membingkai ulang. Beri peramban kesempatan mengukurnya, lalu tunggu kameranya diam.
+      await u.p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));await u.lari(.9)
       const s=await u.p.evaluate(()=>{const c=petualangan.cerita;if(!c.main||c.main.beres)return null;const a=petualangan.soal(c.main.keadaan);return {a,k:JSON.stringify(c.main.keadaan)}})
       if(!s)break
       // Kartu bisa berubah tinggi dan kameranya ikut bergeser, jadi sasaran berikutnya diperiksa lagi tiap giliran.

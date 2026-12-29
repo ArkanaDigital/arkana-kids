@@ -133,6 +133,8 @@ async function datar(){
     await p.keyboard.press('Escape');f=await fokus();assert.equal(f[1],'2')
     await p.focus('.peta-mode [data-mode=bebas]');await p.keyboard.press('Enter');await p.keyboard.press('ArrowRight')
     assert.equal((await p.textContent('.pager>span')).trim(),'2 / 3')
+    // Halaman lobi bergeser masuk. Ukur sesudah diam, bukan di tengah geserannya.
+    await p.evaluate(()=>{for(const a of document.getAnimations())try{a.finish()}catch{/* denyut tanpa akhir */}})
     for(const u of [...kecil,...besar]){await ukur(p,u);await periksa(p,'bebas datar '+u)}
     await ukur(p,kecil[0]);await potret(p,'datar-bebas')
     // Mode dan halaman diingat sesudah dibuka ulang.
