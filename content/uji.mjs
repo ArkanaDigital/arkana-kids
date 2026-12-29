@@ -1,9 +1,12 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {cariLembar} from './aplikasi/kode.mjs'
+import {existsSync} from 'node:fs'
+const kit = existsSync(new URL('./aplikasi/kode.mjs',import.meta.url))
+const dir = kit ? './aplikasi/' : '../web/'
+const {cariLembar} = await import(dir+'kode.mjs')
 const baca = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
-const buku = baca('./aplikasi/buku.json')
-const kunci = baca('./server/kunci.json')
+const buku = baca(dir+'buku.json')
+const kunci = baca(kit?'./server/kunci.json':'../server/kunci.json')
 const lembar = new Set()
 const halaman = new Set()
 const soal = new Set()

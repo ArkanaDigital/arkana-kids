@@ -1,12 +1,12 @@
 # Jejak Angka · kontrak data edisi JA1
 
-Paket ini menyertai buku cetak. Aplikasi, login, kamera, dan sinkronisasi akan dikembangkan terpisah. Data latihan dapat dipakai tanpa layanan eksternal.
+Paket ini menyertai buku cetak. Jalur di bawah mengikuti folder Data-PWA dalam ZIP. Di repo Arkana Kids, gunakan folder web/ untuk aplikasi, server/ untuk pemeriksaan jawaban dan content/ untuk indeks dan pengujian. PWA menyimpan progres lokal tanpa login.
 
 ## Cara memakai
 
 1. Muat `aplikasi/buku.json` sebagai objek `buku`. Gunakan `levels` untuk urutan jenjang dan bab. Ambil lembar dari `worksheets` memakai ID pada daftar setiap bab.
 2. Teruskan hasil pemindaian QR atau ketikan manual ke fungsi `cariLembar` di `aplikasi/kode.mjs`. Tangani nilai `null` dengan menawarkan input ulang. Fungsi mengabaikan spasi awal dan akhir serta menerima huruf kecil.
-3. Simpan progres berdasarkan ID lembar atau ID butir. Gunakan dua status mandiri yang sejajar dengan bintang cetak, yakni sudah mencoba dan bisa sendiri.
+3. Simpan progres berdasarkan ID lembar atau ID butir. PWA mencatat lembar yang sedang dikerjakan dan lembar dengan semua jawaban benar. Dua bintang pada buku cetak diisi sendiri sebagai refleksi anak.
 4. Simpan `server/kunci.json` di sisi server. Jangan masukkan ke bundle anak atau cache publik. Kunci disusun menurut ID lembar lalu ID butir. File `indeks.csv` disediakan untuk editor. Jalankan `node uji.mjs` dari folder ini untuk menguji konsistensi semua ID, pemetaan halaman, kunci, serta input yang tidak dikenal.
 
 Contoh pemanggilan

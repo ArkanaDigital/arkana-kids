@@ -1,0 +1,384 @@
+import { cariLembar } from './kode.mjs'
+import { renderLatihan } from './latihan.mjs'
+import { startScanner, readImage } from './scan.mjs'
+
+const $=s=>document.querySelector(s)
+const main=$('#utama'), panel=$('#panel')
+const shapes={
+ book:'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
+ chart:'M4 20V10h3v10H4Zm7 0V4h3v16h-3Zm7 0v-7h3v7h-3Z',
+ scan:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m0-3h18M8 8h2m4 8h2',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+ arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',
+ right:'m9 5 7 7-7 7',close:'M5 5l14 14M19 5 5 19',check:'M4 12l5 5L20 6',
+ hash:'M9 3 5 21M19 3l-4 18M3 9h19M2 15h19',
+ star:'m12 2 3 6.5L22 10l-5 5 1.2 7L12 18.5 5.8 22 7 15l-5-5 7-1.5Z',
+ photo:'M3 4h18v16H3ZM3 17l6-6 5 5 3-3 4 4M15 8h1',
+ help:'M9 9a3 3 0 1 1 4 2.8c-1 .5-1 1-1 2.2m0 3v.1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
+ reset:'M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6',
+ flag:'M5 21V4c5-4 10 4 15 0v10c-5 4-10-4-15 0'
+}
+function icon(name,size=20){
+  return `<svg class="icon" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${shapes[name]}"/></svg>`
+}
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon))
+const escapeText=val=>String(val).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const art=n=>`<span aria-hidden="true" class="art art${n}"></span>`
+const sheetHref=id=>'#/latihan/'+id
+const chapterHref=(g,c)=>`#/bab/${g}/${c}`
+let book, timer, installEvent, stopCamera, modalTicket=0
+let storageOK=true
+const storeKey='arkana.ja1.progress.v1'
+let state={grade:0,sheets:{}}
+try {
+  const restored=JSON.parse(localStorage.getItem(storeKey))
+  if (restored && Number.isInteger(restored.grade) && restored.grade>=0 && restored.grade<=6 &&
+    restored.sheets && typeof restored.sheets==='object' && !Array.isArray(restored.sheets)) state=restored
+} catch { storageOK=false }
+function save(){
+  try{localStorage.setItem(storeKey,JSON.stringify(state));storageOK=true}
+  catch{storageOK=false}
+  connection()
+}
+function connection(){
+  const box=$('#network')
+  box.hidden=storageOK && navigator.onLine
+  box.textContent= !storageOK ? 'Penyimpanan perangkat tidak tersedia. Jawaban hanya bertahan selama halaman ini terbuka.' :
+    !navigator.onLine ? 'Sedang offline. Kamu tetap bisa berlatih. Periksa jawaban saat tersambung kembali.' : ''
+}
+function toast(message){
+  const view=$('#toast')
+  clearTimeout(timer);view.hidden=false;view.textContent=message
+  timer=setTimeout(()=>view.hidden=true,4000)
+}
+const completed=id=>!!state.sheets[id]?.done
+const countDone=ids=>ids.filter(completed).length
+const percent=(n,total)=>Math.round(100*n/total)
+const track=(n,max)=>`<span class="track" aria-hidden="true"><span style="width:${percent(n,max)}%"></span></span>`
+const indexFor=(g,c)=>book.levels[g].chapters[c-1]
+function gradeIds(g){return book.levels[g].chapters.flatMap(ch=>ch.worksheets)}
+function inProgress(g){
+  const ids=gradeIds(g)
+  const last=ids.filter(id=>state.sheets[id]?.updated&&!completed(id)).sort((a,b)=>state.sheets[b].updated-state.sheets[a].updated)[0]
+  return last||ids.find(id=>!completed(id))||ids[0]
+}
+function page(title,html){
+  document.title=title+' · Arkana Kids'
+  main.innerHTML=html
+  main.focus({preventScroll:true})
+}
+function home(){
+  const g=state.grade,level=book.levels[g],ids=gradeIds(g),next=inProgress(g),n=countDone(ids)
+  const begun=ids.some(id=>state.sheets[id]?.updated)
+  const row=book.worksheets[next]
+  page('Jejak Angka',`
+    <section class="hero">
+      <div class="intro">
+        <div class="eyebrow hero-kicker"><span></span> MATEMATIKA &nbsp; / &nbsp; TK B – KELAS 6 SD</div>
+        <h1>Jejak <em>Angka</em></h1>
+        <p>${begun?`<strong>${level.name} · Bab ${row.chapter}</strong><br>${escapeText(row.title)} &nbsp;·&nbsp; Lembar ${row.sheet}`:'Ikuti jalurnya, pecahkan soal, dan temukan harta karun di ujung perjalananmu.'}</p>
+        <div class="hero-cta">
+          <a class="btn" href="${sheetHref(next)}">${n===60?'Berlatih lagi':begun?'Lanjut belajar':'Mulai belajar'} ${icon('arrow')}</a>
+          <button class="btn outline" data-action="code">${icon('hash')} Masukkan kode</button>
+        </div>
+      </div>
+      <img fetchpriority="high" width="1536" height="1024" class="island" src="/assets/pulau.webp" alt="Pulau dengan kastel balok, kereta, tenda, perahu layar, mercusuar, dan peti harta.">
+    </section>
+    <section class="map" aria-label="Pilih bab">
+      <div class="map-top"><h2>Peta belajar</h2><span class="small-meta">${icon('flag',17)} ${n} dari 60 lembar selesai</span></div>
+      <div class="grades" role="group" aria-label="Pilih jenjang">${book.levels.map(l=>`<button aria-pressed="${l.grade===g}" data-grade="${l.grade}">${l.grade?'Kelas '+l.grade:'TK B'}</button>`).join('')}</div>
+      <div class="chapter-grid">${level.chapters.map(ch=>{
+        const n=countDone(ch.worksheets)
+        return `<a href="${chapterHref(g,ch.number)}" class="chapter">
+          ${art(ch.number)}
+          <div class="ch-info">
+            <div class="eyebrow">Bab ${ch.number}${ch.optional?' · Bonus':''}</div>
+            <h3>${escapeText(ch.title)}</h3>
+            <div class="step-row">${track(n,10)} <span>${n}/10</span></div>
+          </div>
+          <div class="go">${icon(n===10?'check':'right',17)}</div>
+        </a>`
+      }).join('')}</div>
+    </section>`)
+}
+function back(url,name){
+ return `<a href="${url}" class="back">${icon('back',17)} ${escapeText(name)}</a>`
+}
+function chapter(g,c){
+  const ch=indexFor(g,c), level=book.levels[g]
+  const n=countDone(ch.worksheets)
+  state.grade=g;save()
+  page(ch.title,`<section class="narrow">
+    ${back('#/','Peta belajar')}
+    <div class="scene">${art(c)}<div><div class="eyebrow">${level.name} &nbsp; / &nbsp; Bab ${c}${ch.optional?' · Bonus':''}</div>
+    <h1>${escapeText(ch.title)}</h1><p>${escapeText(ch.goal)}</p></div></div>
+    <div class="step-row large">${track(n,10)} <span>${n} dari 10 selesai</span></div>
+    <div class="sheet-list">${ch.worksheets.map((id,j)=>{
+      const s=book.worksheets[id],entry=state.sheets[id]
+      return `<a class="sheet-item ${completed(id)?'done':''}" href="${sheetHref(id)}">
+        <span class="num">${completed(id)?icon('check'):String(j+1).padStart(2,'0')}</span>
+        <div><h3>${escapeText(s.title)}</h3><small>${escapeText(book.types[s.kind])} · Hal. ${s.page}</small></div>
+        <span class="stage">${completed(id)?'Selesai':entry?.updated?'Lanjutkan':''}</span>${icon('right',18)}</a>`
+    }).join('')}</div></section>`)
+}
+function progress(){
+  const ids=Object.keys(book.worksheets),all=countDone(ids)
+  const active=ids.filter(id=>state.sheets[id]?.updated&&!completed(id)).sort((a,b)=>state.sheets[b].updated-state.sheets[a].updated)
+  page('Kemajuanku',`<section class="narrow">
+    ${back('#/','Peta belajar')}
+    <div class="scene">${art(6)}<div><div class="eyebrow">Catatan di perangkat ini</div>
+    <h1>Kemajuanku</h1>
+    <p>${all} dari 420 lembar selesai · ${active.length} sedang dikerjakan</p></div></div>
+    ${active.length?`<h2>Lanjutkan latihan</h2><div class="sheet-list">${active.slice(0,3).map(id=>{
+       const s=book.worksheets[id]
+       return `<a class="sheet-item resume" href="${sheetHref(id)}"><div><h3>${escapeText(s.title)}</h3><small>${book.levels[s.grade].name} · Bab ${s.chapter} · Lembar ${s.sheet}</small></div>${icon('arrow')}</a>`}).join('')}</div>`:''}
+    <h2>Semua jenjang</h2><div class="progress-rows">${book.levels.map(level=>{
+      const n=countDone(gradeIds(level.grade))
+      return `<button data-level="${level.grade}"><strong>${level.name}</strong>${track(n,60)}<small>${n}/60</small>${icon('right',17)}</button>`
+    }).join('')}</div>
+    <p class="note">Satu lembar selesai setelah semua jawaban benar. Jawabanmu tersimpan di browser ini. Menghapus data situs akan menghapus kemajuanmu.</p></section>`)
+}
+function nextRoute(s){
+  const list=gradeIds(s.grade)
+  const n=list.indexOf(s.id)
+  const next=list[n+1]
+  return next?`<a class="btn" href="${sheetHref(next)}">${s.sheet===10?'Bab berikutnya':'Lembar berikutnya'} ${icon('arrow',18)}</a>`:
+    `<a class="btn" href="#/kemajuan">Lihat kemajuan ${icon('chart',17)}</a>`
+}
+function feedback(s,entry){
+  const out=$('#outcome')
+  if(!out)return
+  out.className=entry.done?'outcome perfect':'outcome'
+  out.innerHTML=entry.score===undefined?'':`<div>${icon(entry.done?'star':'flag',23)}
+    <span><strong>${entry.score} dari ${s.questions.length} benar.</strong> ${entry.done?'Alhamdulillah, lembar selesai!':'Ayo periksa lagi bagian yang ditandai.'}</span></div>`
+}
+// Keep the printed wording in buku.json, adapt paper actions for touch and keyboard.
+function screenInstruction(s){
+  if(s.kind==='draw')return 'Ketuk petak sebanyak angka yang diminta. Mulailah dari baris atas.'
+  if(s.kind==='count')return 'Hitung balok di tiap soal. Pilih angka yang cocok.'
+  if(s.kind==='dots')return 'Ketuk petak kosong untuk menambah titik. Ketuk titik untuk mencoretnya saat mengurangi.'
+  if(s.kind==='fork')return 'Hitung kedua jalur. Pilih jalur yang hasil akhirnya sama dengan tujuan.'
+  if(s.kind==='compare')return 'Bandingkan kedua sisi. Pilih tanda <, >, atau =.'
+  return s.instruction
+    .replaceAll('Lingkari','Pilih')
+    .replace('Tulis satu bilangan per kotak.', 'Ketuk satu per satu.')
+    .replace('Tarik garis dari ', 'Hubungkan ')
+    .replace('Tarik garis untuk menghubungkan ', 'Hubungkan ')
+    .replace('Tarik garis untuk memasangkan ', 'Pasangkan ')
+    .replace('Tarik garis antara ', 'Pasangkan ')
+    .replace('Tarik garis agar ', 'Buat pasangan agar ')
+    .replace('Tarik garis ke ', 'Pilih pasangan berupa ')
+    .replace('Pilih satu pilihan di atas setiap panah', 'Pilih tanda untuk setiap panah')
+}
+function exercises(s){
+  const g=s.grade,ch=indexFor(g,s.chapter),num=s.sheet
+  state.grade=g
+  const entry=state.sheets[s.id]??={answers:{}}
+  save()
+  page(s.title,`<section class="narrow task">
+    <div class="task-nav">${back(chapterHref(g,s.chapter),ch.title)}<span class="sheet-code">${s.id} · Hal. ${s.page}</span></div>
+    <div class="task-title">${art(s.chapter)}
+      <div class="eyebrow">${book.levels[g].name} &nbsp; / &nbsp; Bab ${s.chapter} &nbsp; / &nbsp; Lembar ${num} dari 10</div>
+      <h1>${escapeText(s.title)}</h1>
+      <p>${escapeText(screenInstruction(s))}</p>
+    </div>
+    <details class="clue"><summary>${icon('help',18)} Petunjuk</summary><p>${escapeText(s.hint)}</p></details>
+    <div id="problems"></div>
+    <div id="outcome" role="status" aria-live="polite"></div>
+    <div class="task-actions">
+      <button class="text-btn" data-action="retry">${icon('reset',17)} Ulangi</button>
+      <button class="btn" data-action="submit">${icon('check',19)} Periksa jawaban</button>
+    </div>
+    <div class="move">${num>1?back(sheetHref(ch.worksheets[num-2]),'Sebelumnya'):back(chapterHref(g,s.chapter),'Daftar lembar')}${nextRoute(s)}</div>
+  </section>`)
+  function update(id,value){
+    entry.answers[id]=value
+    if(entry.results)delete entry.results[id]
+    delete entry.score
+    entry.done=false
+    entry.updated=Date.now()
+    save()
+    feedback(s,entry)
+  }
+  const draw=()=>renderLatihan($('#problems'),s,entry.answers,update,{...entry.results})
+  draw()
+  feedback(s,entry)
+  const btn=$('[data-action="submit"]')
+  btn.onclick=async()=>{
+    if(btn.disabled)return
+    if(!navigator.onLine){$('#outcome').textContent='Kamu sedang offline. Periksa lagi setelah tersambung ke internet.';return}
+    const payload=JSON.stringify({id:s.id,answers:entry.answers})
+    btn.disabled=true;btn.textContent='Memeriksa…'
+    const controller=new AbortController()
+    const timeout=setTimeout(()=>controller.abort(),13000)
+    try{
+      const response=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:controller.signal})
+      if(!response.ok)throw new Error('check failed')
+      const data=await response.json()
+      if(!btn.isConnected)return
+      if(payload!==JSON.stringify({id:s.id,answers:entry.answers})){toast('Jawaban berubah. Tekan Periksa jawaban sekali lagi.');return}
+      entry.results=data.results
+      entry.score=data.correct;entry.done=data.correct===s.questions.length
+      entry.updated=Date.now()
+      save();draw();feedback(s,entry)
+      $('#outcome').scrollIntoView({block:'center',behavior:'smooth'})
+    }catch{
+      if(btn.isConnected)$('#outcome').textContent='Pemeriksaan belum berhasil. Pastikan koneksimu aktif, lalu coba lagi.'
+    }finally{clearTimeout(timeout);btn.disabled=false;btn.innerHTML=icon('check',19)+' Periksa jawaban'}
+  }
+  $('[data-action="retry"]').onclick=()=>{
+    showDialog('Ulangi lembar ini?',`<p>Jawaban dan hasil di lembar ini akan dihapus. Lembar lain tetap tersimpan.</p><div class="modal-actions"><button class="btn outline" data-action="dismiss">Batal</button><button class="btn" id="again">Ya, ulangi</button></div>`)
+    $('#again').onclick=()=>{delete state.sheets[s.id];save();hideDialog();route()}
+  }
+}
+
+
+function stopScan(){
+  modalTicket++
+  stopCamera?.()
+  stopCamera=null
+}
+function hideDialog(){
+  stopScan()
+  if(panel.open)panel.close()
+}
+function showDialog(title,body){
+  stopScan()
+  panel.innerHTML=`<div class="modal-title"><h2 id="panel-title">${title}</h2><button class="plain round" aria-label="Tutup" data-action="dismiss">${icon('close')}</button></div>${body}`
+  if(!panel.open)panel.showModal()
+}
+function lookup(value){
+  let raw=String(value).trim().toUpperCase()
+  if(/^[0-9]{1,3}$/.test(raw)){
+    raw=Object.values(book.worksheets).find(s=>s.page===Number(raw))?.id??''
+  }
+  return cariLembar(book,raw)
+}
+function useCode(raw){
+  const s=lookup(raw)
+  if(!s)return false
+  hideDialog()
+  const path=sheetHref(s.id)
+  if(location.hash===path)route()
+  else location.hash=path
+  return true
+}
+function scanPanel(useCamera){
+  showDialog(useCamera?'Pindai QR buku':'Masukkan kode',`
+  ${useCamera?`<div class="video-box"><video playsinline muted id="preview" aria-label="Tampilan kamera"></video>${icon('scan',62)}</div>
+  <p id="scan-status" role="status"></p>
+  <div class="modal-actions">
+    <button class="btn outline" data-action="scan">${icon('reset',17)} Pindai lagi</button>
+    <button class="btn" id="pick-photo">${icon('photo',18)} Pilih foto</button>
+    <input id="file" type="file" hidden accept="image/*">
+  </div>
+  <p class="note">Foto diproses di perangkat ini.</p><hr>`:'<p>Kode latihan ada di samping QR di bagian bawah lembar. Kamu juga bisa mengetik nomor halaman.</p>'}
+  <form id="manual">
+  <label for="code">Kode atau nomor halaman</label>
+  <input id="code" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="JA1-TK-01-01 atau 11" spellcheck="false" required>
+  <p role="alert" id="invalid"></p>
+  <button class="btn wide">Buka latihan ${icon('arrow')}</button>
+  </form>${useCamera?'':'<button data-action="scan" class="text-btn wide">Pindai kode QR</button>'}`)
+  $('#manual').onsubmit=e=>{
+    e.preventDefault()
+    if(!useCode($('#code').value)){
+      $('#invalid').textContent='Lembar belum ditemukan. Coba kode atau nomor halaman latihan yang lain.'
+      $('#code').focus()
+    }
+  }
+  if(!useCamera){$('#code').focus();return}
+  const video=$('#preview'),status=$('#scan-status')
+  const ticket=modalTicket
+  stopCamera=startScanner(video,text=>{
+    if(ticket===modalTicket&&!useCode(text))status.textContent='QR ini tidak cocok dengan buku Jejak Angka edisi 1. Pilih Pindai lagi.'
+  },msg=>{if(ticket===modalTicket)status.textContent=msg})
+  $('#pick-photo').onclick=()=>$('#file').click()
+  $('#file').onchange=async e=>{
+    const file=e.target.files?.[0];if(!file)return
+    stopScan()
+    const now=modalTicket
+    status.textContent='Membaca foto…'
+    try{
+      const code=await readImage(file)
+      if(now===modalTicket&&!useCode(code))status.textContent='QR pada foto tidak cocok dengan buku ini.'
+    }catch(error){if(now===modalTicket)status.textContent=error.message}
+    finally{e.target.value=''}
+  }
+}
+function route(){
+  if(!book)return
+  hideDialog()
+  const path=location.hash.slice(1)
+  $('#learn-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
+  $('#progress-link').setAttribute('aria-current',path==='/kemajuan'?'page':'false')
+  const chapterMatch=path.match(/^\/bab\/([0-6])\/([1-6])$/)
+  const sheet=path.startsWith('/latihan/')&&cariLembar(book,path.slice(9))
+  if(chapterMatch)chapter(Number(chapterMatch[1]),Number(chapterMatch[2]))
+  else if(path==='/kemajuan')progress()
+  else if(sheet)exercises(sheet)
+  else{
+    if(path&&path!=='/')history.replaceState(null,'','#/')
+    home()
+  }
+  window.scrollTo(0,0)
+}
+$('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();main.scrollIntoView()})
+panel.addEventListener('cancel', stopScan)
+panel.addEventListener('click', e=>{
+  const r=panel.getBoundingClientRect()
+  if(e.target===panel && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom))hideDialog()
+})
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
+window.addEventListener('appinstalled',()=>{$('#install').hidden=true;installEvent=null;toast('Jejak Angka terpasang.')})
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#install').hidden=true
+document.addEventListener('click',async event=>{
+  const btn=event.target.closest('button')
+  if(!btn)return
+  const {action,grade,level}=btn.dataset
+  if(grade!==undefined){
+    state.grade=Number(grade);save()
+    const y=btn.getBoundingClientRect().top
+    home()
+    const chosen=$(`[data-grade="${grade}"]`)
+    chosen.focus({preventScroll:true})
+    if(scrollY>0)window.scrollBy(0,chosen.getBoundingClientRect().top-y)
+  }
+  if(level!==undefined){state.grade=Number(level);save();location.hash='#/'}
+  if(action==='dismiss')hideDialog()
+  if(action==='scan'||action==='code'){
+    if(!book){toast('Tunggu sebentar hingga buku terbuka.');return}
+    scanPanel(action==='scan')
+  }
+  if(action==='install'){
+    if(installEvent){
+      const requested=installEvent;installEvent=null
+      try{await requested.prompt();return}catch{/* manual steps below */}
+    }
+    showDialog('Pasang Jejak Angka',`<p><strong>iPhone atau iPad</strong><br>Buka di Safari, ketuk Bagikan, lalu pilih Tambah ke Layar Utama.</p>
+    <p><strong>Android atau komputer</strong><br>Di menu browser, pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia.</p>
+    <p class="note">Buka aplikasi sekali saat online sebelum bepergian.</p>`)
+  }
+  if(action==='help')showDialog('Cara menggunakan',`<p><strong>Dari buku cetak</strong><br>Pindai QR pada satu lembar. Jika kamera tidak tersedia, pilih foto atau ketik kodenya. Ikuti petunjuk tiap soal.</p>
+    <p><strong>Tanpa buku</strong><br>Pilih jenjang, bab, dan lembar di Peta belajar. Bab 4–6 untuk TK B adalah pengayaan bersama pendamping.</p>
+    <p><strong>Menyimpan latihan</strong><br>Jawaban tersimpan otomatis di browser ini. Gunakan internet untuk memeriksa hasil. Selesaikan semua soal dengan benar untuk menuntaskan lembar.</p>
+    <button data-action="install" class="btn outline wide">${icon('download')} Pasang aplikasi</button>`)
+  if(action==='reload')location.reload()
+})
+window.addEventListener('hashchange',route)
+window.addEventListener('online',connection)
+window.addEventListener('offline',connection)
+connection()
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').catch(()=>toast('Mode offline belum tersedia. Periksa koneksimu.'))
+}
+async function start(){
+  try {
+    const response=await fetch('/buku.json')
+    if(!response.ok)throw new Error()
+    book=await response.json()
+    route()
+  }catch{
+    main.innerHTML='<div class="loading"><p>Buku belum bisa dibuka. Periksa koneksi internetmu.</p><button class="btn" data-action="reload">Coba lagi</button></div>'
+  }
+}
+start()

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#006c67">
+<meta name="description" content="Petualangan matematika Jejak Angka dari TK B sampai kelas 6 SD. Buka latihan dari buku atau pilih jenjangmu.">
+<title>Jejak Angka · Arkana Kids</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/mark.svg">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="preload" href="/assets/poppins.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/latihan.css">
+<script defer src="/vendor/jsQR.js"></script>
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#utama">Langsung ke latihan</a>
+<header class="top"><div class="frame mast">
+<a href="#/" class="brand" aria-label="Arkana Kids, halaman utama"><img src="/assets/mark.svg" width="41" height="41" alt=""><span>Arkana <b>Kids</b></span></a>
+<nav aria-label="Navigasi utama">
+<a href="#/" id="learn-link"><i data-icon="book"></i> Belajar</a>
+<a href="#/kemajuan" id="progress-link"><i data-icon="chart"></i> Kemajuan</a>
+</nav>
+<div class="mast-tools"><button id="install" data-action="install" class="plain round" aria-label="Pasang aplikasi" title="Pasang aplikasi"><i data-icon="download"></i></button>
+<button data-action="scan" class="scan-btn"><i data-icon="scan"></i> Pindai QR</button></div>
+</div></header>
+<div class="banner" role="status" id="network" hidden></div>
+<main id="utama" tabindex="-1" class="frame"><p class="loading">Menyiapkan latihan…</p>
+<noscript>Aktifkan JavaScript untuk membuka latihan interaktif.</noscript></main>
+<footer class="frame foot"><span>Arkana Kids · Jejak Angka</span><button class="text-btn" data-action="help">Cara menggunakan</button></footer>
+<dialog id="panel" aria-labelledby="panel-title"></dialog>
+<div role="status" class="toast" hidden id="toast"></div>
+</body></html>

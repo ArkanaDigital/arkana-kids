@@ -1,0 +1,123 @@
+import { test, before, after } from 'node:test'
+import { once } from 'node:events'
+import assert from 'node:assert/strict'
+import { runInNewContext } from 'node:vm'
+import { createAppServer } from '../server/index.mjs'
+
+const server = createAppServer()
+let origin
+before(async () => {
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  origin = 'http://127.0.0.1:' + server.address().port
+})
+after(() => server.close())
+
+test('manifest supplies same-origin install icons at the advertised sizes', async () => {
+  const page = await (await fetch(origin + '/')).text()
+  assert.match(page, /rel="manifest" href="\/manifest\.webmanifest"/)
+  const response = await fetch(origin + '/manifest.webmanifest')
+  assert.equal(response.headers.get('content-type'), 'application/manifest+json')
+  const manifest = await response.json()
+  assert.equal(manifest.start_url, '/')
+  assert.equal(manifest.scope, '/')
+  assert.equal(manifest.display, 'standalone')
+  for (const size of [192, 512]) {
+    const icon = manifest.icons.find(x => x.sizes === size + 'x' + size)
+    assert.equal(icon?.type, 'image/png')
+    const url = new URL(icon.src, origin)
+    assert.equal(url.origin, origin)
+    const png = await fetch(url)
+    assert.equal(png.status, 200)
+    assert.equal(png.headers.get('content-type'), icon.type)
+    const bytes = Buffer.from(await png.arrayBuffer())
+    assert.equal(bytes.subarray(1, 4).toString(), 'PNG')
+    assert.equal(bytes.readUInt32BE(16), size)
+    assert.equal(bytes.readUInt32BE(20), size)
+  }
+})
+
+test('worker installs public assets, retires its own old cache, and serves lessons offline', async () => {
+  const handlers = new Map()
+  const old = 'arkana-kids-ja1-obsolete'
+  const other = 'unrelated-app'
+  const stores = new Map([[old, new Map()], [other, new Map()]])
+  let claimed = false
+  class WorkerRequest extends Request {
+    constructor(path, options) {
+      super(new URL(path, origin), options)
+    }
+  }
+  const caches = {
+    async keys() { return [...stores.keys()] },
+    async delete(name) { return stores.delete(name) },
+    async open(name) {
+      if (!stores.has(name)) stores.set(name, new Map())
+      const store = stores.get(name)
+      return {
+        async addAll(requests) {
+          const entries = await Promise.all(requests.map(async req => {
+            const url = new URL(req.url)
+            assert.equal(url.origin, origin)
+            assert.equal(req.method, 'GET')
+            assert.doesNotMatch(url.pathname, /^\/(?:api|server)\b|kunci/i)
+            const res = await fetch(req)
+            assert.equal(res.status, 200, 'Failed precache for ' + url.pathname)
+            return [url.pathname, res]
+          }))
+          for (const [path, res] of entries) store.set(path, res)
+        },
+        async match(path) { return store.get(path)?.clone() }
+      }
+    }
+  }
+  const self = {
+    location: {origin},
+    clients: {async claim() { claimed = true }},
+    addEventListener(kind, handler) { handlers.set(kind, handler) }
+  }
+  const worker = await fetch(origin + '/sw.js')
+  assert.equal(worker.headers.get('cache-control'), 'no-cache')
+  runInNewContext(await worker.text(), {
+    self, caches, URL, Request: WorkerRequest,
+    fetch() { assert.fail('Network requested while offline') }
+  }, {filename:'web/sw.js'})
+  for (const kind of ['install','activate']) {
+    let pending
+    handlers.get(kind)({waitUntil(task) { pending = task }})
+    assert.ok(pending, kind)
+    await pending
+  }
+  assert.ok(claimed)
+  assert.equal(stores.has(old), false)
+  assert.ok(stores.has(other))
+  const active = [...stores].filter(([name]) => name !== other)
+  assert.equal(active.length, 1)
+  const files = active[0][1]
+  function intercept(path, method = 'GET') {
+    let reply
+    handlers.get('fetch')({
+      request: new WorkerRequest(path, {method}),
+      respondWith(value) { reply = value }
+    })
+    return reply
+  }
+  for (const path of ['/', '/app.mjs', '/app.css', '/latihan.mjs', '/latihan.css',
+    '/manifest.webmanifest', '/scan.mjs', '/buku.json', '/vendor/jsQR.js']) {
+    assert.ok(files.has(path), path)
+  }
+  for (const path of files.keys()) {
+    const res = await intercept(path)
+    assert.equal(res?.status, 200, path)
+    assert.ok((await res.arrayBuffer()).byteLength > 0, path)
+  }
+  const offline = await (await intercept('/buku.json?offline=1')).json()
+  assert.equal(Object.keys(offline.worksheets).length, 420)
+  assert.equal(offline.edition, 'JA1')
+  for (const path of ['/api/check', '/server/kunci.json', '/kunci.json',
+    '/private.txt', 'https://other.invalid/buku.json']) {
+    assert.equal(intercept(path), undefined, path)
+  }
+  assert.equal(intercept('/api/check', 'POST'), undefined)
+  assert.equal(intercept('/buku.json', 'POST'), undefined)
+})
