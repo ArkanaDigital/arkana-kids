@@ -51,6 +51,7 @@ async function buka(id,{tanpa=o.tanpa||'',tirai}={}){
   p.on('response',r=>{if(r.status()>=400)galat.push(r.status()+' '+r.url().replace(asal,''))})
   await p.goto(`${asal}?uji&mutu=${o.mutu}&arah=${o.arah}&varian=${o.varian}&henti${tanpa?'&tanpa='+tanpa:''}#/petualangan/${musim}/${bab}`)
   await p.waitForSelector('.pt-tirai .pt-utama')
+  if(/belum bisa dibuka/.test(await p.textContent('.pt-tirai')))throw new Error(id+' dunianya gagal dibuat: '+(galat[0]||'tanpa pesan'))
   if(tirai)await p.screenshot({path:tirai})
   await p.click('.pt-tirai .pt-utama')
   await tunggu(p,'!!globalThis.petualangan?.cerita')
@@ -292,7 +293,8 @@ try{
   for(const id of semua){
     const {alur}=await muatEpisode(id)
     if(perintah==='sembilan'){await sembilan(id,alur);continue}
-    const u=await buka(id,{tirai:perintah==='rupa'?`${o.keluar}/${id}-tirai.png`:''})
+    const u=await buka(id,{tirai:perintah==='rupa'?`${o.keluar}/${id}-tirai.png`:''}).catch(e=>{gagal++;cat(id,'GAGAL',e.message)})
+    if(!u)continue
     cat(id,'dunia siap',await u.p.evaluate(()=>petualangan.waktu.map(([n,t],i,a)=>i?`${n} ${t-a[i-1][1]}`:'').filter(Boolean).join(', ')),'ms')
     try{
       if(perintah==='main')await main(id,u)
