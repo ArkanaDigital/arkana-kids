@@ -2,7 +2,7 @@
 //   siap()                                       bangunkan audio, panggil di pointerdown dan pointerup
 //   main(nama,{bahan,kuat,nada,pan,tunda,lama})  satu efek, nada dalam setengah nada
 //   suasana(nama|null,{lama})                    ganti latar. aturSuasana(false) mematikan latar saja
-//   mesinHidup(id,{bahan,laju,kuat})             bunyi menerus, laju 0 sampai 1. Hasilnya {atur,henti}
+//   mesinHidup(id,{bahan,laju,kuat})             bunyi menerus, laju 0 (diam) sampai 1. Hasilnya {atur,henti}
 //   redam(ya,sumber='guru')                      kecilkan selama masih ada sumber yang bicara
 //   jeda(), lanjut(), tutup()
 const R=32000,{PI,exp,cos,sin,tan,tanh,sqrt,min,max,abs,round}=Math
@@ -299,7 +299,7 @@ export function buatBunyi(env,sound){
   }
   if(sound.enabled)pemanas=setTimeout(hangatkan,90)
 
-  /** Buat atau bangunkan audio. Semua sebelum await berjalan di dalam gestur, seperti yang diminta peramban. */
+  /** Buat atau bangunkan audio. Semua sebelum await berjalan di dalam gestur, seperti yang diminta browser. */
   async function siap(){
     if(!sound.enabled)jeda()
     if(!sound.enabled||env.document?.hidden||env.navigator?.userActivation?.hasBeenActive===false)return false
@@ -348,7 +348,7 @@ export function buatBunyi(env,sound){
   function bukaLatar(nama,lama){
     const [[naik,surut],lapis,acara]=tempat[nama],bus=keran(0,latar)
     const suara=lapis.map(([hz,q,kuat,,putar],i)=>pasang(bus,ambilPutaran(putar),
-      {laju:.9+.11*i,dari:3*acak(),saring:['bandpass',hz,q],kuat,pan:[-.5,.5,0][i]}))
+      {laju:.9+.11*i,dari:3*acak(),saring:['bandpass',hz,q],kuat,pan:[-.5,.5][i]}))
     let angin=ctx.currentTime
     const giliran=acara.map(a=>angin+.4+a[3]*acak())
     suara[0].rantai.push(bus) // Ikut dilepas begitu latar ini selesai.
@@ -358,9 +358,11 @@ export function buatBunyi(env,sound){
       const awal=ctx.currentTime,sampai=ctx.startRendering?ctx.length/ctx.sampleRate:awal+3
       while(angin<sampai){
         const t=max(angin,awal),besar=.6+.4*acak()
-        suara.forEach(({g,f},i)=>{
-          const [hz,,kuat,gerak]=lapis[i],s=t+.3*i
-          for(const [a,lama,t] of [[besar,naik,s],[0,surut,s+naik]]){
+        suara.forEach(({g,f,s},i)=>{
+          const [hz,,kuat,gerak]=lapis[i],mulai=t+.3*i
+          // Lajunya ikut berubah sedikit supaya telinga tidak mengenali putaran yang sama.
+          geser(s.playbackRate,(.9+.11*i)*(.92+.16*acak()),naik+surut,mulai)
+          for(const [a,lama,t] of [[besar,naik,mulai],[0,surut,mulai+naik]]){
             geser(g.gain,kuat*(1-gerak+gerak*a),lama,t);geser(f.frequency,hz*(1+gerak*(.55*a-.25)),lama,t)
           }
         })
@@ -385,7 +387,12 @@ export function buatBunyi(env,sound){
       for(const v of semua)if(v.ke===kini.bus)v.s.stop(ctx.currentTime+lama*2)
       kini=null
     }
-    if(nama&&!kini)bukaLatar(nama,lama)
+    if(nama&&!kini){
+      // Putaran khusus diracik satu per giliran supaya layar tidak membeku saat dunia hujan dibuka.
+      const belum=!ctx.startRendering&&tempat[nama][1].find(l=>l[4]&&!simpanan.has('putar '+l[4]))
+      if(belum){ambilPutaran(belum[4]);setTimeout(segarkan,20,lama)}
+      else bukaLatar(nama,lama)
+    }
     kini?.jadwal()
     mesin.forEach(m=>m.atur())
   }
@@ -407,12 +414,11 @@ export function buatBunyi(env,sound){
           if(mesin.get(id)!==m||!nyala())return
           if(!m.v){
             m.v=pasang(efek,ambilPutaran(bahan),{dari:3*acak(),saring:['lowpass',800,.5],kuat:0})
-            m.jejak=9
+            m.lalu=[9,9]
           }
           // Boleh dipanggil tiap bingkai: perubahan yang tidak terdengar dilewati.
-          const jejak=m.laju*2+m.kuat
-          if(abs(jejak-m.jejak)<.02)return
-          m.jejak=jejak
+          if(abs(m.laju-m.lalu[0])+abs(m.kuat-m.lalu[1])<.01)return
+          m.lalu=[m.laju,m.kuat]
           geser(m.v.s.playbackRate,.6+.8*m.laju,.6);geser(m.v.f.frequency,700*2**(3.2*m.laju),.6)
           geser(m.v.g.gain,.4*m.kuat*sqrt(m.laju),.6)
         },
@@ -427,7 +433,7 @@ export function buatBunyi(env,sound){
     return m
   }
 
-  // Suara guru menyalakan tandanya di setiap kalimat tetapi mematikannya sekali. Yang dihitung sumbernya, bukan panggilannya.
+  // Tombol guru menyala lagi di setiap kalimat tetapi padam sekali, jadi yang dihitung sumbernya, bukan panggilannya.
   function redam(ya,sumber='guru'){
     const tadi=!peredam.size
     peredam[ya?'add':'delete'](sumber)
@@ -439,8 +445,8 @@ export function buatBunyi(env,sound){
   }
   // Semua diam dan prosesor bebas. Dipakai saat halaman tersembunyi dan saat suara dimatikan.
   function jeda(){
-    if(!ctx)return
-    clearInterval(detak);clearTimeout(tidur);detak=null
+    if(!ctx||tidur)return
+    clearInterval(detak);detak=null
     geser(volume.gain,0,.03)
     tidur=setTimeout(()=>{ctx?.suspend().catch(()=>{})},60)
   }
@@ -449,6 +455,6 @@ export function buatBunyi(env,sound){
     lanjut:async()=>!!ctx&&siap(),
     aturSuasana(ya){boleh=!!ya;segarkan(.6)},
     get suasanaAktif(){return boleh},
-    tutup(){buang();clearTimeout(pemanas);mesin.clear();simpanan.clear();peredam.clear();antre=mau=null}
+    tutup(){buang();clearTimeout(pemanas);mesin.clear();simpanan.clear();peredam.clear();antre=mau=pemanas=null}
   }
 }

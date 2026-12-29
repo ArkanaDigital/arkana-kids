@@ -1,6 +1,6 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v2.2.0'
+const VERSION='arkana-kids-ja1-v2.3.0'
 const files = new Set([
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
@@ -11,7 +11,8 @@ const files = new Set([
   '/amati.mjs', '/amati.css', '/roket.mjs', '/roket.css', '/jejak.mjs', '/jejak.css', '/percobaan.json',
   '/arena.mjs', '/gerak.mjs', '/adegan.mjs', '/assets/taman.webp', '/assets/taman-tegak.webp', '/arena.css', '/rute.mjs', '/target.mjs', '/dunia.mjs',
   '/lapisan.mjs', '/objek.mjs', '/vendor/benda.mjs', '/assets/arena.webp', '/assets/mainan.webp',
-  '/halaman.mjs', '/halaman.css', '/papan-fit.css',
+ '/halaman.mjs', '/halaman.css', '/papan-fit.css',
+ ...['naskah.mjs','nilai.mjs','akses.mjs','simpan.mjs','pintu.css'].map(file=>'/petualangan/'+file),
   '/guru.mjs', '/narasi.mjs',
   ...['banding','coba','hitung','isi','kosong','kubus','lanjut','misi','panah','pasangan',
     'sebagian','semua','soal','teliti','ulang'].map(name=>'/assets/guru/'+name+'.mp3'),
@@ -41,11 +42,11 @@ self.addEventListener('activate', event=>{
 self.addEventListener('fetch', event=>{
   const {request}=event
   const url=new URL(request.url)
-  // The optional renderer is never downloaded by the initial install.
-  if(request.method==='GET' && url.origin===self.location.origin && url.pathname===renderer){
+  // The optional renderer and the adventure worlds are never downloaded by the initial install.
+  if(request.method==='GET' && url.origin===self.location.origin && !files.has(url.pathname) && later(url.pathname)){
     // Send the stream to the browser now. Keep the worker alive for the
     // independent cache write without blocking the first interactive frame.
-    const pending=loadRenderer()
+    const pending=remember(url.pathname)
     event.respondWith(pending.then(result=>result.response))
     event.waitUntil(pending.then(result=>result.write).catch(()=>{}))
     return
@@ -55,18 +56,24 @@ self.addEventListener('fetch', event=>{
 })
 
 const renderer='/vendor/papan-3d.mjs'
-async function loadRenderer(){
+// Everything a child has opened once keeps working offline. All 42 episodes together are never fetched in advance.
+const later=path=>path===renderer||path==='/assets/naskh.woff2'||/^\/petualangan\/[\w/-]+\.(?:mjs|css)$/.test(path)
+async function remember(path){
   const cache=await caches.open(VERSION).catch(()=>null)
-  const saved=await cache?.match(renderer).catch(()=>null)
+  const saved=await cache?.match(path).catch(()=>null)
   if(saved)return {response:saved}
-  const response=await fetch(renderer)
-  const keep=cache && response.ok && response.headers.get('content-type')?.includes('javascript')
-  const write=keep?cache.put(renderer,response.clone()).catch(()=>{}):undefined
+  const response=await fetch(path)
+  const keep=cache && response.ok && /javascript|css|font/.test(response.headers.get('content-type')||'')
+  const write=keep?cache.put(path,response.clone()).catch(()=>{}):undefined
   return {response,write}
 }
 
+// On the very first visit a page loads its modules before this worker controls it.
 self.addEventListener('message',event=>{
-  if(event.data==='remember-board'){
-    event.waitUntil(loadRenderer().then(result=>result.write).catch(()=>{}))
-  }
+  const {data}=event
+  const paths=data==='remember-board'?[renderer]:Array.isArray(data?.remember)?data.remember.filter(path=>typeof path==='string'&&later(path)).slice(0,120):[]
+  if(!paths.length)return
+  event.waitUntil((async()=>{
+    for(const path of paths)await remember(path).then(result=>result.write).catch(()=>{})
+  })())
 })

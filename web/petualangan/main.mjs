@@ -3,6 +3,7 @@ import {buatHud,ikon,aman} from './hud.mjs'
 import {musim as daftarMusim,episode as daftar,letakEpisode,muatEpisode} from './naskah.mjs'
 import {aksesEpisode,tautanEpisode} from './akses.mjs'
 import {buatBunyi} from './bunyi.mjs'
+import {ingatLuring,modeUji} from './lingkungan.mjs'
 
 let gaya
 /** CSS petualangan hanya dimuat saat dipakai, supaya halaman latihan tetap ringan. */
@@ -16,14 +17,6 @@ export function muatGaya(){
 }
 const suasana=['teluk','cincin','nebula','prisma','awan','hujan','malam']
 const kurangiGerak=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
-/** Kaitan QA. Hanya aktif bila alamat halaman memuat ?uji, dan tidak mengubah aturan main. */
-export function modeUji(){
-  const q=new URLSearchParams(location.search)
-  if(!q.has('uji'))return null
-  const saklar=Object.fromEntries((q.get('tanpa')||'').split(',').filter(Boolean).map(n=>[n,0]))
-  return {mutu:q.get('mutu')||'sedang',saklar,arah:q.has('arah')?Number(q.get('arah')):undefined,laju:Number(q.get('laju'))||1,varian:q.has('varian')?Number(q.get('varian')):undefined,henti:q.has('henti')}
-}
-
 export function mainkan(id,api){
   const {buku,catatan,page,sound,showDialog,simpanan}=api,info=daftar[id],{musim,bab}=letakEpisode(id),tentang=daftarMusim[musim],uji=modeUji()
   const peta='#/arena/'+musim
@@ -115,6 +108,7 @@ export function mainkan(id,api){
       bunyi?.aturSuasana?.(simpanan.pilihan('suasana',true))
       bunyi?.suasana?.(D.suasana||suasana[musim])
       if(uji){pasangUji();globalThis.petualangan.waktu=catat}
+      ingatLuring()
       cerita.jalankan(t).catch(e=>{console.error(e);pulihkan('Ada yang tersangkut. Perjalananmu tersimpan.')})
     }
     const baru=()=>{simpanan.ulang(id);berangkat({langkah:0,varian:uji?.varian??kali})}
@@ -149,7 +143,7 @@ export function mainkan(id,api){
         const n=b.dataset.pt
         if(n==='guru')sound.toggleTeacher()
         else if(n==='pelan')sound.setSlow(!sound.slow)
-        else if(n==='efek')sound.toggle()
+        else if(n==='efek'){sound.toggle();bunyi?.siap?.()}
         else if(n==='suasana'){const ya=!simpanan.pilihan('suasana',true);simpanan.aturPilihan('suasana',ya);bunyi?.aturSuasana?.(ya)}
         else if(n==='wajah'){const ya=polos();try{localStorage.setItem('arkana.ja1.faces.v1',ya?'on':'off')}catch{}for(const t of Object.values(tokoh))t?.aturPolos(!ya)}
         b.setAttribute('aria-checked',String({guru:sound.teacher,pelan:sound.slow,efek:sound.enabled,suasana:simpanan.pilihan('suasana',true),wajah:!polos()}[n]))

@@ -132,6 +132,38 @@ function grade(answer, expected, sheet, question) {
   return scalar(answer, expected, sheet, question)
 }
 
+// Tell an empty or unfinished answer from a wrong one. Only the printed question and the
+// child's own input decide this, never the key, so the extra detail cannot reveal an answer.
+const written = x => typeof x === 'string' && x.length <= 96 && normalize(x) !== ''
+const among = options => x => written(x) && options.some(v => normalize(String(v)) === normalize(x))
+const each = (x, count, test = written) => Array.isArray(x) && x.length === count && x.every(test)
+
+function filled(answer, sheet, q) {
+  switch (sheet.kind) {
+    case 'count': return among(q.options)(answer)
+    case 'pick': return among([q.left, q.right])(answer)
+    case 'compare': return among(['<', '=', '>'])(answer)
+    case 'choice': return among(q.options.map((_, i) => 'ABC'[i]))(answer)
+    case 'match': return among(sheet.options)(answer)
+    case 'order': return each(answer, q.values.length, among(q.values)) &&
+      new Set(answer.map(normalize)).size === answer.length
+    case 'sign': return each(answer, q.options.length, (v, i) => among(q.options[i])(v))
+    case 'pattern': return each(answer, q.slots)
+    case 'gold': return each(answer, q.operations.length + 1)
+    case 'chain': case 'bridge': return each(answer, q.operations.length)
+    // The yellow posts of a trail fill themselves in. Only the other posts are the child's work.
+    case 'trail': return each(answer, q.operations.length,
+      (v, i) => Object.hasOwn(sheet.checkpoints ?? {}, i + 1) || written(v))
+    case 'fork': return record(answer) && ['upper', 'lower'].includes(answer.selected) &&
+      each(answer.upper, q.upper.length) && each(answer.lower, q.lower.length)
+    case 'judge': return record(answer) &&
+      (answer.valid === true || (answer.valid === false && written(answer.correct)))
+    // Erasing every dot leaves a blank drawing that sends "0". Elsewhere zero is an answer.
+    case 'draw': return written(answer) && normalize(answer) !== '0'
+    default: return written(answer)
+  }
+}
+
 export function checkWorksheet(worksheets, keys, payload) {
   if (!record(payload) || typeof payload.id !== 'string' || !record(payload.answers)) return 400
   const {id, answers} = payload
@@ -140,11 +172,15 @@ export function checkWorksheet(worksheets, keys, payload) {
   const key = keys[id]
   if (Object.keys(answers).some(qid => !Object.hasOwn(key, qid))) return 400
   const results = {}
+  const empty = []
   let correct = 0
   for (const q of sheet.questions) {
     const pass = grade(answers[q.id], key[q.id], sheet, q)
     results[q.id] = pass
     if (pass) correct++
+    else if (!filled(answers[q.id], sheet, q)) empty.push(q.id)
   }
-  return {results, correct, total: sheet.questions.length}
+  const report = {results, correct, total: sheet.questions.length}
+  // Opt in with detail:true. Everyone else keeps receiving exactly the original three fields.
+  return payload.detail === true ? {...report, empty} : report
 }

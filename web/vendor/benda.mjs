@@ -18,11 +18,13 @@ export const modelIds=Object.freeze([
   'nanas','donat','roti','kue','susu','pohon','batu','kotak','menara','jangkar','payung'
 ])
 
-export function model(id){
+// `smooth` above 1 rounds the silhouettes for close-up scenes. The atlas and small boards keep 1.
+export function model(id,smooth=1){
   const group=new THREE.Group()
   group.name=id
   const paint=new Map()
   let tilt=0
+  const round=n=>Math.round(n*smooth)
   function put(raw,color,x=0,y=0,z=0,rx=0,ry=0,rz=0){
     const geo=raw.index?raw.toNonIndexed():raw
     if(geo!==raw)raw.dispose()
@@ -33,28 +35,28 @@ export function model(id){
     group.add(new THREE.Mesh(geo,paint.get(color)))
   }
   function box(c,x,y,z,w,h,d,r=0,rz=0,ry=0,rx=0){
-    put(r?new RoundedBoxGeometry(w,h,d,1,r):new THREE.BoxGeometry(w,h,d),
+    put(r?new RoundedBoxGeometry(w,h,d,smooth>1?3:1,r):new THREE.BoxGeometry(w,h,d),
       c,x,y,z,rx,ry,rz)
   }
   function ball(c,x,y,z,w,h=w,d=w,n=10,rz=0,ry=0){
-    put(new THREE.SphereGeometry(1,n,Math.ceil(n*.64)).scale(w,h,d),
+    put(new THREE.SphereGeometry(1,round(n),Math.ceil(round(n)*.64)).scale(w,h,d),
       c,x,y,z,0,ry,rz)
   }
   function drum(c,x,y,z,r,h,top=r,n=12,rx=0,rz=0){
-    put(new THREE.CylinderGeometry(top,r,h,n),c,x,y,z,rx,0,rz)
+    put(new THREE.CylinderGeometry(top,r,h,n<9?n:round(n)),c,x,y,z,rx,0,rz)
   }
   function ring(c,x,y,z,r,t,rx=0,ry=0,rz=0,n=16){
-    put(new THREE.TorusGeometry(r,t,6,n),c,x,y,z,rx,ry,rz)
+    put(new THREE.TorusGeometry(r,t,round(6),round(n)),c,x,y,z,rx,ry,rz)
   }
   function rod(c,x,y,z,a,b,d,r,n=7){
     const dir=new THREE.Vector3(a-x,b-y,d-z)
-    const geo=new THREE.CylinderGeometry(r,r,dir.length(),n)
+    const geo=new THREE.CylinderGeometry(r,r,dir.length(),round(n))
     geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(
       new THREE.Vector3(0,1,0),dir.normalize()))
     put(geo,c,(x+a)/2,(y+b)/2,(z+d)/2)
   }
   function turned(c,profile,n=12){
-    put(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),n),c)
+    put(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),round(n)),c)
   }
   function faces(c,points){
     const geo=new THREE.BufferGeometry()
@@ -312,7 +314,7 @@ export function model(id){
     case 'bola':
       for(let i=0;i<8;i++){
         const c=[red,ivory,blue,sun,sea,ivory,red,sky][i]
-        put(new THREE.SphereGeometry(1,4,11,i*pi/4,pi/4),c,0,0,0,.49,.14,-.32)
+        put(new THREE.SphereGeometry(1,round(4),round(11),i*pi/4,pi/4),c,0,0,0,.49,.14,-.32)
       }
       ball(white,.136,.85,.486,.183,.183,.183,8)
       break

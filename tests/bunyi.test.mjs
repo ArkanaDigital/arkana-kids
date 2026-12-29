@@ -284,6 +284,8 @@ test('suasana berganti dengan memudar dan melepas simpul lama',async t=>{
   for(const n of daftarSuasana){
     const lama=putaran()
     b.suasana(n,{lama:1})
+    if(n==='hujan')assert.equal(putaran().length,lama.length,'putaran khusus diracik satu per giliran, bukan sekaligus')
+    jalan(.1)
     const baru=putaran().filter(s=>!lama.includes(s))
     assert.ok(baru.length>=2&&baru.length<=3,`${n}: ${baru.length} lapis`)
     b.suasana(n)
@@ -299,7 +301,7 @@ test('suasana berganti dengan memudar dan melepas simpul lama',async t=>{
   assert.equal(ctx.tersambung,dasar)
 })
 
-test('bunyi alam yang jarang tidak pernah membentuk ketukan tetap',async t=>{
+test('latar tidak pernah membentuk ketukan tetap atau mengulang putaran yang sama persis',async t=>{
   const {b,ctx,jalan}=await mulai(t)
   b.suasana('cincin')
   jalan(60)
@@ -307,6 +309,10 @@ test('bunyi alam yang jarang tidak pernah membentuk ketukan tetap',async t=>{
   assert.ok(selang.length>=20&&selang.every(v=>v>.2))
   const rata=selang.reduce((a,v)=>a+v)/selang.length
   assert.ok(Math.sqrt(selang.reduce((a,v)=>a+(v-rata)**2,0)/selang.length)/rata>.3)
+  for(const s of ctx.sumber.filter(s=>s.loop)){
+    const laju=s.playbackRate.rencana.map(r=>r.nilai)
+    assert.ok(new Set(laju).size>4&&max(...laju)<1.3*Math.min(...laju),laju.join())
+  }
 })
 
 test('latar bisa mati sendiri, efek tetap berbunyi',async t=>{
@@ -342,9 +348,12 @@ test('mesin hidup: paling banyak tiga, halus, dan hemat perubahan',async t=>{
   const awal=s.playbackRate.rencana.length
   for(let i=0;i<=120;i++){m.atur({laju:.5+.0001*i});jalan(.02)}
   assert.ok(s.playbackRate.rencana.length-awal<=3,'perubahan yang tidak terdengar dilewati')
-  const pelan=s.playbackRate.tujuan
+  m.atur({laju:.6,kuat:.8})
+  const lalu=s.playbackRate.tujuan
+  m.atur({laju:.5,kuat:1})
+  assert.ok(s.playbackRate.tujuan<lalu,'laju turun sementara kuat naik tetap terdengar')
   m.atur({laju:1})
-  assert.ok(s.playbackRate.tujuan>pelan&&volume.gain.tujuan>0)
+  assert.ok(s.playbackRate.tujuan>lalu&&volume.gain.tujuan>0)
   b.mesinHidup('kereta',{bahan:'batu',laju:.5})
   m.henti();m.henti()
   jalan(2)
@@ -393,6 +402,9 @@ test('mematikan suara membungkam semuanya, menyalakannya lagi tidak kehilangan l
   sound.enabled=false
   await b.siap()
   assert.equal(volume.gain.tujuan,0,'siap() sesudah tombol suara ditekan langsung membungkam')
+  const n=volume.gain.rencana.length
+  await b.siap();b.jeda()
+  assert.equal(volume.gain.rencana.length,n)
 })
 
 test('sentuhan pertama ikut berbunyi, tetapi tidak kalau audio terlambat bangun',async t=>{

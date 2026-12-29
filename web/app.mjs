@@ -7,6 +7,10 @@ import { createSound } from './suara.mjs'
 import { narasiSoal, comparisonContext } from './narasi.mjs'
 import { feedbackVoice,questionVoice } from './guru.mjs'
 import { paginate } from './halaman.mjs'
+import { episode,idEpisode } from './petualangan/naskah.mjs'
+import { nilaiLembar } from './petualangan/nilai.mjs'
+import { aksesEpisode } from './petualangan/akses.mjs'
+import { bukaSimpanan } from './petualangan/simpan.mjs'
 
 const $=s=>document.querySelector(s)
 const main=$('#utama'), panel=$('#panel')
@@ -36,6 +40,7 @@ function icon(name,size=20){
   return `<svg class="icon" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${shapes[name]}"/></svg>`
 }
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon))
+document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="/petualangan/pintu.css">')
 const escapeText=val=>String(val).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const art=n=>`<span aria-hidden="true" class="art art${n}"></span>`
 const sound=createSound(window,message=>{
@@ -69,6 +74,55 @@ function soundPanel(){
     ${listen('Halo! Yuk, kita belajar bersama. Hitung baloknya satu per satu.', 'Coba suara')}
     <p class="sound-note">Ketuk Dengarkan untuk mengulang. Cek volume media dan suara bahasa Indonesia di HP jika soal belum terbaca.</p>`)
 }
+function menuPanel(){
+  showDialog('Menu',`<div class="app-menu">
+    <a href="#/arena/${state.grade}">${icon('cube')} Arena 3D</a>
+    <a href="#/dua">${icon('star')} Timbang Tepat · Dua Piring</a>
+    <a href="#/neraca">${icon('star')} Timbang Tepat · Buat 5</a>
+    <button data-action="code">${icon('hash')} Masukkan kode buku</button>
+    <button data-action="scan">${icon('scan')} Pindai QR</button>
+    <button data-action="help">${icon('help')} Cara menggunakan</button>
+    <button data-action="install">${icon('download')} Pasang aplikasi</button>
+    </div>
+    <button type="button" role="switch" class="companion" aria-checked="${simpanan.kunci}" aria-describedby="companion-note">
+      Kunci pendamping <span aria-hidden="true"></span>
+    </button>
+    <p class="sound-note" id="companion-note" role="status">Buka semua episode di perangkat ini.</p>
+    <small class="note">Arkana Kids · Jejak Angka 2.3.0</small>`)
+  const key=$('.companion'),note=$('#companion-note')
+  holdToConfirm(key,()=>{
+    simpanan.aturKunci(!simpanan.kunci)
+    key.setAttribute('aria-checked',simpanan.kunci)
+    note.textContent=simpanan.kunci?'Semua episode terbuka di perangkat ini.':'Episode terbuka lagi lewat latihan.'
+    sound.play('place')
+  },()=>{note.textContent='Untuk orang tua dan guru: tahan tombol ini 2 detik.'})
+}
+// A small check for adults. A quick tap only explains, holding for two seconds confirms.
+function holdToConfirm(button,confirm,explain){
+  let wait,held=false
+  const release=()=>{clearTimeout(wait);button.classList.remove('holding')}
+  const hold=()=>{
+    release()
+    held=false
+    button.classList.add('holding')
+    wait=setTimeout(()=>{release();held=true;if(panel.open&&button.isConnected)confirm()},2000)
+  }
+  const keyed=e=>{
+    if(e.key!=='Enter'&&e.key!==' ')return false
+    e.preventDefault()
+    return true
+  }
+  button.onpointerdown=e=>{if(e.button===0)hold()}
+  button.onpointerup=button.onpointerleave=button.onpointercancel=button.onblur=release
+  button.oncontextmenu=e=>e.preventDefault()
+  button.onkeydown=e=>{if(keyed(e)&&!e.repeat)hold()}
+  button.onkeyup=e=>{if(keyed(e)){release();if(!held)explain()}}
+  // Screen readers and voice control cannot hold. Their click arrives without a pointer.
+  button.onclick=e=>{
+    if(e.detail===0)confirm()
+    else if(!held)explain()
+  }
+}
 // Chapter artwork is decorative. Only the visual math examples convey data.
 function sceneArt(id,number){
   const picture=images[id]
@@ -96,6 +150,14 @@ try{
   const restored=JSON.parse(localStorage.getItem(cubeKey))
   if(restored && typeof restored==='object' && !Array.isArray(restored))cubeRecords=restored
 }catch{storageOK=false}
+// Adventure progress lives apart from the worksheet answers. Blocked storage falls back to memory.
+let journal
+try{journal=window.localStorage}catch{/* handled by bukaSimpanan */}
+const simpanan=bukaSimpanan(journal,{gagal:()=>toast('Progres petualangan tersimpan selama halaman ini terbuka.')})
+// Every way into an episode asks this one function. Pass false to ignore the companion key.
+const akses=(g,c,kunciPendamping)=>aksesEpisode({buku:book,catatan:state.sheets,simpanan,kunciPendamping},g,c)
+let refresh // Redraws an open door after the companion key or another tab changes the answer.
+simpanan.pantau(()=>refresh?.())
 function saveCubes(){
   try{localStorage.setItem(cubeKey,JSON.stringify(cubeRecords))}
   catch{storageOK=false;connection()}
@@ -310,6 +372,11 @@ function screenInstruction(s){
     .replace('Tarik garis ke ', 'Pilih pasangan berupa ')
     .replace('Pilih satu pilihan di atas setiap panah', 'Pilih tanda untuk setiap panah')
 }
+// One reason and one next step. Without a link, the next step is on this very page.
+function gate({alasan,ke,tombol,boleh}){
+  return ke?`<a class="gate${boleh?' open':''}" href="${ke}"><span>${alasan}</span><b>${tombol} ${icon(boleh?'play':'right',16)}</b></a>`:
+    `<p class="gate">${alasan}</p>`
+}
 function exercises(s){
   const g=s.grade,ch=indexFor(g,s.chapter),num=s.sheet,picture=images[s.id]
   state.grade=g
@@ -348,12 +415,13 @@ function exercises(s){
       </div>
       <div id="problems"></div>
       <div id="outcome" role="status" aria-live="polite"></div>
+      ${num===10?'<div id="gate" aria-live="polite"></div>':''}
     </div>
     <nav class="task-actions" aria-label="Navigasi soal">
       <button class="turn-prev" data-question="back" aria-label="Soal sebelumnya">${icon('back',21)} <span>Sebelumnya</span></button>
       <button class="btn" aria-label="Periksa jawaban" data-action="submit">${icon('check',19)} Periksa</button>
       <button class="turn-next" data-question="next">Berikutnya ${icon('arrow',18)}</button>
-      <div id="advance">${nextRoute(s)}</div>
+      <div id="advance"></div>
     </nav>
   </section>`)
   const prev=$('[data-question=back]'),next=$('[data-question=next]'),numbers=$('#numbers')
@@ -364,8 +432,23 @@ function exercises(s){
     sound.narrate(speaker,questionVoice(s))
   }
   const previousLink=num>1?back(sheetHref(ch.worksheets[num-2]),'Lembar sebelumnya'):back(chapterHref(g,s.chapter),'Daftar lembar')
+  // The way into the episode belongs to the result at the end of sheet 10.
+  function doorway(){
+    if(num!==10||current!==count-1||entry.score===undefined)return null
+    const way=akses(g,s.chapter)
+    if(way.boleh)return way
+    if(nilaiLembar(s,entry).final)return way.ke===sheetHref(s.id)?{alasan:way.alasan}:way
+    const n=s.questions.findIndex(q=>entry.kosong?.includes(q.id))+1
+    return n?{alasan:count===1?'Masih ada kotak yang kosong. Ayo isi dulu.':`Soal ${n} masih kosong. Ayo isi dulu.`}:null
+  }
+  // A chapter finished in another order still ends there. Offer the way back until the journey starts.
+  function chapterEnds(){
+    if(num===10||entry.score===undefined)return false
+    const {nilai,status}=akses(g,s.chapter)
+    return nilai.lengkap&&(status==='terkunci'||status==='siap')
+  }
   function display(){
-    const last=current===count-1
+    const last=current===count-1,ends=last&&chapterEnds(),onward=last&&(entry.done||ends)
     if(!paired)document.querySelectorAll('#problems [data-question-id]').forEach((card,i)=>{card.hidden=i!==current})
     numbers.innerHTML=(paired?s.questions.length+' pasangan':'Soal '+(current+1)+' / '+count)+' '+icon('menu',15)
     numbers.setAttribute('aria-label',(paired?'Lihat lembar':'Soal '+(current+1)+' dari '+count+', pilih nomor soal'))
@@ -373,10 +456,21 @@ function exercises(s){
     prev.hidden=count===1
     prev.disabled=current===0
     next.hidden=last
-    $('#advance').hidden=!last||!entry.done
-    btn.classList.toggle('primary',last&&!entry.done)
-    if(!btn.disabled)btn.innerHTML=icon('check',19)+(last&&!entry.done?' Periksa jawaban':' Periksa')
+    $('#advance').innerHTML=ends?`<a class="btn" data-end href="${sheetHref(ch.worksheets[9])}" aria-label="Kembali ke akhir Lembar 10">Akhir Lembar 10 ${icon('flag',17)}</a>`:nextRoute(s)
+    $('#advance').hidden=!onward
+    btn.classList.toggle('primary',last&&!onward)
+    if(!btn.disabled)btn.innerHTML=icon('check',19)+(last&&!onward?' Periksa jawaban':' Periksa')
+    if(num===10){
+      const way=doorway()
+      $('#gate').innerHTML=way?gate(way):''
+    }
     $('#problems').scrollTop=0
+  }
+  $('#advance').onclick=e=>{
+    if(!e.target.closest('[data-end]'))return
+    const id=ch.worksheets[9]
+    state.sheets[id].current=book.worksheets[id].questions.length-1
+    save()
   }
   function turn(index){
     if(index<0||index>=count)return
@@ -463,6 +557,9 @@ function exercises(s){
   display()
   feedback(s,entry)
   narrate()
+  if(num===10)refresh=display
+  // The server lists empty answers too: a chapter needs every sheet filled in, not every answer right.
+  const request=()=>JSON.stringify({id:s.id,answers:entry.answers,detail:true})
   btn.onclick=async()=>{
     if(btn.disabled)return
     sound.stop()
@@ -470,7 +567,7 @@ function exercises(s){
     const generation=sound.generation
     sound.prepare()
     const checked=current
-    const payload=JSON.stringify({id:s.id,answers:entry.answers})
+    const payload=request()
     btn.disabled=true;btn.textContent='Memeriksa…'
     const controller=new AbortController()
     const timeout=setTimeout(()=>controller.abort(),13000)
@@ -479,15 +576,20 @@ function exercises(s){
       if(!response.ok)throw new Error('check failed')
       const data=await response.json()
       if(!btn.isConnected||current!==checked)return
-      if(payload!==JSON.stringify({id:s.id,answers:entry.answers})){toast('Jawaban berubah. Tekan Periksa jawaban sekali lagi.');return}
+      if(payload!==request()){toast('Jawaban berubah. Tekan Periksa jawaban sekali lagi.');return}
       // A check mid-worksheet must not mark the unseen questions wrong.
       entry.results=paired||current===count-1||data.correct===s.questions.length?data.results:
         {...entry.results,[s.questions[current].id]:data.results[s.questions[current].id]}
       entry.score=data.correct;entry.done=data.correct===s.questions.length
+      entry.kosong=data.empty?.filter(id=>id in entry.results)
+      if(!entry.kosong?.length)delete entry.kosong
       entry.updated=Date.now()
       save();draw();feedback(s,entry)
-      if(generation===sound.generation&&!panel.open)
-        sound.result(speaker,feedbackVoice(s,current,entry.answers,data))
+      if(generation===sound.generation&&!panel.open){
+        const voice=feedbackVoice(s,current,entry.answers,data),way=doorway()
+        if(way)voice.follow=[voice.follow,way.alasan,way.ke&&`Ketuk ${way.tombol}.`].filter(Boolean).join(' ')
+        sound.result(speaker,voice)
+      }
     }catch{
       if(btn.isConnected)$('#outcome').textContent='Pemeriksaan belum berhasil. Pastikan koneksimu aktif, lalu coba lagi.'
     }finally{
@@ -608,6 +710,47 @@ function scanPanel(useCamera){
     finally{e.target.value=''}
   }
 }
+// A closed door never downloads the game. It says why, and offers the one next step.
+function door(g,c,failed){
+  const {judul}=episode[idEpisode(g,c)],{alasan,ke,tombol,boleh,nilai}=akses(g,c)
+  const reason=failed?'Perjalanan ini belum bisa dibuka. Periksa koneksimu, lalu coba lagi.':alasan
+  const action=failed?`<button class="btn" data-action="reload">${icon('reset',18)} Coba lagi</button>`:
+    `<a class="btn" href="${ke}">${tombol} ${icon(boleh?'play':'arrow',18)}</a>`
+  refresh=failed?null:()=>door(g,c)
+  document.body.dataset.view='pintu'
+  page(judul,`<section class="narrow door">
+    <div class="task-nav">${back('#/arena/'+g,'Arena 3D')}</div>
+    <div class="door-card">
+      <div class="porthole">${sceneArt(indexFor(g,c).worksheets[0],c)}</div>
+      <div class="eyebrow">${book.levels[g].name} · Bab ${c}</div>
+      <h1>${judul}</h1>
+      ${failed?'':`<div class="lamps" aria-hidden="true">${nilai.rincian.map(r=>`<i${r.final?' class="lit"':''}></i>`).join('')}</div>`}
+      <p>${reason}</p>
+      <div class="door-actions">${listen(`${judul}. ${reason} Ketuk ${failed?'Coba lagi':tombol}.`)}${action}</div>
+    </div>
+  </section>`)
+  // A pasted link has no tap yet, so the browser would refuse to speak. Dengarkan is right there.
+  if(navigator.userActivation?.hasBeenActive!==false)sound.narrate($('.door .listen'))
+}
+async function adventure(g,c,turn){
+  state.grade=g
+  save()
+  if(!akses(g,c).boleh)return door(g,c)
+  page(episode[idEpisode(g,c)].judul,'<p class="loading">Menyiapkan perjalanan…</p>')
+  try{
+    const {mainkan}=await import('./petualangan/main.mjs')
+    if(turn!==navigation)return
+    if(!akses(g,c).boleh)return door(g,c)
+    // Only an earned visit stays open after the companion key is switched off.
+    simpanan.buka(idEpisode(g,c),akses(g,c,false).boleh)
+    const game=await mainkan(idEpisode(g,c),{buku:book,catatan:state.sheets,page,icon,sound,showDialog,toast,simpanan,akses})
+    if(turn===navigation)arena=game
+    else game?.destroy()
+  }catch(error){
+    console.error(error)
+    if(turn===navigation)door(g,c,true)
+  }
+}
 async function route(){
   if(!book)return
   hideDialog()
@@ -616,15 +759,17 @@ async function route(){
   const play=path.match(/^\/pulau\/([0-6])\/([1-5])$/)
   const hub=path.match(/^\/arena(?:\/([0-6]))?$/)
   const game=path.match(/^\/main\/([a-z]+)\/([0-6])\/([1-5])$/)
+  const trip=path.match(/^\/petualangan\/([0-6])\/([1-6])$/)
   const buatLima=path==='/neraca',dual=path==='/dua'
   arena?.destroy()
   arena=null
+  refresh=null
   if(!play && island){island.destroy();island=null}
   $('#learn-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
   $('#progress-link').setAttribute('aria-current',path==='/kemajuan'?'page':'false')
   const chapterMatch=path.match(/^\/bab\/([0-6])\/([1-6])$/)
   const sheet=path.startsWith('/latihan/')&&cariLembar(book,path.slice(9))
-  document.body.dataset.view=buatLima||dual?'neraca':hub||game?'arena':play?'island':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
+  document.body.dataset.view=buatLima||dual?'neraca':hub||game?'arena':play?'island':trip?'petualangan':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
   $('#home-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
   if(buatLima||dual){
     try{
@@ -642,7 +787,7 @@ async function route(){
     try{
       const {lobby,playGame}=await import('./arena.mjs')
       if(turn!==navigation)return
-      const api={book,cubes:cubeRecords,page,icon,pager,paginate,sound,listen,showDialog,toast}
+      const api={book,cubes:cubeRecords,page,icon,pager,paginate,sound,listen,showDialog,toast,simpanan,catatan:state.sheets,akses}
       arena=hub?lobby(g,api):playGame(game[1],g,Number(game[3]),api)
     }catch(error){
       console.error(error)
@@ -668,7 +813,8 @@ async function route(){
       island.select(g,step)
       $('#cube-prompt').focus({preventScroll:true})
     }
-  }else if(chapterMatch)chapter(Number(chapterMatch[1]),Number(chapterMatch[2]))
+  }else if(trip)await adventure(Number(trip[1]),Number(trip[2]),turn)
+  else if(chapterMatch)chapter(Number(chapterMatch[1]),Number(chapterMatch[2]))
   else if(path==='/kemajuan')progress()
   else if(sheet)exercises(sheet)
   else{
@@ -690,10 +836,10 @@ document.addEventListener('click',async event=>{
   const btn=event.target.closest('button')
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
-    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena)\//.test(link.hash))&&!event.defaultPrevented&&
+    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan)\//.test(link.hash))&&!event.defaultPrevented&&
         !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){
       event.preventDefault()
-      if(['#/neraca','#/dua'].includes(link.hash))sound.prepare()
+      if(['#/neraca','#/dua'].includes(link.hash)||link.hash.startsWith('#/petualangan/'))sound.prepare()
       openLesson(link.hash)
       return
     }
@@ -713,15 +859,7 @@ document.addEventListener('click',async event=>{
     $('#sound-error').textContent=''
   }
   if(action==='discover')experiment(Number(btn.dataset.index))
-  if(action==='menu')showDialog('Menu',`<div class="app-menu">
-    <a href="#/arena/${state.grade}">${icon('cube')} Arena 3D</a>
-    <a href="#/dua">${icon('star')} Timbang Tepat · Dua Piring</a>
-    <a href="#/neraca">${icon('star')} Timbang Tepat · Buat 5</a>
-    <button data-action="code">${icon('hash')} Masukkan kode buku</button>
-    <button data-action="scan">${icon('scan')} Pindai QR</button>
-    <button data-action="help">${icon('help')} Cara menggunakan</button>
-    <button data-action="install">${icon('download')} Pasang aplikasi</button>
-    </div><small class="note">Arkana Kids · Jejak Angka 2.1.0</small>`)
+  if(action==='menu')menuPanel()
   if(action==='preview'){
     $('#sound-error').textContent=''
     sound.preview()

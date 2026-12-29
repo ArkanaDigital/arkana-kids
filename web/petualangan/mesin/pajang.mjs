@@ -326,7 +326,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
         if(!x){
           x=hadirkan(id,langsung)
           if(!langsung){
-            const asal=dibuka&&lama.b[dibuka.benda]?wadah.get(lama.b[dibuka.benda][0])?.slot(lama.b[dibuka.benda][1]).p:null
+            const asal=dibuka&&lama.b[dibuka.benda]?wadah.get(lama.b[dibuka.benda][0])?.slot(lama.b[dibuka.benda][1],dibuka.benda).p:null
             if(asal){x.g.position.copy(asal);gerak.hentikan(x.g);x.g.scale.setScalar(q.W.skala*.4);x.g.userData.ukuran=new Vector3().setScalar(q.W.skala);gerak.lompat(x.g,q.p,{ukuran:q.W.skala,putar:hadap(q),detik:.42,tunda:.02*urut++})}
             else if(kemasan?.jadi===id){gerak.hentikan(x.g);x.g.scale.setScalar(.01);gerak.ke(x.g,{ukuran:q.W.skala},.42,{ease:'lenting',tunda:.3});M.percik?.(q.p.clone().add(new Vector3(0,.3,0)),{jumlah:12,tunda:.3});lamanya=max(lamanya,.45)}
           }
@@ -372,7 +372,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
         const x=isi.get(k.benda),g=x.g.clone(true)
         g.userData={...x.g.userData};grup.add(g)
         g.traverse(o=>{if(o.isMesh&&!o.userData.tanpaPeta){o.material=awan;o.castShadow=false}})
-        return {x,g,q:wadah.get(k.ke).slot(max(0,k.slot??0))}
+        return {x,g,q:wadah.get(k.ke).slot(max(0,k.slot??0),k.benda)}
       })
       for(let i=0;i<2&&!tutup;i++){
         await Promise.all(hantu.map(({x,g,q},n)=>{
