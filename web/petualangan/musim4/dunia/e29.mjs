@@ -136,7 +136,7 @@ export default function bangun(M,{selesai}){
         tanda:{titik:[[30.1,-4,-.6],[33.5,-4,8.8],[31.8,9,4.1]],putar:-70,angkat:15}},
       teleskop:{di:[-2.9,0,-2.1],hadap:8,nama:'layar teleskop',tera:[-3.7,0,-.8,26],kamera:{putar:32,angkat:11,dekat:6.6,titik:[[-4.4,2.7,-3.2],[-.6,1.6,-1.6]],jelajah:{tegak:{putar:26,angkat:32},rebah:{putar:20,angkat:28}}},ikut:{putar:30,angkat:24,jarak:10}}
     },
-    jalan:[['fondasi','landasan',[[-3.7,0,.4],[-3.7,0,3],[1.6,0,4.9],arahJ(6.2,0),arahJ(7.8,.24),arahJ(9.2,.35),arahJ(10.6,.24),arahJ(12,0),K(3.6,0,2.2),K(3.9,0,-1)]],['landasan','teleskop',[K(3.9,0,-1),K(3.6,0,2.2),arahJ(12,0),arahJ(10.6,.24),arahJ(9.2,.35),arahJ(7.8,.24),arahJ(6.2,0),[1.6,0,4.9],[-3.7,0,3],[-3.7,0,.4]]]],
+    jalan:[['fondasi','teleskop'],['teleskop','landasan',[[-3.7,0,.4],[-3.7,0,3],[1.6,0,4.9],arahJ(6.2,0),arahJ(7.8,.24),arahJ(9.2,.35),arahJ(10.6,.24),arahJ(12,0),K(3.6,0,2.2),K(3.9,0,-1)]]],
     peran:{'E29/pagar':{kila:[-2.7,0,-3.3,18],tera:[2.7,0,-3.3,-18]},'E29/4':{lipat:MENDARAT}},
     babak:{
       'E29/pagar':()=>({

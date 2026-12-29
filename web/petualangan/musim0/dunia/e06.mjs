@@ -8,7 +8,7 @@ import {buatSuluh,buatPendar} from '../../mesin/lampu.mjs'
 import {langitTeluk,kejauhan} from '../dunia.mjs'
 import {balok,deretLampu,buatPajangan} from '../perabot.mjs'
 import {buatTali} from '../tenda.mjs'
-import {buatBerkas,lantaiMenara,rumahLampu,buatPita,tumpangi,berlayar} from '../laut.mjs'
+import {buatBerkas,lantaiMenara,rumahLampu,buatPita,buatBintang,tumpangi,berlayar} from '../laut.mjs'
 
 const {PI,sin,cos,floor,min,max,hypot,abs}=Math
 const YP=.5,YB=5.2,O=[6,-44],XC=-1.45,XB=1.6,ZD=-1.6,MIRING=46
@@ -19,10 +19,10 @@ const diPerahu=(i,id)=>[-.3+(i%5-2)*.66,YP+.42+floor(i/5)*.42+(koin(id)&&id?.1:0
 const diKeranjang=(i,id)=>[(i%4-1.5)*.62,.12+floor(i/4)*.36+(koin(id)&&id?.1:0),.34-floor(i/4)*.36,0,koin(id)&&id?55:0]
 const papan=(x,kolom)=>i=>[O[0]+x+(i%kolom-(kolom-1)/2)*.66,YB+.52+floor(i/kolom)*.52,O[1]+2.2-floor(i/kolom)*.5,0,MIRING]
 const kain=papan(-1.15,5),peti=papan(1.86,3),cincinY=k=>YB+.95+1.05*k
-const slotInti=k=>[O[0],cincinY(k)-.34,O[1]-1.1,0],slotKecil=(n,q,i)=>[O[0]+(i-(q-1)/2)*.62,cincinY(n)-.42,O[1]-.72,0,62]
+const slotInti=k=>[O[0],cincinY(k)-.34,O[1]-1.1,0],slotKecil=(n,q,i)=>[O[0]+(i-(q-1)/2)*.74,cincinY(n)-.42,O[1]-.72,0,62]
 
 export default function bangun(M,{selesai}){
-  langitTeluk(M,{zenit:'#121f5c',tengah:'#4d55a6',ufuk:'#ffb07c',bawah:'#2c4878',lebarUfuk:.1,nebula:['#8a62d0','#4f86d0'],awan:.45,bintang:5.5,
+  langitTeluk(M,{zenit:'#121f5c',tengah:'#4d55a6',ufuk:'#ffb07c',bawah:'#2c4878',lebarUfuk:.1,nebula:['#8a62d0','#4f86d0'],awan:.45,bintang:2.2,
     matahari:{putar:82,angkat:14,warna:'#ffb88c',kuat:2.7},cahayaLangit:1.3,
     planet:[{putar:-15,angkat:14.5,jari:17,jenis:'samudra',warna:['#3f8fb8','#e0b878','#7fc0a0'],udara:'#9fd8ff',redup:.95}],
     kabut:{jauh:.0055,rendah:.012,surut:.5,mulai:20,warna:'#8d86b4',cahaya:'#ffc09a'}})
@@ -65,6 +65,8 @@ export default function bangun(M,{selesai}){
   for(const [x,l,warna] of [[-1.15,3.5,'#b8452f'],[1.86,2.2,'#7a5638']])RB.di({x:ox+x,y:YB,z:oz+1.95},r=>{r.pasang(x<0?'kain':'kayu',kotak(l,.06,1.6,{r:.02}).translate(0,-.06,0),{y:.72,rx:MIRING*PI/180,warna});for(const s of [-1,1])r.pasang('kayuGelap',balok(.12,.62,.5),{x:s*(l/2-.2),z:-.1})})
   for(let i=0;i<10;i++){const [x,y,z]=kain(i);RB.pasang('kain',cincin(.24,.02,{sisi:22,ruas:4}),{x,y:y+.012,z:z+.012,rx:MIRING*PI/180,warna:'#ffe3a4'})}
   RB.jadi(gB,{nama:'puncak mercusuar'})
+  // Dari atas mercusuar bintangnya tampak banyak sekali. Taburannya baru ada sesudah lampunya menyala.
+  const taburan=buatBintang(M,{pusat:new Vector3(ox-2,13,oz-4),putar:[-6,66],angkat:[6.5,25],jumlah:760,kuat:1.3})
   const inti=angka.map(({p:n,q})=>{
     const g=new Group(),r=perakit(M),letak=[],j=1.28,m=n+1
     r.pasang('kuninganTempa',tabung(.62,.5,.36,{sisi:24}),{x:ox,y:YB+.16,z:oz-1.1});r.pasang('kaca',tabung(.42,.42,1.05*m+.1,{sisi:20,r:0}),{x:ox,y:YB+.5,z:oz-1.1})
@@ -110,7 +112,7 @@ export default function bangun(M,{selesai}){
   function tata({varian:v,langkah=0}){
     varian=((v%3)+3)%3
     const {p:n}=angka[varian]
-    tampilkan(langkah>2?1:0);tampilInti();derek(0);bukaPeti(0);intiKecil.pasang(0,0);putaran=0;sorot.visible=false;cahayaInti(0)
+    tampilkan(langkah>2?1:0);tampilInti();derek(0);taburan.visible=langkah>3;bukaPeti(0);intiKecil.pasang(0,0);putaran=0;sorot.visible=false;cahayaInti(0)
     for(let i=0;i<jendela.length;i++)kota.pasang(i,0)
     for(const q of inti)for(let i=0;i<q.m*10+q.q;i++)q.lampu.pasang(i,0)
     for(const q of pita)q.nyala(0)
@@ -189,7 +191,7 @@ export default function bangun(M,{selesai}){
         const w=(n,f)=>isiDari(keadaan?.b,n).map(([id,[,i]])=>{const q=f(i,id);return [benda(id),[q[0],q[1],q[2],0,1.05]]})
         derek(1,1);if(langsung)bukaPeti(1);pajangan.isi('perahu',w('perahu',diPerahu),gA);pajangan.isi('keranjang',w('keranjang',diKeranjang),keranjang)
       }
-      if(k.endsWith('inti')){tampilkan(1);tampilInti();isiInti(keadaan?.b);for(let i=0;i<t+10;i++)inti[varian].lampu.pasang(i,1);cahayaInti(t+10);if(langsung)menyala(0)}
+      if(k.endsWith('inti')){taburan.visible=true;tampilkan(1);tampilInti();isiInti(keadaan?.b);for(let i=0;i<t+10;i++)inti[varian].lampu.pasang(i,1);cahayaInti(t+10);if(langsung)menyala(0)}
     },
     adegan:{
       async 'E06/buka:0'(){kam([[-6,-.3,6],[2.6,YP,1.8],[0,6.2,ZD]],{putar:22,angkat:7},true);await M.gerak.jeda(.9)},

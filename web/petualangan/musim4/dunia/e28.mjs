@@ -31,7 +31,7 @@ export default function bangun(M,{selesai}){
   R.pasang('kuningan',tali(atap.map(([x,y])=>[x,y+.06,ZD+.05]),{r:.13,sisi:8,ruas:46}))
   for(const s of [-1,1]){R.pasang('kuninganTempa',cincin(RJ+.09,.13,{sisi:50,ruas:9}),{x:s*XJ,y:HJ,z:ZD+.3,rx:PI/2});R.pasang('marmer',bubut([[.5,0],[.5,.3],[.36,.44],[.33,5.1],[.52,5.3],[.52,5.55],[0,5.55]],{sisi:20}),{x:s*5.3,z:ZD+.35,warna:'#efe4e6'});R.pasang('marmer',kotak(1.5,.5,.8,{r:.06}),{x:s*4.2,z:ZD+.6,warna:'#cdbfd2'});p.pohon(R,{x:s*4.2,z:ZD+.6,y:.5,s:1.1,biji:3+s,jenis:'cemara'})}
   R.pasang('mainan',bintang(.55,.12,{r:.02}),{y:6.2,z:ZD+.34,warna:'#ffcf6a'});R.pasang('kuningan',tabung(.16,.16,.5,{sisi:16}),{y:5.05,z:ZD+.3,rx:PI/2})
-  R.pasang('marmer',kotak(7.2,.012,4.5,{r:0}),{z:-2.35,y:.002,warna:'#d6c8b8'});for(const s of [-1,1]){R.pasang('kuningan',kotak(7.3,.016,.06,{r:0}),{z:-2.35+s*2.25,y:.002});R.pasang('kuningan',kotak(.06,.016,4.5,{r:0}),{x:s*3.6,z:-2.35,y:.002})}
+  R.pasang('marmer',kotak(7.2,.07,4.5,{r:0}),{z:-2.35,warna:'#d6c8b8'});for(const s of [-1,1]){R.pasang('kuningan',kotak(7.3,.085,.07,{r:0}),{z:-2.35+s*2.25});R.pasang('kuningan',kotak(.07,.085,4.5,{r:0}),{x:s*3.6,z:-2.35})}
   R.pasang('kayu',kotak(6.1,.24,.8,{r:.05}),{z:2.1});R.pasang('kuningan',kotak(6.2,.05,.88,{r:.02}),{y:.18,z:2.1})
   // Meja kaca dan lensa pembesarnya.
   R.pasang('marmer',kotak(W+.7,TM-.12,D+.6,{r:.07}),{x:MX,z:MZ,warna:'#ded2dc'});R.pasang('kuninganTempa',kotak(W+.5,.12,D+.42,{r:.04}),{x:MX,y:TM-.14,z:MZ});R.pasang('cat',kotak(W+.1,.03,D+.1,{r:0}),{x:MX,y:TM-.03,z:MZ,warna:'#1d1a4c'})
@@ -166,7 +166,7 @@ export default function bangun(M,{selesai}){
     },
     adegan:{
       async 'E28/terang:beres'(){M.kam.bingkai([[-3.4,0,-.2],[3.4,0,-.2],[0,5,ZD]],{putar:0,angkat:24});for(const s of [-1,1])M.percik(new Vector3(s*XJ,.2,-2.2),{jumlah:18,sebar:1.4,naik:1.8,tunda:s>0?.25:0});await M.gerak.jeda(1.4)},
-      async 'E28/tutup:0'(){M.bunyi?.('tanda');jejak.position.y=.024;M.percik(new Vector3(0,.1,-2.3),{jumlah:34,sebar:3,naik:1.4});await M.gerak.dari(1,k=>jejak.scale.setScalar(.6+.4*k),{ease:'keluar',atas:jejak})}
+      async 'E28/tutup:0'(){M.bunyi?.('tanda');jejak.position.y=.09;M.percik(new Vector3(0,.1,-2.3),{jumlah:34,sebar:3,naik:1.4});await M.gerak.dari(1,k=>jejak.scale.setScalar(.6+.4*k),{ease:'keluar',atas:jejak})}
     },
     sentuhan:tiang.map((t,i)=>({di:t,jari:.6,bunyi:['nyala',{kuat:.6}],saat:()=>lampu[i].denyut(2)}))
   }

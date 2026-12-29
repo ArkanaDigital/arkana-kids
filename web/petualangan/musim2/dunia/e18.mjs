@@ -29,7 +29,7 @@ function lintasan(titik){
 export default function bangun(M,{selesai}){
   langitKargo(M,{zenit:'#2c62bd',tengah:'#93b4e4',ufuk:'#ffd9a0',bawah:'#dccfa9',lebarUfuk:.2,bintang:1,nebula:['#ff9c80','#f5b3c6'],awan:.5,biji:52,
     matahari:{putar:-56,angkat:21,warna:'#ffd59c',kuat:4.7},cahayaLangit:1.22,pantulTanah:'#d8c69e',
-    planet:[{putar:8,angkat:13,jari:9,jenis:'samudra',warna:['#3c8fd2','#2b62ad','#eef6ff'],bulan:[{jari:2.1,orbit:1.8,fase:0,laju:.25,warna:'#f4e8d0',miring:1}],redup:.25}],
+    planet:[{putar:-5.5,angkat:9.5,jari:16,jenis:'samudra',warna:['#3c8fd2','#2b62ad','#eef6ff'],bulan:[{jari:4,orbit:1.85,fase:.6,laju:.22,warna:'#f4e8d0',miring:1}],redup:.9}],
     kabut:{jauh:.0026,rendah:.0005,surut:.2,mulai:42,warna:'#e6dcc4',cahaya:'#ffe4b4'}})
   M.aturAir({jenis:'lantai',y:.012,pusat:[0,2],petak:24,luas:18,kilap:.42})
   kejauhan(M,{selesai,tanpa:'E18',rel:{x0:-52,x1:52,z:-60,y:1,R:44},tiang:{dasar:-18,jarak:18},lembah:{y:-21,pusat:[0,-46]},perhentianDi:[.1,.2,.32,.64,.78,0]})

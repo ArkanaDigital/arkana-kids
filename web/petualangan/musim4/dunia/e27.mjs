@@ -12,8 +12,8 @@ const {PI,ceil,floor,min,max,abs,sin,cos}=Math
 const X0=-3.9,Z0=4.2,X1=4.2,TM=.7,ZF=2.2,RU=11,PZ=-2,CELAH=158,JINGGA='#ff9a38',BIRU='#4aa6f2'
 
 export default function bangun(M,{selesai}){
-  latar(M,{selesai,tanpa:['kubah','sunyi','barat'],biji:8,gumpal:10,langit:{zenit:'#0c0a34',tengah:'#3d3795',ufuk:'#f2a27c',nebula:['#6b4fd0','#c56b9c'],bintang:1.3,lebarUfuk:.16,cahayaLangit:1.05,matahari:{putar:-142,angkat:33,warna:'#ffc98e',kuat:3.1},
-    planet:[{putar:1,angkat:10,jari:14,jenis:'samudra',warna:['#2c5fa8','#79b58c','#eef4ff'],udara:'#bfe0ff',biji:4,laju:.002,bulan:[{jari:3.4,orbit:1.8,laju:.2,fase:.4,miring:.34,warna:'#f3e6cf'},{jari:2.3,orbit:2.7,laju:.11,fase:2.6,miring:.2,warna:'#d9b6e6'}]}],
+  latar(M,{selesai,tanpa:['kubah','sunyi','barat','antena'],biji:8,gumpal:10,langit:{zenit:'#0c0a34',tengah:'#3d3795',ufuk:'#f2a27c',nebula:['#6b4fd0','#c56b9c'],bintang:1.3,lebarUfuk:.16,cahayaLangit:1.05,matahari:{putar:-142,angkat:33,warna:'#ffc98e',kuat:3.1},
+    planet:[{putar:1,angkat:8,jari:14,jenis:'samudra',warna:['#2c5fa8','#79b58c','#eef4ff'],udara:'#bfe0ff',biji:4,laju:.002,bulan:[{jari:3.4,orbit:1.8,laju:.2,fase:.4,miring:.34,warna:'#f3e6cf'},{jari:2.3,orbit:2.7,laju:.11,fase:2.6,miring:.2,warna:'#d9b6e6'}]}],
     kabut:{jauh:.0045,rendah:0,surut:.2,mulai:26,warna:'#6f5f9e',cahaya:'#ffb98c'}},awan:{terang:'#cfa9b8',teduh:'#4f4a96'},warna:'#d8b4bf',teduh:'#5d579f'})
   M.aturAir({jenis:'lantai',y:.018,pusat:[0,PZ],bundar:10.4,petak:22,kilap:.3})
   const adegan=M.adegan,R=perakit(M)
@@ -184,7 +184,7 @@ export default function bangun(M,{selesai}){
       kubah:{di:[-.3,0,6.6],hadap:-22,nama:'dalam kubah',tera:[1.1,0,6.9,-42],kamera:{putar:6,angkat:9,dekat:8,titik:[[-3,.5,2],[3.5,6,-8]]}},
       roda:{di:[X0-2.1,0,Z0-.6],hadap:40,nama:'pita dua roda',tera:[X0-2.15,0,Z0-2.2,30],kamera:{putar:-6,angkat:14,dekat:7,titik:[[X0+1,1,Z0-2]],jelajah:{tegak:{putar:0,angkat:34},rebah:{putar:0,angkat:30}}},ikut:{putar:4,angkat:26,jarak:9}},
       laci:{di:[X1-2.2,TM,-2.35],hadap:12,nama:'meja bayangan',tera:[X1+2.2,TM,-2.35,-12],kamera:{putar:0,angkat:12,dekat:7,titik:[[X1-2.3,.3,3.6],[X1,3.4,-4]],jelajah:{tegak:{putar:4,angkat:32},rebah:{putar:0,angkat:28}}},ikut:{putar:2,angkat:26,jarak:9},
-        tanda:{titik:[[1.9,1.5,-12.4],[6.3,1.5,-12.4],[4.1,9.4,-10]],putar:0,angkat:6}}
+        tanda:{titik:[[.6,1.5,-12.4],[5,1.5,-12.4],[2.8,9.4,-10]],putar:0,angkat:5}}
     },
     jalan:[['kubah','roda',[[-3.4,0,6.3],[X0-2,0,5.6]]],['roda','laci',[[X0-1.6,0,6],[-1,0,6.2],[.5,0,2],[.1,0,-2.3],[X1-3.2,TM,-2.35]]]],
     babak:{

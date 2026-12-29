@@ -91,3 +91,19 @@ export function berlayar(M,lipat,titik,{detik=4,ease='sinus',saat}={}){
   lipat.hentikanJalan?.()
   return M.gerak.dari(detik,k=>{const q=J.arah(J.panjang*min(.999,max(.001,k)),.4);lipat.akar.position.copy(q.p);lipat.aturHadap(q.ry,true);if(q.p.y<.3)M.air?.riak?.(q.p.x,q.p.z,.5);saat?.(k)},{ease,atas:lipat.akar})
 }
+
+/** Taburan bintang kecil di satu bagian langit, dilihat dari `pusat`. Semua sudut dalam derajat. */
+export function buatBintang(M,{pusat,putar=[-30,30],angkat=[6,26],jumlah=600,r=60,warna='#fff0d2',kuat=1,biji=61}){
+  let b=biji
+  const acak=()=>(b=b*16807%2147483647)/2147483647,p=[],uv=[],urut=[],q=new Vector3(),x=new Vector3(),y=new Vector3()
+  for(let i=0;i<jumlah;i++){
+    const a=(putar[0]+(putar[1]-putar[0])*acak())*rad,e=(angkat[0]+(angkat[1]-angkat[0])*Math.sqrt(acak()))*rad,u=acak(),s=(u<.05?.5:u<.25?.32:.2)*r/60
+    q.set(sin(a)*cos(e),sin(e),-cos(a)*cos(e)).multiplyScalar(r).add(pusat);x.set(cos(a),0,sin(a));y.set(-sin(a)*sin(e),cos(e),cos(a)*sin(e))
+    for(const [h,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(q.x+s*(h*x.x+v*y.x),q.y+s*(h*x.y+v*y.y),q.z+s*(h*x.z+v*y.z));uv.push((h+1)/2,(v+1)/2)}
+    urut.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)
+  }
+  const g=new PlaneGeometry(1,1),Atribut=g.attributes.uv.constructor
+  g.setAttribute('position',new Atribut(p,3));g.setAttribute('uv',new Atribut(uv,2));g.deleteAttribute('normal');g.setIndex(urut);g.computeBoundingSphere()
+  const m=new Mesh(g,M.pendar({warna,kuat}));m.name='taburan bintang';m.frustumCulled=false;M.adegan.add(m)
+  return m
+}
