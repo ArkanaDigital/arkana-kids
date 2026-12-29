@@ -28,8 +28,8 @@ dialog:has(.jurnal){width:min(680px,95%)}
 .jurnal details{border-top:1px solid var(--line)}
 .jurnal summary{padding:13px 2px;font:900 16.5px/1.25 var(--font);color:var(--teal);cursor:pointer}
 .jurnal dl{margin:0 0 12px}
-.jurnal dt{margin-top:9px;font-weight:900}
-.jurnal dd{margin:1px 0 0;line-height:1.45}
+.jurnal dt{margin-top:11px;font-weight:900;color:#0c5450}
+.jurnal dd{margin:1px 0 0;line-height:1.45;font-weight:600}
 .jurnal details ul{margin:0 0 14px;padding-left:20px;line-height:1.45}
 .jurnal details li{margin:7px 0}
 @media(max-width:520px){

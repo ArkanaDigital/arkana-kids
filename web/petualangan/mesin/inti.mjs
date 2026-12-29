@@ -207,7 +207,7 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
     lukis.buang()
     renderer.renderLists.dispose()
     renderer.dispose()
-    renderer.forceContextLoss()
+    if(!renderer.getContext().isContextLost())renderer.forceContextLoss()
   }
   return M
 }

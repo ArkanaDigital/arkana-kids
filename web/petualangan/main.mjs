@@ -78,7 +78,8 @@ export function mainkan(id,api){
       await new Promise(r=>setTimeout(r,16))
       if(mati||kini!==tiket)return bersihkan()
       tokoh={kila:Tokoh.buatKila(M),tera:Tokoh.buatTera(M),lipat:D.lipat===false?null:Tokoh.buatLipat(M)}
-      for(const t of Object.values(tokoh))if(t){t.akar.visible=false;M.adegan.add(t.akar);t.aturPolos(document.documentElement.dataset.faces==='off'||polos())}
+      for(const t of Object.values(tokoh))if(t){t.akar.visible=false;M.adegan.add(t.akar);t.aturPolos(polos())}
+      hud.aturPolos(polos())
       cap('tokoh')
       M.siapkan(D)
       cap('teduh')
@@ -145,7 +146,7 @@ export function mainkan(id,api){
         else if(n==='pelan')sound.setSlow(!sound.slow)
         else if(n==='efek'){sound.toggle();bunyi?.siap?.()}
         else if(n==='suasana'){const ya=!simpanan.pilihan('suasana',true);simpanan.aturPilihan('suasana',ya);bunyi?.aturSuasana?.(ya)}
-        else if(n==='wajah'){const ya=polos();try{localStorage.setItem('arkana.ja1.faces.v1',ya?'on':'off')}catch{}for(const t of Object.values(tokoh))t?.aturPolos(!ya)}
+        else if(n==='wajah'){const ya=polos();try{localStorage.setItem('arkana.ja1.faces.v1',ya?'on':'off')}catch{}hud.aturPolos(!ya);for(const t of Object.values(tokoh))t?.aturPolos(!ya)}
         b.setAttribute('aria-checked',String({guru:sound.teacher,pelan:sound.slow,efek:sound.enabled,suasana:simpanan.pilihan('suasana',true),wajah:!polos()}[n]))
       }
     }

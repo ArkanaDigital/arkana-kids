@@ -4,7 +4,8 @@
 //   node qa/petualangan.mjs E01 jari            selesaikan tiap babak dengan seret, ketuk dan papan ketik
 //   node qa/petualangan.mjs E01 rupa            potret tiap langkah menjadi satu lembar gambar
 //   node qa/petualangan.mjs E01 beban           panggilan gambar dan segitiga di tiap langkah
-//   node qa/petualangan.mjs E01 sembilan        sembilan pasang gambar dengan satu teknik dimatikan
+//   node qa/petualangan.mjs E01 pulih           tinggalkan lalu lanjutkan, putuskan gambar 3D lalu pulihkan, di tengah percobaan
+//   node qa/petualangan.mjs E01 sembilan        sembilan pasang gambar dengan satu teknik dimatikan. tanpa=kabut,warna sebagian, tanpa=lembar menyusunnya
 //
 // Opsi kunci=nilai: l=390 t=844 mutu=sedang|hemat|tinggi arah=6 varian=0 langkah=2,4 diam=1 polos=1 tanpa=kabut keluar=folder
 import {createRequire} from 'node:module'
@@ -15,7 +16,7 @@ import {letakEpisode,muatEpisode,idEpisode} from '../web/petualangan/naskah.mjs'
 const {chromium}=createRequire(import.meta.url)('playwright')
 
 const [,,daftarId='E01',perintah='main',...sisa]=process.argv
-const ringan=['main','jari'].includes(perintah)
+const ringan=['main','jari','pulih'].includes(perintah)
 const o={l:390,t:844,mutu:ringan?'kilat':'sedang',arah:ringan||perintah==='beban'?0:6,varian:0,keluar:'test-results/petualangan',...Object.fromEntries(sisa.map(x=>x.split('=')))}
 for(const k of ['l','t','arah','varian'])o[k]=Number(o[k])
 const semua=daftarId==='semua'?Array.from({length:42},(_,i)=>idEpisode(Math.floor(i/6),i%6+1)):/^musim\d$/.test(daftarId)?Array.from({length:6},(_,i)=>idEpisode(Number(daftarId[5]),i+1)):daftarId.split(',')
@@ -106,6 +107,8 @@ async function jari(id,u,alur){
     if(l.jenis!=='coba'||o.langkah&&!o.langkah.split(',').includes(String(i)))continue
     await lompat(u,i,l)
     await u.diam(2.2)
+    // Tombol −/+, Kemas dan Buka mengikuti bendanya, dan letaknya baru ditulis saat gambar dibuat.
+    await u.lari(0)
     const nama=`${id} [${i}] ${l.id}`
     for(const m of await u.p.evaluate(()=>{
       // Tiap sasaran harus bisa diraih di titik tengahnya sendiri dan tidak tertutup tulisan.
@@ -129,6 +132,7 @@ async function jari(id,u,alur){
     })){cat(nama,'JANGKAUAN',m);gagal++}
     let n=0,sama=0
     for(;n<90;n++){
+      await u.lari(0)
       const s=await u.p.evaluate(()=>{const c=petualangan.cerita;if(!c.main||c.main.beres)return null;const a=petualangan.soal(c.main.keadaan);return {a,k:JSON.stringify(c.main.keadaan)}})
       if(!s)break
       const {a}=s,cara=a.jenis==='pindah'?['seret','ketuk','kunci'][n%3]:'ketuk'
@@ -215,12 +219,52 @@ async function beban(id,u,alur){
   }
 }
 
+/** Perjalanan yang ditinggalkan atau terputus harus kembali ke percobaan dan susunan yang sama. */
+async function pulih(id,u,alur){
+  const {musim,bab}=letakEpisode(id),potongan=()=>u.p.evaluate(()=>{const c=petualangan.cerita;return JSON.stringify([c.langkah,c.tempat,c.main?.keadaan,c.main?.riwayat?.length])})
+  const coba=alur.map((l,i)=>[i,l]).filter(([,l])=>l.jenis==='coba')
+  for(const [n,[i,l]] of [coba[0],coba.at(-1)].entries()){
+    await lompat(u,i,l)
+    await u.diam(1.5)
+    // Satu gerakan yang belum menyelesaikan babak, bila ada.
+    await u.p.evaluate(()=>{const c=petualangan.cerita,a=petualangan.soal(c.main.keadaan);const h=a&&c.babak.kirim(a);if(h?.beres)c.babak.tampil(c.main.batal().state,[])})
+    await u.diam(1.2)
+    const awal=await potongan()
+    if(n===0){
+      await u.p.evaluate(()=>{location.hash='#/arena/'+location.hash.split('/')[2]})
+      await u.p.waitForFunction(()=>!document.querySelector('#petualangan'))
+      await u.p.evaluate(h=>{location.hash=h},`#/petualangan/${musim}/${bab}`)
+      await u.p.waitForSelector('.pt-tirai [data-aksi=lanjut]')
+      await u.p.click('.pt-tirai [data-aksi=lanjut]')
+    }else{
+      await u.p.evaluate(()=>petualangan.M.renderer.getContext().getExtension('WEBGL_lose_context').loseContext())
+      await u.p.waitForSelector('.pt-tirai [data-aksi=pulih]')
+      await u.p.evaluate(()=>{globalThis.petualanganLama=petualangan.cerita})
+      await u.p.click('.pt-tirai [data-aksi=pulih]')
+    }
+    await u.p.waitForFunction(()=>globalThis.petualangan?.cerita&&petualangan.cerita!==globalThis.petualanganLama&&document.querySelector('.pt-tirai').hidden)
+    await u.p.evaluate(()=>petualangan.M.berhenti())
+    for(let k=0;k<12;k++){await u.diam(.5);const s=await u.keadaan();if(s.coba&&s.mode==='coba')break;await u.p.evaluate(()=>petualangan.cerita.maju())}
+    const akhir=await potongan(),kanvas=await u.p.evaluate(()=>document.querySelectorAll('#petualangan canvas').length)
+    const nama=`${id} [${i}] ${l.id} ${n?'terputus':'ditinggalkan'}`
+    if(awal!==akhir||kanvas!==1){gagal++;cat(nama,'BERBEDA',awal,'→',akhir,kanvas,'kanvas')}
+    else cat(nama,'kembali ke susunan yang sama')
+  }
+}
+
+/** Pasangan gambar dengan dan tanpa satu teknik. `tanpa=kabut,warna` hanya memotret sebagian, `tanpa=lembar` menyusun yang sudah ada. */
 async function sembilan(id,alur){
-  const i=Number(o.langkah??alur.findIndex(l=>l.jenis==='coba')),f=[]
-  const satu=async tanpa=>{const u=await buka(id,{tanpa});await lompat(u,i,alur[i]);await u.diam(2.4);await u.lari(0);const n=`${id}-teknik-${tanpa||'lengkap'}`;await u.potret(n);await u.c.close();cat(n,u.galat.join(' | '));return n}
-  f.push(await satu(''))
-  for(let j=0;j<saklar.length;j+=3)f.push(...await Promise.all(saklar.slice(j,j+3).map(satu)))
-  await lembar(f,`${id}-sembilan`,5)
+  const i=Number(o.langkah??alur.findIndex(l=>l.jenis==='coba')),pilih=o.tanpa?o.tanpa.split(','):['lengkap',...saklar]
+  for(const n of pilih){
+    if(n==='lembar')continue
+    const u=await buka(id,{tanpa:n==='lengkap'?'':n})
+    await lompat(u,i,alur[i]);await u.diam(2.4);await u.lari(0)
+    await u.potret(`${id}-teknik-${n}`)
+    cat(id,'tanpa',n,u.galat.join(' | '))
+    if(u.galat.length)gagal++
+    await u.c.close()
+  }
+  if(!o.tanpa||pilih.includes('lembar'))await lembar(['lengkap',...saklar].map(n=>`${id}-teknik-${n}`),`${id}-sembilan`,5)
 }
 
 try{
@@ -234,6 +278,7 @@ try{
       else if(perintah==='jari')await jari(id,u,alur)
       else if(perintah==='rupa')await rupa(id,u,alur)
       else if(perintah==='beban')await beban(id,u,alur)
+      else if(perintah==='pulih')await pulih(id,u,alur)
       else throw new Error('Perintah tidak dikenal: '+perintah)
     }catch(e){gagal++;cat(id,'GAGAL',e.message)}
     for(const g of new Set(u.galat)){gagal++;cat(id,'GALAT',g)}

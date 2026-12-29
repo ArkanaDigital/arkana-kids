@@ -28,6 +28,18 @@ vec3 sel(vec2 uv,vec2 per){
   }
   return vec3(sqrt(a),sqrt(b),id);
 }
+vec3 helai(vec2 uv,vec2 per,float l){
+  vec2 p=uv*per,i=floor(p);vec3 atas=vec3(0);
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    vec2 o=vec2(x,y),c=mod(i+o,per)+uBiji,r=p-i-o-h2(c);
+    float id=h1(c+3.1),a=6.2831853*h1(c+9.7),t,s;
+    vec2 d=vec2(cos(a),sin(a));
+    t=dot(r,d)/l+.5;s=dot(r,vec2(-d.y,d.x))+(id-.5)*.5*t*t;
+    float w=.15*(1.-t*t)*smoothstep(0.,.15,t),z=(.35+.65*t)*(.6+.4*id)*smoothstep(w,w*.35,abs(s));
+    if(t>0.&&t<1.&&z>atas.x)atas=vec3(z,id,t);
+  }
+  return atas;
+}
 `
 
 // resep(uv, tinggi, warna relatif 0..2, kasar, seberapa besar warna bahan ikut dipakai)
@@ -88,14 +100,14 @@ const resep={
     h=.4+.26*g*smoothstep(.3,.6,l)+.2*n+.05*b;
     c=mix(vec3(.84,.82,.8),vec3(1.12,1.1,1.06),.5*n+.3*g+.2*b)*(.93+.14*b);
     k=.94-.1*b;`},
-  // Tanah berlumut, bergumpal seperti permadani.
-  rumput:{amp:.03,celah:4,glsl:`
-    vec3 q=sel(uv+.02*(fb(uv,vec2(9,9),3)-.5),vec2(19,19)),r=sel(uv+.5,vec2(47,47));
-    float n=fb(uv,vec2(4,4),6),t=fb(uv,vec2(60,60),3);
-    h=.72-.2*q.x-.34*r.x+.3*(t-.5)+.1*n;
-    c=mix(vec3(.52,.6,.38),vec3(1.15,1.18,.72),clamp(h*.8+.7*(n-.5)+.08*q.z,0.,1.));
-    c=mix(c,vec3(.95,.72,.42),smoothstep(.72,.86,n)*.55);
-    k=.96;`},
+  // Rumput pendek dilihat dari atas: tiga lapis helai yang saling menimpa, makin ke pucuk makin terang.
+  rumput:{amp:.02,celah:2.4,glsl:`
+    vec3 a=helai(uv,vec2(26,26),1.25),b=helai(uv+.37,vec2(34,34),1.15),e=helai(uv+.71,vec2(19,19),1.05);
+    float n=fb(uv,vec2(3,3),5),t=max(max(a.x*.8,b.x*.7),e.x),id=t==e.x?e.y:t==a.x*.8?a.y:b.y;
+    h=.12+.8*t+.1*n;
+    c=mix(vec3(.42,.5,.3),vec3(1.12,1.2,.7),clamp(t*.95+.35*(id-.5)+.5*(n-.5),0.,1.));
+    c=mix(c,vec3(1.12,.98,.5),step(.9,id)*t*.6+smoothstep(.68,.86,n)*.3);
+    k=.9-.12*t;`},
   // Anyaman kain layar.
   kain:{amp:.0035,celah:5,glsl:`
     vec2 p=uv*72.;float ganjil=mod(floor(p.x)+floor(p.y),2.);

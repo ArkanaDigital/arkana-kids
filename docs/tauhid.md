@@ -30,7 +30,7 @@ aplikasi. Jangan pernah menambahkan pesan tersembunyi atau tulisan yang dikilatk
 
 Satu kalimat paling banyak 12 kata untuk TK, kelas 1, dan main bebas, 16 untuk kelas 2–3, 22 untuk kelas 4–6.
 Lihat letak langkah `tanda` di naskahnya. Tulis hanya yang sudah terjadi di titik itu, dan jangan menyebut jawaban
-bila masih ada percobaan sesudahnya (E25, E26, E28, E42).
+bila masih ada percobaan sesudahnya (E25, E26, E28).
 
 ## Pagar
 
@@ -59,10 +59,10 @@ disebut di sini sudah tampak dari percobaannya sendiri.
   E36, ombak di mulut teluk di E42.
 - **Darat dan awan:** pita di celah dilihat dari menara di E12, rumput berumpun di E16, kristal safir di E24, awan di
   bawah kaki di E25, E26, dan E29, lumut dan rumput di tepi kolam di E33.
-- **Huruf Arab, wajib beres sebelum terbit:** 44 dari 53 teks Arab di sini memakai tanda mushaf yang tidak dimuat
-  DejaVu Sans. Chromium di Linux tanpa fon Naskh memakai fon itu, dan huruf yang membawa tandanya **ikut hilang**:
-  ر pada وَالْفَجْرِۙ, ن pada اَنْۢبَتَتْ. Sertakan fon Arab yang lengkap di aplikasi, misalnya fon mushaf LPMQ bila izinnya sesuai,
-  lalu periksa di Android, iPhone, dan Windows.
+- **Huruf Arab:** 44 dari 53 teks Arab di sini memakai tanda mushaf yang tidak dimuat banyak fon bawaan, dan huruf yang
+  membawa tandanya bisa **ikut hilang**: ر pada وَالْفَجْرِۙ, ن pada اَنْۢبَتَتْ. Karena itu aplikasi membawa fon Naskh sendiri
+  (`web/assets/naskh.woff2`, lisensi di `OFL.txt`), juga saat luring. Sudah dilihat di Chromium. Periksa lagi di Android,
+  iPhone, dan Windows sebelum terbit.
 - **Tanda petik:** terjemahan 112:1, 31:16, dan 43:13–14 sudah membawa petiknya sendiri, jadi kartu sebaiknya tidak
   menambah petik lagi.
 
@@ -99,8 +99,8 @@ dicocokkan. Terakhir, perbarui tabel di bawah.
 - **E35 (23:18):** ayatnya ditutup dengan kuasa Allah melenyapkan air. Renungan hanya membahas bagian awalnya.
 - **E36 (25:67):** kata “memuji” diambil dari rangkaian 25:63–67, bukan dari ayat itu sendiri.
 - **E41 (103:1–3):** hubungannya dengan debit dan jarak longgar, hanya lewat waktu dan kesabaran.
-- **E42 (43:13–14):** tanda muncul tepat sebelum Kila pergi tanpa bicara. Pastikan “kembali kepada Allah” tidak
-  terbaca sebagai pertanda Kila akan padam.
+- **E42 (43:13–14):** tanda muncul di dermaga, sesudah surat dibaca dan semua sudah pulang. Pastikan “kembali kepada
+  Allah” tidak menakutkan bagi anak yang sedang kehilangan seseorang.
 - **Asmaul Husna** yang tidak ada di ayat yang tampil: E09, E11, E13, E15, E24, E33, E39, dan angkasa.
 
 ## Tabel ayat

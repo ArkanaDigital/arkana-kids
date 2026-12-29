@@ -102,6 +102,7 @@ body[data-view=petualangan] main.frame{position:fixed;inset:0;max-width:none;wid
 }
 @media (max-width:360px){
   .pt-kartu{padding:12px 10px 10px 68px}
+  .pt-potret{width:52px;height:52px}.pt-potret svg{width:40px;height:40px;margin:6px}.pt-oleh{left:6px;width:52px}
   .pt-kartu[data-mode=coba] .pt-kecil{font-size:14px;gap:5px}
 }
 @media (min-width:900px) and (min-height:700px){

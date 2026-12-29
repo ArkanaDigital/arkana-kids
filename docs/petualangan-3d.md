@@ -107,6 +107,8 @@ return {
 yang bergerak, dan tetap menempel sesudahnya), `coba(aksi)` (kirim gerakan dari benda dunia sendiri, misalnya tutup
 peti yang diketuk).
 
+- `slot` berupa fungsi menerima `id` bendanya. Saat menunjukkan contoh gerak, mesin menanyakan tempat untuk benda yang
+  belum ada di wadah itu, jadi fungsinya harus menjawab juga untuk `id` yang belum masuk.
 - Semua `wadah` mendapat rupa dan sasaran sentuh otomatis. Yang perlu ditulis hanya letaknya dan **akibatnya di dunia**.
 - Satu tarikan yang membawa serombongan benda: `def.ikut:(r,id)=>[id,…]` di soal, dan semuanya terangkat bersama.
 - Benda dunia yang bertahan (jembatan, tenda, tangki) dibuat di `bangun`, bukan di `pasang`, supaya tetap ada.
@@ -237,10 +239,12 @@ node qa/petualangan.mjs E08 main      # ±20 detik: tamat dari awal sampai akhir
 node qa/petualangan.mjs E08 jari      # ±20 detik: seret, ketuk, papan ketik; sasaran tidak tertutup atau berebut
 node qa/petualangan.mjs E08 rupa      # lembar gambar semua langkah: test-results/petualangan/E08-lembar.png
 node qa/petualangan.mjs E08 beban rinci=1
+node qa/petualangan.mjs E08 pulih     # ditinggal lalu dilanjutkan, dan gambar 3D terputus lalu dipulihkan, di tengah babak
+node qa/petualangan.mjs E08 sembilan  # sembilan pasang gambar dengan satu teknik dimatikan. tanpa=kabut,warna untuk sebagian
 ```
 
 Pilihan yang sering dipakai: `langkah=2,4` hanya langkah itu, `l=844 t=390` rebah, `l=320 t=568` layar kecil,
 `varian=1`, `mutu=hemat`, `hemat=1` potret cerita lebih sedikit, `arah=0` tanpa bayangan lembut (lebih cepat).
 
-Sebelum sebuah episode dianggap selesai: `main` dan `jari` bersih untuk varian 0, 1 dan 2; `beban` di bawah anggaran;
+Sebelum sebuah episode dianggap selesai: `main` dan `jari` bersih untuk varian 0, 1 dan 2; `pulih` bersih; `beban` di bawah anggaran;
 lembar gambar tegak **dan** rebah sudah dilihat sendiri lalu diperbaiki sampai tiap langkah layak dipajang.

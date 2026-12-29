@@ -79,6 +79,7 @@ function menuPanel(){
     <a href="#/arena/${state.grade}">${icon('cube')} Arena 3D</a>
     <a href="#/dua">${icon('star')} Timbang Tepat · Dua Piring</a>
     <a href="#/neraca">${icon('star')} Timbang Tepat · Buat 5</a>
+    <button data-action="journal">${icon('book')} Jurnal tanda</button>
     <button data-action="code">${icon('hash')} Masukkan kode buku</button>
     <button data-action="scan">${icon('scan')} Pindai QR</button>
     <button data-action="help">${icon('help')} Cara menggunakan</button>
@@ -751,6 +752,18 @@ async function adventure(g,c,turn){
     if(turn===navigation)door(g,c,true)
   }
 }
+// Everything the Arena and the journal borrow from this page.
+const services=()=>({book,cubes:cubeRecords,page,icon,pager,paginate,sound,listen,showDialog,toast,simpanan,catatan:state.sheets,akses})
+async function journalPanel(){
+  if(!book)return
+  try{
+    const {bukaJurnal}=await import('./petualangan/jurnal.mjs')
+    if(panel.open)await bukaJurnal(services(),state.grade)
+  }catch(error){
+    console.error(error)
+    toast('Jurnal belum bisa dibuka. Coba lagi saat tersambung internet.')
+  }
+}
 async function route(){
   if(!book)return
   hideDialog()
@@ -787,8 +800,7 @@ async function route(){
     try{
       const {lobby,playGame}=await import('./arena.mjs')
       if(turn!==navigation)return
-      const api={book,cubes:cubeRecords,page,icon,pager,paginate,sound,listen,showDialog,toast,simpanan,catatan:state.sheets,akses}
-      arena=hub?lobby(g,api):playGame(game[1],g,Number(game[3]),api)
+      arena=hub?lobby(g,services()):playGame(game[1],g,Number(game[3]),services())
     }catch(error){
       console.error(error)
       if(turn===navigation)page('Arena 3D','<p class="loading">Permainan belum bisa dibuka. <a class="back" href="#/">Kembali ke peta</a></p>')
@@ -860,6 +872,7 @@ document.addEventListener('click',async event=>{
   }
   if(action==='discover')experiment(Number(btn.dataset.index))
   if(action==='menu')menuPanel()
+  if(action==='journal')journalPanel()
   if(action==='preview'){
     $('#sound-error').textContent=''
     sound.preview()
