@@ -133,7 +133,7 @@ export default function bangun(M,{selesai}){
         const l=pt(),sk=l/.5,ids=Object.keys(def.benda).filter(id=>id.startsWith('pita')),n=id=>def.benda[id].panjang,di={},baris=[[]]
         let isi=0
         for(const id of ids){const q=n(id)*.4;if(isi&&isi+q>4.3){baris.push([]);isi=0}baris.at(-1).push(id);isi+=q+.24}
-        baris.forEach((q,j)=>{let x=-2.6;for(const id of q){di[id]=[x+n(id)*.2,1.98-j*.66-(3-baris.length)*.42];x+=n(id)*.4+.24}})
+        baris.forEach((q,j)=>{let x=-2.6;for(const id of q){di[id]=[x+n(id)*.2,baris.length>2?2.2-j*.62:1.98-j*.66-(3-baris.length)*.42];x+=n(id)*.4+.24}})
         const koin=Array.from({length:def.wadah.kantong.muat},(_,i)=>[...B((i%4-1.5)*.7-.25,-3.7-Math.floor(i/4)*1.5,YB+.5-Math.floor(i/4)*.28),PB,60])
         return {
           tinggal:true,

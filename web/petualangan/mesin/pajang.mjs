@@ -292,7 +292,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     if(!r)return
     for(const W of wadah.values()){
       const id='kemas:'+W.id,a={jenis:'kemas',wadah:W.id},k=def.kemas?.length&&!tutup&&soal.aksi(s,a).state
-      if(k){const n=def.kemas.find(k=>(!k.di||k.di.includes(W.id))&&r.isi(W.id).filter(i=>r.benda(i).rupa===k.dari).length>=k.banyak);gel(id,`Kemas ${n?.banyak||''}`.trim(),`Kemas ${n?.banyak||''} menjadi ${n?.nama||n?.jadi||'satu'}`,()=>W.tengah,()=>coba(a),{jari:W.jari*.6})}
+      if(k){const n=def.kemas.find(k=>(!k.di||k.di.includes(W.id))&&r.isi(W.id).filter(i=>r.benda(i).rupa===k.dari).length>=k.banyak);gel(id,`Kemas ${n?.banyak||''}`.trim(),`Kemas ${n?.banyak||''} menjadi ${n?.nama||n?.jadi||'satu'}`,()=>W.tengah,()=>coba(a),{jari:konfig.wadah?.[W.id]?.kemas??W.jari*.6})}
       else buangGel(id)
     }
     if(pilih&&isi.has(pilih)&&soal.aksi(s,{jenis:'buka',benda:pilih}).state){const x=isi.get(pilih);gel('buka','Buka','Buka '+(x.b.nama||x.b.rupa),()=>tengah(x),()=>coba({jenis:'buka',benda:x.id}),{jari:.4})}

@@ -25,7 +25,7 @@ function diMeja(i,r,id){
 }
 const diSatuan=i=>[...(i<9?V(1.28+(i%3-1)*.5,.35,2.36+floor(i/3)*.5):V(.25+(i-9)%8*.32,-.05,2.12+floor((i-9)/8)*.3)),PV]
 function diAlas(i,r,id){
-  const b=n=>[dX(n),y0(n)],ikat=k=>X((k%5-2)*.94,...b(5-floor(k/5)%2)),rol=k=>X((k%8-3.5)*.56,...b(3-floor(k/8)%2))
+  const b=n=>[dX(n),y0(n)],ikat=k=>X((k%5-2+(floor(k/5)%2)/2)*.94,...b(5-floor(k/5)%2)),rol=k=>X((k%8-3.5)*.56,...b(3-floor(k/8)%2))
   if(!id||!r?.isi)return [...(i<10?ikat(i):rol(i%16)),PW]
   const k=urutJenis(r,'alas',id),j=r.benda(id)?.rupa
   if(!j)return [...ikat(i%10),PW]
@@ -191,7 +191,7 @@ export default function bangun(M,{selesai}){
       }),
       'E11/angkat':()=>({
         kamera:{putar:PW,angkat:15,titik:[X(-2.45,-3,.45),X(2.45,-3,.45),X(0,.2,4.6)],rebah:{angkat:13}},
-        wadah:{alas:{slot:diAlas,kolom:5,soket:false,skala:.85},kereta:{slot:diKereta,kolom:5,soket:false,skala:.85},kait:{slot:[[...X(0,.2,YK-1.12),PW]],soket:false}},
+        wadah:{alas:{slot:diAlas,kolom:5,soket:false,skala:.85},kereta:{slot:diKereta,kolom:5,soket:false,skala:.85,kemas:.2},kait:{slot:[[...X(0,.2,YK-1.12),PW]],soket:false}},
         pasang(P){
           letakPengait(0);P.ikut('kait',pengait)
           return {tampil(r,{awal,baca}){
