@@ -64,6 +64,9 @@ try {
     const issues = await page.evaluate(async () => {
       await document.fonts.ready
       await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))
+      // Pages of the lobby slide in. Measure them once they have arrived.
+      await Promise.race([new Promise(ok => setTimeout(ok,3000)),
+        Promise.allSettled(document.getAnimations().filter(a => a.effect?.getComputedTiming().endTime < 3000).map(a => a.finished))])
       const list = []
       const root = document.documentElement
       if (root.scrollWidth > root.clientWidth + 2 || root.scrollHeight > root.clientHeight + 2)

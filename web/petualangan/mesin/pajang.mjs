@@ -506,7 +506,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     slot:(w,i)=>wadah.get(w).slot(i??max(0,r?.kosong(w)??0)).p,
     terbingkai:w=>!konfig.kamera?.wadah||konfig.kamera.wadah.includes(w),
     bingkai(langsung){kam.bingkai(titik,{angkat:30,...konfig.kamera},langsung)},
-    kunci(ya){tutup=ya;if(ya)lepasPilih();for(const g of gelembung.values())g.el.hidden=ya;S.segarkan()},
+    kunci(ya){tutup=ya;if(ya)lepasPilih();for(const g of gelembung.values())g.el.hidden=ya;if(!ya)gelembungkan();S.segarkan()},
     /** Semua benda melonjak bergiliran saat percobaan selesai. */
     async rayakan(){
       tutup=true
