@@ -1,6 +1,6 @@
 # Arkana Kids · Jejak Angka
 
-Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap jenjang memiliki enam bab, masing-masing berisi 10 lembar. Ada 420 lembar, 1.838 soal atau rangkaian, dan 22 model latihan. Buku dan seluruh misi reguler menggunakan benda, geometri, serta pemandangan tanpa manusia, hewan, wajah, atau personifikasi. Satu eksperimen opsional menyediakan karakter benda yang dapat diubah menjadi benda polos.
+Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap jenjang memiliki enam bab, masing-masing berisi 10 lembar. Ada 420 lembar, 1.838 soal atau rangkaian, dan 22 model latihan. Buku memakai benda, geometri, serta pemandangan tanpa manusia, hewan, wajah, atau personifikasi. Di game, tombol wajah mengubah pendamping animasi menjadi benda polos tanpa wajah, tangan, dan kaki. Pilihan berlaku di semua game pada perangkat itu.
 
 [PDF A4 lengkap](book/release/Jejak-Angka-TK-SD.pdf) · [Paket produksi](book/release/Jejak-Angka-Produksi.zip) · [Panduan cetak](book/BACA-DULU.txt) · [Indeks halaman](content/indeks.csv)
 
@@ -37,7 +37,7 @@ Coba langsung di server lokal.
 
 [Mainkan satu level di Teluk](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/neraca) lewat menu atau pintasan di Arena 3D. Berat peti di kiri adalah 5. Ketuk atau seret benda ke piring kanan. Jika terlalu berat, lihat sisi kanan turun, lalu ketuk lagi atau seret benda ke meja. Bulatan di atas timbangan mewakili satuan berat. Warna merah menunjukkan kelebihan. Tombol **Petunjuk** membantu bertahap, mulai dari demonstrasi gerakan sampai saran satu langkah. Suara memakai pengaturan Mode guru.
 
-Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan bebas. Dua bintang eksperimen disimpan lokal dan terpisah dari 45 bintang per jenjang. Tombol wajah di atas mengubah semua benda menjadi benda polos dan menyimpan pilihan itu di perangkat. Hanya eksperimen ini yang menampilkan wajah, tangan, dan kaki secara default.
+Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan bebas. Dua bintang eksperimen disimpan lokal dan terpisah dari 45 bintang per jenjang. Pilihan tampilan wajah dari versi sebelumnya juga dipakai di Arena.
 
 [Timbangan](web/neraca.mjs) menggunakan SVG, kontrol tombol, dan simulasi pegas teredam. Gunakan Tab dan Enter untuk bermain dengan keyboard. Animasi mengikuti pengaturan reduced motion. Setelah cache siap, level dapat dimainkan offline tanpa WebGL.
 
@@ -47,17 +47,21 @@ Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan
 
 | Game | Tantangan anak |
 | --- | --- |
-| Laut Bintang | Arahkan kapal, ambil bintang dan berlabuh di mercusuar. |
-| Roket Angka | Hitung jawaban di setiap lompatan untuk mencapai planet. |
-| Pasar Ceria | Gabungkan paket sesuai jumlah pesanan. |
-| Kereta Angka | Susun gerbong dari angka terkecil atau terbesar. |
-| Kotak Kejutan | Ingat letak benda dan temukan pasangannya. |
-| Kastel Ajaib | Naikkan menara hingga semua mencapai tinggi tujuan. |
-| Timbang Tepat | Pilih beban yang menyeimbangkan kedua sisi. |
-| Jejak Pola | Lengkapi pola benda dari kiri ke kanan. |
-| Pulau Kubus | Susun kubus dan buka lembar buku terkait. |
+| Laut Bintang | Seret kapal melintasi petak, ikuti jejak, ambil bintang, lalu berlabuh di mercusuar. |
+| Roket Angka | Coba jumlah bahan bakar, amati lompatan yang terlalu jauh atau pendek, lalu hitung selisihnya. |
+| Pasar Ceria | Gabungkan paket. Ketuk pesanan untuk mengembalikan satu paket jika jumlahnya berlebih. |
+| Kereta Angka | Susun gerbong dari angka terkecil atau terbesar. Seret ke gerbong lain untuk bertukar tempat atau ketuk lagi untuk melepas. |
+| Kotak Kejutan | Buka dua hadiah dan amati isinya. Ingat posisi benda saat kotak menutup kembali. |
+| Kastel Ajaib | Tambah atau kurangi lantai, lalu perhatikan efeknya pada menara tetangga. |
+| Timbang Tepat | Seret benda ke sisi kanan. Amati kemiringan timbangan dan kembalikan benda ke meja bila perlu. |
+| Jejak Pola | Seret benda ke tanda tanya, bandingkan dengan pola di sekitarnya, lalu ganti atau lepas. |
+| Pulau Kubus | Ubah susunan dan amati nilai yang berubah. Buka petunjuk untuk menandai satu petak atau buka halaman buku terkait. |
 
-Pada delapan game baru, ketuk untuk memilih atau geser mendatar untuk memutar benda. Gunakan **Batal** untuk membatalkan langkah atau **Ulangi** untuk kembali ke awal misi. Jika jawabannya keliru, dengarkan petunjuk guru atau ketuk **Petunjuk**. Langkah permainan dan bintang tersimpan di browser. Progres buku tetap terpisah.
+Pada delapan papan Arena, anak dapat mengetuk, menyeret, atau memakai Tab dan Enter. Geser latar mendatar untuk memutar model 3D. Tekan **Petunjuk**, **Bantu lagi**, lalu **Contohkan** untuk melihat satu langkah yang sesuai dengan keadaan papan. Contoh tidak mengubah jawaban. Pulau Kubus memakai panel petunjuk sendiri dengan contoh petak dan pilihan tampilan 2D.
+
+Panah di bawah membatalkan satu langkah. Tombol putar mengulang misi. Jika tombol putar tidak sengaja ditekan, langsung tekan panah untuk memulihkan susunan. Progres permainan dan bintang tersimpan di browser, terpisah dari progres buku.
+
+[Kontrol Arena](web/arena.mjs) menyatukan progres, suara, petunjuk dan pergantian misi. [Gesture](web/gerak.mjs) menghasilkan perintah yang bisa diputar kembali oleh [rute](web/rute.mjs) dan [target](web/target.mjs). [Tampilan papan](web/adegan.mjs) menempatkan tombol dan model pada titik yang sama. [Pengaturan karakter](web/wajah.mjs) berlaku untuk kesembilan game dan eksperimen Teluk.
 
 ### Grafik dan penggunaan offline
 
@@ -146,7 +150,7 @@ Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browse
 
 Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Tes [Mode guru](qa/guru.mjs) memeriksa hasil penilaian dari server, urutan efek dan rekaman, pembatalan audio, serta pengaturan. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
 
-Tes [Arena 3D](qa/arena.mjs) memeriksa delapan game baru pada misi pertama TK B dan misi terakhir kelas 6 di empat ukuran layar. Tes meliputi navigasi, sasaran ketuk, narasi, bintang, pemulihan offline, pergantian 2D dan kehilangan konteks WebGL. Gunakan `ARENA_SCREENSHOTS=1 npm run test:arena` untuk menyimpan tangkapan layar di `test-results/arena/`. Tes unit memeriksa penyelesaian semua 280 misi baru, 36 model, tekstur dan color grading.
+Tes [Arena 3D](qa/arena.mjs) memeriksa delapan game pada misi pertama TK B dan misi terakhir kelas 6 di empat ukuran layar. Tes meliputi navigasi, sasaran ketuk, narasi, bintang, pemulihan offline, pergantian 2D dan kehilangan konteks WebGL. Tes [eksperimen](qa/eksperimen.mjs) mencakup drag, contoh satu langkah, koreksi, pemulihan dan mode polos. Gunakan `ARENA_SCREENSHOTS=1 npm run test:arena` untuk menyimpan tangkapan layar di `test-results/arena/`. Tes unit memeriksa penyelesaian semua 280 misi ini, 36 model, tekstur dan color grading.
 
 Tes [eksperimen timbangan](qa/neraca.mjs) mencakup enam ukuran layar, kedua solusi, kelebihan beban, keyboard, sentuhan, drag, petunjuk, bintang, mode polos dan pemulihan offline. Gunakan `NERACA_SCREENSHOTS=1 npm run test:neraca` untuk melihat hasil di `test-results/neraca/`.
 

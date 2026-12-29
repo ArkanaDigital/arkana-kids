@@ -126,8 +126,11 @@ export function stage(canvas,context,fail){
       if(t<1)more=true
       const {to,from,action,swap,travel,enter,name,group,index}=p
       const lift=travel?.2:action?.105:enter?.04:0
+      const fly=p.fly, reach=fly?Math.sin(Math.PI*t)**2:0
       const float=lift*to.w*pulse
-      pose.position.set(from.x+(to.x-from.x)*d,from.y+(to.y-from.y)*d+float,travel?280*pulse:0)
+      pose.position.set(from.x+(to.x-from.x)*d+(fly?reach*width*fly.dx:0),
+        from.y+(to.y-from.y)*d+float+(fly?reach*(height*(-fly.dy)+to.h*.45*(1-reach)):0),
+        travel||fly?280*pulse:0)
       const scale=(enter?.78+.22*d:1)*(action?1+.08*pulse:1)
       const w=from.w+(to.w-from.w)*d
       pose.scale.set(w*scale,(from.h+(to.h-from.h)*d)*scale,w*scale)
@@ -193,7 +196,7 @@ export function stage(canvas,context,fail){
     pieces=[]
     for(const item of items){
       const name=item.model
-      if(name==='kosong'||name==='tanya')continue
+      if(name==='kosong'||name==='tanya'||name==='minus')continue
       const group=batch(name),index=group.count++
       if(group.reflection)group.reflection.count++
       const to=position(item,root)
@@ -205,7 +208,7 @@ export function stage(canvas,context,fail){
       const action=tapped===item.id||prev?.item.state!==item.state
       const enter=!prev
       pieces.push({item,name,group,index,to,from,action,swap,travel,enter,since,
-        duration:travel?405:action||enter||swap||to.h!==from.h?300:1})
+        fly:item.fly,duration:item.fly?1050:travel?405:action||enter||swap||to.h!==from.h?300:1})
     }
     request()
   }

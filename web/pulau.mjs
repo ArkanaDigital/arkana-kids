@@ -1,9 +1,11 @@
-import {tracks, check} from './misi.mjs'
+import {tracks, check, observe, suggest} from './misi.mjs'
+import {toy} from './bobot-toy.mjs'
+import {initFaces} from './wajah.mjs'
 
 const sum=values=>values.reduce((a,b)=>a+b,0)
 const href=(g,n)=>'#/pulau/'+g+'/'+n
 
-export function openIsland(root, book, records, save, icon, {sound,listen}) {
+export function openIsland(root, book, records, save, icon, {sound,listen,fromArena}) {
   const $=q=>root.querySelector(q)
   const control=name=>$('[data-play="'+name+'"]')
   let live=true, board, current, heights, mode='add', history=[], grade, step, flat=false
@@ -15,11 +17,13 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     <div class="cube-heading">
       <a href="#/" class="back" aria-label="Peta belajar">${icon('back',20)} <span>Peta belajar</span></a>
       <nav class="cube-missions" aria-label="Pilih misi"></nav>
+      <button class="cube-faces"></button>
       <a id="cube-sheet" class="back"></a>
     </div>
     <div class="play-area">
       <div class="play-intro">
         <div class="isle-title"><h1>Pulau <em>Kubus</em></h1></div>
+        <div class="bob-piece" data-toy="peti" data-mood="wave" aria-hidden="true">${toy('peti')}</div>
         <div class="cube-objective">
           <div class="eyebrow" id="cube-topic"></div>
           <h2 id="cube-prompt" tabindex="-1"></h2>
@@ -35,6 +39,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
           <canvas hidden aria-hidden="true"></canvas>
           <div id="cube-grid" role="group" aria-label="Petak susunan kubus"></div>
         </div>
+        <div class="cube-readout" role="status"></div>
         <div class="cube-pan">
           <span class="cube-counter" role="status"></span>
           <div class="spin" hidden>
@@ -63,8 +68,13 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
             <button class="plain round" data-play="dismiss" aria-label="Tutup">${icon('close')}</button>
           </div>
           <p class="cue-text"></p>
+          <div class="cube-example" aria-hidden="true" hidden></div>
           <p class="cube-guide"></p>
-          ${listen('','Dengar petunjuk')}
+          <div class="cube-hint-tools">
+            ${listen('','Dengar petunjuk')}
+            <button data-play="example" class="btn">Lihat contoh</button>
+            <button data-play="mark" class="btn" hidden>Tandai petak</button>
+          </div>
           <div role="status"></div>
         </dialog>
         <button class="btn" data-play="check">${icon('check')} Periksa susunan</button>
@@ -73,6 +83,8 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     </div>`
   const stage=$('#cube-stage'), grid=$('#cube-grid'), message=$('#cube-feedback')
   const view=control('view'), hint=$('#cube-hint')
+  const guide=$('.bob-piece'), preview=$('.cube-example')
+  const releaseFaces=initFaces(root,$('.cube-faces'))
   hint.addEventListener('cancel',()=>sound.stop())
   function links(){
     $('.cube-missions').innerHTML=tracks[grade].missions.map((_,i)=>{
@@ -85,6 +97,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     save()
   }
   function choose(action){
+    clearMark()
     const wasReview=mode==='layers'
     mode=action
     for(const name of ['add','remove','layers'])control(name).setAttribute('aria-pressed',name===mode)
@@ -95,6 +108,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     }
   }
   function setView(){
+    if(!flat && board)clearMark()
     const show=!!board && !flat
     stage.dataset.view=show?'3d':'flat'
     canvas.hidden=!show
@@ -114,8 +128,42 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     describeBoard()
     const how=$('#cube-how').textContent
     $('.play-intro .listen').dataset.ucap=current.prompt+' '+how
-    $('.cube-guide').textContent=how
-    $('#cube-hint .listen').dataset.ucap=current.hint+' '+how
+  }
+  function clearMark(){
+    grid.querySelector('.marked')?.classList.remove('marked')
+  }
+  function showHint(example=false){
+    const tip=suggest(current,heights)
+    const cue=tip ? (example ? tip.move : tip.clue) : 'Susunanmu sudah sesuai. Coba periksa dan ceritakan caramu.'
+    const help=example ? 'Pilih Tandai petak untuk mencobanya di papan 2D.' : $('#cube-how').textContent
+    $('.cue-text').textContent=cue
+    $('.cube-guide').textContent=help
+    $('#cube-hint .listen').dataset.ucap=cue+' '+help
+    control('example').hidden=!tip || example
+    control('mark').hidden=!tip || !example
+    preview.hidden=!example
+    if(example && tip){
+      preview.style.setProperty('--cols',current.cols)
+      preview.innerHTML=heights.map((h,i)=>{
+        const selected=i===tip.index
+        const label=selected?(tip.remove?'−1':'+1'):(h||'')
+        return `<span class="${selected?'marked':h?'filled':''}">${label}</span>`
+      }).join('')
+      control('mark').focus({preventScroll:true})
+    }
+    if(!hint.open)hint.showModal()
+    sound.narrate($('#cube-hint .listen'))
+  }
+  function markExample(){
+    const tip=suggest(current,heights)
+    hint.close()
+    if(!tip)return
+    choose(tip.remove && current.max>1?'remove':'add')
+    flat=true
+    setView()
+    const cell=grid.children[tip.index]
+    cell.classList.add('marked')
+    cell.focus({preventScroll:true})
   }
   function describeBoard(){
     const show=!!board && !flat
@@ -150,6 +198,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
   }
   function resetFeedback(){
     showResult(false)
+    guide.dataset.mood='idle'
     message.textContent=''
     delete message.dataset.solved
     control('check').hidden=false
@@ -157,6 +206,8 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
   }
   function evaluate(){
     const result=check(current,heights)
+    clearMark()
+    guide.dataset.mood=result.ok?'win':'heavy'
     showResult(true)
     message.textContent=(result.ok?'Tepat! ':'')+result.message
     if(result.ok)message.insertAdjacentHTML('afterbegin',icon('star',23)+' ')
@@ -174,7 +225,13 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     }
     return result.ok
   }
+  function remember(){
+    history.push(heights.slice())
+    if(history.length>80)history.shift()
+  }
   function display(index){
+    clearMark()
+    $('.cube-readout').textContent=observe(current,heights,grade)
     const {cols,max}=current
     const units=sum(heights)
     $('.cube-counter').innerHTML=art()+'<b>'+units+'</b> kubus'
@@ -197,23 +254,30 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     const next=current.max===1 ? 1-value : value+(mode==='add'?1:-1)
     if(next<0 || next>current.max){
       if(!$('#cube-next').hidden)return
+      guide.dataset.mood='heavy'
       showResult(true)
       message.textContent=next<0?'Petak ini masih kosong.':'Tumpukan sudah penuh. Pilih petak lain atau tekan Ambil.'
       message.dataset.solved='no'
       return
     }
-    history.push(heights.slice())
-    if(history.length>80)history.shift()
+    remember()
     heights[i]=next
     sound.stop()
     sound.play(next>value?'place':'take')
     resetFeedback()
     store()
     display(next>value?i:undefined)
+    guide.dataset.mood=check(current,heights).ok?'land':sum(heights)>current.target?'heavy':'idle'
   }
   function select(g,n){
     grade=g
     step=n
+    if(fromArena){
+      const back=$('.cube-heading .back')
+      back.href='#/arena/'+g
+      back.setAttribute('aria-label','Arena 3D')
+      back.querySelector('span').textContent='Arena 3D'
+    }
     const track=tracks[g], level=book.levels[g]
     current=track.missions[n-1]
     const id=level.chapters[track.chapter-1].worksheets[current.sheet-1]
@@ -228,15 +292,15 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     const label='Buku hal. '+book.worksheets[id].page
     $('#cube-sheet').setAttribute('aria-label',label)
     $('#cube-sheet').innerHTML=icon('book',20)+' <span>'+label+'</span>'
-    $('#cube-topic').textContent=level.name+'  ·  '+track.title+'  ·  Misi '+n
+    $('#cube-topic').textContent=level.name+'  ·  '+track.title+'  ·  Misi\u00a0'+n
     $('#cube-prompt').textContent=current.prompt
     if(hint.open)hint.close()
-    $('.cue-text').textContent=current.hint
     $('.tools-stack').hidden=current.max===1
     grid.style.setProperty('--cols',current.cols)
     grid.style.setProperty('--rows',current.rows)
     grid.innerHTML=heights.map((_,i)=>'<button data-cell="'+i+'"></button>').join('')
     resetFeedback()
+    guide.dataset.mood='wave'
     setView()
     display()
     if(previous?.solved && check(current,heights).ok)evaluate()
@@ -262,7 +326,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     if(play==='layers')choose(mode==='layers'?'add':'layers')
     if(play==='undo'||play==='reset'){
       if(play==='reset'){
-        history=[]
+        if(heights.some((h,i)=>h!==current.initial[i]))remember()
         heights=current.initial.slice()
         choose('add')
       }else if(history.length)heights=history.pop()
@@ -271,10 +335,8 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
       display()
     }
     if(play==='hint'||hint.open)hint.querySelector('[role=status]').textContent=''
-    if(play==='hint'){
-      hint.showModal()
-      sound.narrate($('#cube-hint .listen'))
-    }
+    if(play==='hint'||play==='example')showHint(play==='example')
+    if(play==='mark')markExample()
     if(play==='dismiss')hint.close()
     if(play==='prompt'){
       showResult(false)
@@ -323,6 +385,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     select, enhance,
     destroy(){
       live=false
+      releaseFaces()
       if(hint.open)hint.close()
       release()
       root.removeEventListener('click',click)

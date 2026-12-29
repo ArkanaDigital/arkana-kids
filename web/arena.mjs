@@ -1,10 +1,13 @@
+import {initFaces} from './wajah.mjs'
+import {gestures} from './gerak.mjs'
+import {drawPieces,illustrate,scenery,guides,animateMove} from './adegan.mjs'
 import {puzzle} from './rute.mjs'
 import {target} from './target.mjs'
-import {objects} from './objek.mjs'
+import {toy} from './bobot-toy.mjs'
 
 const games=[
   ['laut','Laut Bintang','Arah dan rute',puzzle],
-  ['angkasa','Roket Angka','Hitung cepat',target],
+  ['angkasa','Roket Angka','Hitung bahan bakar',target],
   ['pasar','Pasar Ceria','Jumlah dan paket',target],
   ['kereta','Kereta Angka','Urutan bilangan',puzzle],
   ['ingatan','Kotak Kejutan','Cari pasangan',puzzle],
@@ -62,102 +65,116 @@ export function lobby(g,{book,cubes,page,icon,pager,paginate,sound}){
   },pages.get(g)||0)}
 }
 
-// The background is never used as an answer. Buttons and the WebGL scene
-// share a layout so a lost GPU context cannot interrupt a mission.
-function decorations(game){
-  if(game==='timbang')return '<div class="beam"><i></i><i></i></div><div class="pivot"></div>'
-  if(game==='kereta')return '<div class="rail"></div>'
-  if(game==='angkasa')return '<div class="orbit"></div>'
-  if(game==='pasar')return '<div class="awning"></div><div class="shelf"></div>'
-  if(game==='pola')return '<div class="mat"></div>'
-  if(game==='kastel')return '<div class="wall"></div>'
-  return ''
-}
-export function playGame(game,g,n,{page,icon,listen,sound,showDialog,toast,cubes}){
-  const number=games.findIndex(row=>row[0]===game)
-  if(number<0||!games[number][3]){location.replace(hub(g));return}
-  const [,name,,factory]=games[number]
+const bulb='<svg viewBox="0 0 24 24" aria-hidden="true" class="bob-i"><path fill="#fff9c3" d="M9 16c0-2-4-3-4-8A7 7 0 0 1 19 8c0 5-4 6-4 8z"/><path d="M9 19h6M11 22h2M12 16v-5L10 9m2 2 2-2"/></svg>'
+
+export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
+  const entry=games.find(row=>row[0]===game)
+  if(!entry?.[3]){location.replace(hub(g));return}
+  const [,name,,factory]=entry
   const active=slot(game,g,n),memory=log[active]
   let star=memory?.star===true
-  let moves=Array.isArray(memory?.moves)&&memory.moves.length<=300?memory.moves:[]
+  let moves=Array.isArray(memory?.moves)?memory.moves:[]
   let mission,won,locked=false,settling,reminder,live=true,flat=false,three,context
+  let displayed=[],level=0,hint,spoken,prior
   function replay(){
     mission=factory(game,g,n)
     won=false
+    let used=0
     for(const id of moves){
       if(typeof id!=='string'||won)break
       const result=mission.tap(id)
-      mission.settle?.()
+      if(!result.ok)break
+      used++
       won=!!result.done
     }
+    moves=moves.slice(0,used)
   }
   function save(){
     log[active]={star,moves}
     try{localStorage.setItem(key,JSON.stringify(log))}
-    catch{toast('Bintang tersimpan selama halaman ini terbuka.')}
+    catch{toast('Progres tersimpan selama halaman ini terbuka.')}
   }
   replay()
   const stars=steps.map(i=>`<a data-mission="${i}" href="${route(game,g,i)}" class="${earned(game,g,i,cubes)?'earned':''}"
-    aria-label="Misi ${i}${earned(game,g,i,cubes)?', selesai':''}" ${i===n?'aria-current="step"':''}>${i}</a>`).join('')
+    aria-label="Misi ${i}${earned(game,g,i,cubes)?', selesai':''}" ${i===n?'aria-current="step"':''}>${i}${icon('star',18)}</a>`).join('')
+  document.body.dataset.view='game'
   page(name,`<section id="arcade" data-game="${game}">
     <div class="game-head">
-      <a href="${hub(g)}" class="back" aria-label="Arena 3D">${icon('back',20)} <span>Arena 3D</span></a>
-      <nav class="game-steps" aria-label="Pilih misi">${stars}</nav>
-      <button class="mode" aria-label="Gunakan tampilan 2D" hidden>2D</button>
+      <a href="${hub(g)}" class="back bob-round" aria-label="Arena 3D">${icon('back',24)}</a>
+      <div class="arc-title"><h1>${name}</h1><span>${label(g)} · Misi ${n} dari 5</span></div>
+      <button class="mode bob-round" aria-label="Gunakan tampilan 2D" hidden>2D</button>
+      <button class="bob-round" data-action="faces"></button>
+      <button class="bob-round" data-action="sound" aria-label="Pengaturan suara" aria-haspopup="dialog">${icon('sound',22)}</button>
     </div>
+    <nav class="game-steps" aria-label="Pilih misi">${stars}</nav>
     <div class="play-info">
-      <div class="game-heading">${illustration(number)}<div>
-        <div class="eyebrow">${label(g)} · Misi ${n} dari 5</div><h1>${name}</h1></div>
-      </div>
-      <p id="objective"></p>
-      <div class="arc-help">${listen('')}<button class="arc-hint" aria-haspopup="dialog">${icon('help',18)} Petunjuk</button>${game==='timbang'?'<a class="bob-link" href="#/neraca">Coba bebas</a>':''}</div>
+      <div class="bob-piece" aria-hidden="true" data-toy="${guides[game]}" data-mood="wave">${toy(guides[game])}</div>
+      <div class="arc-help"><p id="objective" aria-live="polite"></p>${listen('')}</div>
     </div>
     <section class="theatre" aria-label="Papan permainan">
-      <div class="scenery" aria-hidden="true"></div>
       <div class="stage" data-mode="2d">
-        <div class="set" aria-hidden="true">${decorations(game)}</div>
+        <div class="set" aria-hidden="true">${scenery(game)}</div>
         <div class="pieces"></div>
         <canvas aria-hidden="true"></canvas>
         <div class="badges" aria-hidden="true"></div>
+        <svg aria-hidden="true" class="arc-path" preserveAspectRatio="none"></svg>
+        <div class="arc-float" aria-hidden="true" hidden><i></i><b></b></div>
       </div>
-      <div class="sparkles" aria-hidden="true"></div>
     </section>
     <div class="game-foot">
       <div id="score" role="status"></div>
       <div class="arc-controls">
-        <button data-do="undo">${icon('back',18)} Batal</button>
-        <button data-do="reset">${icon('reset',18)} Ulangi</button>
-        <a class="btn arc-next" hidden></a>
+        <button data-do="undo" class="bob-round" aria-label="Batalkan langkah" title="Batal">${icon('back',23)}</button>
+        <button class="arc-hint">${bulb}<span>Petunjuk</span></button>
+        <a class="arc-next" hidden></a>
+        <button data-do="reset" class="bob-round" aria-label="Ulangi misi" title="Ulangi">${icon('reset',24)}</button>
       </div>
+      ${game==='timbang'?'<a class="bob-link" href="#/neraca">Coba bebas '+icon('right',17)+'</a>':''}
     </div>
+    <div class="sparkles" aria-hidden="true"></div>
   </section>`)
   const root=document.querySelector('#arcade')
   const $=s=>root.querySelector(s)
-  const field=$('.stage'), board=$('.pieces'), canvas=$('canvas'), badgeLayer=$('.badges')
-  const speech=$('.listen'), mode=$('.mode'), next=$('.arc-next'), undo=$('[data-do=undo]'),score=$('#score')
+  const field=$('.stage'),board=$('.pieces'),canvas=$('canvas')
+  const speech=$('.listen'),mode=$('.mode'),next=$('.arc-next'),undo=$('[data-do=undo]'),score=$('#score')
+  const ask=$('.arc-hint'),friend=$('.bob-piece')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
-  let displayed=[]
+  const clearFaces=initFaces(root,$('[data-action=faces]'))
+  const mood=value=>{friend.dataset.mood=value}
   function praise(){
     const layer=$('.sparkles')
     layer.replaceChildren()
     if(motion.matches)return
-    for(let i=0;i<24;i++){
+    for(let i=0;i<28;i++){
       const dot=document.createElement('i')
       dot.style.cssText=`left:${2+(i*31)%96}%;animation-delay:${(i%7)*.075}s;--drift:${(i*13)%85-42}px`
       layer.append(dot)
     }
   }
-  function paint(tapped,warning){
+  function say(message,tone=''){
+    $('#objective').textContent=message
+    root.dataset.tone=tone
+    speech.dataset.ucap=message
+    speech.setAttribute('aria-label','Dengarkan atau hentikan petunjuk')
+  }
+  function clearHint(){
+    level=0
+    hint=null
+    ask.querySelector('span').textContent='Petunjuk'
+    illustrate(field,{})
+  }
+  function paint(tapped,answer={}){
     const view=mission.view()
-    const status=view.status
-    score.className=won?'win':warning?'retry':''
-    score.textContent=won?'Misi selesai! Satu bintang untukmu.':warning||status
-    const prompt=won?'Alhamdulillah, '+name+' misi '+n+' selesai!':mission.prompt
-    $('#objective').textContent=prompt
-    speech.dataset.ucap=prompt
+    const focus=document.activeElement?.dataset?.piece
+    score.className=won?'win':''
+    score.textContent=won?'Misi selesai! '+(answer.message||'Kamu dapat satu bintang.'):view.status
+    const tone=won?'win':answer.tone||(!answer.message?'':'retry')
+    say(won?'Alhamdulillah, '+name+' misi '+n+' selesai!':answer.message||mission.prompt,tone)
+    mood(won?'win':tone==='heavy'||tone==='retry'?'heavy':tapped?'land':'wave')
     next.hidden=!won
-    undo.hidden=won
-    undo.disabled=!moves.length||locked
+    undo.disabled=(!moves.length&&!prior)||locked
+    ask.hidden=undo.hidden=won
+    ask.disabled=locked
     if(won){
       const a=$('[aria-current=step]')
       a.classList.add('earned')
@@ -166,54 +183,28 @@ export function playGame(game,g,n,{page,icon,listen,sound,showDialog,toast,cubes
       next.href=step?route(game,g,step):hub(g)
       next.textContent=step?'Lanjut misi '+step:'Pilih game'
     }
-    const focus=document.activeElement?.dataset?.piece
-    const balance=view.balance
-    const tilt=balance?Math.max(-1,Math.min(1,(balance.left-balance.right)/balance.left)):0
-    field.style.setProperty('--slope',tilt)
-    const controls=document.createDocumentFragment(),badges=document.createDocumentFragment()
-    displayed=view.items.map(item=>{
-      const {id,model,x,y,size,state,label:caption,disabled,tile,height}=item
-      const piece=document.createElement('button')
-      piece.type='button'
-      piece.dataset.piece=id
-      piece.dataset.object=model
-      piece.disabled=!!disabled||won||locked
-      piece.setAttribute('aria-label',item.name)
-      const h=height?1.35+height*4.55:size
-      const pan=balance&&id.startsWith('pan')
-      const top=y+(pan?(x<5?1:-1)*.32*tilt:0)-(height?(h-size)/2:0)
-      const geometry=`left:${x*10}%;top:${top/7*100}%;--s:${size};--h:${h};`
-      piece.style.cssText=geometry
-      piece.className=['piece',state||'',tile===false?'clear':'',height?'tower':'',tapped===id&&warning?'shake':''].join(' ')
-      const toy=document.createElement('span')
-      toy.className='figurine'
-      const i=objects.indexOf(model)
-      if(i>=0)toy.style.backgroundPosition=`${i%6*20}% ${Math.floor(i/6)*20}%`
-      else if(model==='tanya')toy.textContent='?'
-      if(caption!=null&&caption!==''){
-        const badge=document.createElement('span')
-        badge.className='badge '+(state||'')+(id.startsWith('gerbong')&&disabled?' small':'')
-        badge.style.cssText=geometry
-        badge.textContent=caption
-        badges.append(badge)
-        piece.classList.add('numbered')
-      }
-      piece.append(toy)
-      controls.append(piece)
-      return {...item,element:toy}
-    })
-    board.replaceChildren(controls)
-    badgeLayer.replaceChildren(badges)
+    const old=displayed
+    displayed=drawPieces(field,view,tapped,locked,won,motion.matches)
     if(three&&!flat)three.show(displayed,tapped)
+    if(tapped&&answer.ok&&!motion.matches)animateMove(field,game,tapped,old,displayed)
     if(focus){
       const target=board.querySelector('[data-piece="'+focus+'"]:enabled')||board.querySelector('button:enabled')||next
       target.focus({preventScroll:true})
     }
   }
   function cancel(){
-    clearTimeout(settling);clearTimeout(reminder)
+    clearTimeout(settling);clearTimeout(reminder);clearTimeout(spoken)
     locked=false
+    clearHint()
     sound.stop()
+  }
+  function feedback(message,tone='retry'){
+    clearTimeout(spoken)
+    say(message,tone)
+    mood('heavy')
+    clearTimeout(reminder)
+    reminder=setTimeout(()=>say(mission.prompt),4300)
+    sound.result(speech,{cue:'retry',clip:'coba',follow:message})
   }
   function choose(id){
     if(locked||won)return
@@ -221,42 +212,70 @@ export function playGame(game,g,n,{page,icon,listen,sound,showDialog,toast,cubes
     const before=mission.prompt
     const answer=mission.tap(id)
     won=!!answer.done
-    if(answer.ok)moves.push(id)
+    if(answer.ok){moves.push(id);prior=null}
     else if(mission.settle){
       // An unmatched pair closes both boxes. Neither belongs in the replay.
       moves.pop()
       locked=true
-      settling=setTimeout(()=>{locked=false;mission.settle();paint()},1100)
-    }else reminder=setTimeout(()=>paint(),3400)
+      settling=setTimeout(()=>{locked=false;mission.settle();paint()},1400)
+    }
     if(won)star=true
     save()
-    paint(id,answer.message)
+    paint(id,answer)
     if(won){
       praise()
       sound.result(speech,{cue:'win',clip:'misi'})
-    }else if(!answer.ok){
-      sound.result(speech,{cue:'retry',clip:'coba',follow:answer.message})
-    }else if(before!==mission.prompt&&sound.teacher)sound.narrate(speech,{fallback:'soal'})
-    else sound.play(answer.ok&&game==='ingatan'&&displayed.some(i=>i.id===id&&i.state==='success')?'right':'place')
+    }else if(!answer.ok||answer.tone==='retry'||answer.tone==='heavy'||game==='angkasa'&&answer.tone==='light'){
+      feedback(answer.message,answer.tone)
+    }else{
+      const right=answer.tone==='success'||game==='ingatan'&&displayed.some(i=>i.id===id&&i.state==='success')
+      sound.play(right?'right':'place')
+      if(before!==mission.prompt){
+        say(mission.prompt)
+        sound.narrate(speech,{fallback:'soal'})
+      }else if(answer.message){
+        spoken=setTimeout(()=>sound.narrate(speech),320)
+        reminder=setTimeout(()=>say(mission.prompt),4300)
+      }
+    }
   }
   board.onclick=e=>{
     const piece=e.target.closest('[data-piece]')
     if(piece&&!piece.disabled)choose(piece.dataset.piece)
   }
+  const drag=gestures(field,{game,choose,feedback,items:()=>displayed,clearHint,mood,
+    paused:()=>won||locked,rotate:angle=>{if(!flat)three?.rotate(angle)}})
   function reset(all){
+    drag.cancel()
     cancel()
-    moves=all?[]:moves.slice(0,-1)
+    if(all){
+      if(moves.length)prior=moves
+      moves=[]
+      $('.sparkles').replaceChildren()
+    }else{
+      moves=prior||moves.slice(0,-1)
+      prior=null
+    }
     replay();save();paint()
     if(all&&sound.teacher)sound.narrate(speech,{fallback:'soal'})
     else sound.play('take')
   }
   undo.onclick=()=>reset(false)
   $('[data-do=reset]').onclick=()=>reset(true)
-  $('.arc-hint').onclick=()=>{
-    showDialog('Petunjuk','<p class="arc-instruction"></p>'+listen(mission.hint,'Dengar petunjuk'))
-    document.querySelector('.arc-instruction').textContent=mission.hint
-    sound.narrate(document.querySelector('#panel .listen'))
+  ask.onclick=()=>{
+    if(locked||won)return
+    clearTimeout(reminder);clearTimeout(spoken)
+    level=level%3+1
+    hint=mission.guide(level)
+    say(hint.text,'hint')
+    mood('wave')
+    illustrate(field,hint,motion.matches)
+    ask.querySelector('span').textContent=['Petunjuk','Bantu lagi','Contohkan','Petunjuk'][level]
+    sound.narrate(speech)
   }
+  const resize=window.ResizeObserver&&new ResizeObserver(()=>{if(hint)illustrate(field,hint,motion.matches)})
+  resize?.observe(field)
+  for(const button of [speech,$('[data-action=sound]')])button.addEventListener('click',()=>clearTimeout(spoken))
   function release(){
     if(three)three.destroy()
     else if(context&&!context.isContextLost())context.getExtension('WEBGL_lose_context')?.loseContext()
@@ -272,31 +291,6 @@ export function playGame(game,g,n,{page,icon,listen,sound,showDialog,toast,cubes
     if(flat)three.pause()
     else three.show(displayed)
   }
-  let pointer=null,dragged=false
-  field.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary)return
-    dragged=false
-    if(!three||flat||motion.matches)return
-    pointer={id:e.pointerId,x:e.clientX}
-  })
-  field.addEventListener('pointermove',e=>{
-    if(pointer?.id!==e.pointerId||!three)return
-    const dx=e.clientX-pointer.x
-    if(!dragged&&Math.abs(dx)<10)return
-    if(!dragged)field.setPointerCapture(e.pointerId)
-    dragged=true
-    three.rotate(dx/field.clientWidth*Math.PI*3)
-  })
-  function drop(e){
-    if(e.pointerId!==pointer?.id)return
-    pointer=null
-    if(dragged)three?.rotate(null)
-  }
-  field.addEventListener('pointerup',drop)
-  field.addEventListener('pointercancel',drop)
-  field.addEventListener('click',event=>{
-    if(dragged&&event.detail){event.stopPropagation();dragged=false}
-  },true)
   async function load(){
     if(!window.WebGL2RenderingContext||!window.ResizeObserver||navigator.connection?.saveData)return
     try{
@@ -316,5 +310,12 @@ export function playGame(game,g,n,{page,icon,listen,sound,showDialog,toast,cubes
   paint()
   if(!won)sound.narrate(speech,{fallback:'soal'})
   load()
-  return {destroy(){live=false;cancel();release()}}
+  return {destroy(){
+    live=false
+    resize?.disconnect()
+    drag.destroy()
+    clearFaces()
+    cancel()
+    release()
+  }}
 }

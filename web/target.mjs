@@ -15,7 +15,7 @@ const sum = list => list.reduce((a, b) => a + b, 0)
 const decimal = x => String(x).replace('.', ',')
 const describe = model => ({layang:'layang-layang', susu:'kotak susu'})[model] || model
 const failed = message => ({ok:false, message})
-const moved = done => ({ok:true, done})
+const moved = (done, tone, message) => ({ok:true, done, tone, message})
 const slots = {2:[2.5, 7.5], 3:[1.65, 5, 8.35], 4:[1.25, 3.75, 6.25, 8.75]}
 
 function row(objects, y, prefix = 'pick') {
@@ -25,8 +25,7 @@ function row(objects, y, prefix = 'pick') {
   }))
 }
 
-// With two pack sizes per product, avoid stranding the player with a remainder
-// that neither pack can supply. Accept every valid combination.
+// A remainder that no pack can supply calls for a hint, not a blocked move.
 function canFill(amount, small, large) {
   if (!large) return amount >= 0 && amount % small === 0
   for (let rest = amount; rest >= 0; rest -= large) {
@@ -52,39 +51,55 @@ function market(g, n, seed) {
       goal = small * (i + (n < 4 ? 1 : 2) + Number(n === 2 || n === 5))
     }
     while (orders.some(order => order.goal === goal)) goal += small
-    orders.push({model, small, large, goal, picked:0})
+    orders.push({model, small, large, goal, stack:[], get picked() { return sum(this.stack) }})
   }
   const packs = shuffled(orders.flatMap(order => [order.small, order.large]
     .filter(Boolean).map(amount => ({order, amount}))), seed)
   const list = orders.map(o => o.goal + ' ' + describe(o.model)).join(', ')
+  const blocked = o => !canFill(o.goal - o.picked, o.small, o.large)
+  const full = o => o.picked >= o.goal + (o.large || o.small) * 2
   return {
-    prompt:'Belanja ' + list + '. Ketuk barang di bawah.',
-    hint:twoSizes
-      ? 'Ada dua ukuran paket. Pilih ukuran yang bisa digabung tanpa sisa.'
-      : 'Lihat pesanan di atas. Angka bertanda tambah menunjukkan isi satu paket.',
+    prompt:'Belanja ' + list + '. Ketuk paket di bawah.',
+    hint:'Ketuk paket untuk menambah. Ketuk pesanan di atas untuk mengembalikan paket.',
+    guide(step) {
+      const o = orders.find(blocked) || orders.find(o => o.picked !== o.goal)
+      const left = o.goal - o.picked, name = describe(o.model)
+      const orderId = 'order' + orders.indexOf(o)
+      if (step === 1) return {text:'Ada ' + o.picked + ' ' + name + '. Pesanannya ' + o.goal + '. Apa yang perlu diubah?'}
+      if (blocked(o)) {
+        if (step === 2) return {text:left < 0 ? 'Kelebihan ' + -left + ' ' + name + '. Paket mana yang bisa dikembalikan?' :
+          'Kurang ' + left + ' ' + name + '. Paketnya tidak pas. Coba tukar ukuran.'}
+        return {text:'Ketuk pesanan ' + name + ' untuk mengembalikan paket isi ' + o.stack.at(-1) + '.', from:orderId}
+      }
+      if (step === 2) return {text:'Masih perlu ' + left + ' ' + name +
+        (twoSizes ? '. Ukuran paket mana yang cocok?' : '. Berapa isi satu paket?')}
+      const i = packs.findIndex(p => p.order === o && canFill(left - p.amount, o.small, o.large))
+      return {text:'Tambahkan satu paket ' + name + ' isi ' + packs[i].amount + '.', from:'pick'+i, to:orderId}
+    },
     view() {
       const goals = row(orders.map(({model, picked, goal}) => ({
-        model, disabled:true, label:picked + '/' + goal,
-        name:describe(model) + ', terkumpul ' + picked + ' dari ' + goal,
+        model, disabled:!picked, label:picked + '/' + goal,
+        name:describe(model) + ', terkumpul ' + picked + ' dari ' + goal + (picked ? '. Ketuk untuk mengembalikan paket.' : ''),
         state:picked === goal ? 'success' : picked ? 'selected' : undefined
       })), 1.65, 'order')
       const choices = row(packs.map(({order, amount}) => ({
         model:order.model, label:'+' + amount,
         name:'Tambah ' + amount + ' ' + describe(order.model),
-        state:order.picked === order.goal ? 'muted' : undefined,
-        disabled:order.picked === order.goal
+        disabled:full(order)
       })), 5.1)
-      return {items:[...goals, ...choices], status:'Terkumpul ' +
-        sum(orders.map(o => o.picked)) + ' dari ' + sum(orders.map(o => o.goal)) + ' barang'}
+      const exact = orders.filter(o => o.picked === o.goal).length
+      return {items:[...goals, ...choices], status:exact + ' dari ' + orders.length + ' pesanan pas'}
     },
-    move(i) {
-      const {order, amount} = packs[i]
-      const left = order.goal - order.picked - amount
-      if (left < 0) return failed('Paketnya terlalu banyak. Coba pilih yang lebih kecil.')
-      if (!canFill(left, order.small, order.large))
-        return failed('Sisanya tidak pas dengan isi paket. Coba ukuran lain.')
-      order.picked += amount
-      return moved(orders.every(o => o.picked === o.goal))
+    move(i, action) {
+      const order = action === 'order' ? orders[i] : packs[i].order
+      if (action === 'order') order.stack.pop()
+      else order.stack.push(packs[i].amount)
+      const left = order.goal - order.picked, name = describe(order.model)
+      if (left < 0) return moved(false,'heavy','Lebih ' + -left + ' ' + name + '. Ketuk pesanan di atas untuk mengurangi.')
+      if (blocked(order)) return moved(false,'retry','Kurang ' + left + ' ' + name + '. Ketuk pesanan untuk menukar paket.')
+      if (left) return moved(false,'light','Masih perlu ' + left + ' ' + name + '.')
+      const done = orders.every(o => o.picked === o.goal)
+      return moved(done,'success',done ? 'Semua pesanan pas!' : 'Sudah pas! Periksa pesanan lain.')
     }
   }
 }
@@ -95,16 +110,28 @@ function equation(g, n, i) {
   const a = 2 + (i * 3 + n) % 7
   const b = 2 + (i * 5 + n * 3) % 7
   const x = 10 * a + b, y = 10 * b + a
-  const add = (u,v) => [u + ' + ' + v, u + v]
-  const sub = (u,v) => [u + ' − ' + v, u - v]
-  const mul = (u,v) => [u + ' × ' + v, u * v]
-  const div = (u,v) => [u * v + ' ÷ ' + v, u]
-  const part = (u,v) => [u + '/' + v + ' dari ' + a * v, a * u]
-  const percent = (p,base) => [p + '% dari ' + base, p * base / 100]
-  const groups = (u,v) => ['(' + u + ' + ' + v + ') × ' + b, (u + v) * b]
-  const back = (u,v) => [u * v + ' ÷ ' + u + ' + ' + a, v + a]
-  const plus = (u,v) => [u + ' + ' + b + ' × ' + v, u + b * v]
-  const price = (p,base) => [base + ' − ' + p + '% dari ' + base, (100 - p) * base / 100]
+  // Construct each worked hint alongside the calculation, so the teacher
+  // always refers to the same numbers in the correct order of operations.
+  const count = (u,v,action,direction) => v < 10 ?
+    'Mulai dari ' + u + ', lalu hitung ' + direction + ' ' + v + ' langkah.' :
+    action + ' ' + u + ' dengan ' + (v - v % 10) + ' dulu, lalu dengan ' + (v % 10) + '.'
+  const add = (u,v) => [u + ' + ' + v, u + v, count(u,v,'Tambah','maju')]
+  const sub = (u,v) => [u + ' − ' + v, u - v, count(u,v,'Kurangi','mundur')]
+  const mul = (u,v) => [u + ' × ' + v, u * v,
+    'Bayangkan ' + u + ' kelompok, masing-masing berisi ' + v + '. Berapa semuanya?']
+  const div = (u,v) => [u * v + ' ÷ ' + v, u, 'Berapa kali ' + v + ' supaya menjadi ' + u*v + '?']
+  const part = (u,v) => [u + '/' + v + ' dari ' + a * v, a * u,
+    'Bagi ' + a*v + ' dengan ' + v + ', lalu kalikan hasilnya dengan ' + u + '.']
+  const percent = (p,base) => [p + '% dari ' + base, p * base / 100,
+    'Kalikan ' + base + ' dengan ' + p + ', lalu bagi 100.']
+  const groups = (u,v) => ['(' + u + ' + ' + v + ') × ' + b, (u + v) * b,
+    'Jumlahkan ' + u + ' dan ' + v + ', lalu kalikan dengan ' + b + '.']
+  const back = (u,v) => [u * v + ' ÷ ' + u + ' + ' + a, v + a,
+    'Berapa kali ' + u + ' supaya menjadi ' + u*v + '? Lalu tambah ' + a + '.']
+  const plus = (u,v) => [u + ' + ' + b + ' × ' + v, u + b * v,
+    'Kalikan ' + b + ' dengan ' + v + ', lalu tambahkan ' + u + '.']
+  const price = (p,base) => [base + ' − ' + p + '% dari ' + base, (100 - p) * base / 100,
+    'Hitung ' + p + '% dari ' + base + ', lalu kurangi ' + base + ' dengan hasilnya.']
   if (g === 0) {
     const first = 1 + (i % 3)
     if (n === 1) return add(first, 1)
@@ -119,9 +146,11 @@ function equation(g, n, i) {
     [add(x,b), sub(x,a+2), mul(a,2), mul(a,5), div(a,2 + i%3)],
     [add(x,y), sub(100+x,y), mul(a,b), div(a,b), groups(a,b)],
     [mul(a,10+b), div(10+a,b), part(1,2+i), part(2,3+i), plus(x,a)],
-    [groups(a,b+10), back(a+b,b), [decimal((10+a)/10) + ' × 10', 10+a],
+    [groups(a,b+10), back(a+b,b), [decimal((10+a)/10) + ' × 10', 10+a,
+      'Saat dikali 10, koma bergeser satu tempat ke kanan.'],
       percent(25,a*12), percent(20 + 10*i,b*10)],
-    [plus(x,10+a), part(3,5+i), [decimal((25+a)/10) + ' × 20', 2*(25+a)],
+    [plus(x,10+a), part(3,5+i), [decimal((25+a)/10) + ' × 20', 2*(25+a),
+      'Kalikan ' + decimal((25+a)/10) + ' dengan 10, lalu gandakan hasilnya.'],
       percent(15+5*i,20*b), price(10+5*i,20*a)]
   ]
   return byGrade[g][n-1]
@@ -132,18 +161,18 @@ function space(g,n,seed) {
   const count = g < 2 && n < 4 ? 3 : 4
   const planets = ['planet', 'bulan', 'satelit', 'bintang']
   const questions = Array.from({length}, (_, i) => {
-    const [text, answer] = equation(g,n,i)
+    const [text, answer, clue] = equation(g,n,i)
     const step = answer >= 100 ? 10 : 1
     const distractors = shuffled([-step,step,-2*step,2*step,-3*step,3*step], seed+11*i)
       .map(d => answer+d).filter(v => v >= 0 && (g !== 0 || v <= 5)).slice(0,count-1)
     const choices = shuffled([answer,...distractors], seed * 123 + i * 19)
-    return {text, answer, choices}
+    return {text, answer, choices, clue}
   })
-  let pos = 0
+  let pos = 0, flight, attempts = 0
   const current = () => questions[Math.min(pos, length-1)]
   return {
     get prompt() {
-      return 'Berapa hasil ' + current().text + '? Ketuk tujuan roket dengan jawaban yang tepat.'
+      return 'Berapa hasil ' + current().text + '? Pilih jumlah bahan bakar agar roket tiba di pos.'
     },
     get hint() {
       const {text} = current()
@@ -155,6 +184,16 @@ function space(g,n,seed) {
       if (g < 2) return 'Coba hitung maju saat menambah dan mundur saat mengurangi.'
       return 'Pisahkan puluhan dan satuan, lalu hitung satuan terlebih dahulu.'
     },
+    guide(step) {
+      const {text, answer, choices} = current()
+      if (step === 1) return {text:this.hint}
+      if (step === 3) return {text:text + ' = ' + answer + '. Coba terbang dengan ' + answer + '.',
+        from:'pick' + choices.indexOf(answer)}
+      if (flight) return {text:flight.chosen < answer ?
+        'Dengan ' + flight.chosen + ', roket belum sampai. Cari angka yang lebih besar.' :
+        'Dengan ' + flight.chosen + ', roket melewati pos. Cari angka yang lebih kecil.'}
+      return {text:current().clue}
+    },
     view() {
       const route = Array.from({length:length+1}, (_, i) => ({
         id:'stop'+i, x:1.25 + 7.5 * i / length, y:i%2 ? 2 : 1.4,
@@ -165,16 +204,26 @@ function space(g,n,seed) {
       }))
       const choices = row(current().choices.map((v,i) => {
         const model = planets[(i+seed+pos)%planets.length]
-        return {model, label:String(v), name:model + ' bernomor ' + v}
+        return {model, label:String(v), name:model + ' bernomor ' + v,
+          state:flight?.chosen === v ? 'selected' : undefined}
       }), 5.1)
-      return {items:[...route,...choices], status:pos === length ? 'Roket sampai di tujuan!' :
+      return {items:[...route,...choices], ...(flight && {flight:{...flight}, attempts}),
+        status:pos === length ? 'Roket sampai di tujuan!' :
         'Lompatan ' + (pos+1) + '/' + length + ' · ' + current().text + ' = ?'}
     },
     move(i) {
       const {answer,choices} = current()
-      if (choices[i] !== answer) return failed('Roket belum melaju. Yuk, hitung sekali lagi.')
+      const chosen = choices[i]
+      if (chosen !== answer) {
+        flight = {chosen, answer}
+        attempts++
+        return chosen < answer ? moved(false,'light','Belum sampai. Bahan bakar kurang ' + (answer-chosen) + '.') :
+          moved(false,'heavy','Roket melewati pos. Bahan bakar lebih ' + (chosen-answer) + '.')
+      }
+      flight = undefined
+      attempts = 0
       pos++
-      return moved(pos === length)
+      return moved(pos === length,'success',pos === length ? 'Roket tiba di tujuan!' : 'Mendarat tepat di pos!')
     }
   }
 }
@@ -200,10 +249,32 @@ function scales(g,n,seed) {
   const units = g < 2 ? '' : ' g'
   const goal = g >= 5 ? decimal(left/1000) + ' kg' : left + units
   const models = shuffled(['buku','tas','bola','kotak','kunci','kristal','batu','apel','pensil','layang','payung'], seed)
+  // Keep as many of the child's choices as possible. There are at most
+  // sixteen subsets, including alternatives with the same total mass.
+  const indexes = weights.map((_,i) => i)
+  const solutions = Array.from({length:2**weights.length}, (_,mask) =>
+    indexes.filter(i => mask & (1 << i))).filter(set => sum(set.map(i => weights[i])) === left)
+  function nextMove() {
+    const distance = set => indexes.filter(i => selected.has(i) !== set.includes(i)).length
+    const best = solutions.reduce((a,b) => distance(a) <= distance(b) ? a : b)
+    return indexes.find(i => selected.has(i) && !best.includes(i)) ?? best.find(i => !selected.has(i))
+  }
   return {
     prompt:'Seimbangkan timbangan. Ketuk benda di bawah agar beratnya ' + goal + '.',
     hint:(g >= 5 ? 'Satu kilogram sama dengan seribu gram. ' : '') +
       'Gabungkan beberapa benda. Ketuk lagi untuk melepasnya.',
+    guide(step) {
+      const diff = left - right()
+      if (step === 1) return {text:g >= 5 && !selected.size ? 'Satu kilogram sama dengan 1000 gram. Berapa gram beban kiri?' :
+        diff > 0 ? 'Kanan lebih ringan. Benda apa yang bisa membuatnya turun?' :
+          'Kanan lebih berat. Benda apa yang bisa diangkat?'}
+      const i = nextMove(), remove = selected.has(i)
+      if (step === 2) return {text:(diff > 0 ? 'Kurang ' : 'Lebih ') + Math.abs(diff) + units + '. ' +
+        (remove ? 'Coba lepas satu benda, lalu timbang lagi.' : 'Benda mana yang bisa ditambahkan?')}
+      const name = describe(models[i]) + ' seberat ' + weights[i] + units
+      return remove ? {text:'Angkat ' + name + ' dari kanan.', from:'pick'+i} :
+        {text:'Taruh ' + name + ' di kanan.', from:'pick'+i, to:'pan1'}
+    },
     view() {
       const load = right()
       const pans = row([
@@ -220,10 +291,11 @@ function scales(g,n,seed) {
     },
     move(i) {
       if (selected.has(i)) selected.delete(i)
-      else if (right() + weights[i] > left)
-        return failed('Terlalu berat. Coba pilih benda lebih ringan atau lepas satu dulu.')
       else selected.add(i)
-      return moved(right() === left)
+      const diff = left - right()
+      if (diff < 0) return moved(false,'heavy','Kanan lebih berat ' + -diff + units + '. Coba lepas satu benda.')
+      if (diff > 0) return moved(false,'light','Kanan lebih ringan ' + diff + units + '.')
+      return moved(true,'success','Seimbang! Kedua sisi sama berat.')
     }
   }
 }
@@ -235,8 +307,9 @@ function castle(g,n,seed) {
   const towers = Array.from({length:count}, (_,i) => i)
   const start = towers.map(i => g === 0 ? 0 : 1 + (i + seed) % (g+1))
   const heights = [...start]
-  const remaining = shuffled(towers.map(i => 1 + (i + n - 1) % 3 + Math.floor((n-1) / 3)), seed)
-  if (n === 5) remaining[remaining.indexOf(4)]++
+  const needed = shuffled(towers.map(i => 1 + (i + n - 1) % 3 + Math.floor((n-1) / 3)), seed)
+  if (n === 5) needed[needed.indexOf(4)]++
+  const raised = towers.map(() => 0)
   function delta(i,j) {
     if (i === j) return step
     if (adjacent === 'both' && j === i - 1) return 1
@@ -245,30 +318,50 @@ function castle(g,n,seed) {
   }
   // Construct from a legal build. One-way effects form a triangular system,
   // two-way effects are strictly diagonally dominant, so each move count is
-  // unique. Stop an extra tap early, before it makes a later goal impossible.
-  const goal = towers.map(j => start[j] + sum(remaining.map((times,i) => times * delta(i,j))))
-  const highest = Math.max(...goal)
+  // unique. Reversing a move also reverses its effects on the neighbours.
+  const goal = towers.map(j => start[j] + sum(needed.map((times,i) => times * delta(i,j))))
+  const limit = Math.max(...needed) + 2
+  const highest = Math.max(...towers.map(j => start[j] + sum(towers.map(i => limit * delta(i,j)))))
   const effect = adjacent === 'both' ? ' Tetangga kiri dan kanan ikut naik 1.' :
     adjacent === 'right' ? ' Tetangga kanan ikut naik 1.' : ''
   return {
     prompt:'Ketuk menara agar naik ' + step + ' lantai.' + effect + ' Capai target!',
-    hint:adjacent === 'none' ? 'Angka pertama adalah tinggi sekarang. Angka kedua adalah tinggi tujuan.' :
-      'Amati dua angka di tiap menara. Sisakan ruang untuk lantai tambahan dari tetangganya.',
+    hint:'Ketuk menara untuk naik. Ketuk tanda kurang untuk menurunkannya lagi.',
+    guide(level) {
+      const lower = raised.findIndex((value,i) => value > needed[i])
+      const i = lower >= 0 ? lower : raised.findIndex((value,i) => value < needed[i])
+      const name = 'menara ke-' + (i+1)
+      if (level === 1) return {text:'Amati ' + name + '. Tingginya ' + heights[i] + ' lantai, tujuannya ' + goal[i] + '.'}
+      if (level === 2) return {text:lower >= 0 ?
+        'Tanda kurang membatalkan satu kenaikan.' + (adjacent === 'none' ? '' : ' Tetangga juga ikut turun.') :
+        'Sekali ketuk menambah ' + step + ' lantai.' + effect}
+      return lower >= 0 ? {text:'Ketuk tanda kurang di bawah ' + name + '.', from:'down'+i} :
+        {text:'Ketuk ' + name + ' sekali. Amati perubahannya.', from:'pick'+i}
+    },
     view() {
       const built = towers.filter(i => heights[i] === goal[i]).length
       const items = row(towers.map(i => ({
         model:'menara', label:heights[i] + '/' + goal[i],
         name:'Menara ' + (i+1) + ', tinggi ' + heights[i] + ' dari ' + goal[i] + ' lantai',
         state:heights[i] === goal[i] ? 'success' : undefined,
-        height:.25 + .75 * heights[i] / highest, disabled:heights[i] === goal[i]
-      })), 5.1)
+        height:.25 + .75 * heights[i] / highest, disabled:raised[i] === limit
+      })), 4.45)
+      items.push(...row(towers.map(i => ({
+        model:'minus', label:'−', size:1.15, disabled:!raised[i],
+        name:'Turunkan menara ke-' + (i+1) + ' sebanyak ' + step + ' lantai'
+      })), 6.35, 'down'))
       return {items,status:built + ' dari ' + count + ' menara selesai'}
     },
-    move(i) {
-      if (remaining[i] === 0) return failed('Menara ini akan naik lewat tetangganya. Coba menara lain.')
-      remaining[i]--
-      for (const j of towers) heights[j] += delta(i,j)
-      return moved(heights.every((h,j) => h === goal[j]))
+    move(i, action) {
+      const direction = action === 'down' ? -1 : 1
+      raised[i] += direction
+      for (const j of towers) heights[j] += direction * delta(i,j)
+      if (heights.every((h,j) => h === goal[j])) return moved(true,'success','Semua menara tepat!')
+      const high = heights.findIndex((h,j) => h > goal[j])
+      if (high >= 0) return moved(false,'heavy','Menara ke-' + (high+1) + ' terlalu tinggi. Coba tanda kurang.')
+      if (raised[i] > needed[i]) return moved(false,'retry','Sisakan ruang untuk lantai dari tetangga. Coba tanda kurang.')
+      if (heights[i] === goal[i]) return moved(false,'success','Menara ini sudah pas. Periksa yang lain.')
+      return moved(false,'light','Menara ke-' + (i+1) + ' masih kurang ' + (goal[i]-heights[i]) + ' lantai.')
     }
   }
 }
@@ -282,6 +375,9 @@ export function target(game,g,n) {
   return {
     get prompt() { return mission.prompt },
     get hint() { return mission.hint },
+    guide(step = 1) {
+      return complete ? {text:'Misi selesai!'} : mission.guide(step)
+    },
     view() {
       const view = mission.view()
       if (complete) {
@@ -290,10 +386,11 @@ export function target(game,g,n) {
       return view
     },
     tap(id) {
-      if (complete) return {ok:true, done:true}
+      if (complete) return {ok:false, done:true, message:'Misi selesai!'}
       const item = mission.view().items.find(obj => obj.id === id)
       if (!item || item.disabled) return failed('Ketuk benda yang masih bisa dipilih, ya.')
-      const result = mission.move(Number(id.slice(4)))
+      const [,action,index] = /^([a-z]+)(\d+)$/.exec(id)
+      const result = mission.move(Number(index), action)
       complete = !!result.done
       return result
     }

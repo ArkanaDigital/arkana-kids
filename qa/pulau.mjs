@@ -69,6 +69,36 @@ async function exercise(base, mobile) {
     await page.reload()
     await page.locator('#cube-stage[data-view="flat"]').waitFor()
 
+    // Overshooting stays playable. A hint only marks a suggestion, even when
+    // it asks for a removal. Both the reset and the last edit are reversible.
+    const play = name => press(page.locator('[data-play="'+name+'"]'))
+    const count = () => page.textContent('.cube-counter b')
+    const face = page.locator('.cube-faces')
+    await press(face)
+    await page.locator('#island[data-faces=off]').waitFor()
+    await page.reload()
+    await page.locator('#island[data-faces=off]').waitFor()
+    await press(face)
+    await page.locator('#island[data-faces=on]').waitFor()
+    await press(page.locator('[data-cell="0"]'))
+    await press(page.locator('[data-cell="2"]'))
+    assert.equal(await count(),'2')
+    await play('hint')
+    assert.match(await page.textContent('.cue-text'),/ambil satu/i)
+    await play('example')
+    assert.equal(await page.textContent('.cube-example .marked'),'−1')
+    await play('mark')
+    assert.equal(await count(),'2')
+    await press(page.locator('#cube-grid .marked'))
+    assert.equal(await count(),'1')
+    await play('reset')
+    assert.equal(await count(),'0')
+    await play('undo')
+    assert.equal(await count(),'1')
+    await play('undo')
+    assert.equal(await count(),'2')
+    await play('reset')
+
     let solved = 0
     for (const [grade, track] of tracks.entries()) {
       await page.goto(base + '#/')

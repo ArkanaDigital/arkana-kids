@@ -271,6 +271,14 @@ export function createSound(env, warn){
     const end=()=>finish(session)
     const unavailable=()=>{
       end()
+      // In the full-screen games the speaker has no text. Point to it in place
+      // instead of obscuring the board with a notification on first play.
+      if(automatic&&button?.closest?.('#arcade,#island,#neraca')){
+        if(button.classList.contains('voice-prompt'))return
+        button.classList.add('voice-prompt')
+        button.addEventListener('click',()=>button.classList.remove('voice-prompt'),{once:true})
+        return
+      }
       warn(automatic&&button?'Ketuk Dengarkan untuk memulai suara.':noVoice)
     }
     const read=(content,fail)=>stage((_,error)=>native(session,content,error),end,fail)

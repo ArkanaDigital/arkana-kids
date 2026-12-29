@@ -1,3 +1,4 @@
+import {initFaces} from './wajah.mjs'
 import {toy} from './bobot-toy.mjs'
 
 // This experiment has its own record. A discovery is a combination, not
@@ -18,7 +19,6 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(n,min))
 const blend=(x,y,t)=>x+(y-x)*t
 const mark='<path d="M12 2 15.2 8.1 22 9.3 17 14.3 18 21 12 17.9 6 21 7 14.3 2 9.3 8.8 8.1Z"/>'
 const svg=(view,inside,cls='')=>`<svg aria-hidden="true" class="${cls}" viewBox="${view}" xmlns="http://www.w3.org/2000/svg">${inside}</svg>`
-const face=svg('0 0 24 24','<circle cx="12" cy="12" r="9.6"/><path d="M8.5 14q3.5 5 7 0M9 8.7v1M15 8.7v1"/><path class="bob-slash" d="M3 3L21 21"/>','bob-i')
 const bulb=svg('0 0 24 24','<path fill="#fff9c3" d="M9 16c0-2-4-3-4-8A7 7 0 0 1 19 8c0 5-4 6-4 8z"/><path d="M9 19h6M11 22h2M12 16v-5L10 9m2 2 2-2"/>','bob-i')
 const arrow=svg('0 0 50 58','<path d="M18 11 Q18 5 25 5T32 11V30L38 24Q45 21 46 29L29 49Q25 53 21 49L4 29Q5 21 12 24L18 30Z" stroke="#fff" stroke-width="4" stroke-linejoin="round" fill="#ffb11a"/>','bob-arrow')
 const star=svg('0 0 24 24',mark,'bob-star')
@@ -71,7 +71,7 @@ function panel(grade,icon){
     <div class="bob-top">
       <a href="#/arena/${grade}" aria-label="Kembali ke arena" class="bob-round">${icon('back',25)}</a>
       <div class="bob-title"><h1>Timbang Tepat</h1><div class="bob-stars">${star+star}</div></div>
-      <button class="bob-round" data-action="faces" aria-label="Wajah dan anggota gerak" title="Tampilkan atau sembunyikan wajah">${face}</button>
+      <button class="bob-round" data-action="faces" aria-label="Wajah dan anggota gerak" title="Tampilkan atau sembunyikan wajah"></button>
       <button class="bob-round" data-action="sound" aria-label="Pengaturan suara" title="Pengaturan suara" aria-haspopup="dialog">${icon('sound',23)}</button>
     </div>
     <div class="bob-advice">
@@ -293,10 +293,6 @@ export function balanceGame({page,icon,sound,grade}){
       'Kiri lima. Kanan '+total+'. '+short
     speak(short,full)
   }
-  function updateFaces(){
-    root.dataset.faces=faces?'on':'off'
-    action('faces').setAttribute('aria-pressed',String(faces))
-  }
   function updateStars(){
     const group=$('.bob-stars')
     group.setAttribute('role','img')
@@ -328,7 +324,7 @@ export function balanceGame({page,icon,sound,grade}){
       b.setAttribute('aria-label',itemLabel(id)+'. '+(isOn?'Kembalikan ke meja':'Taruh di kanan'))
       slots[i].classList.toggle('empty',isOn)
     }
-    updateFaces();updateStars();pose();describe()
+    updateStars();pose();describe()
     request()
   }
   function celebrate(replay=false){
@@ -504,10 +500,8 @@ export function balanceGame({page,icon,sound,grade}){
     })
   }
   on(root,'contextmenu',e=>e.preventDefault())
-  on(action('faces'),'click',()=>{
-    faces=!faces
-    updateFaces();persist()
-  })
+  const clearFaces=initFaces(root,action('faces'),value=>{faces=value;persist()})
+  faces=root.dataset.faces==='on'
   on(action('reset'),'click',()=>{if(!drag)change([])})
   on(action('again'),'click',()=>{
     if(drag)return
@@ -533,6 +527,7 @@ export function balanceGame({page,icon,sound,grade}){
   else sound.narrate(listen)
   return {destroy(){
     active=false
+    clearFaces()
     controller.abort()
     observer.disconnect()
     cancelAnimationFrame(frame)

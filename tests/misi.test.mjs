@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {tracks, check} from '../web/misi.mjs'
+import {tracks, check, observe, suggest} from '../web/misi.mjs'
 
 const book = JSON.parse(readFileSync(new URL('../web/buku.json', import.meta.url), 'utf8'))
 const expected = [
@@ -86,4 +86,31 @@ test('Malformed heights cannot complete an activity', () => {
     [NaN, 1, 0], ['1', 0, 0], [true, 0, 0], [1, , 0]]) {
     assert.equal(check(m, heights).ok, false)
   }
+})
+
+test('One-step hints adapt to every board without modifying it or forcing a fixed layout', () => {
+  for (const [grade, {missions}] of tracks.entries()) {
+    for (const m of missions) {
+      const n = m.initial.length
+      for (const pattern of [m.initial, Array(n).fill(m.max), Array(n).fill(0),
+        Array.from({length:n}, (_,i) => i % (m.max + 1))]) {
+        const heights = [...pattern]
+        for (let k = 0; k <= n*m.max; k++) {
+          const state = Object.freeze([...heights])
+          const hint = suggest(m, state)
+          assert.equal(!hint, check(m,state).ok, m.prompt)
+          assert.ok(observe(m, state, grade).length > 0)
+          if (!hint) break
+          assert.ok(k < n*m.max, 'hint loop on ' + m.prompt)
+          assert.ok(hint.clue && hint.move)
+          const next = heights[hint.index] + (hint.remove ? -1 : 1)
+          assert.ok(next >= 0 && next <= m.max)
+          heights[hint.index] = next
+        }
+      }
+    }
+  }
+  assert.match(observe(tracks[6].missions[1], [1,...Array(11).fill(0)], 6), /≈ 8,3%/)
+  assert.match(observe(tracks[1].missions[0], [1,0,0,0,0,0], 1), /3 − 2 = 1/)
+  assert.equal(suggest(tracks[2].missions[0], [0,0,1,1,1,0]).index,5)
 })

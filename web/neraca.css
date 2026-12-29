@@ -18,11 +18,6 @@
  .bob-launch strong{font-size:13px}
  .bob-launch span:not(.cover-art){display:none}
 }
-@media(max-width:390px),(max-height:530px) and (orientation:landscape){
- #arcade[data-game=timbang] .arc-help{gap:4px}
- #arcade[data-game=timbang] .arc-help :is(button,a){padding-inline:6px;font-size:12px}
- #arcade[data-game=timbang] .arc-hint svg{display:none}
-}
 
 /* An edge-to-edge stage with room for iOS system bars. */
 body[data-view=neraca]{background:#7ae3fb;overflow:hidden}

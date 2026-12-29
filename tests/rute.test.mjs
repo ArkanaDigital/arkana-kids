@@ -22,6 +22,8 @@ function laut(p, tap) {
   const gap = Math.abs(tiles[1].x - tiles[0].x)
   const adjacent = (a,b) => Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - gap) < 1e-6
   const boat = tiles.find(tile => tile.model === 'kapal')
+  const visited = new Set([boat.id])
+  assert.deepEqual(tiles.filter(t => t.visited).map(t => t.id), [boat.id])
   const far = tiles.find(tile => tile !== boat && !adjacent(boat, tile))
   assert.equal(tap(far.id).ok, false)
   let collected = 0
@@ -48,6 +50,8 @@ function laut(p, tap) {
     assert.ok(path, 'Every star and the finish must be reachable')
     for (const tile of path) {
       const result = tap(tile.id)
+      visited.add(tile.id)
+      assert.deepEqual(new Set(p.view().items.filter(t => t.visited).map(t => t.id)), visited)
       assert.equal(result.ok, true)
       assert.equal(result.done, tile.model === 'mercusuar')
     }
@@ -71,7 +75,10 @@ function ingatan(p, tap, fresh) {
   const [a, b] = [...pairs.values()]
   tap(a[0])
   assert.equal(tap(a[0]).ok, false)
-  assert.equal(tap(b[1], false).ok, false)
+  const miss = tap(b[1], false)
+  assert.equal(miss.ok, false)
+  assert.equal(miss.message, p.guide().text)
+  assert.ok(miss.message.includes('Kotak ' + (Number(a[0].slice(5)) + 1)))
   assert.equal(p.view().items.filter(i => i.state === 'danger').length, 2)
   assert.ok(p.view().items.every(i => i.disabled))
   p.settle()
@@ -84,18 +91,24 @@ function ingatan(p, tap, fresh) {
   }
 }
 
-function kereta(p, tap) {
+function sortedWagons(p) {
   const numeric = w => Number(w.label.replace('−', '-').replace(',', '.'))
   const wagons = p.view().items.filter(w => !w.disabled).sort((a,b) => numeric(a) - numeric(b))
   if (p.prompt.includes('dari bilangan terbesar')) wagons.reverse()
   assert.equal(new Set(wagons.map(numeric)).size, wagons.length)
-  assert.equal(tap(wagons.at(-1).id).ok, false)
+  return wagons
+}
+
+function kereta(p, tap) {
+  const wagons = sortedWagons(p)
   for (const [i,wagon] of wagons.entries()) {
     assert.deepEqual(tap(wagon.id), {ok:true, done:i === wagons.length - 1})
-    assert.equal(tap(wagon.id).ok, false)
+    const attached = p.view().items.find(t => t.id === wagon.id)
+    assert.ok(attached.attached && attached.y < wagon.y)
+    assert.equal(attached.disabled, i === wagons.length - 1)
   }
   const train = p.view().items.filter(w => w.model === 'gerbong').sort((a,b) => a.x - b.x)
-  assert.deepEqual(train.map(numeric), wagons.map(numeric))
+  assert.deepEqual(train.map(w => w.label), wagons.map(w => w.label))
 }
 
 function pola(p, tap) {
@@ -110,11 +123,113 @@ function pola(p, tap) {
     assert.equal(candidates.size, 1, 'All blanks must have one visible counterpart')
     const valid = choices.filter(v => candidates.has(v.model))
     assert.equal(valid.length, 1)
-    assert.equal(tap(choices.find(v => v !== valid[0]).id).ok, false)
     assert.deepEqual(tap(valid[0].id), {ok:true, done:i === missing.length - 1})
     assert.equal(p.view().items[index].model, valid[0].model)
   }
 }
+
+test('Gerbong can be detached, replaced and swapped even after a full out-of-order train', () => {
+  for (let g = 0; g <= 6; g++) for (let n = 1; n <= 5; n++) {
+    const p = puzzle('kereta', g, n), initial = p.view(), history = []
+    const tap = id => {
+      const result = p.tap(id)
+      assert.ok(result.ok, id)
+      history.push(id)
+      checkView(p.view())
+      return result
+    }
+    const swap = (a,b) => 'swap' + a.slice(7) + '-' + b.slice(7)
+    const [a,b,...rest] = sortedWagons(p).map(w => w.id)
+    assert.equal(p.tap(swap(a,b)).ok, false)
+    const experiment = tap(b)
+    assert.equal(experiment.tone, 'retry')
+    for (const id of [a,b]) assert.ok(experiment.message.includes(initial.items.find(w => w.id === id).label))
+    assert.equal(p.view().items.find(w => w.id === b).state, 'danger')
+    assert.equal(tap(b).done, false)
+    assert.deepEqual(p.view(), initial)
+    tap(a)
+    assert.equal(tap(swap(b,a)).tone, 'retry')
+    for (const id of [a,...rest]) assert.equal(tap(id).done, false)
+    assert.ok(p.view().items.filter(w => w.attached).every(w => !w.disabled))
+    assert.equal(tap(swap(a,b)).done, true)
+    assert.equal(p.tap(swap(a,b)).ok, false)
+    const replay = puzzle('kereta', g, n)
+    for (const id of history) replay.tap(id)
+    assert.deepEqual(replay.view(), p.view())
+  }
+})
+
+test('Pola accepts experiments in any hole, supports removal and replacement and locks only on success', () => {
+  for (let g = 0; g <= 6; g++) for (let n = 1; n <= 5; n++) {
+    const p = puzzle('pola', g, n), initial = p.view()
+    const holes = initial.items.filter(t => t.hole).reverse()
+    const fixed = initial.items.find(t => !t.hole && t.disabled)
+    assert.equal(p.tap('fill0-' + fixed.id.slice(4)).ok, false)
+    const answer = puzzle('pola', g, n)
+    pola(answer, id => answer.tap(id))
+    const choices = initial.items.filter(t => !t.disabled)
+    const solution = [], history = []
+    for (const hole of holes) {
+      const i = Number(hole.id.slice(4))
+      const expected = answer.view().items[i].model
+      const wrong = choices.findIndex(t => t.model !== expected)
+      const place = 'fill' + wrong + '-' + i
+      history.push(place, hole.id, place)
+      const experiment = p.tap(place)
+      assert.ok(experiment.ok && !experiment.done && experiment.tone === 'retry')
+      assert.ok(experiment.message.includes(String(i + 1)))
+      assert.equal(p.view().items[i].model, choices[wrong].model)
+      assert.equal(p.tap(place).ok, false)
+      assert.equal(p.tap(hole.id).ok, true)
+      assert.equal(p.view().items[i].model, 'tanya')
+      assert.equal(p.tap(place).ok, true)
+      solution.push('fill' + choices.findIndex(t => t.model === expected) + '-' + i)
+      checkView(p.view())
+    }
+    for (const [i,id] of solution.entries()) {
+      const result = p.tap(id)
+      assert.ok(result.ok)
+      assert.equal(result.done, i === solution.length - 1)
+    }
+    assert.deepEqual(p.view(), answer.view())
+    assert.equal(p.tap('fill0-' + holes[0].id.slice(4)).ok, false)
+    const replay = puzzle('pola', g, n)
+    for (const id of [...history,...solution]) assert.equal(replay.tap(id).ok, true)
+    assert.deepEqual(replay.view(), p.view())
+  }
+})
+
+test('Progressive hints are non-mutating and demonstrate legal moves to finish all 140 missions', () => {
+  for (const game of ['laut','ingatan','kereta','pola']) {
+    for (let g = 0; g <= 6; g++) for (let n = 1; n <= 5; n++) {
+      const p = puzzle(game,g,n)
+      if (game === 'kereta' || game === 'pola') {
+        const choices = p.view().items.filter(t => !t.disabled)
+        const wrong = choices.find(t => t.id !== p.guide(3).from)
+        assert.equal(p.tap(wrong.id).tone, 'retry')
+      }
+      let done = false
+      for (let turn = 0; turn < 40 && !done; turn++) {
+        const before = p.view()
+        const hints = [p.guide(), p.guide(2), p.guide(3)]
+        assert.deepEqual(before, p.view())
+        for (const {text} of hints) assert.ok(text.trim() && text.length <= 80, text)
+        assert.equal(new Set(hints.map(h => h.text)).size, 3)
+        const {from,to} = hints[2]
+        assert.ok(before.items.some(t => t.id === from))
+        if (to) assert.ok(before.items.some(t => t.id === to))
+        const id = game === 'laut' ? to : from
+        const result = p.tap(id)
+        assert.equal(result.ok, true, id)
+        done = result.done
+        checkView(p.view())
+      }
+      assert.ok(done, game + ' ' + g + '/' + n)
+      assert.ok(p.view().items.every(t => t.disabled))
+      assert.equal(p.guide(3).from, undefined)
+    }
+  }
+})
 
 for (const [game, solve] of Object.entries({laut,ingatan,kereta,pola})) {
   test(game + ' has 35 playable, replayable missions with non-overlapping tiles', () => {

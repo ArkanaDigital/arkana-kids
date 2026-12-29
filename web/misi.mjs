@@ -184,3 +184,76 @@ export function check(mission, heights) {
     ? 'Kubusnya masih kurang. Tambah satu, lalu hitung lagi.'
     : 'Kubusnya terlalu banyak. Ambil satu, lalu hitung lagi.')
 }
+
+// Describe the child's current construction, including partial and oversized ones.
+export function observe(m, heights, grade) {
+  const total = heights.reduce((n,h) => n + h, 0)
+  const area = heights.length
+  if (m.max > 1) {
+    const full = Math.min(...heights)
+    const partial = total - full * area
+    return full + ' lapis penuh' + (partial ? ' + ' + partial + ' kubus' : ' × ' + area + ' kubus')
+  }
+  if (m.fullRows) {
+    const full = rowCounts(m, heights).filter(n => n === m.cols).length
+    const rest = total - full * m.cols
+    return full + ' baris penuh' + (rest ? ' + ' + rest + ' kubus' : ' × ' + m.cols + ' kubus')
+  }
+  if (grade === 6) {
+    const percent = total * 100 / area
+    const rounded = Math.round(percent * 10) / 10
+    return total + '/' + area + (rounded === percent ? ' = ' : ' ≈ ') + String(rounded).replace('.', ',') + '% terisi'
+  }
+  if (grade >= 3) return total + '/' + area + ' terisi  ·  ' + (area - total) + '/' + area + ' kosong'
+  const start = m.initial.reduce((n,h) => n+h,0)
+  if (start) return start + (total >= start ? ' + ' : ' − ') + Math.abs(total - start) + ' = ' + total
+  return total + ' terisi  ·  ' + (area - total) + ' kosong'
+}
+
+function rowCounts({cols, rows}, heights) {
+  return Array.from({length:rows}, (_, i) => heights.slice(i*cols, (i+1)*cols).filter(Boolean).length)
+}
+
+// Offer just one reversible move. Keep the fullest rows, wherever they are,
+// so a child can finish their own arrangement instead of copying a fixed key.
+export function suggest(m, heights) {
+  const total = heights.reduce((n,h) => n+h,0)
+  const {target, cols} = m
+  let index, remove
+  if (m.max > 1) {
+    const level = target / heights.length
+    const highest = Math.max(...heights)
+    remove = highest > level
+    index = heights.indexOf(remove ? highest : Math.min(...heights))
+    if (!remove && heights[index] === level) return null
+  } else if (m.fullRows) {
+    const order = rowCounts(m, heights).map((count,row) => ({count,row})).sort((a,b) => b.count - a.count)
+    const keep = new Set(order.slice(0,target/cols).map(item => item.row))
+    index = heights.findIndex((h,i) => h && !keep.has(Math.floor(i/cols)))
+    remove = index >= 0
+    if (!remove) index = heights.findIndex((h,i) => !h && keep.has(Math.floor(i/cols)))
+    if (index < 0) return null
+  } else {
+    if (total === target) return null
+    remove = total > target
+    index = heights.indexOf(Number(remove))
+  }
+  const changed = heights.some((h,i) => h !== m.initial[i])
+  const row = Math.floor(index / cols) + 1
+  const col = index % cols + 1
+  const where = m.rows === 1 ? 'petak ke-' + col + ' dari kiri' : 'baris ' + row + ', kolom ' + col
+  const move = (remove ? 'Ambil' : 'Pasang') + ' satu kubus di ' + where + '.'
+  let clue = m.hint
+  if (changed) {
+    if (m.fullRows) clue = remove
+      ? 'Simpan baris yang paling penuh. Baris mana yang bisa kamu kosongkan?'
+      : 'Cari baris yang hampir penuh. Berapa petak yang perlu diisi?'
+    else if (m.max > 1) clue = remove
+      ? 'Coba kurangi tumpukan tertinggi. Berapa kubus yang muat dalam satu lapis?'
+      : 'Coba lengkapi lapisan paling bawah yang masih berlubang. Lihat dari atas.'
+    else clue = 'Sekarang ada ' + total + ' kubus. ' + (remove
+      ? 'Coba ambil satu. Apakah jumlahnya lebih dekat dengan yang diminta?'
+      : 'Coba tambah satu. Berapa jumlahnya sekarang?')
+  }
+  return {index, remove, clue, move}
+}

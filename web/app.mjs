@@ -623,11 +623,12 @@ async function route(){
     state.grade=g
     save()
     if(!island){
+      const fromArena=!!main.querySelector('.lobby')
       page('Pulau Kubus','<section id="island"><p class="loading">Menyiapkan papan…</p></section>')
       try{
         const {openIsland}=await import('./pulau.mjs')
         if(turn!==navigation)return
-        island=openIsland($('#island'),book,cubeRecords,saveCubes,icon,{sound,listen})
+        island=openIsland($('#island'),book,cubeRecords,saveCubes,icon,{sound,listen,fromArena})
         island.select(g,step)
         island.enhance()
       }catch{
@@ -688,7 +689,7 @@ document.addEventListener('click',async event=>{
     <button data-action="scan">${icon('scan')} Pindai QR</button>
     <button data-action="help">${icon('help')} Cara menggunakan</button>
     <button data-action="install">${icon('download')} Pasang aplikasi</button>
-    </div><small class="note">Arkana Kids · Jejak Angka 1.7.0</small>`)
+    </div><small class="note">Arkana Kids · Jejak Angka 1.8.0</small>`)
   if(action==='preview'){
     $('#sound-error').textContent=''
     sound.preview()

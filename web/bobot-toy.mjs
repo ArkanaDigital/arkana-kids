@@ -20,6 +20,94 @@ function shading(name,radial=false){
 }
 
 const toys={
+  kapal:{
+    look:56,
+    art:`<path d="M50 28V7" stroke="#93502d" stroke-width="4"/>
+      <path d="M51 7Q58 3 65 7Q70 10 76 7L73 18Q66 21 61 17Q56 15 51 18Z" fill="url(#_berry)" stroke="#b72844" stroke-width="1.5"/>
+      <circle cx="50" cy="6" r="3.6" fill="url(#_goldR)"/>
+      <path d="M21 46L27 23H73L79 46Z" fill="url(#_pearl)" stroke="#2363ab" stroke-width="2"/>
+      <path d="M33 29H47V40H30ZM53 29H67L70 40H53Z" fill="url(#_sea)" stroke="#0f82a5" stroke-width="1.5"/>
+      <path d="M35 32H41M56 32H61" stroke="#cbffff" stroke-width="2.5"/>
+      <rect x="21" y="19" width="58" height="7" rx="3.5" fill="url(#_blue)" stroke="#1b57ae" stroke-width="1.4"/>
+      <path d="M26 21H53" stroke="#aefaff" stroke-width="2"/>
+      <path d="M10 43Q50 46 90 43Q86 73 69 82H31Q14 73 10 43Z" fill="url(#_goldR)" stroke="#c65519" stroke-width="2"/>
+      <path d="M19 67Q50 79 81 67L76 75Q50 86 24 75Z" fill="#fff8df"/>
+      <path d="M22 73Q50 83 78 73Q73 80 68 83H32Q27 80 22 73Z" fill="url(#_berry)" stroke="#bb3442" stroke-width="1.5"/>
+      <path d="M12 43Q50 46 88 43" stroke="#12488c" stroke-width="8"/>
+      <path d="M12 43Q50 46 88 43" stroke="#338df4" stroke-width="5"/>
+      <path d="M14 41Q25 42 36 42" stroke="#a3eaff" stroke-width="2"/>
+      <path d="M17 50L19 57" stroke="#fff7b5" stroke-width="3.6"/>`
+  },
+  roket:{
+    look:48,
+    art:`<path d="M38 75Q38 88 50 96Q62 88 62 75Z" fill="url(#_berry)" stroke="#d64c30" stroke-width="1.5"/>
+      <path d="M43 77Q44 86 50 90Q56 86 57 77Z" fill="url(#_gold)"/>
+      <path d="M29 45Q11 53 14 80Q15 85 19 81L36 69ZM71 45Q89 53 86 80Q85 85 81 81L64 69Z" fill="url(#_berryR)" stroke="#b22250" stroke-width="2"/>
+      <path d="M23 55Q18 61 18 69" stroke="#ffb694" stroke-width="3"/>
+      <rect x="32" y="68" width="36" height="13" rx="5" fill="url(#_ink)" stroke="#242346" stroke-width="1.6"/>
+      <path d="M38 77H62" stroke="#8397da" stroke-width="2.7"/>
+      <path d="M50 5C27 17 17 46 28 70Q50 76 72 70C83 46 73 17 50 5Z" fill="url(#_pearl)" stroke="#435ab0" stroke-width="2"/>
+      <path d="M30 26Q38 10 50 5Q62 10 70 26Q50 19 30 26Z" fill="url(#_berryR)" stroke="#cb2742" stroke-width="1.6"/>
+      <path d="M41 17L47 12" stroke="#ffcfac" stroke-width="3.7"/>
+      <path d="M29 66Q50 72 71 66L70 72Q50 77 30 72Z" fill="url(#_gold)" stroke="#dc761b" stroke-width="1.4"/>
+      <ellipse cx="50" cy="47" rx="27" ry="21" fill="url(#_blue)" stroke="#224ca0" stroke-width="1.8"/>
+      <ellipse cx="50" cy="47" rx="23" ry="17.5" fill="url(#_seaR)" stroke="#e6ffff" stroke-width="1.8"/>
+      <path d="M34 37Q39 33 46 33" stroke="#dafffd" stroke-width="3"/>`
+  },
+  kereta:{
+    look:49,
+    art:`<rect x="19" y="55" width="16" height="29" rx="5" fill="url(#_ink)"/>
+      <rect x="65" y="55" width="16" height="29" rx="5" fill="url(#_ink)"/>
+      <rect x="19" y="21" width="62" height="48" rx="7" fill="url(#_leafR)" stroke="#0b865c" stroke-width="2"/>
+      <path d="M25 30H75V46H25Z" fill="url(#_blue)" stroke="#197e78" stroke-width="2"/>
+      <path d="M29 34V38M71 34V38" stroke="#bafaff" stroke-width="3"/>
+      <rect x="14" y="17" width="72" height="10" rx="5" fill="url(#_berry)" stroke="#b1243b" stroke-width="1.8"/>
+      <path d="M20 20H34" stroke="#ffc4aa" stroke-width="2.8"/>
+      <path d="M36 10L41 21V33H59V21L64 10Z" fill="url(#_ink)" stroke="#252043" stroke-width="2"/>
+      <path d="M42 14L45 20" stroke="#8b95cb" stroke-width="3.2"/>
+      <rect x="33" y="5" width="34" height="9" rx="4" fill="url(#_gold)" stroke="#b85b19" stroke-width="1.5"/>
+      <path d="M38 8H51" stroke="#fff5b0" stroke-width="2.2"/>
+      <ellipse cx="50" cy="49" rx="30" ry="25" fill="url(#_goldR)" stroke="#b95f15" stroke-width="1.8"/>
+      <ellipse cx="50" cy="49" rx="25.5" ry="20" fill="url(#_pearl)" stroke="#e28c18" stroke-width="1.6"/>
+      <path d="M32 36Q39 30 47 30" stroke="#fff" stroke-width="3"/>
+      <rect x="14" y="66" width="72" height="12" rx="5" fill="url(#_berry)" stroke="#a61d4a" stroke-width="1.8"/>
+      <path d="M22 71H27M73 71H78" stroke="#fff1ad" stroke-width="5"/>
+      <path d="M36 68H64L70 83H30Z" fill="url(#_blue)" stroke="#213e8c" stroke-width="1.8"/>
+      <path d="M42 72L40 79M50 72V79M58 72L60 79" stroke="#203761" stroke-width="3"/>`
+  },
+  kastel:{
+    look:49,
+    art:`<path d="M16 27H35V81H16ZM65 27H84V81H65Z" fill="url(#_violet)" stroke="#592fb0" stroke-width="2"/>
+      <path d="M20 35V64M69 35V64" stroke="#e4baff" stroke-width="3"/>
+      <path d="M12 29L25 7L39 29ZM61 29L75 7L88 29Z" fill="url(#_ribbon)" stroke="#a62587" stroke-width="1.8"/>
+      <path d="M19 24L24 16M69 24L74 16" stroke="#ffd8f6" stroke-width="3"/>
+      <circle cx="25" cy="8" r="4.6" fill="url(#_goldR)" stroke="#d07726"/>
+      <circle cx="75" cy="8" r="4.6" fill="url(#_goldR)" stroke="#d07726"/>
+      <path d="M13 30H37M63 30H87" stroke="#ffbe35" stroke-width="5"/>
+      <path d="M25 82V23H35V30H44V20H56V30H65V23H75V82Z" fill="url(#_pearl)" stroke="#7045c8" stroke-width="2"/>
+      <path d="M28 35H72" stroke="#ceb3ff" stroke-width="4"/>
+      <path d="M28 34H44" stroke="#fff" stroke-width="2"/>
+      <path d="M17 70H83V82H17Z" fill="url(#_violet)" stroke="#6134ad" stroke-width="1.5"/>
+      <path d="M22 74H31M68 74H77" stroke="#dcbeff" stroke-width="2.8"/>
+      <path d="M38 83V76A12 12 0 0 1 62 76V83Z" fill="url(#_gold)" stroke="#b35f26" stroke-width="1.5"/>
+      <path d="M43 83V76A7 7 0 0 1 57 76V83Z" fill="url(#_violetR)" stroke="#713994" stroke-width="1.4"/>
+      <path d="M50 71V82" stroke="#622d99" stroke-width="2"/>`
+  },
+  permata:{
+    look:47,
+    art:`<path d="M10 34L29 12H71L90 34L79 63L57 82Q50 87 43 82L21 63Z" fill="url(#_blue)" stroke="#3740b5" stroke-width="2.3"/>
+      <path d="M10 34L29 12L31 35L21 63Z" fill="#80e5ff"/>
+      <path d="M90 34L71 12L69 35L79 63Z" fill="url(#_violet)"/>
+      <path d="M29 12H71L50 30Z" fill="url(#_pearl)"/>
+      <path d="M31 35L29 12L50 30L71 12L69 35Z" fill="#65fff0"/>
+      <path d="M21 63L38 66L50 85L33 73ZM79 63L62 66L50 85L67 73Z" fill="#4852d9"/>
+      <path d="M38 66H62L50 85Z" fill="#34c6ef"/>
+      <path d="M30 32L50 28L70 32L77 53L62 66H38L23 53Z" fill="url(#_seaR)"/>
+      <path d="M11 34L30 32L50 28L70 32L89 34M29 13L50 28L71 13M23 53L30 32M38 66L50 84L62 66" stroke="#d2ffff" stroke-width="1.8" opacity=".8"/>
+      <path d="M15 32L27 18M38 36L48 34" stroke="white" stroke-width="3.6"/>
+      <path d="M79 5Q80 16 89 17Q80 18 79 28Q77 18 69 17Q77 16 79 5Z" fill="#fffeab" stroke="#ffbd30" stroke-width="1.5"/>
+      <path d="M22 35Q23 42 29 43Q23 44 22 51Q21 44 15 43Q21 42 22 35Z" fill="white"/>`
+  },
   peti:{
     look:57,
     art:`<rect x="14" y="24" width="72" height="59" rx="11" fill="#086f88"/>

@@ -94,83 +94,119 @@ body[data-view=arena]{background:radial-gradient(ellipse farthest-side at 100% 0
  .world-stars{gap:1px}
  .world-stars svg{width:14px}
 }
-/* Dedicated game screen */
-#arcade{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
-.game-head{justify-content:space-between;gap:5px}
-.game-head .back{justify-content:center;min-width:38px}
-.game-steps{gap:clamp(5px,1.35vw,15px)}
-.game-steps a,.mode,.arc-controls button,.arc-hint{
- display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #c9dcd6;
- color:var(--teal);font-weight:900;border-radius:14px;min-height:43px;gap:6px;box-shadow:0 2px #dae6e1
+/* A fixed play space. Each scene occupies a quadrant of the shared landscape. */
+body[data-view=game]{overflow:hidden;background:#93dcfb}
+body[data-view=game]>.top,body[data-view=game] #network.offline{display:none}
+body[data-view=game] #utama{width:100%;max-width:none;padding:0}
+#arcade{
+ --hud:clamp(40px,min(6.5dvh,11vw),58px);--accent:#135398;
+ position:relative;isolation:isolate;display:grid;overflow:hidden;
+ grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
+ padding:clamp(9px,2dvh,26px) 0 clamp(16px,3dvh,36px);gap:clamp(9px,1.75dvh,26px);
+ color:#144573;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+ background:#92d8fa url('/assets/taman.webp') 99.7% 99.7%/201% 201% no-repeat
 }
-.game-steps a{width:clamp(37px,10.5vw,46px);font-size:17px}
-.game-steps .earned{background:#ffedb8;border-color:#eeb842;color:#7e4f02;box-shadow:0 2px #e2b143}
-.game-steps a[aria-current]{background:var(--teal);color:white;border-color:var(--teal);box-shadow:0 3px var(--deep)}
-.game-head:has(.mode[hidden]):after{content:'';width:44px}
-.game-heading{gap:13px}
-.game-heading h1{font-size:clamp(22px,5vw,35px);line-height:1.24}
-.game-heading .cover-art{width:57px}
-.play-info{display:grid;gap:10px}
-.play-info .eyebrow{color:var(--teal);font-size:13px;line-height:1.45}
-.play-info p{color:var(--ink);font-size:clamp(17px,3.2vw,21px);line-height:1.35;font-weight:800}
-.arc-help,.arc-controls{gap:10px}
-.arc-help .listen,.arc-hint{font-size:15px;min-height:43px;padding:6px 12px;margin:0}
-.game-foot{display:grid;gap:9px}
-#score{color:var(--teal);font-size:clamp(16px,3vw,21px);font-weight:900;text-align:center;line-height:1.3;min-height:1.4em}
-#score.win{color:#00714a}
-#score.retry{color:#9e421a}
-.arc-controls>*{flex:1}
-.arc-controls button:disabled{cursor:default;opacity:.5}
-.arc-controls .btn{padding:8px;min-height:43px}
-@media(min-width:820px) and (min-height:500px){
- #arcade{grid-template-columns:minmax(260px,30%) minmax(0,1fr);grid-template-rows:auto 1fr 1fr;gap:clamp(20px,3vw,40px);padding:clamp(16px,3.7vh,40px) 0;max-height:810px;margin:auto 0}
- .game-head{grid-column:1/-1}
+@media(orientation:portrait){#arcade{background-image:url('/assets/taman-tegak.webp')}}
+#arcade:is([data-game=laut],[data-game=timbang]){background:#80e0f5 url('/assets/teluk.webp') center/cover}
+#arcade[data-game=angkasa]{background-position:.3% .3%;background-color:#333891}
+#arcade[data-game=pasar]{background-position:99.7% .3%;--accent:#93401a}
+#arcade:is([data-game=kereta],[data-game=kastel]){background-position:.3% 99.7%}
+#arcade:is([data-game=pola],[data-game=ingatan]){--accent:#5c318d}
+#arcade .game-head{gap:clamp(6px,1.45vw,14px);padding:0 clamp(9px,2.6vw,38px);z-index:2}
+#arcade :is(.mode,.back){min-width:0;min-height:0;font-weight:900}
+.arc-title{flex:1;line-height:1.14}
+.arc-title h1{font:900 clamp(17px,min(5vw,4dvh),40px)/1.24 var(--display);letter-spacing:-.045em;color:var(--accent);
+ paint-order:stroke fill;-webkit-text-stroke:.22em white;filter:drop-shadow(0 .1em 0 #06528766)}
+.arc-title span{display:inline-block;border-radius:22px;background:#fff9dfef;padding:2px 9px;color:#234d74;margin-top:4px;
+ font:900 clamp(11px,2.6vw,15px)/1.25 var(--font)}
+.game-steps{gap:clamp(6px,2vw,15px);justify-content:center;justify-self:center;z-index:1}
+.game-steps a{
+ position:relative;display:grid;place-items:center;color:#0c5b91;line-height:1;
+ width:var(--hud);height:var(--hud);font-weight:900;font-size:clamp(17px,4.5vw,24px);
+ border-radius:42%;border:2px solid white;background:linear-gradient(#fff,#dff6ff);
+ box-shadow:0 4px #66abc9,0 6px 7px #22527b44
+}
+.game-steps svg{display:none;position:absolute;right:-15%;top:-19%;width:51%;height:51%}
+.game-steps .earned svg{display:block;stroke:#ad5607;fill:#ffdf22;filter:drop-shadow(0 1px 0 white)}
+.game-steps a[aria-current]{background:linear-gradient(#fff68a,#ffc52c);color:#7f3507;box-shadow:0 4px #d07613,0 7px 7px #8c561d44;scale:1.11}
+.game-steps a[aria-current].earned svg{animation:bob-gain .5s}
+.play-info{display:flex;align-items:center;justify-self:center;justify-content:center;width:min(96%,850px);
+ min-height:clamp(86px,12dvh,128px);gap:clamp(5px,1vw,12px)}
+.play-info .bob-piece{position:relative;aspect-ratio:1;flex:none;width:clamp(64px,min(21vw,12.5dvh),134px);filter:drop-shadow(0 4px 2px #15396242)}
+.arc-help{position:relative;gap:9px;padding:9px 8px 9px 17px;background:#fffffff5;min-height:60px;
+ max-width:680px;box-shadow:0 5px 0 #124c7e30,0 8px 14px #11536e15;border-radius:25px}
+.arc-help:before{content:'';position:absolute;left:-10px;top:42%;border-right:11px solid #fffffff5;border-block:9px solid transparent}
+#objective{color:inherit;font:900 clamp(15px,min(4.2vw,3dvh),23px)/1.25 var(--font);text-wrap:pretty}
+#arcade[data-tone=hint] .arc-help{background:#fff7c8;color:#623808}
+#arcade:is([data-tone=heavy],[data-tone=retry]) .arc-help{background:#fff3d9;color:#883616}
+#arcade:is([data-tone=success],[data-tone=win]) .arc-help{background:#e1ffdb;color:#0c6952}
+#arcade .listen{padding:0;flex:none;display:grid;place-items:center;border:0;margin:0;
+ background:linear-gradient(#2ed4dc,#068bd7);box-shadow:inset 0 -3px #07639d75;color:white;
+ width:var(--hud);height:var(--hud);min-height:0;border-radius:50%}
+#arcade .listen span{gap:0;font-size:0}
+#arcade .listen svg{width:55%;min-width:21px}
+#arcade .listen[aria-pressed=true]{background:linear-gradient(#ffa548,#e86b38)}
+.game-foot{display:grid;justify-items:center;gap:clamp(10px,1.8dvh,24px);z-index:1;position:relative}
+#score{color:#fff;text-align:center;background:#134679ed;box-shadow:0 3px 0 #0b335b50;max-width:95%;
+ font:900 clamp(15px,min(4.5vw,2.9dvh),22px)/1.2 var(--font);padding:.42em 1em;border-radius:25px}
+#score.win{background:#00735b}
+.arc-controls{gap:clamp(12px,4vw,36px);justify-content:center}
+#arcade .arc-controls .bob-round{box-shadow:0 4px 0 #a16a45,0 6px 9px #82482933;background:linear-gradient(white,#fff6d4)}
+.arc-hint,.arc-next{display:flex;align-items:center;justify-content:center;gap:6px;min-height:calc(var(--hud) * 1.06);
+ background:linear-gradient(#fff67a,#ffc130);border:3px solid #fff8cd;color:#733b0d;
+ box-shadow:0 5px 0 #c46218,0 8px 12px #4c29352b;border-radius:50px;min-width:8.4em;
+ padding:3px 13px;font:900 clamp(16px,4vw,22px)/1 var(--font)}
+.arc-next{color:white;background:linear-gradient(#20d19c,#039777);box-shadow:0 5px 0 #006860}
+#arcade .bob-link{font-size:13px;line-height:1.1;padding:6px 12px;gap:4px}
+#arcade :is(.arc-controls>*,.game-steps a,.bob-round):active{translate:0 3px;box-shadow:none}
+#arcade :is(a,button):focus-visible{outline:4px solid #802db3;outline-offset:2px}
+@media(min-width:840px) and (min-height:501px){
+ #arcade{gap:clamp(6px,1.1dvh,16px);padding-block:2dvh 3dvh}
+ .game-steps{position:absolute;z-index:3;top:2.2dvh;left:50%;transform:translateX(-50%)}
+ .arc-title h1{font-size:clamp(20px,2.4vw,36px)}
+ .play-info{grid-row:2/4;min-height:11dvh}
+ #arcade .bob-link{position:absolute;right:5vw;bottom:2px}
+ .game-foot{gap:1.7dvh}
+}
+@media(max-width:359px),(max-height:680px) and (orientation:portrait){
+ #arcade{--hud:38px;gap:9px;padding-block:8px 14px}
+ .arc-title h1{font-size:16px}
+ .arc-title span{font-size:11px;margin-top:3px}
+ .play-info{min-height:72px;gap:4px}
+ .play-info .bob-piece{width:60px}
+ .arc-help{min-height:50px;gap:3px;padding:7px 5px 7px 12px;border-radius:19px}
+ #objective{font-size:14px;line-height:1.15}
+ #score{font-size:14px;padding:6px 11px}
+ .game-foot{gap:10px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #arcade{--hud:clamp(34px,9.6dvh,44px);gap:6px 9px;grid-template-rows:auto 1fr auto;
+  grid-template-columns:minmax(190px,34%) 1fr;padding:6px 8px 10px}
+ #arcade .game-head{grid-column:1/-1;padding:0;gap:6px}
+ .arc-title h1{font-size:clamp(15px,3vw,22px)}
+ .arc-title span{display:none}
+ .game-steps{position:absolute;top:6px;left:53%;transform:translateX(-50%);gap:6px;z-index:3}
+ .game-steps a{font-size:16px}
+ .play-info{flex-direction:column;width:100%;min-height:0;gap:2px}
+ .play-info .bob-piece{width:clamp(39px,15dvh,76px)}
+ .arc-help{padding:5px 4px 5px 8px;gap:3px;min-height:0;border-radius:14px}
+ .arc-help:before{display:none}
+ #objective{font-size:clamp(13px,4dvh,16px);line-height:1.1}
+ #score{font-size:13px;padding:4px 8px}
+ .game-foot{gap:8px}
+ .arc-controls{gap:7px}
+ .arc-hint,.arc-next{min-width:7.55em;padding:3px 6px;font-size:14px;border-width:2px}
+ .arc-hint .bob-i{width:18px}
+ #arcade .bob-link{font-size:12px;padding:3px 7px}
  .theatre{grid-column:2;grid-row:2/4}
- .play-info{align-self:end;gap:20px}
- .game-heading{display:block}
- .game-heading .cover-art{width:clamp(66px,12vh,116px);margin-bottom:17px;border-radius:20px}
- .game-heading h1{font-size:clamp(25px,3vw,37px)}
- .game-foot{align-self:start;gap:14px}
- #score{text-align:left;font-size:18px}
- .play-info p{font-size:clamp(18px,1.65vw,23px)}
 }
-@media(min-width:820px) and (max-height:675px){
- #arcade{grid-template-rows:auto auto auto;align-content:center;gap:16px 25px}
- .play-info{gap:12px}
- .game-heading .cover-art{display:none}
-}
-@media(max-width:540px){
- .game-head .back span{display:none}
- .game-heading .cover-art{width:48px}
- .game-steps a,.mode{min-height:38px;border-radius:12px}
- .game-head:has(.mode[hidden]):after,.mode{min-width:38px;width:38px}
-}
-@media(max-height:700px) and (orientation:portrait){
- #arcade{gap:7px;padding-block:6px}
- .play-info,.game-foot{gap:6px}
- .game-heading .cover-art{width:39px;border-radius:10px}
- .game-heading h1{font-size:19px}
- .play-info p{font-size:16px;line-height:1.23}
- .play-info .eyebrow{font-size:12px}
- .arc-help .listen,.arc-hint,.arc-controls button,.arc-controls .btn{min-height:38px;font-size:14px;padding:4px 10px}
-}
-@media(orientation:landscape) and (max-height:499px){
- #arcade{grid-template-columns:minmax(190px,34%) 1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:6px 12px;padding-block:5px}
- .game-head{grid-column:1/-1}
- .theatre{grid-column:2;grid-row:2/4}
- .game-steps a,.mode,.game-head .back{min-height:34px;font-size:14px;border-radius:11px}
- .game-heading .cover-art,.game-heading .eyebrow{display:none}
- .game-heading h1{font-size:18px}
- .play-info,.game-foot{gap:5px;align-content:center}
- #score,.play-info p{font-size:14px;line-height:1.2}
- .arc-controls,.arc-help{gap:5px}
- .arc-help .listen,.arc-hint,.arc-controls button,.arc-controls .btn{font-size:14px;min-height:35px;padding:3px 6px;border-radius:10px}
- .arc-help .icon,.arc-controls .icon{display:none}
+@media(max-height:345px) and (orientation:landscape){
+ #arcade[data-game=timbang] .bob-piece{width:35px}
 }
 
 /* A responsive projection plane. HTML controls always get the tap, in both modes. */
 .theatre{position:relative;isolation:isolate;overflow:hidden;border-radius:clamp(17px,3vw,32px);
- min-height:0;container:theatre / size;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #14395712,inset 0 -5px 0 #16406a17}
+ min-height:0;container:theatre / size;display:grid;place-items:center}
 .stage{position:relative;width:min(100cqw,141cqh);height:min(100cqh,106cqw);
  --u:min(9.55cqw,13.55cqh);touch-action:none;user-select:none;-webkit-user-select:none}
 .stage canvas,.set,.scenery,.pieces,.badges,.sparkles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -179,7 +215,7 @@ body[data-view=arena]{background:radial-gradient(ellipse farthest-side at 100% 0
 .badges{z-index:3}
 .piece,.badge{position:absolute;transform:translate(-50%,-50%);width:calc(var(--u) * var(--s));height:calc(var(--u) * var(--h))}
 .piece{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;isolation:isolate;opacity:1}
-.piece:disabled{opacity:1;cursor:default}
+.piece:disabled{pointer-events:none;opacity:1;cursor:default}
 .piece:before,.piece:after{content:'';position:absolute;inset:0;border-radius:26%;
  background:linear-gradient(140deg,#fffffffa,#fff6d5ed);border:2px solid #fffd;box-shadow:0 min(.65cqh,6px) 0 #d5a664,0 min(1cqh,12px) min(1.4cqh,16px) #401f3836}
 .piece:after{inset:66% 12% 1%;border:0;box-shadow:none;background:radial-gradient(ellipse,#43213644,transparent 68%)}
@@ -188,7 +224,7 @@ body[data-view=arena]{background:radial-gradient(ellipse farthest-side at 100% 0
  background-image:url('/assets/mainan.webp');background-size:600% 600%;background-repeat:no-repeat}
 .piece.numbered:not(.tower) .figurine{width:86%;height:86%;top:-4%}
 .piece[data-object=kosong] .figurine,.piece[data-object=tanya] .figurine{background:none}
-.stage[data-mode="3d"] .piece:not([data-object=tanya]) .figurine{visibility:hidden}
+.stage[data-mode="3d"] .piece:not([data-object=tanya],[data-object=minus]) .figurine{visibility:hidden}
 .piece[data-object=tanya] .figurine{display:grid;place-items:center;font:900 calc(var(--u)*1.22) var(--display);color:#6b429a;text-shadow:0 3px 0 #fefefe}
 .piece:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .piece:not(:disabled):active:before{filter:brightness(.94);translate:0 2px}
@@ -208,62 +244,70 @@ body[data-view=arena]{background:radial-gradient(ellipse farthest-side at 100% 0
 .badge.small{font-size:clamp(11px,calc(.32*var(--u)),20px);padding:1px 3px;border-width:1px}
 @container theatre (max-width:370px){.badge{font-size:14px;border-width:1px;padding:.15em .35em}}
 @container theatre (max-height:250px){.badge{font-size:14px;border-width:1px;padding:1px 4px}.piece:before{border-width:1px}}
-[data-game=laut] .theatre{
- background:radial-gradient(ellipse at 10% 25%,#70f0df,transparent 48%),
- linear-gradient(163deg,#47cdeb 10%,#18a6ce 53%,#007daf)}
-[data-game=laut] .scenery{opacity:.44;
- background:radial-gradient(ellipse 50% 17% at 50% 0,transparent 78%,#e2fffa80 80% 94%,transparent 96%) center/6.7% 11%,
- radial-gradient(ellipse 50% 15% at 50% 100%,transparent 80%,#e2fffa88 82% 94%,transparent 96%) 3.5% 50%/6.7% 11%}
 [data-game=laut] .piece:not(.selected):before{background:linear-gradient(145deg,#caffff84,#59cff389);border-color:#ccfcffb0;box-shadow:0 4px #096fa691}
 [data-game=laut] .piece.selected:before{background:linear-gradient(145deg,#e4fffc,#abe7ed);box-shadow:0 4px #07659e80;border-color:white}
 [data-game=laut] .piece[data-object=kosong]:after{inset:42%;border-radius:50%;background:#ddffffa8}
 [data-game=laut] .piece[data-object=mercusuar]:before{background:linear-gradient(150deg,#ffe9ac,#f6b573)}
-[data-game=angkasa] .theatre{
- background:radial-gradient(ellipse at 85% 34%,#64469d,transparent 58%),
- radial-gradient(circle at 10% 120%,#62c9e6 14%,#408cc8 29%,#89d6ee 29.3%,transparent 31%),
- linear-gradient(156deg,#121745,#183985 65%,#193263)}
-[data-game=angkasa] .scenery{background:
- radial-gradient(circle,#fff 1.05px,transparent 1.8px) 10px 12px/47px 53px,
- radial-gradient(circle,#ffefbfac 1.8px,transparent 2.3px) 4px 7px/113px 71px;opacity:.68}
 [data-game=angkasa] .piece:before{border-radius:50%;background:linear-gradient(140deg,#b1e6ff75,#7689eb3b);border-color:#a5c5ff9c;box-shadow:0 4px #10176066}
 .orbit{position:absolute;top:22%;left:15%;width:70%;height:13%;border-top:3px dashed #fff8;border-radius:50%}
-[data-game=pasar] .theatre{background:linear-gradient(#a2e1da,#fff2bd 48%,#eda853 48%,#ba5a2e)}
-[data-game=pasar] .scenery{top:48%;background:repeating-linear-gradient(0deg,#76412116 0 4px,transparent 5px 42px)}
-.awning{position:absolute;bottom:95%;width:132%;left:-16%;height:50%;background:repeating-linear-gradient(90deg,#ef5953 0 7%,#fff8df 7% 14%);box-shadow:0 6px #56262630;border-radius:0 0 13px 13px}
 .shelf{position:absolute;top:46%;left:-10%;width:120%;border-radius:10px;height:5%;background:#f7c176;box-shadow:0 5px #a9532d,0 9px 12px #3e0b2630}
 [data-game=pasar] .piece:disabled:not(.success):not(.selected):before{background:#fffa;border:2px dashed #fffe;box-shadow:none}
-[data-game=kereta] .theatre,[data-game=kastel] .theatre{background:linear-gradient(#75cdf2 0%,#dff5fe 35%,#badd89 36%,#69bc72)}
-[data-game=kereta] .scenery,[data-game=kastel] .scenery{background:
- radial-gradient(ellipse 10% 3% at 79% 12%,#ffffffc4 95%,transparent),
- radial-gradient(ellipse 6% 6% at 80% 10%,#ffffffc4 95%,transparent),
- radial-gradient(ellipse 8% 3% at 16% 18%,#ffffff90 95%,transparent),
- radial-gradient(ellipse 36% 16% at 0% 41%,#80c072 99%,transparent),
- radial-gradient(ellipse 41% 17% at 95% 39%,#93cc80 99%,transparent),
- radial-gradient(ellipse 54% 15% at 56% 42%,#a1d784 99%,transparent)}
 .rail{position:absolute;top:28%;height:6%;width:120%;left:-10%;border-top:4px solid #47566a;border-bottom:4px solid #47566a;background:repeating-linear-gradient(90deg,#b26337 0 4%,transparent 4% 7%)}
 [data-game=kereta] [data-object=kereta]:before,[data-game=kereta] .piece.success:before{display:none}
-[data-game=kastel] .theatre{background:linear-gradient(#baadf6,#ffcf9d 36%,#d7dea0 36%,#7ab84f)}
 .wall{position:absolute;left:7%;width:86%;height:24%;bottom:22%;background:repeating-linear-gradient(0deg,#a85c3540 0 3px,transparent 3px 24px),repeating-linear-gradient(90deg,#ffdc99 0 10%,#edbf7f 10% 10.5%);border-top:9px solid #fff1c8;box-shadow:0 6px 9px #5d5c533a}
 .piece.tower:before{inset:auto 0 0;height:calc(var(--u)*1.28);border-radius:50%}
 .piece.tower:after{inset:auto 0 4%;height:calc(var(--u)*.8)}
 [data-game=kastel] .badge{margin-top:calc(var(--u)*var(--h)*.48)}
-[data-game=ingatan] .theatre{background:radial-gradient(ellipse at 26% 0%,#ffdc95,transparent 68%),linear-gradient(145deg,#ffac86,#eb7585)}
-[data-game=ingatan] .scenery{background:radial-gradient(circle,#ffe4bc77 10%,transparent 11%) 0 0/32px 32px}
-[data-game=timbang] .theatre{background:linear-gradient(#9ce0d3,#d7f3d6 54%,#fec682 54%,#d68959)}
-[data-game=timbang] [data-piece^=pan]:before{background:#fff9;border-radius:50%;border-color:#fff9;box-shadow:none}
-.beam,.pivot{position:absolute;background:linear-gradient(#ffe684,#efaa2b);border:1px solid #ba7312;box-shadow:0 3px #a35b12}
-.beam{border-radius:12px;width:62%;left:19%;height:3%;top:42%;transform:rotate(calc(-6deg * var(--slope)));transition:transform .28s}
-.beam i{position:absolute;right:0;width:23%;height:180%;bottom:30%;background:#c47a22;border-radius:0 0 20px 20px}
-.beam i:first-child{left:0}
-.pivot{width:6%;height:15%;top:40%;left:47%;border-radius:25px 25px 6px 6px}
-[data-game=pola] .theatre{background:linear-gradient(150deg,#cabff4,#8c7cdb 66%,#6452b2)}
 .mat{position:absolute;inset:1% 1% 33%;border-radius:26px;background:#5142958f;border:2px dashed #f5e8ff7a}
-[data-game=pola] .piece:not([data-piece^=pilih]):not(.success):not(.selected):before{box-shadow:none;background:#e4d5f2;border:0}
 .sparkles{overflow:hidden;z-index:4}
 .sparkles i{width:12px;height:16px;position:absolute;top:-24px;background:#ffcc38;animation:rain 1.3s ease-in forwards}
 .sparkles i:nth-child(3n){background:#74fac7}
 .sparkles i:nth-child(3n+1){background:#ff7398}
-.shake{animation:nudge .3s}
 @keyframes rain{to{transform:translate(var(--drift),115cqh) rotate(540deg)}}
-@keyframes nudge{25%,75%{translate:-5px}50%{translate:5px}}
-@media(prefers-reduced-motion:reduce){.world,.beam{transition:none}.shake{animation:none}}
+
+.stage{isolation:isolate}
+.piece:enabled{cursor:grab}
+.piece:enabled:active{cursor:grabbing}
+.piece:enabled:focus-visible{outline-offset:0}
+#arcade[data-game=laut] .piece[data-object=kosong]:before{background:linear-gradient(155deg,#97ecffe0,#1facdbd4)}
+#arcade[data-game=laut] .visited[data-object=kosong]:after{inset:34%;background:#fffacc;box-shadow:0 1px 0 3px #4fbed0;border:2px solid #ffe177;border-radius:50%}
+#arcade[data-game=angkasa] .piece.selected:before{border:3px solid #ffe886;background:#ffac534a;box-shadow:0 0 17px #ffc665}
+[data-game=kereta] .piece.attached:before{background:#ffeebc99;box-shadow:none;border:2px dashed white}
+[data-game=kereta] .piece.danger:before{background:#ffd5ce;border-color:#ef8379}
+.piece.tower:before{height:calc(var(--u)*.8)}
+.piece[data-object=minus]:before{border-radius:50%;background:linear-gradient(#ff9461,#f75242);box-shadow:0 3px #b63535}
+.piece[data-object=minus] .figurine{display:grid;place-content:center;background:none;color:white;font:900 calc(var(--u)*.86)/1 var(--font)}
+.piece[data-object=minus]:disabled:before{background:#6591ab;box-shadow:0 3px #486982}
+[data-game=kastel] .badge{margin-top:calc(var(--u)*var(--h)*.39)}
+[data-game=pola] .piece:not(.hole):not([data-piece^=pilih]):before{box-shadow:inset 0 3px #794cab44;background:#eee0ff}
+.piece.hole:before{border-style:dashed}
+.tray{position:absolute;inset:62% 0 0;border-radius:30px;background:linear-gradient(180deg,#ffe194c7,#f7ac55c9);border:3px solid #fff0c7;box-shadow:inset 0 -6px #db8a45,0 4px 0 #91542e}
+[data-game=pasar] .tray{inset:54% 0 4%}
+[data-game=pasar] .shelf{top:42%;border-top:3px solid #fff5b0}
+[data-game=timbang] .piece[data-piece^=pan]:before,[data-game=timbang] .piece.selected:before{display:none}
+[data-game=timbang] .badge.total{margin-top:0}
+[data-game=timbang] .badge.small{font-size:clamp(11px,calc(.35*var(--u)),18px);padding:.1em .36em}
+.beam,.pivot{position:absolute;background:linear-gradient(#ffe684,#efa329);border:2px solid #b56419;box-shadow:0 4px #a35b12}
+.beam{border-radius:14px;width:51%;left:24.5%;height:4%;top:43%;transform:rotate(calc(-8.4deg * var(--slope)));transition:transform .37s ease-out}
+.beam i{position:absolute;left:100%;width:85%;height:160%;bottom:40%;background:linear-gradient(#68eed6,#13bdba 55%,#168895);border:2px solid #076b94;border-radius:5px 5px 50px 50px;transform:translateX(-50%) rotate(calc(8.4deg * var(--slope)));transition:transform .37s ease-out;box-shadow:0 3px #0b4867}
+.beam i:first-child{left:0}
+.pivot{width:9%;height:18%;top:39%;left:45.5%;border-radius:50% 50% 6px 6px}
+.pivot:after{content:'';position:absolute;width:55%;aspect-ratio:1;left:22.5%;top:14%;background:#21bfba;border:2px solid #ba6e16;border-radius:50%;box-sizing:border-box}
+.pivot:before{content:'';position:absolute;width:200%;left:-50%;height:18%;bottom:-4%;background:#ffc344;box-shadow:0 4px #934e19;border-radius:33px}
+.arc-path{position:absolute;inset:0;height:100%;width:100%;z-index:5;pointer-events:none;overflow:visible}
+.arc-float{position:absolute;width:calc(1.74*var(--u));aspect-ratio:1;pointer-events:none;z-index:6;
+ transform:translate(-50%,-76%) rotate(5deg);filter:drop-shadow(0 8px 5px #11335650)}
+.arc-float i{position:absolute;inset:0;background-image:url('/assets/mainan.webp');background-size:600% 600%}
+.arc-float b:not(:empty){position:absolute;bottom:-5%;left:50%;translate:-50%;background:#173551;color:#fff;border-radius:18px;border:2px solid white;padding:1px 7px}
+.piece:is(.drop-target,.show-from,.show-to){outline:4px solid #ffdc28;outline-offset:-2px;border-radius:24%;box-shadow:0 0 0 3px #a968088f}
+.piece:is(.show-to,.drop-target){outline-color:#4bffbb;box-shadow:0 0 0 3px #06785794}
+.piece.show-from{animation:arc-pulse .82s ease-in-out 4}
+.stage[data-carry] .piece{cursor:grabbing}
+.stage[data-mode="2d"] .land .figurine{animation:bob-pop .34s ease-out}
+.stage[data-mode="2d"] .fly .figurine{animation:arc-flight 1.05s ease-in-out}
+@keyframes arc-pulse{50%{outline-width:8px;outline-offset:1px}}
+@keyframes arc-flight{35%,65%{translate:calc(var(--u)*var(--flight-x)) calc(var(--u)*var(--flight-y));rotate:18deg}}
+@media(prefers-reduced-motion:reduce){
+ #arcade *,#arcade *:before,#arcade *:after{transition:none!important;animation:none!important}
+}
+.arc-package{position:absolute;width:calc(var(--u)*1.55);aspect-ratio:1;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background-image:url('/assets/mainan.webp');background-size:600% 600%;filter:drop-shadow(0 7px 3px #1837654f)}

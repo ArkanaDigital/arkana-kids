@@ -74,7 +74,7 @@ try {
       }
       const active = document.querySelectorAll('[data-piece]:enabled')
       if (document.querySelector('#arcade') && !active.length) list.push('no available moves')
-      for (const node of document.querySelectorAll('[data-piece]:enabled,.world:not([hidden]),.arc-controls button:enabled:not([hidden])')) {
+      for (const node of document.querySelectorAll('[data-piece]:enabled,.world:not([hidden]),.arc-controls button:enabled:not([hidden]),.game-steps a,.game-head button:not([hidden]),.arc-help .listen,.game-head a')) {
         const r = node.getBoundingClientRect()
         const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
         if (!hit || !node.contains(hit)) list.push(['blocked tap', node.dataset.piece || node.dataset.game || node.dataset.do])

@@ -27,3 +27,7 @@
 @keyframes bob-hello { from {transform:rotate(49deg)} to {transform:rotate(96deg)} }
 @keyframes bob-wiggle { from {transform:rotate(-5deg)} to {transform:rotate(5deg)} }
 @media(prefers-reduced-motion:reduce) { .bob-piece .bobot-toy * {animation:none!important;transition:none!important} }
+[data-faces=on] .bob-slash { display:none }
+.voice-prompt[aria-pressed=false]{outline:3px solid #ffbd17;outline-offset:2px;position:relative}
+.voice-prompt[aria-pressed=false]:after{content:'Ketuk';position:absolute;top:85%;left:50%;translate:-50%;z-index:9;
+ padding:1px 6px;border-radius:12px;background:#ffde63;color:#663601;font:900 12px/1.35 var(--font);pointer-events:none}

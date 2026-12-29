@@ -18,7 +18,7 @@ test('All 36 models appear in play and share the sprite order of the 2D fallback
     const {items} = factory(game,g,n).view()
     assert.ok(items.length <= 16,'Instance slot limit')
     for(const {model,id} of items) {
-      if(!['kosong','tanya'].includes(model)) seen.add(model)
+      if(!['kosong','tanya','minus'].includes(model)) seen.add(model)
       if(game==='ingatan') {
         const round = factory(game,g,n)
         round.tap(id)
