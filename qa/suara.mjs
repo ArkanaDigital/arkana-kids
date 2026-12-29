@@ -33,7 +33,7 @@ try {
       constructor(text){super();this.text=text;this.rate=1}
     }
     Object.defineProperty(window,'speechSynthesis',{value:Object.assign(new EventTarget(),{
-      getVoices:()=>voices,
+      speaking:false,getVoices:()=>voices,
       speak(u){
         window.lines.push({text:u.text,rate:u.rate,voice:u.voice?.name,lang:u.lang})
         this.speaking=true
@@ -58,20 +58,23 @@ try {
   await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated')
   await ctx.setOffline(true)
-  const waves=[]
-  page.on('response',r=>{if(r.url()===base+'assets/ketuk.wav') waves.push(r.fromServiceWorker())})
+  const waves=[],recordings=[]
+  page.on('response',r=>{
+    if(r.url()===base+'assets/ketuk.wav') waves.push(r.fromServiceWorker())
+    if(r.url()===base+'assets/guru/hitung.mp3') recordings.push(r.fromServiceWorker())
+  })
   await page.reload()
   await guide.waitFor()
-  assert.deepEqual(await page.evaluate(()=>[window.sounds,window.lines.length]),[0,0])
+  // A direct offline reload can be subject to autoplay restrictions.
+  // Use a real tap before checking that both cached files decode.
   await option.tap()
   await page.waitForFunction(()=>window.sounds>0)
   assert.deepEqual(waves,[true])
+  const taps=await page.evaluate(()=>window.sounds)
   await guide.tap()
+  await page.waitForFunction(n=>window.sounds>n,taps)
+  assert.ok(recordings.length&&recordings.every(Boolean))
   await fits()
-  const normal=await lastLine()
-  assert.match(normal.text,/hitung balok/i)
-  assert.equal(normal.voice,'Ponsel')
-  assert.equal(normal.lang,'id-ID')
   assert.equal(await guide.getAttribute('aria-pressed'),'true')
   await guide.tap()
   assert.equal(await guide.getAttribute('aria-pressed'),'false')
@@ -79,6 +82,11 @@ try {
 
   await page.tap('[data-action=sound]')
   await fits()
+  await page.tap('#panel [data-ucap]')
+  const normal=await lastLine()
+  assert.match(normal.text,/hitung balok/i)
+  assert.equal(normal.voice,'Ponsel')
+  assert.equal(normal.lang,'id-ID')
   const preview=page.locator('#panel [data-action=preview]')
   const previous=await page.evaluate(()=>window.sounds)
   await preview.tap()
@@ -96,7 +104,10 @@ try {
   assert.equal(await slow.getAttribute('aria-pressed'),'true')
   await page.tap('#panel [data-action=dismiss]')
   await option.tap()
+  const beforeStory=await page.evaluate(()=>window.sounds)
   await page.goto(base+'#/latihan/JA1-TK-03-04')
+  await page.locator('.ln-story button[data-ucap]').first().waitFor()
+  assert.match((await lastLine()).text,/empat roti/i)
   await page.locator('.ln-story button[data-ucap]').first().tap()
   await fits()
   const story=await lastLine()
@@ -106,11 +117,13 @@ try {
   await page.goto(base+'#/pulau/0/1')
   const mission=page.locator('.play-intro button[data-ucap]').first()
   await mission.waitFor()
+  assert.equal(await page.evaluate(()=>speechSynthesis.speaking),true)
+  await mission.tap()
   assert.equal(await page.evaluate(()=>speechSynthesis.speaking),false)
   await mission.tap()
   await fits()
   assert.match((await lastLine()).text,/pasang satu kubus/i)
-  assert.equal(await page.evaluate(()=>window.sounds),0)
+  assert.equal(await page.evaluate(()=>window.sounds),beforeStory)
   assert.deepEqual(errors,[])
   console.log('320 px · WAV offline, pengaturan, petunjuk, soal cerita dan misi kubus lulus.')
 } finally {

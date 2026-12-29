@@ -4,6 +4,8 @@ import { cariLembar } from './kode.mjs'
 import { renderLatihan } from './latihan.mjs'
 import { startScanner, readImage } from './scan.mjs'
 import { createSound } from './suara.mjs'
+import { narasiSoal } from './narasi.mjs'
+import { feedbackVoice,questionVoice } from './guru.mjs'
 import { paginate } from './halaman.mjs'
 
 const $=s=>document.querySelector(s)
@@ -49,11 +51,14 @@ function listen(text,label='Dengarkan'){
 }
 function soundPanel(){
   showDialog('Pengaturan suara',`
+    <button type="button" role="switch" aria-checked="${sound.teacher}" data-action="teacher">
+      Mode guru <span aria-hidden="true"></span>
+    </button>
+    <p class="sound-note">Bacakan soal dan beri semangat saat jawaban diperiksa.</p>
     <button type="button" role="switch" aria-checked="${sound.enabled}" data-action="effects">
       Efek suara <span aria-hidden="true"></span>
     </button>
     <button class="listen sound-test" data-action="preview" ${sound.enabled?'':'disabled'}>${icon('play',17)} Coba efek</button>
-    <p class="sound-note">Belum terdengar? Naikkan volume media dan periksa sambungan earphone.</p>
     <div role="status" id="sound-error"></div>
     <hr>
     <strong id="speed-label">Kecepatan membaca</strong>
@@ -62,7 +67,7 @@ function soundPanel(){
       <button data-speed="normal" aria-pressed="${!sound.slow}">Biasa</button>
     </div>
     ${listen('Halo! Yuk, kita belajar bersama. Hitung baloknya satu per satu.', 'Coba suara')}
-    <p class="sound-note">Ketuk Dengarkan untuk mendengar petunjuk, lalu Hentikan untuk berhenti. Suara bahasa Indonesia mengikuti pengaturan perangkat dan mungkin memerlukan internet.</p>`)
+    <p class="sound-note">Ketuk Dengarkan untuk mengulang. Cek volume media dan suara bahasa Indonesia di HP jika soal belum terbaca.</p>`)
 }
 // Chapter artwork is decorative. Only the visual math examples convey data.
 function sceneArt(id,number){
@@ -347,6 +352,11 @@ function exercises(s){
   </section>`)
   const prev=$('[data-question=back]'),next=$('[data-question=next]'),numbers=$('#numbers')
   const btn=$('[data-action="submit"]')
+  const speaker=$('.lesson .listen')
+  function narrate(){
+    speaker.dataset.ucap=narasiSoal(s,current,instruction)
+    sound.narrate(speaker,questionVoice(s))
+  }
   const previousLink=num>1?back(sheetHref(ch.worksheets[num-2]),'Lembar sebelumnya'):back(chapterHref(g,s.chapter),'Daftar lembar')
   function display(){
     const last=current===count-1
@@ -365,7 +375,7 @@ function exercises(s){
   function turn(index){
     if(index<0||index>=count)return
     sound.stop()
-    sound.play('tap')
+    if(!sound.teacher)sound.play('tap')
     current=index
     entry.current=index
     save()
@@ -374,10 +384,14 @@ function exercises(s){
     const card=$('#problems [data-question-id]:not([hidden])')
     if(card){card.tabIndex=-1;card.focus({preventScroll:true})}
     $('#problems').scrollTop=0
+    narrate()
   }
   prev.onclick=()=>turn(current-1)
   next.onclick=()=>turn(current+1)
-  $('.clue').onclick=()=>showDialog('Petunjuk',`<p>${escapeText(hint)}</p>${listen(hint,'Dengar petunjuk')}`)
+  $('.clue').onclick=()=>{
+    showDialog('Petunjuk',`<p>${escapeText(hint)}</p>${listen(hint,'Dengar petunjuk')}`)
+    sound.narrate(panel.querySelector('.listen'))
+  }
   function sheetMenu(){
     showDialog('Lembar '+num+' dari 10',`
     <p>${s.id} · Halaman ${s.page}</p>
@@ -401,6 +415,7 @@ function exercises(s){
     if(e.target.closest('[data-review]'))turn(s.questions.findIndex(q=>!entry.results?.[q.id]))
   }
   function update(id,value){
+    sound.stop()
     const hadScore=entry.score!==undefined
     entry.answers[id]=value
     if(entry.results)delete entry.results[id]
@@ -440,10 +455,12 @@ function exercises(s){
   draw()
   display()
   feedback(s,entry)
+  narrate()
   btn.onclick=async()=>{
     if(btn.disabled)return
-    if(!navigator.onLine){$('#outcome').textContent='Kamu sedang offline. Periksa lagi setelah tersambung ke internet.';return}
     sound.stop()
+    if(!navigator.onLine){$('#outcome').textContent='Kamu sedang offline. Periksa lagi setelah tersambung ke internet.';return}
+    const generation=sound.generation
     sound.prepare()
     const checked=current
     const payload=JSON.stringify({id:s.id,answers:entry.answers})
@@ -461,10 +478,9 @@ function exercises(s){
         {...entry.results,[s.questions[current].id]:data.results[s.questions[current].id]}
       entry.score=data.correct;entry.done=data.correct===s.questions.length
       entry.updated=Date.now()
-      sound.stop()
       save();draw();feedback(s,entry)
-      const correct=entry.done||current<count-1&&entry.results[s.questions[current].id]
-      sound.play(correct?'win':'retry')
+      if(generation===sound.generation&&!panel.open)
+        sound.result(speaker,feedbackVoice(s,current,entry.answers,data))
     }catch{
       if(btn.isConnected)$('#outcome').textContent='Pemeriksaan belum berhasil. Pastikan koneksimu aktif, lalu coba lagi.'
     }finally{
@@ -507,9 +523,14 @@ function useCode(raw){
   if(!s)return false
   hideDialog()
   const path=sheetHref(s.id)
-  if(location.hash===path)route()
-  else location.hash=path
+  openLesson(path)
   return true
+}
+// Keep the first utterance in the tap handler for mobile audio policies.
+// Back/forward and external QR links still enter through the regular router.
+function openLesson(path){
+  if(location.hash!==path)history.pushState(null,'',path)
+  route()
 }
 function scanPanel(useCamera){
   showDialog(useCamera?'Pindai QR buku':'Masukkan kode',`
@@ -607,6 +628,12 @@ document.addEventListener('click',async event=>{
   const btn=event.target.closest('button')
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
+    if(link&&/^#\/(latihan|pulau)\//.test(link.hash)&&!event.defaultPrevented&&
+        !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){
+      event.preventDefault()
+      openLesson(link.hash)
+      return
+    }
     if(link){sound.stop();sound.play('tap');if(panel.open)hideDialog()}
     return
   }
@@ -617,12 +644,17 @@ document.addEventListener('click',async event=>{
     return
   }
   if(action==='sound')soundPanel()
+  if(action==='teacher'){
+    sound.toggleTeacher()
+    btn.setAttribute('aria-checked',sound.teacher)
+    $('#sound-error').textContent=''
+  }
   if(action==='menu')showDialog('Menu',`<div class="app-menu">
     <button data-action="code">${icon('hash')} Masukkan kode buku</button>
     <button data-action="scan">${icon('scan')} Pindai QR</button>
     <button data-action="help">${icon('help')} Cara menggunakan</button>
     <button data-action="install">${icon('download')} Pasang aplikasi</button>
-    </div><small class="note">Arkana Kids · Jejak Angka 1.4.0</small>`)
+    </div><small class="note">Arkana Kids · Jejak Angka 1.5.0</small>`)
   if(action==='preview'){
     $('#sound-error').textContent=''
     sound.preview()

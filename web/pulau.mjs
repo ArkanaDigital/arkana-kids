@@ -205,6 +205,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     history.push(heights.slice())
     if(history.length>80)history.shift()
     heights[i]=next
+    sound.stop()
     sound.play(next>value?'place':'take')
     resetFeedback()
     store()
@@ -239,6 +240,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     setView()
     display()
     if(previous?.solved && check(current,heights).ok)evaluate()
+    else sound.narrate($('.play-intro .listen'),{fallback:'kubus'})
   }
   function click(e){
     const target=e.target.closest('button')
@@ -269,14 +271,20 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
       display()
     }
     if(play==='hint'||hint.open)hint.querySelector('[role=status]').textContent=''
-    if(play==='hint')hint.showModal()
+    if(play==='hint'){
+      hint.showModal()
+      sound.narrate($('#cube-hint .listen'))
+    }
     if(play==='dismiss')hint.close()
     if(play==='prompt'){
       showResult(false)
       $('#cube-prompt').focus({preventScroll:true})
+      sound.narrate($('.play-intro .listen'),{fallback:'kubus'})
     }
     if(play==='check'){
-      sound.play(evaluate()?'win':'retry')
+      const won=evaluate()
+      sound.result(null,{clip:won?'misi':'coba',cue:won?'win':'retry',
+        follow:message.textContent.replace(/^\s*Tepat!\s*/, '')})
       if(!$('#cube-next').hidden)$('#cube-next').focus({preventScroll:true})
     }
   }

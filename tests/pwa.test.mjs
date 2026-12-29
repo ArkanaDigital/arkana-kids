@@ -112,6 +112,7 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   }
   for (const path of ['/', '/app.mjs', '/app.css', '/latihan.mjs', '/latihan.css',
     '/manifest.webmanifest', '/scan.mjs', '/buku.json', '/vendor/jsQR.js', '/aset.js', '/ilustrasi.mjs',
+    '/guru.mjs', '/narasi.mjs',
     '/halaman.mjs', '/halaman.css', '/papan-fit.css', '/misi.mjs', '/pulau.mjs', '/assets/laut.webp', '/suara.mjs', '/ucapan.mjs', '/assets/ketuk.wav']) {
     assert.ok(files.has(path), path)
   }
@@ -121,6 +122,14 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   const wave = Buffer.from(await sound.arrayBuffer())
   assert.equal(wave.toString('ascii', 8, 12), 'WAVE')
   assert.ok(wave.length < 32 * 1024)
+  const {responses} = await import('../web/guru.mjs')
+  let audioBytes = 0
+  for (const name of [...Object.keys(responses), 'hitung','isi','pasangan','soal','kubus','banding','panah']) {
+    const voice = await intercept('/assets/guru/' + name + '.mp3')
+    assert.equal(voice.headers.get('content-type'), 'audio/mpeg')
+    audioBytes += (await voice.arrayBuffer()).byteLength
+  }
+  assert.ok(audioBytes < 450 * 1024)
   for (const path of files.keys()) {
     const res = await intercept(path)
     assert.equal(res?.status, 200, path)

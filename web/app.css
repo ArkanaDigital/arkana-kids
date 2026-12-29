@@ -146,7 +146,7 @@ dialog hr{border:0;border-bottom:1px solid var(--line);margin:18px auto}
 .video-box svg{position:absolute;opacity:.68;pointer-events:none}
 #scan-status{font-size:15px}
 .banner{background:#fff1cc;color:#704619;padding:10px 5%;font-size:14px;text-align:center}
-.toast{position:fixed;z-index:5;left:50%;bottom:4vh;transform:translateX(-50%);max-width:90%;width:max-content;border-radius:15px;background:var(--ink);color:white;padding:13px 18px}
+.toast{position:fixed;pointer-events:none;z-index:5;left:50%;bottom:4vh;transform:translateX(-50%);max-width:90%;width:max-content;border-radius:15px;background:var(--ink);color:white;padding:13px 18px}
 .loading{text-align:center;padding:110px 2%}
 .loading .btn{margin:16px auto}
 @media(max-width:1000px){
@@ -415,10 +415,10 @@ dialog:has(.demo-viewport){width:min(1120px,95%);padding:16px 20px 20px}
 .clue .listen{margin:0 16px 15px}
 .clue .listen[aria-pressed=false],#cube-hint .listen[aria-pressed=false]{background:#fffaf1;color:#74460b;border-color:#e4bd76}
 #cube-hint p{color:inherit}
-[data-action=effects]{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-weight:900}
-[data-action=effects] span{display:flex;width:52px;border-radius:22px;padding:4px;background:#647786}
-[data-action=effects] span:before{content:"";width:22px;height:22px;background:#fff;border-radius:50%;box-shadow:0 1px 2px #18345155}
-[data-action=effects][aria-checked=true] span{background:var(--teal);justify-content:flex-end}
+#panel [role=switch]{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-weight:900}
+#panel [role=switch] span{display:flex;width:52px;border-radius:22px;padding:4px;background:#647786}
+#panel [role=switch] span:before{content:"";width:22px;height:22px;background:#fff;border-radius:50%;box-shadow:0 1px 2px #18345155}
+#panel [role=switch][aria-checked=true] span{background:var(--teal);justify-content:flex-end}
 .speech-speed{display:flex;padding:4px;background:#eef4f2;border-radius:15px;margin:12px 0 3px}
 .speech-speed button{flex:1;border-radius:12px;min-height:44px}
 .speech-speed [aria-pressed=true]{background:#fff;color:var(--teal);box-shadow:0 1px 4px #102b3e2d;font-weight:900}

@@ -12,11 +12,13 @@ Gunakan **Sebelumnya** dan **Berikutnya** di peta, daftar lembar dan catatan kem
 
 ## Petunjuk lisan dan efek suara
 
-Ketuk **Cara bermain** di beranda atau **Dengarkan** di halaman bab, lembar latihan, dan Pulau Kubus. Ketuk **Hentikan** untuk berhenti. Anak juga bisa membuka **Petunjuk** lalu memilih **Dengar petunjuk**, atau memilih **Dengar soal** pada soal cerita dan pilihan ganda. Coba [cerita tentang roti di halaman 34](http://127.0.0.1:3000/#/latihan/JA1-TK-03-04).
+**Mode guru** aktif saat pertama kali menggunakan aplikasi. Saat anak membuka soal, berganti nomor, membuka **Petunjuk**, atau memasuki misi baru di Pulau Kubus, aplikasi membacakan petunjuk. Ketuk **Hentikan** untuk berhenti atau **Dengarkan** untuk mengulang. Saat membuka tautan langsung atau QR, browser mungkin meminta satu ketukan lebih dulu. Coba [latihan menghitung](http://127.0.0.1:3000/#/latihan/JA1-TK-01-01) dan [cerita tentang roti](http://127.0.0.1:3000/#/latihan/JA1-TK-03-04).
 
-Untuk menguji bunyi, buka **Suara**, aktifkan **Efek suara**, lalu ketuk **Coba efek**. Periksa volume media dan sambungan audio bila belum terdengar. Untuk petunjuk lisan, pilih kecepatan **Pelan** atau **Biasa**, lalu tekan **Coba suara**. Efek ketukan dan gelembung bisa dimatikan sendiri. Pengaturan tersimpan di browser. Tidak ada musik atau narasi otomatis.
+**Periksa** memutar efek singkat, lalu pujian, ajakan mengisi jawaban kosong, atau petunjuk untuk mencoba lagi. Di akhir lembar, jika sebagian benar, guru menyebutkan nomor pertama yang perlu diperiksa. Pada papan pasangan guru mengajak memeriksa pasangan. Pindah soal atau mengubah jawaban menghentikan suara sebelumnya.
 
-Pembacaan memakai Web Speech API dengan suara bahasa Indonesia di perangkat jika tersedia. Sebagian perangkat membutuhkan koneksi internet atau pemasangan suara bahasa Indonesia. Aplikasi hanya membacakan teks materi dan petunjuk. Jawaban, nama pengguna, dan catatan anak tidak dikirim ke mesin suara. Efek suara disimpan oleh service worker dalam satu WAV mono kecil. Web Audio baru aktif setelah interaksi.
+Di menu **Suara**, **Mode guru** dan **Efek suara** bisa diatur terpisah. Tombol baca manual tetap berfungsi saat mode otomatis dimatikan. Pilih kecepatan **Pelan** atau **Biasa**. Uji dengan **Coba suara** dan **Coba efek**. Pengaturan tersimpan di browser. Periksa volume media dan sambungan earphone bila belum terdengar.
+
+Service worker menyimpan 15 klip MP3 pendek suara guru sintetis dalam bahasa Indonesia dan satu WAV berisi efek ketukan dan gelembung tanpa musik. Klip dibuat dengan Sound, dipotong per respons, lalu disesuaikan volumenya. Soal yang berubah, cerita, dan petunjuk lanjutan memakai Web Speech API dengan prioritas suara lokal bahasa Indonesia. Sebagian perangkat memerlukan koneksi internet atau pemasangan suara bahasa Indonesia. Jika suara sistem tidak tersedia, aplikasi tetap bisa memutar rekaman pujian, koreksi, dan arahan singkat. Aplikasi tidak meneruskan nama, jawaban, atau catatan anak ke mesin suara. Pemeriksaan lembar buku memerlukan koneksi ke server.
 
 ## Edisi bergambar TK B sampai kelas 3
 
@@ -107,7 +109,7 @@ npm run bench:3d
 
 Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browser memakai server sementara, 28 lembar per viewport, gambar halaman 11 dari PDF, dan pemutusan koneksi saat belajar.
 
-Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
+Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Tes [Mode guru](qa/guru.mjs) memeriksa hasil penilaian dari server, urutan efek dan rekaman, pembatalan audio, serta pengaturan. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
 
 Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 140 KiB, draw call saat diam, batas resolusi, dan kehilangan konteks. Untuk pengukuran lokal, [benchmark](qa/performance.mjs) membuka susunan 48 kubus di viewport 375 × 880 dengan rasio piksel 3. Skrip mengambil sampel putaran lalu 20 ketukan setelah pemanasan. Waktu dihitung dari event pointerup hingga pemanggilan draw WebGL selesai di CPU. Tahap penyelesaian GPU dan penayangan frame di layar berada di luar pengukuran. Bandingkan hasil pada lingkungan yang sama saat mesin tidak menjalankan beban lain. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
 

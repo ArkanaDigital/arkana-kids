@@ -14,7 +14,7 @@ const contentTypes = new Map(Object.entries({
   '.webmanifest': 'application/manifest+json',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg',
-  '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.wav': 'audio/wav',
+  '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.wav': 'audio/wav', '.mp3': 'audio/mpeg',
   '.license': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf'
 }))
