@@ -1,12 +1,14 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v1.5.0'
+const VERSION='arkana-kids-ja1-v1.6.0'
 const files = new Set([
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
   ...['icon-180.png','icon-192.png','icon-512.png','mark.svg','objek.webp','pulau.webp',
     'nunito.woff','poppins.woff','fraunces.woff'].map(file=>'/assets/'+file),
   '/misi.mjs', '/pulau.mjs', '/assets/laut.webp',
+  '/arena.mjs', '/arena.css', '/rute.mjs', '/target.mjs', '/dunia.mjs',
+  '/lapisan.mjs', '/objek.mjs', '/vendor/benda.mjs', '/assets/arena.webp', '/assets/mainan.webp',
   '/halaman.mjs', '/halaman.css', '/papan-fit.css',
   '/guru.mjs', '/narasi.mjs',
   ...['banding','coba','hitung','isi','kosong','kubus','lanjut','misi','panah','pasangan',

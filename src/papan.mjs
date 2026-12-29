@@ -1,48 +1,105 @@
 // This module is compiled separately. No WebGL imports in the worksheet paths.
 import {
   WebGLRenderer, Scene, OrthographicCamera, MeshBasicMaterial, InstancedMesh,
-  Color, Object3D, Float32BufferAttribute, Vector3, Raycaster, Vector2, Box3
+  Color, Object3D, Vector3, Raycaster, Vector2, Box3, DataTexture, RepeatWrapping,
+  SRGBColorSpace, LinearFilter, LinearMipmapLinearFilter,
+  MeshLambertMaterial, HemisphereLight, DirectionalLight, Fog, PCFShadowMap
 } from 'three'
+import { createTextureSet, grade } from '../web/lapisan.mjs'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 
-// The boxes never rotate relative to the lights. Bake diffuse shading once on
-// the shared rounded edges instead of re-evaluating three lights every pixel.
-function litBox(){
-  const raw=new RoundedBoxGeometry(1,1,1,1,.085)
-  raw.deleteAttribute('uv')
-  const shape=mergeVertices(raw)
-  raw.dispose()
-  const sky=new Color(0xf8fcff), ground=new Color(0xc6deff)
-  const sun=new Color(0xfff5df), fill=new Color(0xe6fdff)
-  const left=new Vector3(-5,9,5).normalize(), right=new Vector3(3,1,-3).normalize()
-  const normal=new Vector3(), shade=new Color(), colors=[]
-  for(let i=0;i<shape.attributes.normal.count;i++){
-    normal.fromBufferAttribute(shape.attributes.normal,i)
-    const a=2.15*Math.max(normal.dot(left),0), b=.62*Math.max(normal.dot(right),0)
-    shade.copy(ground).lerp(sky,(normal.y+1)/2).multiplyScalar(1.66)
-    for(const channel of ['r','g','b']){
-      colors.push((shade[channel]+a*sun[channel]+b*fill[channel])/Math.PI)
-    }
+// Keep the separate UV seams on each rounded face when welding the vertices.
+// Hull planks show more wear than the painted playing pieces.
+function boardSurface(textures){
+  const material=new MeshLambertMaterial({
+    map:textures.map,normalMap:textures.normalMap,normalScale:new Vector2(.85,.85)
+  })
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.hullMap={value:textures.agedMap}
+    shader.vertexShader='varying float vHull;\n'+shader.vertexShader.replace(
+      '#include <uv_vertex>', `#include <uv_vertex>
+        vHull = float(instanceMatrix[3].y < -0.08);
+        if (vHull > 0.5) {
+          vMapUv.x *= max(instanceMatrix[0].x, instanceMatrix[2].z);
+          vNormalMapUv = vMapUv;
+        }`)
+    shader.fragmentShader='uniform sampler2D hullMap; varying float vHull;\n'+shader.fragmentShader.replace(
+      '#include <map_fragment>', `diffuseColor *= vHull > 0.5
+        ? texture2D(hullMap, vMapUv) : texture2D(map, vMapUv);`)
   }
-  shape.setAttribute('color',new Float32BufferAttribute(colors,3))
-  return shape
+  return grade(material,'pulau')
 }
 
-// The board, tiles, inlays and cubes share a single instanced mesh. One draw
-// per frame, no dependent assets, no shadow map and no ambient animation.
+// Reflect the actual board around its waterline, reusing the instance buffers.
+// Depth testing hides the portion behind the raft. A shallow fade and ripples
+// keep mirrored cubes distinct from the ones the child is counting.
+function reflection(parts){
+  const surface=new MeshBasicMaterial({color:0x96dfe8,transparent:true,opacity:.30})
+  surface.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vMirror;\n'+shader.vertexShader.replace(
+      '#include <project_vertex>', `#include <project_vertex>
+        vMirror = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;`)
+    shader.fragmentShader='varying vec3 vMirror;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>', `#include <color_fragment>
+        float depthBelow = -0.54 - vMirror.y;
+        if (depthBelow < 0.0 || depthBelow > 2.25) discard;
+        float ripple = sin(41.0 * vMirror.z + 23.0 * depthBelow + 2.1 * vMirror.x);
+        diffuseColor.a *= (1.0 - smoothstep(0.0, 2.25, depthBelow)) * (0.76 + 0.24 * ripple);`)
+  }
+  const mirror=new InstancedMesh(parts.geometry,surface,0)
+  mirror.instanceMatrix=parts.instanceMatrix
+  mirror.scale.y=-1
+  mirror.position.y=-1.08
+  mirror.frustumCulled=false
+  return mirror
+}
+
+// A directional depth map only needs updating when the layout changes.
+// Orbiting the camera and resizing the canvas reuse the previous shadow.
+function lighting(renderer,scene){
+  const sun=new DirectionalLight(0xfff5df,2.45)
+  sun.position.set(-6,13,6)
+  sun.target.position.y=1.8
+  sun.castShadow=true
+  const {shadow}=sun
+  const size=navigator.deviceMemory<=2 ? 256 : 512
+  shadow.mapSize.set(size,size)
+  shadow.intensity=.74
+  shadow.bias=-.0003
+  shadow.normalBias=.023
+  shadow.radius=1.5
+  Object.assign(shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.5,far:29})
+  shadow.camera.updateProjectionMatrix()
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=PCFShadowMap
+  renderer.shadowMap.autoUpdate=false
+  const rim=new DirectionalLight(0xe6fdff,.68)
+  rim.position.set(3,1,-3)
+  scene.add(new HemisphereLight(0xf8fcff,0xc6deff,1.87),sun,sun.target,rim)
+  scene.fog=new Fog(0xc0f1ee,17.5,35)
+  return shadow
+}
+
 export function createBoard(canvas, context, change, fallback) {
   const renderer = new WebGLRenderer({canvas, context, alpha:true})
   const scene = new Scene()
   const camera = new OrthographicCamera(-4,4,4,-4,0.1,60)
-  const shape = litBox()
-  const material = new MeshBasicMaterial({vertexColors:true})
+  const textures = createTextureSet({DataTexture,RepeatWrapping,SRGBColorSpace,
+    LinearFilter,LinearMipmapLinearFilter})
+  const raw = new RoundedBoxGeometry(1,1,1,1,.085)
+  const shape = mergeVertices(raw)
+  raw.dispose()
+  const material = boardSurface(textures)
   const parts = new InstancedMesh(shape, material, 160)
+  parts.castShadow = parts.receiveShadow = true
+  const mirror = reflection(parts)
+  const shadow = lighting(renderer,scene)
   const pose = new Object3D(), tint = new Color()
   const hit = new Raycaster(), pt = new Vector2()
   const column=new Box3(), point=new Vector3()
   parts.frustumCulled = false
-  scene.add(parts)
+  scene.add(parts,mirror)
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const listeners = new AbortController()
   const on = (target, event, fn) => target.addEventListener(event, fn, {signal:listeners.signal})
@@ -92,6 +149,8 @@ export function createBoard(canvas, context, change, fallback) {
       attr.addUpdateRange(0,parts.count*attr.itemSize)
       attr.needsUpdate=true
     }
+    mirror.instanceColor=parts.instanceColor
+    mirror.count=parts.count
     dirty=false
   }
   function grow(scale){
@@ -154,6 +213,7 @@ export function createBoard(canvas, context, change, fallback) {
       azimuth=endTurn.from+endTurn.delta*(1-(1-t)**3)
       if(t===1)endTurn=null
     }
+    if(dirty || changed>=0)renderer.shadowMap.needsUpdate=true
     if(dirty)place()
     if(changed>=0){
       const t=motion.matches ? 1 : Math.min(1,Math.max(0,(now-since)/165))
@@ -161,6 +221,9 @@ export function createBoard(canvas, context, change, fallback) {
       if(t===1)changed=-1
     }
     positionCamera()
+    // The overhead camera occludes every reflection. Skip these fragments
+    // during a slow drag and in the exploded layer diagram as well.
+    mirror.visible=!draft && !separated && pitch<1.5
     renderer.render(scene,camera)
     if(endTurn || changed>=0)queue()
   }
@@ -275,6 +338,10 @@ export function createBoard(canvas, context, change, fallback) {
       cancelAnimationFrame(frame)
       observer.disconnect()
       listeners.abort()
+      shadow.dispose()
+      mirror.dispose()
+      mirror.material.dispose()
+      textures.dispose()
       parts.dispose()
       shape.dispose()
       material.dispose()
@@ -283,3 +350,15 @@ export function createBoard(canvas, context, change, fallback) {
     }
   }
 }
+
+// The arena adds geometry factories but shares the same lazy Three.js runtime.
+export {BoxGeometry,BufferGeometry,ConeGeometry,CylinderGeometry,Float32BufferAttribute,
+  Group,DodecahedronGeometry,LatheGeometry,Mesh,MeshBasicMaterial,OctahedronGeometry,Quaternion,SphereGeometry,
+  TorusGeometry,Vector2,Vector3,Box3,Color,Scene,OrthographicCamera,WebGLRenderer,
+  MeshLambertMaterial,HemisphereLight,DirectionalLight} from 'three'
+export {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+
+export {DataTexture,RepeatWrapping,SRGBColorSpace,LinearFilter,LinearMipmapLinearFilter,
+  RGBAFormat,UnsignedByteType,PlaneGeometry,CircleGeometry,DoubleSide,Fog,ShadowMaterial,
+  MeshStandardMaterial,InstancedMesh,Matrix4,Object3D,PCFShadowMap,FrontSide,BackSide,Texture,
+  CanvasTexture} from 'three'

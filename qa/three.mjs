@@ -26,6 +26,7 @@ try{
   const page=await ctx.newPage()
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',msg=>{if(/shader error|VALIDATE_STATUS false/i.test(msg.text()))errors.push(msg.text())})
   page.setDefaultTimeout(12000)
   await page.addInitScript(()=>{
     window.draws=0
@@ -109,14 +110,16 @@ try{
   const before=await draws()
   await play('left')
   await nextFrame()
-  assert.equal(await draws(),before+1,'One draw call for a reduced-motion turn')
+  const turnDraws=(await draws())-before
+  // One frame for reduced motion. Oblique views also draw a mirrored board.
+  assert.equal(turnDraws,2,'One cube batch and one reflection, no extra depth pass')
   const box=await page.locator('canvas').boundingBox()
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
   await page.mouse.down()
   await page.mouse.move(box.x+box.width*.8,box.y+box.height/2,{steps:5})
   await page.mouse.up()
   assert.equal(await totals(),8,'Rotating must never place or remove a cube')
-  assert.ok(await draws()>before+1)
+  assert.ok(await draws()>before+turnDraws)
   await play('view')
   await page.waitForSelector('#cube-grid:not([hidden])')
   await play('view')
@@ -142,7 +145,7 @@ try{
   await page.goto(base+'#/kemajuan')
   await page.waitForSelector('.progress-rows')
   assert.deepEqual(errors,[])
-  console.log({gzipBytes:bytes,requestsBeforeIsland:0,requestsIncludingOfflineReload:downloads,idleDraws:0,drawsPerTurnReducedMotion:1})
+  console.log({gzipBytes:bytes,requestsBeforeIsland:0,requestsIncludingOfflineReload:downloads,idleDraws:0,drawsPerTurnReducedMotion:turnDraws})
   console.log('3D, touch, drag, stacking, 2D switch, saved progress, offline reload, resolution and context loss passed.')
 } finally {
   await browser.close()

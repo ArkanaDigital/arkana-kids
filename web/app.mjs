@@ -110,7 +110,7 @@ function connection(){
   box.classList.toggle('offline',!navigator.onLine)
   box.hidden=storageOK && navigator.onLine
   box.textContent= !storageOK ? 'Penyimpanan perangkat tidak tersedia. Jawaban hanya bertahan selama halaman ini terbuka.' :
-    !navigator.onLine ? 'Sedang offline. Misi kubus tetap bisa diperiksa. Periksa lembar buku saat online.' : ''
+    !navigator.onLine ? 'Sedang offline. Arena 3D tetap bisa dimainkan. Periksa lembar buku saat online.' : ''
 }
 function toast(message){
   const view=$('#toast')
@@ -154,7 +154,7 @@ function page(title,html){
   main.scrollTop=0
   main.focus({preventScroll:true})
 }
-let island, navigation=0
+let island,arena,navigation=0
 function cubeLink(g, sheet){
   const track=tracks[g]
   const candidates=track.missions.map((m,i)=>i+1).filter(n=>!sheet||track.missions[n-1].sheet===sheet)
@@ -183,14 +183,18 @@ function home(){
           <a class="btn" href="${sheetHref(next)}">${startLabel} ${icon('arrow')}</a>
           <button class="btn outline" data-action="code" aria-label="Masukkan kode">${icon('hash')} <span>Kode buku</span></button>
         </div>
-        ${listen('Selamat datang di Jejak Angka! Pilih kelasmu di peta belajar. Ketuk '+startLabel+' atau pilih satu bab. Untuk bermain kubus, ketuk Main.','Cara bermain')}
+        ${listen('Selamat datang di Jejak Angka! Pilih kelasmu di peta belajar. Ketuk '+startLabel+' atau pilih satu bab. Untuk bermain, ketuk Arena 3D.','Cara bermain')}
       </div>
       <img fetchpriority="high" width="1536" height="1024" class="island" src="/assets/pulau.webp" alt="Pulau dengan kastel balok, kereta, tenda, perahu layar, mercusuar, dan peti harta.">
     </section>
     <section class="map" aria-label="Pilih bab">
       <div class="map-top"><h2>Peta belajar</h2><span class="small-meta">${icon('flag',17)} ${n} / 60 selesai</span></div>
       <div class="grades" role="group" aria-label="Pilih jenjang">${book.levels.map(l=>`<button aria-label="${l.name}" aria-pressed="${l.grade===g}" data-grade="${l.grade}">${l.grade?'<span>Kelas </span>'+l.grade:'TK B'}</button>`).join('')}</div>
-      ${cubeLink(g)}
+      <div class="play-links">
+        <a class="arena-link" href="#/arena/${g}"><span class="cover-art" aria-hidden="true" style="--col:1;--row:0"></span>
+          <strong>Arena 3D</strong><span>9 game · 45 misi</span><b>Main ${icon('play',17)}</b></a>
+        ${cubeLink(g)}
+      </div>
       <div class="chapter-grid tiles">${level.chapters.map(ch=>{
         const n=countDone(ch.worksheets)
         return `<a href="${chapterHref(g,ch.number)}" class="chapter">
@@ -580,14 +584,31 @@ async function route(){
   const turn=++navigation
   const path=location.hash.slice(1)
   const play=path.match(/^\/pulau\/([0-6])\/([1-5])$/)
+  const hub=path.match(/^\/arena(?:\/([0-6]))?$/)
+  const game=path.match(/^\/main\/([a-z]+)\/([0-6])\/([1-5])$/)
+  arena?.destroy()
+  arena=null
   if(!play && island){island.destroy();island=null}
   $('#learn-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
   $('#progress-link').setAttribute('aria-current',path==='/kemajuan'?'page':'false')
   const chapterMatch=path.match(/^\/bab\/([0-6])\/([1-6])$/)
   const sheet=path.startsWith('/latihan/')&&cariLembar(book,path.slice(9))
-  document.body.dataset.view=play?'island':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
+  document.body.dataset.view=hub||game?'arena':play?'island':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
   $('#home-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
-  if(play){
+  if(hub||game){
+    const g=Number(game?.[2]??hub?.[1]??state.grade)
+    state.grade=g
+    save()
+    try{
+      const {lobby,playGame}=await import('./arena.mjs')
+      if(turn!==navigation)return
+      const api={book,cubes:cubeRecords,page,icon,pager,paginate,sound,listen,showDialog,toast}
+      arena=hub?lobby(g,api):playGame(game[1],g,Number(game[3]),api)
+    }catch(error){
+      console.error(error)
+      if(turn===navigation)page('Arena 3D','<p class="loading">Permainan belum bisa dibuka. <a class="back" href="#/">Kembali ke peta</a></p>')
+    }
+  }else if(play){
     const g=Number(play[1]), step=Number(play[2])
     state.grade=g
     save()
@@ -628,7 +649,7 @@ document.addEventListener('click',async event=>{
   const btn=event.target.closest('button')
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
-    if(link&&/^#\/(latihan|pulau)\//.test(link.hash)&&!event.defaultPrevented&&
+    if(link&&/^#\/(latihan|pulau|main|arena)\//.test(link.hash)&&!event.defaultPrevented&&
         !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){
       event.preventDefault()
       openLesson(link.hash)
@@ -650,11 +671,12 @@ document.addEventListener('click',async event=>{
     $('#sound-error').textContent=''
   }
   if(action==='menu')showDialog('Menu',`<div class="app-menu">
+    <a href="#/arena/${state.grade}">${icon('cube')} Arena 3D</a>
     <button data-action="code">${icon('hash')} Masukkan kode buku</button>
     <button data-action="scan">${icon('scan')} Pindai QR</button>
     <button data-action="help">${icon('help')} Cara menggunakan</button>
     <button data-action="install">${icon('download')} Pasang aplikasi</button>
-    </div><small class="note">Arkana Kids · Jejak Angka 1.5.0</small>`)
+    </div><small class="note">Arkana Kids · Jejak Angka 1.6.0</small>`)
   if(action==='preview'){
     $('#sound-error').textContent=''
     sound.preview()
@@ -701,7 +723,8 @@ document.addEventListener('click',async event=>{
   }
   if(action==='help')showDialog('Cara menggunakan',`<p><strong>Dari buku cetak</strong><br>Pindai QR pada satu lembar. Jika kamera tidak tersedia, pilih foto atau ketik kodenya. Ikuti petunjuk tiap soal.</p>
     <p><strong>Tanpa buku</strong><br>Pilih jenjang, bab, dan lembar di Peta belajar. Bab 4–6 untuk TK B adalah pengayaan bersama pendamping.</p>
-    <p><strong>Pulau Kubus</strong><br>Pilih jenjang di Peta belajar, lalu tekan Main. Susun kubus di papan. Tekan Atas untuk melihat papan dari atas. Untuk memakai keyboard, pilih 2D. Hasil misi dapat diperiksa saat offline.</p>
+    <p><strong>Arena 3D</strong><br>Pilih jenjang dan permainan. Ketuk benda untuk bermain atau geser untuk memutarnya. Pilih Petunjuk jika perlu bantuan. Setiap misi yang selesai mendapat satu bintang. Permainan dan bintang tersimpan di perangkat ini.</p>
+    <p><strong>Pulau Kubus</strong><br>Susun kubus di papan. Tekan Atas untuk melihat papan dari atas. Untuk memakai keyboard, pilih 2D. Hasil misi dapat diperiksa saat offline.</p>
     <p><strong>Menyimpan latihan</strong><br>Jawaban tersimpan otomatis di browser ini. Gunakan internet untuk memeriksa hasil. Selesaikan semua soal dengan benar untuk menuntaskan lembar.</p>
     <button data-action="install" class="btn outline wide">${icon('download')} Pasang aplikasi</button>`)
   if(action==='reload')location.reload()

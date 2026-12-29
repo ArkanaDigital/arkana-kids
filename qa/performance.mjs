@@ -18,11 +18,17 @@ try{
   await page.addInitScript(()=>{
     localStorage.setItem('arkana.ja1.cubes.v1',JSON.stringify({'5-5':{heights:Array(12).fill(4)}}))
     const samples=window.samples={draws:[],changes:[],inputs:[]}
+    // Measure frames, excluding the extra shadow and reflection passes.
+    let rendered=false
     for(const name of ['drawArraysInstanced','drawElementsInstanced']){
       const draw=WebGL2RenderingContext.prototype[name]
       WebGL2RenderingContext.prototype[name]=function(...args){
         const result=draw.apply(this,args)
-        samples.draws.push(performance.now())
+        if(!rendered&&!this.getParameter(this.FRAMEBUFFER_BINDING)){
+          samples.draws.push(performance.now())
+          rendered=true
+          requestAnimationFrame(()=>{rendered=false})
+        }
         return result
       }
     }
