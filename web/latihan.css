@@ -330,3 +330,89 @@
   .latihan .ln-lockers .ln-btn {padding-inline:5px;font-size:15px}
   .latihan .ln-gold-coins {grid-template-columns:repeat(auto-fit,minmax(0,13px))}
 }
+
+/* The pager shows the question number. Keep the previous answer's feedback
+   on its own card and give that card the full width, including on tablets. */
+.task.paged #problems .ln-list {grid-template-columns:minmax(0,1fr)}
+.task.paged #problems .ln-list > .ln-item {gap:8px;padding:clamp(10px,2dvh,20px) clamp(10px,4cqw,28px)}
+.task.paged #problems .ln-no,
+.task.paged #problems .ln-top:has(.ln-verdict:empty) {display:none}
+.task.paged #problems .ln-list > :is(.ln-retry,.ln-good) {position:relative;margin-top:10px;padding-top:15px}
+.task.paged #problems .ln-top {
+  position:absolute;top:-11px;align-self:center;min-height:22px;border-radius:11px;
+  padding-inline:10px;background:var(--ln-light)
+}
+.task.paged #problems .ln-retry .ln-top {background:#ffe9dc}
+.task.paged #problems :is(.ln-order,.ln-manipulate,.ln-select,.ln-story) {gap:clamp(8px,1.4dvh,14px)}
+.task.paged #problems .ln-frame {max-width:clamp(226px,34dvh,288px)}
+.task.paged #problems .ln-story:has(.listen) {grid-template-columns:auto minmax(0,1fr)}
+.task.paged #problems .ln-story > :not(.listen,.ln-work),
+.task.paged #problems .ln-work[open] {grid-column:1/-1}
+.task.paged #problems .ln-work:not([open]) {justify-self:end}
+.task.paged #problems .ln-work summary {padding:10px 12px;min-height:42px}
+.task.paged #problems .listen {margin:0;align-self:center;padding-inline:6px}
+.task.paged #problems .ln-select {row-gap:5px}
+.task.paged #problems .ln-select .ln-btn {padding-block:6px;min-height:44px}
+.task.paged #problems .ln-select .ln-stack {gap:6px}
+.task.paged #problems .ln-bank .ln-btn {padding-inline:5px}
+.task.paged #problems .ln-reset {padding-block:4px}
+.task.paged #problems .ln-fork {gap:6px}
+.task.paged #problems .ln-fork .ln-road {margin:0 0 3px}
+.task.paged #problems .ln-fork .ln-target {margin:0;font-size:18px}
+.task.paged #problems .ln-fork .ln-numeral {height:36px;min-width:36px}
+
+/* Keep all paired items visible at once. Both columns share row centres
+   with the SVG, even when a long phrase wraps to two lines. */
+.task.paged #problems .ln-match {gap:4px;padding:8px}
+.task.paged #problems .ln-links {grid-template-columns:46% 13% 41%}
+.task.paged #problems .ln-links > svg {left:46%;width:13%}
+.task.paged #problems .ln-links :is(.ln-item,.ln-option) {margin:3px 0;min-height:0}
+.task.paged #problems .ln-links .ln-btn {padding:3px 4px;min-height:clamp(40px,6dvh,50px);line-height:1.15}
+.task.paged #problems .ln-links .ln-verdict {clip-path:inset(50%);width:1px;height:1px;overflow:hidden;bottom:0}
+.task.paged #problems .ln-links .ln-retry .ln-btn {border-color:var(--ln-clay)}
+.task.paged #problems .ln-links .ln-retry .ln-btn[aria-pressed=false] {background:#fff5ed}
+.task.paged #problems .ln-links :is(.ln-good,.ln-retry)::after {
+  content:"✓";position:absolute;right:-2px;top:-3px;border-radius:50%;color:white;
+  background:var(--ln-teal);width:16px;text-align:center;line-height:16px;font-size:13px;pointer-events:none
+}
+.task.paged #problems .ln-links .ln-retry::after {content:"!";background:var(--ln-clay)}
+
+/* Align operation labels over the arrows, between adjacent answer fields,
+   so the entire path is visible and every turn stays in reading order. */
+.task.paged #problems .ln-list:not([data-kind=chain]) .ln-road {padding-top:3px}
+.task.paged #problems .ln-list:not([data-kind=chain]) .ln-road .ln-arrow:not(.ln-down) {margin-top:15px}
+.task.paged #problems .ln-list:not([data-kind=chain]) .ln-road .ln-arrow:not(.ln-down) .ln-change {bottom:6px}
+.task.paged #problems .ln-long {--ln-stop:min(14cqw,clamp(40px,6dvh,54px))}
+.task.paged #problems .ln-long .ln-down {height:clamp(16px,2.7dvh,26px);margin:4px auto}
+.task.paged #problems .ln-long .ln-trail-art {height:clamp(24px,3.7dvh,34px);margin:0}
+.task.paged #problems .ln-list[data-kind=trail] > .ln-item {padding-bottom:6px}
+.task.paged #problems .ln-list[data-kind=trail] > .ln-item:not(.ln-retry,.ln-good) {padding-top:6px}
+.task.paged #problems .ln-long[data-rows="5"] {--ln-stop:clamp(40px,5.65dvh,min(14cqw,54px))}
+.task.paged #problems .ln-long[data-rows="5"] .ln-down {height:15px;margin:2px auto}
+.task.paged #problems .ln-long[data-rows="5"] .ln-trail-art {height:19px}
+.task.paged #problems .ln-journey {gap:6px}
+
+@container (max-width:460px) {
+  .task.paged #problems .ln-list > .ln-item {padding-inline:10px}
+  .task.paged #problems .ln-prompt {font-size:17px;line-height:1.4}
+  .task.paged #problems .ln-bank .ln-btn {font-size:16px}
+  .task.paged #problems .ln-bank:has(:nth-child(4)) {gap:5px}
+  .task.paged #problems .ln-bank:has(:nth-child(4)) .ln-btn {
+    flex:1;padding-inline:2px;font-size:clamp(15px,4.8cqw,17px)
+  }
+  .task.paged #problems .ln-stack .ln-btn {padding-left:10px}
+  .task.paged #problems .ln-links .ln-btn {font-size:clamp(14px,4.3cqw,16px);line-height:1.1}
+  .task.paged #problems .ln-linktext {gap:3px}
+  .task.paged #problems .ln-road.ln-five {--ln-stop:clamp(40px,13.5cqw,46px)}
+}
+@media (max-height:680px) {
+  .task.paged #problems .ln-list > .ln-item:not(.ln-retry,.ln-good) {padding-block:9px}
+  .task.paged #problems .ln-links :is(.ln-item,.ln-option) {margin-block:2px}
+  .task.paged #problems .ln-match {gap:2px;padding:5px 7px}
+  .task.paged #problems .ln-long[data-rows="5"] .ln-down {height:12px;margin-block:2px}
+  .task.paged #problems .ln-long[data-rows="5"] .ln-trail-art {height:16px}
+  .task.paged #problems .ln-fork {gap:3px}
+  .task.paged #problems .ln-journey {gap:2px}
+  .task.paged #problems .ln-btn:not(.ln-links .ln-btn,.ln-cell,.ln-signs .ln-btn) {min-height:42px}
+  .task.paged #problems .ln-answer:not(.ln-stop) {height:44px}
+}

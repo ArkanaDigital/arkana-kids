@@ -38,6 +38,7 @@ try {
   await page.waitForSelector('#network:not([hidden])')
   await page.goto(base+'#/latihan/JA1-S6-06-10')
   await page.waitForSelector('.ln-story')
+  for(let i=0;i<2;i++)await page.click('[data-question=next]')
   await page.click('[data-action=submit]')
   assert.match(await page.textContent('#outcome'),/offline/i)
   await ctx.setOffline(false)

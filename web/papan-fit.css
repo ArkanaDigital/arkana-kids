@@ -1,0 +1,162 @@
+/* One mission per screen. The sea fills the space left by the prompt and controls. */
+#island{
+  flex:1;min-height:0;width:100%;max-width:none;margin:0 auto;
+  position:relative;container:island / size;display:grid;grid-template-rows:auto minmax(0,1fr);
+  gap:clamp(6px,1.3dvh,14px);padding:5px 0 10px;
+}
+#island .cube-heading{gap:4px}
+#island .cube-missions{width:auto;gap:clamp(4px,1.6cqw,14px)}
+#island .cube-missions a{width:clamp(37px,12.5cqw,46px);height:auto;aspect-ratio:1}
+#island .cube-heading .back{min-width:40px;justify-content:center}
+#island .play-area{
+  min-height:0;display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:clamp(6px,1.4cqh,18px);
+}
+#island .play-intro{display:grid;align-items:center;gap:6px 10px;grid-template-columns:minmax(0,1fr) auto}
+#island .isle-title{grid-column:1/-1;margin:0}
+#island .play-intro h2{font-size:clamp(1.05rem,3.7cqw,1.48rem);margin-top:3px}
+#island .play-intro .listen{margin:0}
+#island .cube-result{
+  grid-column:1/-1;display:flex;align-items:center;gap:5px;
+  padding:6px 4px 6px 12px;background:#fff0c8;color:#754909;border-radius:14px;
+}
+#island .cube-result:has([data-solved=yes]){background:#d6f5e4;color:var(--deep)}
+#island #cube-feedback{flex:1;line-height:1.35;margin:0;background:none;padding:0}
+#island [data-play=prompt]{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+#island .cube-demo{
+  grid-area:2/1;align-self:stretch;display:grid;
+  grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;
+}
+#island #cube-stage{
+  width:100%;height:100%;min-height:0;aspect-ratio:auto;container-type:size;
+  background-size:cover;background-position:center;
+}
+#island #cube-grid{
+  --u:min(86px,calc((100cqw - 28px) / var(--cols) - 4px),calc((100cqh - 46px) / var(--rows) - 4px));
+  padding:6px;gap:4px
+}
+#island #cube-grid button{font-size:clamp(15px,calc(.52 * var(--u)),26px)}
+#island .cube-pan{padding-block:6px}
+#island .play-controls{min-width:0}
+#island .cube-tools{margin:2px 0 6px}
+#island .tools-stack{margin:0 0 3px}
+#island #cube-how{margin-top:8px}
+#island #layer-counts{margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:4px}
+#island #layer-counts>div{
+  display:block;line-height:1.3;text-align:center;padding:4px 0;
+  font-size:.875rem;font-weight:700;
+}
+#island #layer-counts b{display:block}
+#island .level-dot{display:inline-block;width:10px;height:10px;margin-right:1px}
+#island #cube-hint{background:var(--paper);color:var(--ink);padding:22px;margin:auto;border-radius:22px}
+#island .cue-text{background:#fff1cc;color:#704619;padding:14px;border-radius:15px;font-size:1.08rem}
+#island .cube-guide{margin-bottom:0}
+#island #cube-hint [role=status]:not(:empty){color:#98360d;margin-top:12px}
+
+@container island (width < 540px){
+  #island .cube-heading .back span{display:none}
+  #island .cube-heading .back{background:white;border:1px solid var(--line);border-radius:13px;min-height:40px}
+  #island .play-intro .listen{height:44px;width:44px;padding:0}
+  #island .play-intro .listen span{font-size:0;gap:0}
+  #island .play-intro .listen svg{width:22px;height:22px}
+}
+@container island (width < 320px){
+  #island .cube-missions{gap:4px}
+  #island .cube-missions a{width:clamp(32px,12.4cqw,40px)}
+  #island .cube-pan button{min-width:40px}
+}
+@container island (height < 695px) or (width < 640px){
+  #island .isle-title{
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
+  }
+}
+@container island (height < 695px){
+  #island #cube-how{display:none}
+  #island .cube-pan{padding-block:4px}
+  #island .cube-pan button,#island .tools-stack button,#island .cube-tools button{min-height:40px}
+  #island .cube-tools{margin:0 0 3px}
+  #island .play-controls .btn{min-height:44px;padding-block:7px}
+}
+@container island (width >= 700px) or ((width >= 480px) and (height < 480px)){
+  #island .play-area{
+    grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);
+    grid-template-rows:1fr 1fr;column-gap:clamp(12px,3cqw,40px);
+    align-self:center;height:min(100%,630px);
+  }
+  #island .cube-demo{grid-area:1/1/3/2}
+  #island .play-intro{align-self:end;grid-template-columns:minmax(0,1fr);gap:12px}
+  #island .play-controls{align-self:start}
+  #island .play-intro h2{font-size:clamp(1.1rem,2.05cqw,1.5rem);line-height:1.32}
+  #island .isle-title h1{font-size:clamp(30px,4cqw,46px)}
+}
+@container island (width >= 480px) and (height < 480px){
+  #island .play-area{grid-template-rows:auto 1fr;gap:4px 12px;grid-template-columns:minmax(0,1fr) minmax(240px,46%)}
+  #island .play-intro{grid-template-columns:minmax(0,1fr) auto;gap:4px;align-self:center}
+  #island .play-intro .listen{height:40px;width:40px;padding:0;min-height:40px}
+  #island .play-intro .listen span{font-size:0;gap:0}
+  #island .play-intro h2{font-size:1rem;line-height:1.22;margin-top:0}
+  #island .cube-tools .text-btn{font-size:.875rem;gap:4px}
+  #island .play-controls{align-self:end}
+  #island .cube-missions a{width:39px}
+  #island .cube-counter{font-size:14px;gap:4px}
+  #island .cube-counter .cube-icon{display:none}
+  #island .spin,#island .cube-pan{gap:4px}
+  #island .cube-pan{padding:3px 5px}
+  #island .cube-pan button{min-width:38px;padding:0}
+  #island .tools-stack{padding:1px;font-size:.9rem}
+  #island .cube-result{font-size:.93rem}
+  #island .play-controls .btn{font-size:.96rem}
+}
+/* On a short landscape screen the audio button moves beside the book link. */
+@container island (width >= 480px) and (height < 300px){
+  #island .cube-heading{padding-right:46px}
+  #island .cube-heading .back span{display:none}
+  #island .play-intro .listen{position:absolute;top:6px;right:0}
+  #island #cube-topic{display:none}
+  #island .play-intro h2{text-wrap:pretty}
+  #island .play-intro{display:block}
+  #island .cube-result{font-size:.875rem;padding:3px 0 3px 8px;line-height:1.25}
+  #island #cube-feedback{line-height:1.25}
+  #island .play-controls:has(#layer-counts:not([hidden])) .cube-tools{display:none}
+  #island #layer-counts{margin:0 0 5px;grid-template-columns:repeat(auto-fit,minmax(54px,1fr))}
+}
+@container (height < 200px){
+  #island #cube-grid{
+    --u:min(62px,calc((100cqw - 18px) / var(--cols) - 3px),calc((100cqh - 28px) / var(--rows) - 3px));
+    gap:3px;transform:translateY(-2px);padding:4px;border-width:3px;
+    box-shadow:0 4px #99532a;
+  }
+}
+/* Leave the board available when an offline banner takes up an extra line. */
+@container island (height < 246px) or ((width < 480px) and (height < 500px)){
+  #island .play-controls{
+    display:grid;grid-template-columns:38px 38px 38px minmax(0,1fr);align-items:center;
+    gap:3px;
+  }
+  #island .tools-stack,#island #layer-counts{grid-column:1/-1;margin:0}
+  #island .cube-tools{display:contents}
+  #island .cube-tools button.text-btn{
+    font-size:0;gap:0;border-radius:12px;border:1px solid var(--line);background:white;
+  }
+  #island .cube-tools button .icon{height:21px;width:21px}
+  #island .play-controls .btn{font-size:.875rem;line-height:1.1;min-height:40px;padding:4px;gap:4px}
+  #island .play-controls:has(#layer-counts:not([hidden])) .cube-tools{display:none}
+  #island .play-controls:has(#layer-counts:not([hidden])) .btn{grid-column:1/-1}
+}
+@container island (height < 246px) and (width >= 480px){
+  #island .play-controls:has(#layer-counts:not([hidden])) .btn{display:none}
+  #island .cube-demo:has([data-view=flat]){
+    grid-template-columns:minmax(0,1fr) 54px;grid-template-rows:minmax(0,1fr);
+  }
+  #island [data-view=flat]+.cube-pan{flex-direction:column;justify-content:center;gap:10px}
+  #island [data-view=flat]+.cube-pan .cube-counter{flex-direction:column;gap:0}
+}
+@media(max-height:490px) and (min-width:480px){
+  #island #cube-hint{width:min(94vw,660px);padding:8px 16px;max-height:95dvh}
+  #island #cube-hint p{font-size:1rem;line-height:1.25;margin:5px 0}
+  #island .cue-text{padding:7px 10px}
+  #island #cube-hint .listen{margin-top:2px}
+  #island #cube-hint [role=status]:not(:empty){margin-top:5px;font-size:.875rem;line-height:1.25}
+}

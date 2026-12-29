@@ -1,0 +1,463 @@
+/* A stable control bar and a single task or set of tiles in the remaining space. */
+body{
+ height:100vh;height:100dvh;min-height:0;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+body .frame{width:min(1120px,94%)}
+.top,.banner{flex:none}
+body .mast{height:55px;min-height:0;gap:10px;flex-wrap:nowrap;padding:0}
+.mast .brand{gap:7px;font-size:20px}
+.mast .brand img{width:34px;height:34px}
+.mast nav{order:initial;flex:0 1 auto;gap:24px}
+.mast nav :is(a,button){flex:none;min-width:42px;justify-content:center}
+.mast-tools{gap:8px}
+.mast-tools .plain{width:42px;min-height:42px;color:var(--teal)}
+.mast-tools .scan-btn{min-height:40px;padding:8px 14px}
+.mast-tools #install{display:none}
+.app-menu{display:grid;margin:10px 0}
+.app-menu button{padding:12px 0;display:flex;align-items:center;gap:15px;border-bottom:1px solid var(--line)}
+.app-menu .icon{color:var(--teal)}
+.sound-test{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+.sound-test:disabled{cursor:default}
+.banner{padding:4px 10px;font-size:14px}
+#utama{display:flex;flex-direction:column;min-height:0;flex:1 1 0}
+#utama>.narrow,.map{display:flex;flex-direction:column;min-height:0;flex:1;width:100%;margin:0 auto;padding:12px 0;gap:12px}
+#utama>.narrow{max-width:860px}
+#utama .task-nav{margin:0;gap:8px;flex-wrap:nowrap}
+.task-nav>.back{min-height:36px;line-height:1.15;text-align:left;font-size:15px}
+@media(max-width:740px){
+ .mast nav #home-link,.mast-tools .scan-btn span,.mast nav #progress-link span{display:none}
+ .mast nav{margin-left:auto;gap:4px}
+ .mast-tools{gap:3px}
+ .mast-tools .scan-btn{width:41px;justify-content:center;padding:0;border-radius:13px}
+ body .mast{gap:4px}
+ .mast nav [data-action=sound]{font-size:14px;gap:4px}
+ .mast .brand{font-size:17px;gap:4px}
+ .mast .brand img{width:29px;height:29px}
+}
+@media(max-width:374px){.mast nav button[data-action=sound] span{display:none}}
+@media(max-width:315px){.mast .brand span{display:none}}
+/* Paginated lists. Oversized fonts stay accessible without clipping. */
+#utama .tiles{
+ --cols:1;--row-min:72;flex:1;min-height:0;display:grid;gap:10px;
+ grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),minmax(min-content,1fr));
+ align-content:start;overflow:auto;scroll-padding:4px;padding:4px;margin:-4px
+}
+#utama .tiles>a,#utama .tiles>button{min-height:0}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none}
+.pager button,.turn-prev,.turn-next{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:45px;font-weight:900;font-size:15px;border-radius:14px;padding:8px 14px;
+ line-height:1.2;color:var(--teal);background:white;border:1px solid #b8d6cb;box-shadow:0 2px #dce9e6
+}
+.pager .turn-next,.turn-next{color:#fff;background:var(--teal);border-color:var(--teal);box-shadow:0 3px var(--deep)}
+.pager>span{font-size:15px;font-weight:800;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pager button:disabled,.turn-prev:disabled{opacity:.55;cursor:default;box-shadow:none}
+.pager button:not(:disabled):active,.turn-prev:not(:disabled):active,.turn-next:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:390px){
+ .pager button{font-size:14px;gap:3px;padding-inline:9px}
+ .pager>span{font-size:14px}
+}
+@media(max-width:345px){.pager button{padding-inline:6px}.pager button .icon{width:15px}}
+/* Learning map */
+.hero{flex:none;height:clamp(158px,31dvh,345px);padding:4px 0 8px;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);display:grid}
+.hero>.island{object-fit:contain;height:100%;width:100%;min-height:0;margin:0}
+.hero .intro{padding:0;text-align:left}
+.hero .intro h1{font-size:clamp(38px,min(6vw,7.8dvh),76px);margin:3px 0 10px}
+.hero .intro p{font-size:16px;line-height:1.35}
+.hero .hero-cta{justify-content:flex-start;margin-top:13px;align-items:center;gap:10px;flex-wrap:nowrap}
+.hero .hero-cta .btn{padding:9px 15px;min-height:44px;font-size:16px}
+.hero .intro .listen{font-size:14px;min-height:38px;margin:4px 0 0;padding:4px 5px}
+.map .grades{margin:0;gap:7px}
+.map .grades button{min-height:42px;padding:6px 2px}
+.map .map-top h2{font-size:clamp(19px,2.2vw,26px)}
+#utama .chapter-grid{--cols:3;--row-min:100}
+#utama .chapter-grid .chapter{padding:7px 11px;gap:10px;grid-template-columns:28% minmax(0,1fr) auto;position:relative;isolation:isolate}
+.chapter-grid .scene-art,.chapter-grid .art{width:100%;height:auto;max-height:100%;min-height:0}
+.chapter-grid .art{width:min(100%,74px);justify-self:center}
+.chapter-grid .chapter h3{font-size:16px;margin:2px 0 4px}
+.chapter-grid .chapter .eyebrow{font-size:11px;letter-spacing:.08em}
+#utama :is(.map,.chapter-page) .cube-open{margin:0;padding:6px 14px;min-height:53px;gap:14px;flex:none}
+#utama :is(.map,.chapter-page) .cube-open .toy{zoom:.78}
+#utama .cube-open b{padding:7px 14px;font-size:15px}
+#utama .cube-open strong{font-size:17px}
+#utama .cube-open span span{font-size:14px}
+#utama :is(.map,.chapter-page) .cube-open>span:nth-child(2){line-height:1.2}
+@media(max-width:930px){
+ #utama .chapter-grid{--cols:2;--row-min:93}
+ .hero .intro p{display:none}
+ .hero .intro h1{font-size:clamp(38px,6.6vw,56px)}
+ .hero .hero-cta .btn{font-size:15px;padding:9px 12px;gap:6px}
+}
+@media(max-height:795px){
+ .hero .intro p{display:none}
+ .hero{height:clamp(170px,26dvh,220px)}
+ .hero .intro h1{font-size:clamp(35px,min(7.3dvh,6.35vw),65px);margin-bottom:5px}
+ #utama .map,#utama>.narrow{gap:8px;padding:8px 0 10px}
+ #utama .chapter-grid{--row-min:94}
+}
+@media(max-width:700px){
+ #utama .map,#utama>.narrow{gap:10px;padding:10px 0 12px}
+ .hero{height:clamp(131px,22dvh,205px);grid-template-columns:51% 49%;padding:4px 0}
+ .hero .hero-kicker{justify-content:start;font-size:10px;letter-spacing:.025em}
+ .hero .intro h1{font-size:clamp(26px,8vw,47px);margin:6px 0 12px}
+ .hero .intro h1 em:after{height:4px;border-width:3px;bottom:-6px}
+ .hero .hero-cta{margin-top:0;gap:6px}
+ .hero .hero-cta .btn{padding:8px 10px;gap:4px;font-size:14px;min-height:41px}
+ .hero .hero-cta .btn .icon{width:17px}
+ .hero .hero-cta .outline{min-width:39px}
+ .hero .hero-cta .outline span{display:none}
+ .hero .intro .listen{margin:4px 0 0;padding:0 5px;min-height:36px}
+ .hero .intro .listen .icon{width:17px}
+ .map .grades{gap:5px}
+ .map .grades button{font-size:16px;border-radius:12px}
+ .map .grades button span{display:none}
+ #utama .chapter-grid{--cols:1;--row-min:88}
+ #utama .chapter-grid .chapter{grid-template-columns:24% minmax(0,1fr) auto;gap:12px;padding:5px 13px 5px 6px}
+ .chapter-grid .chapter h3{font-size:16px;margin:1px 0}
+ .chapter-grid .chapter .step-row{font-size:12px}
+ #utama .tiles{row-gap:8px}
+ #utama :is(.map,.chapter-page) .cube-open{gap:10px;padding:6px 10px}
+ #utama .cube-open span span{font-size:13px;display:block;margin:0}
+ #utama .cube-open strong{font-size:16px}
+ #utama .cube-open b{font-size:14px;gap:3px;padding:7px 10px}
+}
+@media(max-width:385px){
+ .hero .hero-cta .outline{display:none}
+ #utama .chapter-grid .chapter{grid-template-columns:22% minmax(0,1fr) auto;gap:8px}
+ .chapter-grid .chapter h3{font-size:15px}
+ .map .grades{gap:4px}
+ .map .grades button{font-size:15px}
+}
+@media(max-height:690px){
+ #utama .map,#utama>.narrow{gap:7px;padding:7px 0 10px}
+ .hero{height:clamp(115px,21dvh,140px)}
+ .hero .hero-kicker{display:none}
+ .hero .intro h1{font-size:clamp(26px,min(8vw,6.5dvh),44px);margin:2px 0 10px}
+ .hero .intro .listen{min-height:34px}
+ #utama .chapter-grid{--row-min:83}
+ #utama .cube-open span span{display:none}
+ #utama :is(.map,.chapter-page) .cube-open{min-height:45px;padding-block:4px}
+}
+
+/* Chapter and progress pages */
+#utama .narrow>.track{flex:none;height:8px}
+#utama .narrow>.scene{flex:none;margin:0;gap:16px;grid-template-columns:min(24%,175px) 1fr}
+#utama .scene .art{width:min(100%,112px);margin:auto}
+#utama .scene .listen{margin:7px 0 0}
+#utama .scene h1{font-size:clamp(22px,4.4vw,33px);margin:3px 0}
+#utama .scene p{font-size:16px;line-height:1.32}
+#utama .sheet-list{--row-min:78}
+#utama .sheet-list .sheet-item{padding:5px 14px;gap:11px}
+#utama .sheet-list h3{font-size:16px;margin:0}
+#utama .sheet-list small{font-size:14px}
+#utama .progress-page>.back{align-self:start;margin:0;min-height:36px}
+#utama :is(.progress-rows,.cube-progress){--row-min:53}
+#utama .progress-page :is(.progress-rows,.cube-progress)>*{padding-block:6px;max-height:88px}
+.progress-tabs{display:flex;background:#e5f1eb;border-radius:15px;padding:4px;gap:4px}
+.progress-tabs button{flex:1;border-radius:11px;min-height:40px}
+.progress-tabs [aria-pressed=true]{background:white;box-shadow:0 2px 4px #1735511b;color:var(--teal)}
+@media(min-width:770px){
+ #utama .sheet-list{--cols:2}
+ #utama .sheet-list .sheet-item{grid-template-columns:auto 1fr auto}
+ #utama .sheet-list .resume{grid-template-columns:1fr auto}
+ #utama .sheet-item .stage{display:none}
+}
+@media(max-width:769px){
+ #utama .sheet-list{--row-min:70}
+ #utama .sheet-list .sheet-item{padding:4px 10px;grid-template-columns:auto 1fr auto;gap:8px}
+ #utama .sheet-list .resume{grid-template-columns:1fr auto}
+ #utama .sheet-item .stage{display:none}
+ #utama .sheet-item small{font-size:13px}
+ #utama .sheet-list h3{font-size:15px}
+ #utama .sheet-item .num{width:36px;height:36px;font-size:15px}
+ #utama .narrow>.scene{gap:12px}
+ #utama .scene p{font-size:15px}
+ #utama .scene .listen{min-height:39px;padding-block:3px}
+ #utama .progress-page :is(.progress-rows,.cube-progress)>*{font-size:15px;grid-template-columns:84px 1fr 42px auto;padding-inline:12px;gap:8px}
+}
+@media(max-height:620px){
+ #utama .narrow>.scene{grid-template-columns:19% 1fr;gap:10px}
+ #utama .scene .art{max-width:75px}
+ #utama .scene .listen{margin:2px 0 0;min-height:36px}
+ #utama .scene h1{font-size:21px}
+ #utama .scene p,.progress-tabs button{font-size:14px}
+ #utama .narrow>.track{display:none}
+}
+/* One exercise at a time. Keep the heading, board and next action in view. */
+#utama .task.paged{max-width:780px;gap:8px;padding-bottom:14px}
+.lesson{min-width:0}
+.lesson .sheet-code{display:flex;align-items:center;gap:7px;min-height:38px;white-space:nowrap;color:var(--teal);font-size:14px}
+.lesson .task-title{display:grid;grid-template-columns:minmax(0,1fr) 26%;grid-template-rows:auto auto auto;grid-template-areas:"meta picture" "title picture" "how how";align-items:center;gap:0 12px}
+.lesson .art,.lesson .scene-art{grid-area:picture;display:block;margin:0;justify-self:center;width:100%;height:clamp(65px,11dvh,118px);object-fit:contain}
+.lesson .art{width:auto;max-width:100%}
+.lesson .task-title .eyebrow{grid-area:meta;align-self:end;font-size:11px;letter-spacing:.065em}
+.lesson .task-title h1{grid-area:title;align-self:start;font-size:clamp(22px,5.6vw,33px);line-height:1.15;margin:5px 0 3px;text-wrap:balance}
+.lesson .directions{grid-area:how;margin:6px 0 0}
+.lesson .directions p{font-size:clamp(16px,2vw,18px);line-height:1.35}
+.lesson .tools{display:flex;gap:8px;margin-top:12px}
+.lesson .tools button{
+ display:inline-flex;justify-content:center;align-items:center;gap:5px;min-height:43px;font-weight:800;
+ margin:0;border-radius:14px;padding:6px 13px;line-height:1.2;font-size:15px;width:auto
+}
+.lesson .tools .listen{display:inline-grid}
+.lesson .tools .clue{color:#724709;background:#fff0c3;border:1px solid #efcf83}
+.lesson .tools .demo-strip{color:var(--teal)}
+.task-body{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0;gap:8px}
+.position{display:flex;align-items:center;gap:12px;min-height:40px;flex:none}
+#numbers{min-height:41px;display:flex;align-items:center;gap:7px;font-weight:900;font-size:16px;color:var(--ink)}
+#numbers .icon{color:var(--teal)}
+#utama .position .cube-open{padding:0 10px;display:flex;gap:6px;align-items:center;margin:0;min-height:41px;border-radius:12px;color:var(--teal)}
+#utama .position .cube-open .toy{zoom:.54}
+#utama .position .cube-open strong{font:900 15px var(--font)}
+#utama .position .cube-open b,#utama .position .cube-open span span{display:none}
+.task.paged #problems{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:4px;margin:-4px;scroll-padding:6px}
+.task.paged #problems>.ln-list{margin:auto 0;flex:none}
+.task.paged #problems .ln-item[tabindex="-1"]:focus{outline:none}
+.task.paged #outcome:not(:empty){margin:0;padding:5px 12px;font-size:15px;line-height:1.25}
+.task.paged .outcome>div{gap:8px;min-height:29px}
+.task.paged .outcome [data-review]{margin-left:auto;display:inline-flex;align-items:center;gap:2px;min-height:32px}
+.task.paged .outcome span{margin-left:auto}
+.task.paged .task-actions{gap:8px;border-top:1px solid var(--line);padding-top:11px;margin:4px 0 0;flex-wrap:nowrap;justify-content:space-between}
+.task-actions .turn-prev{min-width:46px}
+.task-actions .btn,.task-actions .turn-next,.task-actions .turn-prev{display:flex;min-height:48px;padding:8px 15px;gap:7px;align-items:center;justify-content:center}
+.task-actions .btn:not(.primary)[data-action=submit]{background:white;color:var(--teal);border:1px solid #b8d6cb;box-shadow:0 2px #dce9e6}
+.task-actions :is(.turn-next,#advance,.primary){flex:1}
+.task-actions #advance a{background:var(--teal);box-shadow:0 3px var(--deep);color:white}
+#panel .app-menu a{display:flex;justify-content:start;align-items:center;margin:0;padding:11px 0;background:transparent;color:var(--ink);box-shadow:none;gap:10px;border:0;border-radius:0}
+.jump-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.jump-grid button{min-height:48px;border:2px solid var(--line);border-radius:13px;font-size:18px;font-weight:900}
+.jump-grid .right{color:var(--teal);background:var(--sea)}
+.jump-grid .wrong{color:#874427;background:#fff0d9}
+.jump-grid button[aria-current=step]{border-color:var(--teal)}
+@media(max-width:610px){
+ .task-actions .turn-prev span{display:none}
+ .task-actions .btn,.task-actions .turn-next,.task-actions .turn-prev{padding-inline:11px;font-size:15px;gap:5px}
+ .lesson .tools button{font-size:14px;padding-inline:9px;flex:1}
+ .lesson .tools .listen{flex:1.2}
+ .lesson .tools .listen span{gap:5px}
+ #utama .task.paged{padding-top:4px}
+ .task .task-nav .back{font-size:14px}
+}
+@media(max-width:375px){
+ .lesson .tools{gap:5px}
+ .lesson .tools button{padding-inline:5px;font-size:14px;gap:4px}
+ .lesson .task-title .eyebrow{letter-spacing:.02em;font-size:10px}
+ .lesson .task-title h1{font-size:21px}
+ .task-actions .btn,.task-actions .turn-next,.task-actions .turn-prev{padding-inline:7px;font-size:14px}
+ .task-actions #advance .btn .icon{display:none}
+ .task.paged #outcome:not(:empty){font-size:14px;padding:3px 6px}
+}
+@media(max-height:766px){
+ #utama .task.paged{gap:4px;padding-block:1px 8px}
+ .lesson .task-title h1{font-size:22px;margin:3px 0}
+ .lesson :is(.scene-art,.art){height:60px}
+ .lesson .directions{margin-top:3px}
+ .lesson .directions p{font-size:15px;line-height:1.22}
+ .lesson .tools{margin-top:6px}
+ .lesson .tools button{min-height:38px}
+ .task-body{gap:5px}
+ .task .position{min-height:35px}
+ #utama .position .cube-open,#numbers{min-height:36px}
+ .task.paged .task-actions{margin-top:2px;padding-top:6px}
+ .task-actions :is(.btn,.turn-prev,.turn-next){min-height:44px}
+}
+@media(max-height:615px){
+ .lesson .directions p{font-size:14px}
+ .task .task-nav>.back,.task .sheet-code{min-height:32px}
+}
+
+/* Split the illustration and question across the screen when held sideways. */
+@media(min-width:910px),(orientation:landscape) and (max-height:530px){
+ #utama .task.paged{max-width:1080px;display:grid;grid-template-columns:minmax(285px,37%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:clamp(16px,3vw,50px);padding-top:12px}
+ .lesson{grid-row:1/3;display:flex;flex-direction:column;justify-content:safe center;gap:16px;overflow:auto}
+ .lesson .task-nav{flex:none}
+ .lesson .task-title{display:flex;flex-direction:column;align-items:start;gap:8px}
+ .lesson :is(.art,.scene-art){height:clamp(120px,25dvh,255px);align-self:center;max-width:100%}
+ .lesson .task-title .eyebrow{align-self:start}
+ .lesson .task-title h1{margin:0;font-size:clamp(24px,2.65vw,32px)}
+ .lesson .directions{margin:0}
+ .lesson .tools{flex-wrap:wrap;margin-top:0}
+ .lesson .tools button{padding-inline:9px;font-size:14px}
+ .task.paged .task-body{justify-content:center}
+ .task.paged #problems{flex:0 1 auto;max-height:100%}
+ .task.paged #problems>.ln-list{margin:0}
+ .task.paged .task-actions{grid-column:2;gap:8px}
+ .task-actions :is(.turn-next,.turn-prev,.btn){padding:8px 10px;font-size:15px}
+}
+@media(orientation:landscape) and (max-height:530px){
+ body[data-view=home] #utama{display:grid;grid-template-columns:33% 1fr;grid-template-rows:minmax(0,1fr);gap:3%}
+ .hero{display:flex;height:100%;flex-direction:column-reverse;text-align:center;justify-content:center;gap:4px}
+ .hero .intro{flex:none;text-align:center}
+ .hero .intro h1{font-size:clamp(24px,4.1vw,36px)}
+ .hero .hero-cta{justify-content:center}
+ .hero .island{height:auto;min-height:0;flex:1;width:100%}
+ .hero .hero-cta .outline,.map-top{display:none}
+ .map{border:none}
+ #utama .chapter-grid{--cols:1;--row-min:75}
+ #utama .map .grades button{min-height:37px}
+ #utama #utama .map .grades button span{display:none}
+ #utama .map .pager button{min-height:38px;padding:5px 9px;font-size:14px}
+ #utama .map .chapter{grid-template-columns:69px 1fr auto}
+ .map .chapter .step-row{display:none}
+ #utama>.narrow:not(.task){display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:15px}
+ #utama .narrow>.scene{display:block;margin:0}
+ #utama .scene h1{font-size:18px}
+ #utama .scene p{font-size:14px}
+ #utama .scene .art,#utama .scene .scene-art,#utama .narrow .track.large{display:none}
+ #utama .narrow .tiles{grid-column:2;grid-row:1/5;--cols:1}
+ #utama .narrow .pager{grid-column:2;grid-row:5}
+ #utama .narrow .pager button{font-size:14px;padding-inline:7px;min-height:40px}
+ #utama .narrow .cube-open .toy{display:none}
+ #utama .narrow .cube-open strong{font-size:14px}
+ #utama .narrow .cube-open b{padding:5px}
+ .progress-tabs{flex-wrap:wrap}
+ #utama .task.paged{padding-block:3px 6px;grid-template-columns:33% minmax(0,1fr);gap:5px 2%}
+ .lesson{gap:7px;justify-content:safe center}
+ .lesson .task-title{gap:4px}
+ .lesson .task-title h1{font-size:19px}
+ .lesson :is(.art,.scene-art){display:none}
+ .lesson .tools{display:flex;gap:5px}
+ .lesson .tools button{padding:4px 7px}
+ .lesson .tools .listen{flex:none}
+ .lesson .tools .demo-strip,.lesson .tools .clue{font-size:0;gap:0;flex:1;min-width:39px}
+ .lesson .task-nav .back{font-size:13px}
+ .lesson .sheet-code{font-size:13px}
+ .task-actions .turn-prev span{display:none}
+ .task.paged .task-actions{margin:0;padding:0;border:0}
+ .task-actions .btn,.task-actions .turn-next,.task-actions .turn-prev{min-height:40px;font-size:14px;padding:5px 8px}
+ #utama .task.paged #problems{flex:1}
+ .task.paged #problems>.ln-list{margin:auto 0}
+}
+body:has(#network.offline:not([hidden])) .brand span{display:none}
+body:has(#network.offline:not([hidden])) .brand:after{content:'Offline';font:800 13px var(--font);color:#815408;padding:3px 6px;background:#fff1cc;border-radius:8px;letter-spacing:0}
+#network.offline{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden;padding:0}
+
+/* Keep all seven grades within thumb reach in one row. */
+.map .grades{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:355px){
+ .mast-tools,.mast nav,body .mast{gap:1px}
+ .mast .brand{font-size:16px}
+ .mast .brand img{width:26px;height:26px}
+ .mast .mast-tools .plain,.mast nav :is(a,button){min-width:39px;width:39px}
+ .map .grades{grid-template-columns:1.2fr repeat(6,1fr)}
+ .map .grades button{font-size:14px}
+}
+@media(max-width:700px) and (min-height:720px){
+ .hero{height:clamp(166px,24dvh,222px)}
+ .hero .intro h1{margin-bottom:17px}
+ .hero .intro .listen{margin-top:11px}
+}
+@media(max-height:616px) and (orientation:portrait){
+ .hero{height:123px}
+ .hero .intro h1{font-size:26px}
+ #utama .chapter-grid{--row-min:78}
+}
+@media(min-height:680px){
+ .task.paged #problems .ln-list[data-kind=count]>.ln-item{padding-block:clamp(24px,5dvh,50px)}
+ .task.paged #problems .ln-list[data-kind=count] .ln-cubes{margin-block:12px;scale:1.25}
+ .task.paged #problems .ln-list[data-kind=count] .ln-manipulate{gap:24px}
+ .task.paged #problems .ln-list[data-kind=count] .ln-options button{min-height:58px}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #utama .chapter-grid{--row-min:80}
+ .map .chapter-grid .chapter :is(.scene-art,.art){max-height:59px;width:auto;max-width:100%}
+ body[data-view=task] .top{position:absolute;top:env(safe-area-inset-top);left:env(safe-area-inset-left);width:35%;z-index:1;background:none;border:0}
+ body[data-view=task] .mast{gap:1px;justify-content:space-evenly;height:46px}
+ body[data-view=task] .mast :is(.brand span,nav span,#home-link,.scan-btn span){display:none}
+ body[data-view=task] .mast :is(.brand img){width:27px;height:27px}
+ body[data-view=task] .mast :is(nav,.mast-tools){gap:1px;margin:0}
+ body[data-view=task] .mast :is(nav a,button){min-width:35px;width:35px;padding-inline:0}
+ body[data-view=task] #utama{width:97%}
+ #utama .task.paged{grid-template-columns:minmax(183px,34%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"lesson problem" "position problem" "actions problem";padding:4px 0 6px;gap:4px 2%}
+ #utama .lesson{grid-area:lesson;margin-top:43px;gap:4px;align-self:stretch}
+ .lesson .tools button{min-height:37px}
+ .lesson .tools .listen{font-size:14px;padding-inline:4px}
+ .lesson .task-title h1{font-size:18px}
+ .lesson .directions p{font-size:14px}
+ .lesson .task-nav :is(.back,.sheet-code){min-height:28px}
+ .task.paged .task-body{display:contents}
+ .task.paged .position{grid-area:position;gap:6px}
+ .task.paged #numbers{font-size:14px}
+ #utama .position .cube-open strong{display:none}
+ .task.paged .task-actions{grid-area:actions;gap:5px}
+ .task.paged .task-actions :is(.turn-prev,.btn,.turn-next){padding:5px;min-width:36px;font-size:14px;gap:2px}
+ .task.paged .task-actions .btn:not(.primary)[data-action=submit]{font-size:0;gap:0}
+ .task.paged .task-actions .primary{font-size:14px}
+ .task.paged .task-actions .primary .icon{display:none}
+ .task.paged #problems{grid-area:problem;max-height:none;margin:0}
+ .task.paged #outcome{grid-area:problem;align-self:end;z-index:1;margin:0}
+ .task.paged #problems:has(+#outcome:not(:empty)){margin-bottom:44px}
+ .task.paged #problems .ln-match .ln-caption{display:none}
+}
+
+/* Extra room for the shortest screens and the final score. */
+#utama .position .cube-open .toy{display:block}
+#utama .tiles .chapter .art{max-width:100%;width:min(100%,65px)}
+@media(max-width:700px){
+ .chapter-grid .chapter h3{line-height:1.2}
+ .chapter-grid .chapter .step-row{line-height:1.2}
+ #utama .map .tiles .chapter .art{max-width:100%;width:min(100%,62px)}
+}
+@media(max-height:634px) and (orientation:portrait){
+ #utama .lesson .task-title h1,#utama .lesson .task-title :is(.art,.scene-art),#utama .lesson .task-title .eyebrow{display:none}
+ .lesson .directions{margin:0}
+}
+@media(orientation:portrait) and (max-height:768px){
+ .task.paged:has(#outcome:not(:empty)) .task-title :is(.scene-art,.art,.eyebrow){display:none}
+ .task.paged:has(#outcome:not(:empty)) .task-title{display:block}
+ .task.paged:has(#outcome:not(:empty)) .lesson .task-title h1{font-size:18px}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #utama .task.paged .tools{flex-wrap:nowrap}
+ #utama .lesson .tools .listen{flex:1}
+ #utama .lesson .tools :is(.demo-strip,.clue){flex:0 0 39px}
+ #utama .lesson .tools button{padding-inline:3px}
+ #utama .task.paged .position .cube-open{padding:0 7px}
+ #utama .narrow:not(.task)>.scene h1{font-size:17px}
+ #utama .narrow:not(.task)>.scene .listen{margin-top:4px}
+}
+@media(orientation:landscape) and (max-height:374px){
+ #utama .chapter-page>.task-nav .small-meta,#utama .lesson .task-title h1{display:none}
+ #utama .chapter-page{position:relative;gap:3px}
+ #utama .chapter-page>.scene .listen{position:absolute;top:1px;left:calc(37% - 40px);font-size:0;gap:0;padding:4px;width:38px;height:36px}
+ #utama .chapter-page>.scene .listen span{gap:0}
+ #utama .chapter-page>.scene h1{font-size:16px;margin:0 0 3px}
+ #utama .chapter-page>.scene p{line-height:1.2}
+ #utama .chapter-page>.task-nav .back{font-size:14px}
+ #utama .chapter-page>.task-nav .back{min-height:28px}
+ #utama .chapter-page>.scene .eyebrow{display:none}
+ #utama>.chapter-page .cube-open{min-height:37px;padding:0 4px;gap:3px}
+ #utama>.chapter-page .cube-open strong{font-size:13px}
+ #utama>.chapter-page .cube-open b{font-size:13px}
+ #utama>.chapter-page .cube-open b .icon{display:none}
+ #utama .lesson .tools .listen span{gap:2px}
+ .lesson .tools .listen svg{width:15px}
+ .task.paged #problems .ln-list>.ln-item{padding-block:5px}
+ .task.paged #problems .ln-trail-art{display:none}
+ .task.paged #problems .ln-long[data-rows="5"] .ln-down{margin-block:0}
+}
+.scratch{font:700 17px/1.4 var(--font);color:var(--ink);border:1px solid #96b4ad;background:var(--paper);padding:12px;border-radius:12px;width:100%;max-height:42dvh}
+@media(orientation:portrait) and (max-height:770px){
+ .position.single:not(:has(.cube-open)){display:none}
+ .task.paged:has(.ln-long) .lesson .task-title .eyebrow{display:none}
+ .task.paged:has(.ln-long) .lesson .task-title h1{margin:0}
+}
+@media(orientation:portrait) and (max-height:640px){
+ .task.paged:has(#outcome:not(:empty)) .task-nav .back{min-height:27px}
+}
+@media(min-width:700px) and (max-height:530px){
+ #utama .map .tiles .chapter .art{max-height:61px}
+}
+#dialog-alert:not(:empty){color:#9b3c17;padding-top:10px}
+@media(max-height:590px) and (orientation:portrait){
+ .task.paged .position{min-height:31px}
+ .task.paged #numbers{min-height:31px}
+ #utama .task.paged{gap:2px}
+ .task .lesson .tools{margin-top:4px}
+}
+@media(orientation:landscape) and (max-height:374px){
+ .task .lesson .task-nav .back{font-size:0;gap:0}
+ .task .lesson .task-nav .back:after{content:"Bab";font-size:14px;margin-left:4px}
+ .task .lesson .task-nav .sheet-code{min-height:26px}
+ .task .lesson .directions p{line-height:1.16}
+}

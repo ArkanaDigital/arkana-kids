@@ -244,6 +244,7 @@ function route(e, sheet, ops = e.q.operations, save = e.save, prior = e.value, s
   const cols = long ? sheet.columns : count;
   const values = list(prior, ops.length + Number(gold));
   const road = box('ln-road' + (long ? ' ln-long' : ''));
+  if (long) road.dataset.rows = Math.ceil(count / cols);
   road.style.setProperty('--ln-cols', cols);
   if (cols === 5) road.classList.add('ln-five');
   const mode = sheet.grade >= 4 && !long ? 'text' : 'numeric';
@@ -317,7 +318,7 @@ function routes(e, sheet) {
   }
   body.append(route(e, sheet));
   if (sheet.kind === 'trail' && Object.keys(sheet.checkpoints || {}).length) {
-    body.append(span('ln-small', 'Angka di pos kuning membantumu memeriksa hasil.'));
+    body.append(span('ln-small', 'Cek hasilmu di pos kuning.'));
   }
   return body;
 }
@@ -499,7 +500,7 @@ function match(entries, sheet) {
   const values = entries.map(e => str(e.value));
   const n = entries.length;
   const links = box('ln-links');
-  const status = span('ln-small', 'Pilih soal di kiri, lalu pasangannya di kanan.');
+  const status = span('ln-small', 'Pilih kiri, lalu pasangannya di kanan.');
   status.setAttribute('role','status');
   const right = sheet.options.map(str);
   let active = null;
@@ -550,7 +551,7 @@ function match(entries, sheet) {
       if (taken >= 0 && taken !== active) link(taken,'');
       const clear = taken === active;
       link(active, clear ? '' : right[i]);
-      status.textContent = 'Soal ' + (active+1) + (clear ? ' dilepas.' : ' dipasangkan dengan ' + right[i] + '.');
+      status.textContent = 'Soal ' + (active+1) + (clear ? ' dilepas.' : ' dipasangkan ke ' + right[i] + '.');
       active = null;
       paint();
     },'ln-option');
@@ -561,7 +562,7 @@ function match(entries, sheet) {
     links.append(card,option);
   });
   paint();
-  return box('ln-match',status,links,span('ln-caption','Pilih pasangan yang sama lagi untuk melepas garis.'));
+  return box('ln-match',status,links,span('ln-caption','Ketuk lagi untuk melepas pasangan.'));
 }
 
 export function renderLatihan(container, sheet, answers = {}, onChange = () => {}, results = {}, pictures = {}) {

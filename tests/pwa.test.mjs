@@ -73,6 +73,7 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   }
   const self = {
     location: {origin},
+    async skipWaiting() {},
     clients: {async claim() { claimed = true }},
     addEventListener(kind, handler) { handlers.set(kind, handler) }
   }
@@ -111,7 +112,7 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   }
   for (const path of ['/', '/app.mjs', '/app.css', '/latihan.mjs', '/latihan.css',
     '/manifest.webmanifest', '/scan.mjs', '/buku.json', '/vendor/jsQR.js', '/aset.js', '/ilustrasi.mjs',
-    '/misi.mjs', '/pulau.mjs', '/assets/laut.webp', '/suara.mjs', '/ucapan.mjs', '/assets/ketuk.wav']) {
+    '/halaman.mjs', '/halaman.css', '/papan-fit.css', '/misi.mjs', '/pulau.mjs', '/assets/laut.webp', '/suara.mjs', '/ucapan.mjs', '/assets/ketuk.wav']) {
     assert.ok(files.has(path), path)
   }
   assert.ok(!files.has('/vendor/papan-3d.mjs'), 'No Three.js on initial install')

@@ -4,11 +4,17 @@ Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap 
 
 [PDF A4 lengkap](book/release/Jejak-Angka-TK-SD.pdf) · [Paket produksi](book/release/Jejak-Angka-Produksi.zip) · [Panduan cetak](book/BACA-DULU.txt) · [Indeks halaman](content/indeks.csv)
 
+## Navigasi di HP
+
+Gunakan **Sebelumnya** dan **Berikutnya** di peta, daftar lembar dan catatan kemajuan. Jumlah kartu menyesuaikan ruang layar. Di latihan, anak melihat satu soal atau satu baris tabel per layar. Semua pasangan tetap terlihat bersama saat mencocokkan. Ketuk nomor soal untuk langsung berpindah. Aplikasi menyimpan jawaban dan posisi terakhir di setiap lembar.
+
+**Periksa** memberi umpan balik untuk soal aktif. Pada halaman terakhir, **Periksa jawaban** menilai selembar penuh. Ketuk **Ke soal** untuk memperbaiki jawaban atau **Lembar berikutnya** setelah selesai. Menu nomor halaman di kanan atas juga membuka lembar lain dan pilihan untuk mengulang. **Contoh**, **Petunjuk**, dan **Ruang coret** terbuka di jendela terpisah.
+
 ## Petunjuk lisan dan efek suara
 
 Ketuk **Cara bermain** di beranda atau **Dengarkan** di halaman bab, lembar latihan, dan Pulau Kubus. Ketuk **Hentikan** untuk berhenti. Anak juga bisa membuka **Petunjuk** lalu memilih **Dengar petunjuk**, atau memilih **Dengar soal** pada soal cerita dan pilihan ganda. Coba [cerita tentang roti di halaman 34](http://127.0.0.1:3000/#/latihan/JA1-TK-03-04).
 
-Di menu **Suara**, pilih kecepatan **Pelan** atau **Biasa**, lalu tekan **Coba suara**. Efek ketukan dan gelembung bisa dimatikan sendiri. Pengaturan tersimpan di browser. Tidak ada musik atau narasi otomatis.
+Untuk menguji bunyi, buka **Suara**, aktifkan **Efek suara**, lalu ketuk **Coba efek**. Periksa volume media dan sambungan audio bila belum terdengar. Untuk petunjuk lisan, pilih kecepatan **Pelan** atau **Biasa**, lalu tekan **Coba suara**. Efek ketukan dan gelembung bisa dimatikan sendiri. Pengaturan tersimpan di browser. Tidak ada musik atau narasi otomatis.
 
 Pembacaan memakai Web Speech API dengan suara bahasa Indonesia di perangkat jika tersedia. Sebagian perangkat membutuhkan koneksi internet atau pemasangan suara bahasa Indonesia. Aplikasi hanya membacakan teks materi dan petunjuk. Jawaban, nama pengguna, dan catatan anak tidak dikirim ke mesin suara. Efek suara disimpan oleh service worker dalam satu WAV mono kecil. Web Audio baru aktif setelah interaksi.
 
@@ -56,16 +62,14 @@ Gunakan Node.js 22 atau lebih baru. Server dan PWA dapat langsung dijalankan tan
 npm start
 ```
 
-Buka [halaman utama](http://127.0.0.1:3000/) dan pilih jenjang. Untuk mencoba integrasi dengan buku, pilih **Masukkan kode** lalu ketik `11` atau `JA1-TK-01-01`. Keduanya membuka latihan **Satu per satu**. Untuk membuka QR, gunakan menu **Pindai QR** di dalam aplikasi. QR menyimpan kode lembar, sehingga aplikasi kamera biasa hanya akan menampilkan teks.
-
-![Halaman belajar Jejak Angka](docs/beranda.png)
+Buka [halaman utama](http://127.0.0.1:3000/) dan pilih jenjang. Untuk mencoba integrasi dengan buku, buka menu di kanan atas lalu pilih **Masukkan kode buku** dan ketik `11` atau `JA1-TK-01-01`. Keduanya membuka latihan **Satu per satu**. Untuk membuka QR, gunakan menu **Pindai QR** di dalam aplikasi. QR menyimpan kode lembar, sehingga aplikasi kamera biasa hanya akan menampilkan teks.
 
 ### Belajar dan menyimpan progres
 
 - Buka aplikasi sekali saat online agar service worker menyimpan materi. Setelah cache siap, anak bisa membuka semua lembar, memindai QR, dan menjawab soal tanpa koneksi. Pemeriksaan jawaban menggunakan server saat online.
 - Setiap jawaban latihan tersimpan di browser ini. Lembar dinyatakan selesai setelah semua jawaban benar. Gunakan menu **Kemajuan** untuk melanjutkan. **Ulangi** menghapus jawaban di satu lembar setelah konfirmasi. Ruang coret hanya bertahan selama lembar terbuka.
 - Satu profil lokal dipakai per browser. Belum ada login dan sinkronisasi antarperangkat. Menghapus data situs akan menghapus progres. Foto diproses langsung di perangkat.
-- Gunakan tombol instalasi di bagian atas atau menu browser. Di iPhone dan iPad, buka di Safari lalu pilih **Bagikan → Tambah ke Layar Utama** jika tersedia.
+- Pilih **Pasang aplikasi** di menu kanan atas atau gunakan menu browser. Di iPhone dan iPad, buka di Safari lalu pilih **Bagikan → Tambah ke Layar Utama** jika tersedia.
 
 ## Struktur repo
 
@@ -103,7 +107,7 @@ npm run bench:3d
 
 Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browser memakai server sementara, 28 lembar per viewport, gambar halaman 11 dari PDF, dan pemutusan koneksi saat belajar.
 
-Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
+Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
 
 Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 140 KiB, draw call saat diam, batas resolusi, dan kehilangan konteks. Untuk pengukuran lokal, [benchmark](qa/performance.mjs) membuka susunan 48 kubus di viewport 375 × 880 dengan rasio piksel 3. Skrip mengambil sampel putaran lalu 20 ketukan setelah pemanasan. Waktu dihitung dari event pointerup hingga pemanggilan draw WebGL selesai di CPU. Tahap penyelesaian GPU dan penayangan frame di layar berada di luar pengukuran. Bandingkan hasil pada lingkungan yang sama saat mesin tidak menjalankan beban lain. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
 

@@ -1,12 +1,13 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v1.3.0'
+const VERSION='arkana-kids-ja1-v1.4.0'
 const files = new Set([
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
   ...['icon-180.png','icon-192.png','icon-512.png','mark.svg','objek.webp','pulau.webp',
     'nunito.woff','poppins.woff','fraunces.woff'].map(file=>'/assets/'+file),
   '/misi.mjs', '/pulau.mjs', '/assets/laut.webp',
+  '/halaman.mjs', '/halaman.css', '/papan-fit.css',
   '/suara.mjs', '/ucapan.mjs', '/assets/ketuk.wav',
   '/aset.js', ...self.ASSETS_JA1
 ])
@@ -18,6 +19,8 @@ self.addEventListener('install', event=>{
     for(let i=0;i<paths.length;i+=24){
       await cache.addAll(paths.slice(i,i+24).map(path=>new Request(path,{cache:'reload'})))
     }
+    // This release keeps the same URLs, storage and API for already open tabs.
+    await self.skipWaiting()
   })())
 })
 self.addEventListener('activate', event=>{

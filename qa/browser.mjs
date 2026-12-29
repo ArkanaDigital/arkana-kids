@@ -124,7 +124,8 @@ async function answer(page, sheet, q, press) {
       break
     case 'story':
       await press(item.locator('summary'))
-      await item.locator('textarea').fill('Catatan sementara')
+      await page.locator('#panel textarea').fill('Catatan sementara')
+      await press(page.locator('#panel .btn[data-action=dismiss]'))
       await fill([key])
       break
     case 'blocks':
@@ -162,7 +163,8 @@ async function smoke(browser, base, {name,width,height,mobile}) {
     await page.locator('.sheet-list').waitFor()
     await checkWidth(page,name + ' chapter')
     await press(page.locator('#learn-link'))
-    await press(page.locator('[data-action="code"]'))
+    if (!await page.locator('[data-action="code"]').isVisible()) await press(page.locator('[data-action="menu"]'))
+    await press(page.locator('[data-action="code"]:visible'))
     await page.locator('#code').fill(String(cases[0].page))
     await press(page.locator('#manual button'))
     for (const [i,sheet] of cases.entries()) {
@@ -171,10 +173,15 @@ async function smoke(browser, base, {name,width,height,mobile}) {
       const first = sheet.questions[0]
       await question(page,first).waitFor()
       assert.equal(await page.locator('#problems .ln-list').getAttribute('data-kind'),sheet.kind,label)
-      await press(page.locator('.clue summary'))
+      await press(page.locator('.clue'))
+      await page.locator('#panel [data-ucap]').waitFor()
+      await press(page.locator('#panel [data-action=dismiss]'))
       await checkWidth(page,label + ' empty')
       const sample = i === 0 ? sheet.questions : [first]
-      for (const q of sample) await answer(page,sheet,q,press)
+      for (const [j,q] of sample.entries()){
+        if(j) await press(page.locator('[data-question=next]'))
+        await answer(page,sheet,q,press)
+      }
       await checkWidth(page,label + ' answered')
       const grading = page.waitForResponse(r=>r.url() === base + '/api/check' && r.request().method()==='POST')
       await press(page.locator('[data-action="submit"]'))
@@ -182,7 +189,9 @@ async function smoke(browser, base, {name,width,height,mobile}) {
       assert.equal(response.status(),200,label)
       const score = await response.json()
       assert.equal(score.correct,sample.length,label)
-      await page.locator('#outcome strong').waitFor()
+      if(sheet.kind==='match'||sample.length===sheet.questions.length)await page.locator('#outcome strong').waitFor()
+      await question(page,first).locator('.ln-verdict').waitFor({state:'attached'})
+      await page.waitForFunction(id=>document.querySelector('[data-question-id="'+id+'"] .ln-verdict').textContent==='Tepat',first.id)
       assert.equal(await question(page,first).locator('.ln-verdict').textContent(),'Tepat',label)
       await checkWidth(page,label + ' checked')
       if (!i) {

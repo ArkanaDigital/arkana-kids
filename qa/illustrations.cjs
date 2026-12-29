@@ -37,7 +37,7 @@ const path=require('node:path')
         const demo=document.querySelector('.demo-strip')
         const rows=document.querySelectorAll('.ln-story-art')
         if(overflow()||!!hero!==(s.grade<4)||!!demo!==(s.grade<4)||rows.length!==((s.grade<4 && s.kind==='story')?s.questions.length:0)) findings.push([s.id,hero?.clientWidth,demo?.clientWidth,rows.length])
-        if(s.grade<4 && (demo.querySelector('img').clientHeight>120||hero.clientHeight<49)) findings.push([s.id, demo.clientHeight,hero.clientHeight])
+        if(s.grade<4 && (demo.clientHeight>120||hero.clientHeight<49)) findings.push([s.id, demo.clientHeight,hero.clientHeight])
       }
       history.replaceState({},'', '#/')
       dispatchEvent(new Event('hashchange'))

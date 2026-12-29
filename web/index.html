@@ -12,25 +12,27 @@
 <link rel="preload" href="/assets/poppins.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/app.css">
 <link rel="stylesheet" href="/latihan.css">
+<link rel="stylesheet" href="/halaman.css">
+<link rel="stylesheet" href="/papan-fit.css">
 <script defer src="/vendor/jsQR.js"></script>
 <script type="module" src="/app.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#utama">Langsung ke latihan</a>
 <header class="top"><div class="frame mast">
-<a href="#/" class="brand" aria-label="Arkana Kids, halaman utama"><img src="/assets/mark.svg" width="41" height="41" alt=""><span>Arkana <b>Kids</b></span></a>
+<a href="#/" class="brand" id="learn-link" aria-label="Arkana Kids, halaman utama"><img src="/assets/mark.svg" width="41" height="41" alt=""><span>Arkana <b>Kids</b></span></a>
 <nav aria-label="Navigasi utama">
-<a href="#/" id="learn-link"><i data-icon="book"></i> Belajar</a>
-<a href="#/kemajuan" id="progress-link"><i data-icon="chart"></i> Kemajuan</a>
-<button data-action="sound" aria-haspopup="dialog"><i data-icon="sound"></i> Suara</button>
+<a href="#/" id="home-link"><i data-icon="book"></i> Belajar</a>
+<a href="#/kemajuan" id="progress-link" aria-label="Kemajuan"><i data-icon="chart"></i><span>Kemajuan</span></a>
+<button data-action="sound" aria-label="Suara" aria-haspopup="dialog"><i data-icon="sound"></i><span>Suara</span></button>
 </nav>
 <div class="mast-tools"><button id="install" data-action="install" class="plain round" aria-label="Pasang aplikasi" title="Pasang aplikasi"><i data-icon="download"></i></button>
-<button data-action="scan" class="scan-btn"><i data-icon="scan"></i> Pindai QR</button></div>
+<button data-action="scan" class="scan-btn" aria-label="Pindai QR"><i data-icon="scan"></i><span>Pindai QR</span></button>
+<button data-action="menu" class="plain" aria-haspopup="dialog" aria-label="Menu lainnya"><i data-icon="menu"></i></button></div>
 </div></header>
 <div class="banner" role="status" id="network" hidden></div>
 <main id="utama" tabindex="-1" class="frame"><p class="loading">Menyiapkan latihan…</p>
 <noscript>Aktifkan JavaScript untuk membuka latihan interaktif.</noscript></main>
-<footer class="frame foot"><span>Arkana Kids · Jejak Angka</span><button class="text-btn" data-action="help">Cara menggunakan</button></footer>
 <dialog id="panel" aria-labelledby="panel-title"></dialog>
 <div role="status" class="toast" hidden id="toast"></div>
 </body></html>

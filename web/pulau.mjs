@@ -13,16 +13,22 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
   const art=()=>'<span class="cube-icon">'+icon('cube',23)+'</span>'
   root.innerHTML=`
     <div class="cube-heading">
-      <a href="#/" class="back">${icon('back',18)} Peta belajar</a>
+      <a href="#/" class="back" aria-label="Peta belajar">${icon('back',20)} <span>Peta belajar</span></a>
+      <nav class="cube-missions" aria-label="Pilih misi"></nav>
       <a id="cube-sheet" class="back"></a>
     </div>
-    <div class="isle-title"><h1>Pulau <em>Kubus</em></h1>
-      <nav class="cube-missions" aria-label="Pilih misi"></nav></div>
     <div class="play-area">
       <div class="play-intro">
-        <div class="eyebrow" id="cube-topic"></div>
-        <h2 id="cube-prompt" tabindex="-1"></h2>
+        <div class="isle-title"><h1>Pulau <em>Kubus</em></h1></div>
+        <div class="cube-objective">
+          <div class="eyebrow" id="cube-topic"></div>
+          <h2 id="cube-prompt" tabindex="-1"></h2>
+        </div>
         ${listen('')}
+        <div class="cube-result" hidden>
+          <div id="cube-feedback" role="status" aria-live="polite"></div>
+          <button data-play="prompt" aria-label="Kembali ke soal">${icon('close',18)}</button>
+        </div>
       </div>
       <div class="cube-demo">
         <div id="cube-stage" data-view="flat">
@@ -49,16 +55,25 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
         <div class="cube-tools">
           <button data-play="undo" class="text-btn">${icon('back',17)} Batal</button>
           <button data-play="reset" class="text-btn">${icon('reset',17)} Ulangi</button>
-          <button data-play="hint" class="text-btn" aria-expanded="false" aria-controls="cube-hint">${icon('help',17)} Petunjuk</button>
+          <button data-play="hint" class="text-btn" aria-haspopup="dialog" aria-controls="cube-hint">${icon('help',17)} Petunjuk</button>
         </div>
-        <div id="cube-hint" hidden><p></p>${listen('','Dengar petunjuk')}</div>
-        <div id="cube-feedback" role="status" aria-live="polite"></div>
+        <dialog id="cube-hint" aria-labelledby="cube-hint-title">
+          <div class="modal-title">
+            <h2 id="cube-hint-title">Petunjuk</h2>
+            <button class="plain round" data-play="dismiss" aria-label="Tutup">${icon('close')}</button>
+          </div>
+          <p class="cue-text"></p>
+          <p class="cube-guide"></p>
+          ${listen('','Dengar petunjuk')}
+          <div role="status"></div>
+        </dialog>
         <button class="btn" data-play="check">${icon('check')} Periksa susunan</button>
         <a class="btn" id="cube-next" hidden></a>
       </div>
     </div>`
   const stage=$('#cube-stage'), grid=$('#cube-grid'), message=$('#cube-feedback')
-  const view=control('view')
+  const view=control('view'), hint=$('#cube-hint')
+  hint.addEventListener('cancel',()=>sound.stop())
   function links(){
     $('.cube-missions').innerHTML=tracks[grade].missions.map((_,i)=>{
       const done=played(grade,i+1)
@@ -97,7 +112,10 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
   }
   function instructions(){
     describeBoard()
-    $('.play-intro .listen').dataset.ucap=current.prompt+' '+$('#cube-how').textContent
+    const how=$('#cube-how').textContent
+    $('.play-intro .listen').dataset.ucap=current.prompt+' '+how
+    $('.cube-guide').textContent=how
+    $('#cube-hint .listen').dataset.ucap=current.hint+' '+how
   }
   function describeBoard(){
     const show=!!board && !flat
@@ -124,7 +142,14 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
       'Ketuk petak untuk memasang kubus. Ketuk kubus untuk mengambilnya.')+
       (show?' Geser ke samping untuk memutar papan.':multi?' Angka di petak menunjukkan tinggi tumpukan.':'')
   }
+  // Show feedback in the prompt's place. Keep the board and the action buttons reachable.
+  function showResult(show){
+    $('.cube-result').hidden=!show
+    $('.cube-objective').hidden=show
+    $('.play-intro .listen').hidden=show
+  }
   function resetFeedback(){
+    showResult(false)
     message.textContent=''
     delete message.dataset.solved
     control('check').hidden=false
@@ -132,6 +157,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
   }
   function evaluate(){
     const result=check(current,heights)
+    showResult(true)
     message.textContent=(result.ok?'Tepat! ':'')+result.message
     if(result.ok)message.insertAdjacentHTML('afterbegin',icon('star',23)+' ')
     message.dataset.solved=result.ok?'yes':'no'
@@ -171,6 +197,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     const next=current.max===1 ? 1-value : value+(mode==='add'?1:-1)
     if(next<0 || next>current.max){
       if(!$('#cube-next').hidden)return
+      showResult(true)
       message.textContent=next<0?'Petak ini masih kosong.':'Tumpukan sudah penuh. Pilih petak lain atau tekan Ambil.'
       message.dataset.solved='no'
       return
@@ -197,13 +224,13 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     choose('add')
     links()
     $('#cube-sheet').href='#/latihan/'+id
-    $('#cube-sheet').innerHTML=icon('book',18)+' Buku hal. '+book.worksheets[id].page
+    const label='Buku hal. '+book.worksheets[id].page
+    $('#cube-sheet').setAttribute('aria-label',label)
+    $('#cube-sheet').innerHTML=icon('book',20)+' <span>'+label+'</span>'
     $('#cube-topic').textContent=level.name+'  ·  '+track.title+'  ·  Misi '+n
     $('#cube-prompt').textContent=current.prompt
-    $('#cube-hint p').textContent=current.hint
-    $('#cube-hint .listen').dataset.ucap=current.hint
-    $('#cube-hint').hidden=true
-    control('hint').setAttribute('aria-expanded','false')
+    if(hint.open)hint.close()
+    $('.cue-text').textContent=current.hint
     $('.tools-stack').hidden=current.max===1
     grid.style.setProperty('--cols',current.cols)
     grid.style.setProperty('--rows',current.rows)
@@ -241,16 +268,16 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
       store()
       display()
     }
-    if(play==='hint'){
-      const hint=$('#cube-hint')
-      hint.hidden=!hint.hidden
-      target.setAttribute('aria-expanded',!hint.hidden)
+    if(play==='hint'||hint.open)hint.querySelector('[role=status]').textContent=''
+    if(play==='hint')hint.showModal()
+    if(play==='dismiss')hint.close()
+    if(play==='prompt'){
+      showResult(false)
+      $('#cube-prompt').focus({preventScroll:true})
     }
     if(play==='check'){
       sound.play(evaluate()?'win':'retry')
       if(!$('#cube-next').hidden)$('#cube-next').focus({preventScroll:true})
-      const destination=control('check').hidden?$('#cube-next'):control('check')
-      destination.scrollIntoView({block:'nearest'})
     }
   }
   function release(){
@@ -288,6 +315,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen}) {
     select, enhance,
     destroy(){
       live=false
+      if(hint.open)hint.close()
       release()
       root.removeEventListener('click',click)
     }
