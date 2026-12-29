@@ -89,6 +89,11 @@ export function mainkan(id,api){
       const {buatCerita}=await import('./cerita.mjs'),bekal={M,D,hud,episode:naskah,info,musim,bab,id,simpanan,tanda,bunyi,sound,tokoh,selesai,penutup}
       mulaiCerita=()=>cerita=buatCerita(bekal)
       mulaiCerita()
+      if(!uji){
+        hud.tirai('Menyalakan lentera…',{persen:90})
+        await M.hangatkan()
+        cap('hangat')
+      }
     }catch(e){
       console.error(e)
       if(mati||kini!==tiket)return

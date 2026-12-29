@@ -86,7 +86,7 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
     },
     mulai(){jalan=true;M.bangun(20)},
     berhenti(){jalan=false;cancelAnimationFrame(raf);raf=0},
-    gambar,ukur,maju,detak,bongkar,
+    gambar,ukur,maju,detak,bongkar,hangatkan,
     statistik(){
       const s=[...catat].sort((a,b)=>a-b)
       return {bingkai:catat.length,tengah:s[s.length>>1]||0,p95:s[Math.floor(s.length*.95)]||0,panggilan:renderer.info.render.calls,
@@ -171,6 +171,22 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
     else if(M.air&&mutu.cermin>0&&M.air.u.uPantul.value){mutu.cermin=0;M.air.aturPantulan(0)}
     else if(mutu.msaa){mutu.msaa=0;M.pasca.utama.samples=0;M.pasca.utama.dispose()}
     catat.length=0
+  }
+
+  /**
+   * Susun semua shader di latar selagi layarnya masih tertutup, lalu gambar satu bingkai. Tanpa ini gambarnya
+   * tersendat tepat sesudah anak menekan tombol mulai.
+   */
+  async function hangatkan(batas=8000){
+    if(mati)return
+    renderer.setRenderTarget(M.pasca.utama)
+    renderer.compile(adegan,kamera)
+    renderer.setRenderTarget(null)
+    if(renderer.extensions.has('KHR_parallel_shader_compile')){
+      const habis=performance.now()+batas
+      while(!mati&&performance.now()<habis&&renderer.info.programs.some(p=>!p.isReady()))await new Promise(r=>setTimeout(r,20))
+    }
+    if(!mati)gambar()
   }
 
   /** Majukan waktu dengan langkah tetap lalu gambar sekali. Dipakai QA supaya hasilnya selalu sama. */

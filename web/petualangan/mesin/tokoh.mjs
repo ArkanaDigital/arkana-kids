@@ -261,7 +261,18 @@ export function buatKila(M,{cahaya=true}={}){
   lantai.renderOrder=1
   akar.add(lantai)
   const lampu=cahaya&&M.mutu.nama!=='hemat'?new PointLight('#ffb066',0,7,1.7):null
-  if(lampu){lampu.position.set(0,.62,.1);badan.add(lampu)}
+  // Lampunya tinggal di dunia dan mengikuti badan. Kalau ikut disembunyikan bersama Kila, jumlah sumber cahaya berubah
+  // dan semua shader harus disusun ulang di tengah cerita.
+  let kuatLampu=0
+  if(lampu){
+    M.adegan.add(lampu)
+    M.simpanBuang(M.sebelumGambar(()=>{
+      let tampak=!!akar.parent
+      for(let x=akar;x&&tampak;x=x.parent)tampak=x.visible
+      lampu.intensity=tampak?kuatLampu:0
+      if(tampak)badan.localToWorld(lampu.position.set(0,.62,.1))
+    }))
+  }
   const terang=pegas(1,{kaku:7})
   let kuat=1
   badan.position.y=0
@@ -274,7 +285,7 @@ export function buatKila(M,{cahaya=true}={}){
       madu.emissiveIntensity=.16+.4*k
       nyala.scale.set(.8+.25*k,.7+.38*k,.8+.25*k)
       kisi.uniforms.uKuat.value=.5*k*T.cahayaTanah
-      if(lampu)lampu.intensity=2.6*k
+      kuatLampu=2.6*k
     }})
   T.cahayaTanah=1
   /** Kekuatan cahaya dalam cerita, 0 hampir padam, 1 biasa, 2 sangat terang. */

@@ -4,7 +4,7 @@ import {Vector3} from './tiga.mjs'
 
 const {max,hypot,abs}=Math
 export function buatSentuh(M,lapisan){
-  const {canvas,kam}=M,sasaran=new Map(),v=new Vector3(),t={},jari=new Map()
+  const {canvas,kam}=M,sasaran=new Map(),v=new Vector3(),pandang=new Vector3(),jari=new Map()
   const S={aktif:true,kosong:null,tahan:null,get menarik(){return !!(pegang?.jalan&&pegang.s?.tarik)}}
   let pegang=null,dua=0,kotor=true,urut=0
 
@@ -30,7 +30,7 @@ export function buatSentuh(M,lapisan){
   S.ambil=id=>sasaran.get(id)
   S.segarkan=()=>{kotor=true}
 
-  const skala=q=>{v.copy(q).sub(M.kamera.position);const d=max(.1,v.dot(M.kamera.getWorldDirection(new Vector3())));return canvas.clientHeight/(2*Math.tan(M.kamera.fov*Math.PI/360)*d)}
+  const skala=q=>{const d=max(.1,S.dalam(q));return canvas.clientHeight/(2*Math.tan(M.kamera.fov*Math.PI/360)*d)}
   S.layar=q=>{const o=kam.layar(q,{});o.s=skala(q);return o}
   S.cari=(x,y,saring=()=>true)=>{
     let baik=null,nilai=1
@@ -50,6 +50,15 @@ export function buatSentuh(M,lapisan){
     if(abs(ke.y)<.02)return null
     const d=(tinggi-k.position.y)/ke.y
     return d>0&&d<120?ke.multiplyScalar(d).add(k.position):null
+  }
+
+  /** Jarak titik dunia dari kamera, diukur searah pandangan. */
+  S.dalam=q=>v.copy(q).sub(M.kamera.position).dot(M.kamera.getWorldDirection(pandang))
+  /** Titik dunia di bawah jari yang sejauh itu dari kamera. */
+  S.depan=(x,y,dalam,ke=new Vector3())=>{
+    const k=M.kamera
+    ke.set(x/canvas.clientWidth*2-1,1-y/canvas.clientHeight*2,.5).unproject(k).sub(k.position).normalize()
+    return ke.multiplyScalar(dalam/ke.dot(k.getWorldDirection(pandang))).add(k.position)
   }
 
   const titik=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}

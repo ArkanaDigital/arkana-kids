@@ -1,7 +1,8 @@
 // Bahan fisik untuk semua dunia. Satu tambalan pada MeshStandardMaterial menambahkan tekstur relief,
 // pelapukan yang mengikuti dunia (lumut, debu, garis air, tepi aus), kabut ketinggian dan celah gelap.
-// Program shader hanya berbeda bila fiturnya berbeda, jadi puluhan bahan tetap memakai sedikit program.
-import {Color,DoubleSide,FrontSide,MeshStandardMaterial,Vector2,Vector4,AdditiveBlending,ShaderMaterial} from './tiga.mjs'
+// Satu shader ini panjang dan ponsel lambat menyusunnya. Karena itu fiturnya dinyalakan lewat uniform, bukan #define:
+// puluhan bahan cukup memakai lima atau enam program.
+import {Color,DataTexture,DoubleSide,FrontSide,MeshStandardMaterial,Vector2,Vector4,AdditiveBlending,ShaderMaterial} from './tiga.mjs'
 
 /** Dipakai semua permukaan, termasuk air, supaya jarak memudar dengan warna yang sama. */
 export const kabutGLSL=/* glsl */`
@@ -15,37 +16,28 @@ vec4 kabut(vec3 p,vec3 mata){
 }`
 
 const depanV=/* glsl */`
-varying vec3 vDunia;uniform float uSkala,uWaktu;
-#ifdef PT_AO
-attribute float ao;varying float vAO;
+varying vec3 vDunia;varying float vAO;attribute float ao;uniform float uSkala,uWaktu,uAngin;uniform vec2 uBawa;`
+const warnaV=/* glsl */`
+#if defined(USE_COLOR_ALPHA)
+vColor=mix(vec4(1.),color,uBawa.x);
+#else
+vColor=mix(vec3(1.),color,uBawa.x);
 #endif
-#ifdef PT_ANGIN
-uniform float uAngin;
+#ifdef USE_INSTANCING_COLOR
+vColor.xyz*=instanceColor.xyz;
 #endif`
 const depanF=/* glsl */`
-varying vec3 vDunia;uniform sampler2D uDerau;uniform vec4 uLapuk;uniform vec3 uLumut,uDebu;uniform float uLumutTinggi;
-#ifdef PT_AO
-varying float vAO;
-#endif
-#ifdef PT_TEMBUS
-uniform vec3 uTembus;
-#endif
+varying vec3 vDunia;varying float vAO;uniform sampler2D uDerau;uniform vec4 uLapuk;uniform vec3 uLumut,uDebu,uTembus;uniform float uLumutTinggi;
 #ifdef PT_KACA
 uniform vec2 uKaca;
 #endif
 ${kabutGLSL}`
 
 const petaF=/* glsl */`
-vec4 petaRona=vec4(sqrt(vec3(.5)),1.);
-#ifdef USE_MAP
-petaRona=texture2D(map,vMapUv);
-#endif
+vec4 petaRona=texture2D(map,vMapUv);
 vec3 rona=mix(vec3(1),petaRona.rgb*petaRona.rgb*2.,uUji.x);
 float serap=mix(1.,petaRona.a,uUji.x);
-vec4 relief=vec4(.5,.5,.5,1.);
-#ifdef USE_NORMALMAP_TANGENTSPACE
-relief=texture2D(normalMap,vNormalMapUv);
-#endif`
+vec4 relief=texture2D(normalMap,vNormalMapUv);`
 const warnaF=/* glsl */`
 #if defined(USE_COLOR_ALPHA)
 diffuseColor*=vColor;
@@ -55,17 +47,11 @@ diffuseColor.rgb*=vColor;
 vec4 bercak=texture2D(uDerau,vDunia.xz*.17+vDunia.y*vec2(.11,.23));
 diffuseColor.rgb=mix(rona,diffuseColor.rgb*rona,serap)*mix(1.,.84+.3*bercak.r,uUji.x);`
 const kasarF=/* glsl */`
-float roughnessFactor=roughness;
-#ifdef USE_NORMALMAP_TANGENTSPACE
-roughnessFactor=mix(roughness*.6,clamp(roughness*relief.b,.04,1.),uUji.x);
-#endif`
+float roughnessFactor=mix(roughness*.6,clamp(roughness*relief.b,.04,1.),uUji.x);`
 const normalF=/* glsl */`
-#ifdef USE_NORMALMAP_TANGENTSPACE
 vec2 nXY=(relief.xy*2.-1.)*normalScale*uUji.y;
 normal=normalize(tbn*vec3(nXY,sqrt(max(.05,1.-dot(nXY,nXY)))));
-#endif
-#ifdef PT_LAPUK
-{
+if(uLapuk.x+uLapuk.y+uLapuk.z+uLapuk.w>0.){
   vec3 nD=inverseTransformDirection(normal,viewMatrix);
   float aktif=uUji.z,celah=1.-relief.a,naik=nD.y*.5+.5;
   // Rusuk yang membulat paling sering tersentuh, jadi warnanya lebih dulu aus.
@@ -92,23 +78,17 @@ normal=normalize(tbn*vec3(nXY,sqrt(max(.05,1.-dot(nXY,nXY)))));
     roughnessFactor=mix(roughnessFactor,mix(.34,.05,genang),uBasah*(.45+.4*naik));
     normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,genang*uBasah*.85));
   }
-}
-#endif`
+}`
 const celahF=/* glsl */`
-float teduh=mix(1.,relief.a,uUji.x);
-#ifdef PT_AO
-teduh*=vAO;
-#endif
+float teduh=mix(1.,relief.a,uUji.x)*vAO;
 reflectedLight.indirectDiffuse*=teduh;
 reflectedLight.indirectSpecular*=clamp(pow(clamp(dot(geometryNormal,geometryViewDir),0.,1.)+teduh,exp2(-16.*material.roughness-1.))-1.+teduh,0.,1.);
-#ifdef PT_TEMBUS
-{
+if(uTembus.r+uTembus.g+uTembus.b>0.){
   // Kain, daun dan madu meneruskan cahaya dari belakang.
   vec3 m=(viewMatrix*vec4(uMatahari,0.)).xyz;
   float tembus=pow(clamp(dot(-geometryViewDir,m),0.,1.),2.)*.7+.3*clamp(dot(-geometryNormal,m)*.6+.4,0.,1.);
   totalEmissiveRadiance+=uTembus*diffuseColor.rgb*tembus*teduh;
-}
-#endif`
+}`
 const akhirF=/* glsl */`
 #ifdef PT_KACA
 {
@@ -166,51 +146,44 @@ export const namaBahan=Object.keys(baku)
 export function pabrikBahan({lukis,U,rinci=()=>1}){
   const simpanan=new Map(),semua=new Set()
   const warna=x=>x instanceof Color?x:Array.isArray(x)?new Color(...x):new Color(x)
+  // Bahan tanpa pola memakai tekstur satu titik supaya programnya sama dengan bahan yang berpola.
+  const titik=(...n)=>{const t=new DataTexture(new Uint8Array(n),1,1);t.needsUpdate=true;return t}
+  const polosRona=titik(180,180,180,255),polosRelief=titik(128,128,255,255),bawaan={color:[1,1,1],ao:[1,1,1]}
 
   function buat(o){
     const m=new MeshStandardMaterial({color:warna(o.warna||'#fff'),roughness:o.kasar??1,metalness:o.logam??0,
-      side:o.sisi===2?DoubleSide:FrontSide,vertexColors:!!o.vertex,flatShading:!!o.pipih})
+      side:o.sisi===2?DoubleSide:FrontSide,vertexColors:true,flatShading:!!o.pipih})
+    m.defaultAttributeValues=bawaan
     if(o.pancar){m.emissive=warna(o.pancar);m.emissiveIntensity=o.terang??1}
     if(o.tekstur){
       const t=lukis.tekstur(o.tekstur,o)
       m.map=t.rona
       m.normalMap=t.relief
       m.normalScale=new Vector2(o.timbul??1,o.timbul??1)
-    }
-    const lapuk=o.lapuk?.some(n=>n>0)
-    const tanda={PT_AO:!!o.ao,PT_LAPUK:!!lapuk,PT_ANGIN:!!o.angin,PT_TEMBUS:!!o.tembus,PT_KACA:!!o.kaca}
-    m.defines={...m.defines}
-    for(const [k,v] of Object.entries(tanda))if(v)m.defines[k]=''
-    if(o.kaca){m.transparent=true;m.depthWrite=false}
+    }else{m.map=polosRona;m.normalMap=polosRelief;m.normalScale=new Vector2(0,0)}
+    if(o.kaca){m.defines={...m.defines,PT_KACA:''};m.transparent=true;m.depthWrite=false}
     if(o.lapis!==undefined){m.polygonOffset=true;m.polygonOffsetFactor=-o.lapis;m.polygonOffsetUnits=-o.lapis}
     const u=m.userData.u={uSkala:{value:o.skala??1},uLapuk:{value:new Vector4(...(o.lapuk||[0,0,0,0]))},
       uLumut:{value:warna(o.lumut||'#5f7f35')},uDebu:{value:warna(o.debu||'#cdbb9c')},uLumutTinggi:{value:o.lumutTinggi??1.3},
-      uAngin:{value:o.angin||0},uTembus:{value:warna(o.tembus||'#000')},uKaca:{value:new Vector2(...(o.kaca||[1,1]))}}
+      uAngin:{value:o.angin||0},uBawa:{value:new Vector2(o.vertex?1:0,o.ao?1:0)},uTembus:{value:warna(o.tembus||'#000')},uKaca:{value:new Vector2(...(o.kaca||[1,1]))}}
     m.onBeforeCompile=s=>{
       Object.assign(s.uniforms,U,u)
       s.vertexShader=s.vertexShader
         .replace('#include <common>','#include <common>\n'+depanV)
         .replace('#include <uv_vertex>',`#include <uv_vertex>
-          #ifdef USE_MAP
           vMapUv*=uSkala;
-          #endif
-          #ifdef USE_NORMALMAP
-          vNormalMapUv*=uSkala;
-          #endif`)
+          vNormalMapUv*=uSkala;`)
+        .replace('#include <color_vertex>',warnaV)
         .replace('#include <begin_vertex>',`#include <begin_vertex>
-          #ifdef PT_AO
-          vAO=ao;
-          #endif
-          #ifdef PT_ANGIN
-          {
+          vAO=mix(1.,ao,uBawa.y);
+          if(uAngin>0.){
             vec3 akar=vec3(0);
             #ifdef USE_INSTANCING
             akar=instanceMatrix[3].xyz;
             #endif
             float t=uWaktu*1.5+dot(akar.xz,vec2(.9,.6)),l=uAngin*transformed.y*transformed.y;
             transformed.xz+=l*vec2(sin(t)+.4*sin(t*2.7),.6*cos(t*.83));
-          }
-          #endif`)
+          }`)
         .replace('#include <project_vertex>',`#include <project_vertex>
           {
             vec4 pw=vec4(transformed,1.);
@@ -278,5 +251,5 @@ export function pabrikBahan({lukis,U,rinci=()=>1}){
     return m
   }
 
-  return {bahan,pendar,warna,warnaBaku:n=>baku[n]?.warna||'#ffffff',jumlah:()=>semua.size,buang(){for(const m of semua)m.dispose();semua.clear();simpanan.clear()}}
+  return {bahan,pendar,warna,warnaBaku:n=>baku[n]?.warna||'#ffffff',jumlah:()=>semua.size,buang(){polosRona.dispose();polosRelief.dispose();for(const m of semua)m.dispose();semua.clear();simpanan.clear()}}
 }

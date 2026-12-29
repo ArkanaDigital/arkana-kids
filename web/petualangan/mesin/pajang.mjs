@@ -4,7 +4,7 @@ import {Group,Matrix4,Mesh,PlaneGeometry,Quaternion,Vector3,Euler} from './tiga.
 import {modelAlat} from './benda.mjs'
 import {kotak,perakit} from './bentuk.mjs'
 
-const {min,max,ceil,sqrt,PI,hypot,cos,sin}=Math,rad=PI/180
+const {min,max,abs,ceil,sqrt,PI,hypot,cos,sin}=Math,rad=PI/180
 const vek=p=>p.isVector3?p.clone():new Vector3(...p)
 
 /**
@@ -13,6 +13,7 @@ const vek=p=>p.isVector3?p.clone():new Vector3(...p)
  *   di:[x,y,z], ry                       pusat babak, dipakai bila letak wadah tidak ditulis
  *   kamera:{putar,angkat,tegak:{},rebah:{},titik:[…],wadah:[id]}   wadah: hanya wadah ini yang harus terlihat
  *   wadah:{id:{di,ry,kolom,baris,jarak:[x,z],lapis,skala,slot:[[x,y,z,ry,rx]] atau (i,r,id)=>[x,y,z,ry,rx],alas:'nampan'|'batu'|false,soket:bool}}
+ *   tegak:true   benda yang diseret maju sedalam sasarannya. Otomatis bila sasarannya jauh lebih tinggi dari asalnya
  *   tinggal:true   benda yang sudah tersusun tetap di dunia sesudah babak selesai
  *   alat:{id:{di,ry,skala,rupa,warna}}
  *   pasang(P) -> {tampil(r,{kejadian,awal,s,baca}),beres(),lepas()}
@@ -183,19 +184,27 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     tinggiTarik=letak(x.id).p.y+.55
     saat('ambil',{id:x.id,b:x.b})
     sorot(x.id);gelembungkan()
+    x.asal=asal.clone();x.asal.y=tinggiTarik
+    x.tegak=konfig.tegak??[...wadah.values()].some(W=>W.sorot&&W.id!==s.b[x.id][0]&&max(W.slot(0).p.y,W.slot(max(0,min(W.n,40)-1)).p.y)>tinggiTarik+1.2)
+  }
+  /** Sasaran yang tinggi tidak terjangkau lewat bidang datar. Di sana benda maju sedalam sasaran terdekatnya. */
+  function titikTegak(x,px,py){
+    const d=dekatkan(px,py,x.id,1e9),ke=d?d.slot===undefined?d.W.tengah:d.W.slot(d.slot).p:x.asal
+    const a=S.layar(x.asal),b=S.layar(ke),da=hypot(a.x-px,a.y-py),db=hypot(b.x-px,b.y-py),z=S.dalam(x.asal)
+    return S.depan(px,py,z+(S.dalam(ke)-z)*da/(da+db||1),v)
   }
   function tarik(x,p){
     // Benda melayang sedikit di atas jari supaya tidak tertutup.
-    const q=S.bidang(p.x,p.y-(p.sentuh?44:14),tinggiTarik,v)
+    const py=p.y-(p.sentuh?44:14),q=x.tegak?titikTegak(x,p.x,py):S.bidang(p.x,py,tinggiTarik,v)
     if(!q)return
     x.g.position.lerp(q,.62)
     for(let n=1;n<x.bawa.length;n++){const g=isi.get(x.bawa[n])?.g;if(g)g.position.lerp(q.copy(x.g.position).addScaledVector(x.jarak[n],.94),.5)}
-    const d=dekatkan(p.x,p.y-(p.sentuh?44:14),x.id)
+    const d=dekatkan(p.x,py,x.id)
     if(d?.W!==x.dekat){x.dekat=d?.W;for(const W of wadah.values())if(W.sorot)for(const t of W.tanda)if(t.visible&&t.material.uniforms.uKuat.value>.1)t.material.uniforms.uKuat.value=W===d?.W?1.9:1.1}
     M.bangun(1)
   }
-  function dekatkan(px,py,id){
-    let baik=null,n=max(96,min(150,M.canvas.clientWidth*.24))
+  function dekatkan(px,py,id,n=max(96,min(150,M.canvas.clientWidth*.24))){
+    let baik=null
     for(const W of wadah.values()){
       if(!W.sorot)continue
       const isiSlot=new Map((r?r.isi(W.id):[]).map(i=>[s.b[i][1],i])),bolehTukar=def.wadah[W.id].tukar
@@ -275,7 +284,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
       g={el};gelembung.set(id,g)
     }
     Object.assign(g,{titik,klik,geser,jari})
-    if(g.el.textContent!==teks)g.el.textContent=teks
+    if(g.el.textContent!==teks){g.el.textContent=teks;g.lebar=0}
     g.el.setAttribute('aria-label',nama)
   }
   const buangGel=id=>{gelembung.get(id)?.el.remove();gelembung.delete(id)}
@@ -289,9 +298,53 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     if(pilih&&isi.has(pilih)&&soal.aksi(s,{jenis:'buka',benda:pilih}).state){const x=isi.get(pilih);gel('buka','Buka','Buka '+(x.b.nama||x.b.rupa),()=>tengah(x),()=>coba({jenis:'buka',benda:x.id}),{jari:.4})}
     else buangGel('buka')
   }
+  // Pasangan −/+ berdiri di kiri dan kanan alatnya, atau bergeser mengitarinya bila di sana ada alat, benda atau
+  // tombol lain. Letak lama dipertahankan selama masih lega supaya tombolnya tidak berpindah-pindah.
+  const keliling=[[[-1,0],[1,0]],[[-.84,.62],[.84,.62]],[[-.84,-.62],[.84,-.62]],[[0,1],[0,-1]],[[-.8,.7],[.8,-.7]],[[-.8,-.7],[.8,.7]]]
+  function kelilingi(){
+    const L=M.canvas.clientWidth,T=M.canvas.clientHeight,A=M.kam.aman,halang=[],pasang=[]
+    for(const a of alat.values()){
+      const h={dekat:38,...S.layar(a.titik)},kurang=gelembung.get('kurang:'+a.id),tambah=gelembung.get('tambah:'+a.id)
+      halang.push(h)
+      if(kurang&&tambah){const j=tambah.jari*h.s+30;pasang.push({a,h,kurang,tambah,di:c=>c.map(([x,y])=>[h.x+x*j,h.y+y*j])})}
+    }
+    if(!pasang.length)return
+    for(const x of isi.values())halang.push({dekat:30,...S.layar(tengah(x))})
+    for(const p of pasang)p.titik=p.di(p.a.keliling||=keliling[0])
+    const lega=(p,titik)=>{
+      let n=1
+      for(const [x,y] of titik){
+        if(x<30||x>L-30||y<74||(A.kiri>40?x<A.kiri+26&&y>T-190:y>T-A.bawah-24))n=min(n,.3)
+        for(const o of halang)if(o!==p.h)n=min(n,hypot(o.x-x,o.y-y)/o.dekat)
+        for(const o of pasang)if(o!==p)for(const [u,v] of o.titik)n=min(n,hypot(u-x,v-y)/52)
+      }
+      return n
+    }
+    // Pindah hanya bila jelas lebih lega, dengan memperhitungkan letak semua pasangan lain.
+    for(let kali=0;kali<2;kali++)for(const p of pasang){
+      let n=lega(p,p.titik)
+      if(n>=1)continue
+      n+=.12
+      for(const c of keliling){const t=p.di(c),m=lega(p,t);if(m>n){n=m;p.a.keliling=c;p.titik=t}}
+    }
+    for(const p of pasang)[p.kurang.geser,p.tambah.geser]=p.a.keliling
+  }
   function tataGel(){
+    if(gelembung.size>1)kelilingi()
+    const L=M.canvas.clientWidth,T=M.canvas.clientHeight,rapat=[]
     for(const [id,g] of gelembung){
-      const q=S.layar(g.titik()),j=g.jari*q.s+30,L=M.canvas.clientWidth,T=M.canvas.clientHeight,x=max(30,min(L-30,q.x+g.geser[0]*j)),y=max(74,min(T-30,q.y+g.geser[1]*j))
+      const q=S.layar(g.titik()),j=g.jari*q.s+30
+      let x=max(30,min(L-30,q.x+g.geser[0]*j)),y=max(74,min(T-30,q.y+g.geser[1]*j))
+      if(id.startsWith('kemas:')){
+        // Dua wadah yang bersebelahan bisa siap dikemas bersamaan. Tombol yang bertumpuk naik satu tingkat.
+        g.lebar||=g.el.offsetWidth
+        x=max(g.lebar/2+6,min(L-g.lebar/2-6,x))
+        const kena=()=>rapat.some(r=>abs(r.x-x)<(r.lebar+g.lebar)/2+6&&abs(r.y-y)<54)
+        const asal=y
+        while(kena()&&y>=128)y-=54
+        if(kena())for(y=asal;kena()&&y<T-84;)y+=54
+        rapat.push({x,y,lebar:g.lebar})
+      }
       g.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`
       const a=id.includes(':')&&alat.get(id.split(':')[1])
       if(a){const n=id.startsWith('tambah')?1:-1,h=soal.aksi(s,{jenis:'putar',alat:a.id,nilai:s.a[a.id]+n*(a.a.langkah??1)});g.el.disabled=tutup||!h.state}

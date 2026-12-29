@@ -282,6 +282,8 @@ export async function panggung(root,{game,sound,simpanan,putus}){
   const pantau=new ResizeObserver(()=>{if(hidup)ukur()})
   pantau.observe(root);pantau.observe(field)
   ukur()
+  // Papan 2D tetap terlihat dan bisa dimainkan selagi shader dunianya disusun.
+  if(!S.pernah&&!uji)await M.hangatkan()
   root.dataset.dunia='siap'
   ingatLuring()
   if(!S.pernah){S.pernah=true;kamera.datang()}

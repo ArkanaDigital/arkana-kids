@@ -121,7 +121,8 @@ async function jari(id,u,alur){
         if(q.x<6||q.y<6||q.x>L-6||q.y>T-6)x.push(`${el.dataset.id} di luar layar (${q.x|0},${q.y|0})`)
         else{
           const d=document.elementFromPoint(q.x,q.y)
-          if(d&&d!==M.canvas&&!d.classList.contains('pt-sasaran')&&!d.closest('.pt-gelembung'))x.push(`${el.dataset.id} tertutup ${d.className||d.tagName}`)
+          const g=d?.closest('.pt-gelembung')
+          if(g?g.dataset.id.split(':')[1]!==s.id.slice(2):d&&d!==M.canvas&&!d.classList.contains('pt-sasaran'))x.push(`${el.dataset.id} tertutup ${g?'tombol '+g.dataset.id:d.className||d.tagName}`)
           const k=S.cari(q.x,q.y)
           if(k&&k.id!==s.id)x.push(`${el.dataset.id} direbut ${k.id}`)
         }
@@ -135,6 +136,14 @@ async function jari(id,u,alur){
       await u.lari(0)
       const s=await u.p.evaluate(()=>{const c=petualangan.cerita;if(!c.main||c.main.beres)return null;const a=petualangan.soal(c.main.keadaan);return {a,k:JSON.stringify(c.main.keadaan)}})
       if(!s)break
+      // Kartu bisa berubah tinggi dan kameranya ikut bergeser, jadi sasaran berikutnya diperiksa lagi tiap giliran.
+      const tutup=await u.p.evaluate(a=>{
+        const {M}=petualangan,S=M.sentuh,s=S.ambil(a.alat?'a:'+a.alat:'b:'+a.benda)
+        if(!s)return null
+        const q=S.layar(s.titik()),d=document.elementFromPoint(q.x,q.y),g=d?.closest('.pt-gelembung')
+        return g&&g.dataset.id.split(':')[1]!==s.id.slice(2)?`${s.id} tertutup tombol ${g.dataset.id}`:d&&!g&&d!==M.canvas&&!d.classList.contains('pt-sasaran')?`${s.id} tertutup ${d.className||d.tagName}`:null
+      },s.a)
+      if(tutup){cat(nama,'JANGKAUAN',tutup,'pada gerakan',n+1);gagal++}
       const {a}=s,cara=a.jenis==='pindah'?['seret','ketuk','kunci'][n%3]:'ketuk'
       const q=await u.p.evaluate(a=>{const {M,cerita:c}=petualangan,S=M.sentuh,L=id=>{const s=S.ambil(id);if(!s)return null;const q=S.layar(s.titik());return {x:q.x,y:q.y}};
         return {dari:L('b:'+a.benda),ke:a.ke&&(()=>{const q=S.layar(c.babak.slot(a.ke,a.slot));return {x:q.x,y:q.y}})(),alat:L('a:'+a.alat)}},a)
@@ -163,6 +172,7 @@ async function jari(id,u,alur){
         cat(nama,'diulang:',cara,kata(a))
       }else sama=0
     }
+    if(n>=90){cat(nama,'GAGAL: 90 gerakan belum beres');gagal++}
     cat(nama,'selesai dengan',n,'gerakan')
   }
 }

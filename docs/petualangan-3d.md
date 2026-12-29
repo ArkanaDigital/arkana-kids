@@ -110,6 +110,9 @@ peti yang diketuk).
 - `slot` berupa fungsi menerima `id` bendanya. Saat menunjukkan contoh gerak, mesin menanyakan tempat untuk benda yang
   belum ada di wadah itu, jadi fungsinya harus menjawab juga untuk `id` yang belum masuk.
 - Semua `wadah` mendapat rupa dan sasaran sentuh otomatis. Yang perlu ditulis hanya letaknya dan **akibatnya di dunia**.
+- Sasaran yang tinggi (roda tegak, dinding, lantai lift) dikenali sendiri: benda yang diseret maju sedalam sasarannya, bukan
+  meluncur di bidang datar. `konfig.tegak:true` atau `false` memaksanya.
+- Tombol −/+ alat bergeser sendiri bila menutupi alat atau benda lain. Tetap sediakan jarak ±45 piksel antaralat.
 - Satu tarikan yang membawa serombongan benda: `def.ikut:(r,id)=>[id,…]` di soal, dan semuanya terangkat bersama.
 - Benda dunia yang bertahan (jembatan, tenda, tangki) dibuat di `bangun`, bukan di `pasang`, supaya tetap ada.
 - `kamera.wadah` membatasi wadah dan alat yang harus masuk layar. Sisanya boleh di luar gambar.

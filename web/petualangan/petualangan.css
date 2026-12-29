@@ -21,6 +21,7 @@ body[data-view=petualangan] main.frame{position:fixed;inset:0;max-width:none;wid
 .pt-judul{flex:1;min-width:0;text-align:center;color:#fff;text-shadow:0 1px 3px #06182acc,0 0 16px #06182a99}
 .pt-judul h1{margin:0;font:700 clamp(15px,4.2vw,20px)/1.15 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #petualangan .pt-judul p{color:#fff;margin:3px 0 0;font:800 12px/1 var(--font);display:flex;gap:8px;justify-content:center;align-items:center}
+.pt-bab{white-space:nowrap}
 .pt-titik{display:flex;gap:4px}
 .pt-titik i{width:7px;height:7px;border-radius:50%;background:#ffffff70;box-shadow:0 0 3px #06182a80}
 .pt-titik i.sudah{background:#ffca54}
@@ -104,6 +105,7 @@ body[data-view=petualangan] main.frame{position:fixed;inset:0;max-width:none;wid
   .pt-kartu{padding:12px 10px 10px 68px}
   .pt-potret{width:52px;height:52px}.pt-potret svg{width:40px;height:40px;margin:6px}.pt-oleh{left:6px;width:52px}
   .pt-kartu[data-mode=coba] .pt-kecil{font-size:14px;gap:5px}
+  #petualangan .pt-judul p{gap:4px 6px;flex-wrap:wrap}.pt-titik{gap:3px}.pt-titik i{width:5px;height:5px}.pt-titik i.kini{width:11px}
 }
 @media (min-width:900px) and (min-height:700px){
   #petualangan :is(.pt-kata,.pt-tugas){font-size:22px}.pt-judul h1{font-size:22px}
