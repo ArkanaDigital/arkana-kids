@@ -113,7 +113,7 @@ export default function bangun(M,{selesai}){
     jalan:[['bingkai','neraca',[[3.2,0,3.8],[6,0,2.8]]],['neraca','menara',[]]],tata({varian}){susun(varian)},
     peran:{
       'E24/pita':{get kila(){return rebah()?[-4.3,0,1.6,40]:[-2.57,0,3.2,150]},get tera(){return rebah()?[4.6,0,1.8,-50]:false},lipat:[4.9,1.6,-3.2,-28]},'E24/pita:tutup':{kila:[-.7,0,4.2,-14],tera:[.7,0,4.4,-26],lipat:[4.7,.6,-2.6,-26]},
-      'E24/timbang':{get kila(){return rebah()?orang(N,NR,-3.7,2.4,30):orang(N,NR,-2.55,1.3,30)},get tera(){return rebah()?orang(N,NR,3.7,2.2,-30):false},lipat:orang(N,NR,-5.4,-2.6,10).map((x,i)=>i===1?1.4:x)},'E24/timbang:tutup':{kila:orang(N,NR,-.7,5,6),tera:orang(N,NR,.7,5.1,-10),lipat:orang(N,NR,-3.9,.6,10).map((x,i)=>i===1?.6:x)},
+      'E24/timbang':{get kila(){return rebah()?orang(N,NR,-3.7,2.4,30):orang(N,NR,-2.66,1.2,30)},get tera(){return rebah()?orang(N,NR,3.7,2.2,-30):false},lipat:orang(N,NR,-5.4,-2.6,10).map((x,i)=>i===1?1.4:x)},'E24/timbang:tutup':{kila:orang(N,NR,-.7,5,6),tera:orang(N,NR,.7,5.1,-10),lipat:orang(N,NR,-3.9,.6,10).map((x,i)=>i===1?.6:x)},
       'E24/kerek':{kila:[...U(-1.9,0,-.1),20],get tera(){return rebah()?[...U(-2.6,0,.9),20]:false},lipat:[...U(-6.2,1.4,-3.4),6]}
     },
     babak:{
@@ -131,7 +131,7 @@ export default function bangun(M,{selesai}){
       },
       'E24/timbang':{
         kamera:{putar:NR+4,angkat:16,titik:[N(-2.8,1.2,0),N(2.8,1.2,0),N(0,7.2,-.6),N(-2.3,.3,3.8),N(2.3,.3,3.8)],rebah:{putar:NR-4,angkat:14}},
-        wadah:{rak:{di:N(0,.58,3),ry:NR,slot:i=>[(i%5-2)*.92,i<5?.62:0,i<5?-.5:.45],skala:.86,soket:false},kiri:{di:N(-LB,YP,0),ry:NR,slot:diPiring,skala:.78,soket:false},kanan:{di:N(LB,YP,0),ry:NR,slot:diPiring,skala:.78,soket:false}},
+        wadah:{rak:{di:N(0,.58,3),ry:NR,slot:i=>[(i%5-2)*.92+.24,i<5?.62:0,i<5?-.5:.45],skala:.86,soket:false},kiri:{di:N(-LB,YP,0),ry:NR,slot:diPiring,skala:.78,soket:false},kanan:{di:N(LB,YP,0),ry:NR,slot:diPiring,skala:.78,soket:false}},
         pasang(P){return {tampil(r,{awal,baca:b}){
           const a=miring,t=b.miring,beda=abs(a-t)>.01;P.turun('kanan',-turunKanan(t),awal?0:.9,'lenting');P.turun('kiri',turunKanan(t),awal?0:.9,'lenting')
           if(awal||!beda)gambarNeraca(t);else{M.bunyi?.('letak',{bahan:'logam',kuat:.6});gerak.dari(.9,k=>gambarNeraca(campur(a,t,k)),{ease:'lenting',atas:lengan})}

@@ -66,7 +66,7 @@ export default function bangun(M,{selesai}){
   for(let i=0;i<10;i++){const [x,y,z]=kain(i);RB.pasang('kain',cincin(.24,.02,{sisi:22,ruas:4}),{x,y:y+.012,z:z+.012,rx:MIRING*PI/180,warna:'#ffe3a4'})}
   RB.jadi(gB,{nama:'puncak mercusuar'})
   // Dari atas mercusuar bintangnya tampak banyak sekali. Taburannya baru ada sesudah lampunya menyala.
-  const taburan=buatBintang(M,{pusat:new Vector3(ox-2,13,oz-4),putar:[-6,66],angkat:[6.5,25],jumlah:760,kuat:1.3})
+  const taburan=buatBintang(M,{pusat:new Vector3(ox-2,13,oz-4),putar:[-6,66],angkat:[1.5,25],jumlah:900,kuat:1.3})
   const inti=angka.map(({p:n,q})=>{
     const g=new Group(),r=perakit(M),letak=[],j=1.28,m=n+1
     r.pasang('kuninganTempa',tabung(.62,.5,.36,{sisi:24}),{x:ox,y:YB+.16,z:oz-1.1});r.pasang('kaca',tabung(.42,.42,1.05*m+.1,{sisi:20,r:0}),{x:ox,y:YB+.5,z:oz-1.1})

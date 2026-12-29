@@ -88,7 +88,7 @@ export default function bangun(M,{selesai,episode}){
     const k=KS[v],q=dasar*k/4,d=DATA[v]
     daya.sisa=sisa;daya.suar=ke;daya.dasar=dasar;kolom.scale.y=max(.01,sisa*k);isiSuar.scale.y=max(.01,ke*k)
     seperempat.scale.y=q*.97;pitaS.atur(urut(3,i=>B(-.82,Y1+(i+1)*q,-1.2,0).concat([[1,q*.96,1]])));sinar.position.y=Y1+q-.02
-    kapasitasP.g.position.set(...B(-1.42,Y1+d.penuh*k-.17,-1.05));terisiP.g.position.set(...B(-1.42,Y1+d.terisi*k-.17,-1.05));bagianP.g.position.set(...B(-.33,Y1+q/2-.16,-1.05))
+    kapasitasP.g.position.set(...B(-.1,Y1+d.penuh*k-.21,-1.05));terisiP.g.position.set(...B(-.1,Y1+d.terisi*k-.21,-1.05));bagianP.g.position.set(...B(-.33,Y1+q/2-.16,-1.05))
   }
 
   // Suar darurat di menara, dan lentera kapal pengangkut yang baru terlihat di akhir --------------------------------------------

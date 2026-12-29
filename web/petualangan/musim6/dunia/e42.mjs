@@ -51,7 +51,7 @@ export default function bangun(M,{selesai,episode}){
   const patok=[0,-14]
   M.aturAir({y:0,pusat:patok,petak:48,dangkal:'#3d62a8',dalam:'#0c1a48',buih:'#dfe9ff',ombak:.85})
   const gRute=new Group(),gTeluk=new Group(),gKota=new Group(),gHias=new Group(),gKabin=new Group(),sementara=new Vector3()
-  gKota.add(gHias);M.adegan.add(gRute,gTeluk,gKota,gKabin);gRute.name='gRute';gTeluk.name='gTeluk';gKota.name='gKota';gHias.name='gHias';gKabin.name='gKabin';const kotaKeras=[]
+  gKota.add(gHias);M.adegan.add(gRute,gTeluk,gKota,gKabin);gRute.name='gRute';gTeluk.name='gTeluk';gKota.name='gKota';gHias.name='gHias';gKabin.name='gKabin';const kotaKeras=[],pendarJalan=[]
   let v=0,celah=2,G=[-58,-71,-71],ZL=-50.5,lipat=null,tokoh=null
 
   // Kota Balok --------------------------------------------------------------------------------------------
@@ -107,7 +107,7 @@ export default function bangun(M,{selesai,episode}){
   R.jadi(gKota,{nama:'kota'});jendela.jadi(gKota,{nama:'jendela kota',bayang:false,terima:false})
   {
     const m=new InstancedMesh(new PlaneGeometry(1,1).rotateX(-PI/2),M.pendar({warna:'#ffb65c',kuat:.42}),lampuJalan.length),x=new Matrix4()
-    lampuJalan.forEach(([d,y],i)=>{m.setMatrixAt(i,x.makeScale(3.2,1,3.2).setPosition(d.x,y+.03,d.z));const h=buatPendar(M,{jari:.72,warna:'#ffb65c',kuat:.5});h.position.copy(d);h.position.y+=.18;gKota.add(h)})
+    lampuJalan.forEach(([d,y],i)=>{m.setMatrixAt(i,x.makeScale(3.2,1,3.2).setPosition(d.x,y+.03,d.z));const h=buatPendar(M,{jari:.72,warna:'#ffb65c',kuat:.5});h.position.copy(d);h.position.y+=.18;gKota.add(h);pendarJalan.push(h)})
     m.userData.tanpaPeta=true;m.renderOrder=1;m.computeBoundingSphere();gKota.add(m)
   }
   // Daun pintu bengkel dan cahaya yang menunggu di baliknya.
@@ -389,7 +389,7 @@ export default function bangun(M,{selesai,episode}){
   /** rute: meja dan asteroid · teluk: celah batu · kota: dermaga · kabin: ruang mesin. */
   function tampilkan(t){
     panggung=t
-    gRute.visible=t==='rute';gTeluk.visible=t!=='kabin'&&t!=='rute';gKota.visible=t!=='kabin';for(const o of kotaKeras)o.layers.set(t==='rute'?1:0);gHias.visible=t==='teluk'||t==='kota';gKabin.visible=t==='kabin'
+    gRute.visible=t==='rute';gTeluk.visible=t!=='kabin'&&t!=='rute';gKota.visible=t!=='kabin';for(const o of kotaKeras)o.layers.set(t==='rute'?1:0);for(const o of pendarJalan)o.visible=t!=='rute';gHias.visible=t==='teluk'||t==='kota';gKabin.visible=t==='kabin'
     gSuluh.position.set(...({rute:[-.3,3.7,1.4],teluk:[-.3,2.5,-89.1],kota:[-.3,2.5,-89.1],kabin:[KB[0]+.7,KB[1]+3.1,KB[2]+.5]}[t]))
     patokke({rute:-14,teluk:-64,kota:-82,kabin:-30}[t])
     M.bangun(1)
@@ -694,7 +694,7 @@ export default function bangun(M,{selesai,episode}){
 
   const serbuk=serbukBintang(M,{jumlah:120,luas:[-13,.6,-100,13,8,4],warna:['#ffe0ac','#cfdcff','#ffd0b8'],besar:.8,kuat:.8})
   void serbuk
-  gRute.traverse(o=>{if(o.isMesh&&!/^(rakit|asteroid)/.test(o.name))o.layers.set(1)});teman.forEach(o=>tanpaCermin(o.g))
+  gRute.traverse(o=>{if(o.isMesh&&!/^(rakit|asteroid)/.test(o.name))o.layers.set(1)});teman.forEach(o=>{tanpaCermin(o.g);o.g.traverse(x=>{x.castShadow=false})});gRute.traverse(o=>{if(/^(menara kecil|dudukan suar)/.test(o.name))o.castShadow=false})
   gKota.traverse(o=>{if(o.isMesh&&o.layers.mask===1)if(o.material.transparent)o.layers.set(1);else kotaKeras.push(o)})
   return {
     rona:'malam',pasca:{pajanan:1.24,vinyet:.34,mekar:.2},suasana:'teluk',lantai:'kayu',teduh:{pusat:new Vector3(-2,1,-95),jari:17},

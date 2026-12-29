@@ -140,8 +140,8 @@ export default function bangun(M,{selesai}){
       stasiun:{di:[-1.1,0,5.6],hadap:8,nama:'stasiun kota',tera:[1.1,0,5.7,-8],lipat:[-3,6.6,-11,-10],lipatJauh:true,kamera:{putar:-6,angkat:10,dekat:7,titik:[[-3.8,.4,3],[5,8.4,-2.7]],rebah:{putar:4,angkat:9},jelajah:{tegak:{putar:40,angkat:19},rebah:{putar:26,angkat:17}}}},
       gerbong:{di:[XK-1.1,0,5.6],hadap:8,nama:'gerbong radio',tera:[XK+1.1,0,5.7,-8],lipat:[XK-1.4,6.4,-7,-10],lipatJauh:true,kamera:{putar:-6,angkat:10,dekat:7,titik:[[XK-3.8,.4,3],[XK+3.8,7,-2.7]],rebah:{putar:4,angkat:9},jelajah:{tegak:{putar:40,angkat:19},rebah:{putar:26,angkat:17}}}},
       loket:{di:[XB-1.1,0,6],hadap:8,nama:'loket karcis',tera:[XB+1.1,0,6.1,-8],lipat:[XB-.6,8.4,-7,-10],lipatJauh:true,kamera:{putar:-6,angkat:10,dekat:7,titik:[[XB-3.8,.4,3],[XB+3.8,7.6,-2.7]],rebah:{putar:4,angkat:9},jelajah:{tegak:{putar:-52,angkat:19},rebah:{putar:-30,angkat:17}}}},
-      menara:{di:[5.2,0,-15],hadap:10,nama:'mercusuar ketiga',tera:[7.4,0,-15.1,-12],lipat:[5.7,3.5,-20.8,-6],lipatJauh:true,kamera:{putar:8,angkat:8,dekat:7,titik:[[1.2,.4,-17],[9,7,-17]],rebah:{putar:10,angkat:8}},
-        tanda:{titik:[[3,.2,-15],[9.4,.2,-15],[3,5,-17],[9.4,5,-17]],putar:8,angkat:5}}
+      menara:{di:[5.2,0,-15],hadap:10,nama:'mercusuar ketiga',tera:[7.4,0,-15.1,-12],lipat:[5.7,3.5,-20.8,-6],lipatJauh:true,kamera:{putar:8,angkat:8,dekat:7,titik:[[1.2,.4,-17],[9,7,-17]],rebah:{putar:28,angkat:6,longgar:1}},
+        tanda:{titik:[[3,.2,-15],[9.4,.2,-15],[3,5,-17],[9.4,5,-17]],putar:8,angkat:5,rebah:{putar:24,angkat:0}}}
     },
     jalan:[['stasiun','gerbong',[[-6,0,5.8]]],['gerbong','loket',[[-5,0,6.2],[6,0,6.2]],'E18/kabel'],['loket','stasiun',[[6,0,6]],'E18/loket'],['stasiun','menara',[[6.6,0,4.6],[8.2,0,-2],[8.2,0,-13.6]],'E18/jam']],
     peran:{

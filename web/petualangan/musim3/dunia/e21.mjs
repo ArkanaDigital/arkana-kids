@@ -8,7 +8,7 @@ import * as p from '../../mesin/perabot.mjs'
 import {buatLampu,buatSuluh} from '../../mesin/lampu.mjs'
 import {serbukBintang} from '../../mesin/cuaca.mjs'
 import naskah from '../e21.mjs'
-import {PLAT,alam,angkaRoda,cetak,dari,deretTulisan,kembar,papanAngka,pelataran,planetEs} from '../dunia.mjs'
+import {alam,angkaRoda,cetak,dari,deretTulisan,kembar,papanAngka,pelataran,planetEs} from '../dunia.mjs'
 
 const {PI,sin,cos,atan2,abs,min,floor,hypot}=Math,rad=PI/180
 // HY tinggi poros roda, R0 jari-jari piringan, garis(n) jari-jari lingkaran cahaya untuk n prisma di tiap lengan.

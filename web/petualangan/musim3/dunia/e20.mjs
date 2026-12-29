@@ -260,7 +260,7 @@ export default function bangun(M,{selesai}){
               const s=r.isi('gerbong').filter(x=>r.benda(x).rupa!=='baki'),n=s.indexOf(id);return [-1.35+(n%6)*.54,floor(n/12)*.4,floor(n/6)%2?.24:-.2]
             })
           }},
-          rak:{soket:false,slot(i,r,id){if(id)return letakAda(r,id,()=>diRak(...jenisDi(r,'rak',id)));const n=max(8,r.isi('rak').length);return i===0||i>=n-1?[0,1.15,.04]:[-1.8+((i-1)%5)*.9,[.2,.6,1.1][floor((i-1)/5)%3],[2.02,1,.04][floor((i-1)/5)%3]]}},
+          rak:{soket:false,slot(i,r,id){if(id)return letakAda(r,id,()=>diRak(...jenisDi(r,'rak',id)));const n=max(8,r.isi('rak').length);return i===0||i>=n-1?[2.57,1.2,.04]:[-1.8+((i-1)%5)*.9,[.2,.6,1.1][floor((i-1)/5)%3],[2.02,1,.04][floor((i-1)/5)%3]]}},
           meja:{soket:false,skala:.8,slot(i,r,id){if(id)return letakAda(r,id,()=>diMeja(...jenisDi(r,'meja',id)));return i===0||i>=7?[1.7,LEDGE+.1,MZ+.1]:[-2.2+i*.62,LEDGE+.1,MZ+.1]}}
         },
         pasang(P){

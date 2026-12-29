@@ -46,7 +46,7 @@ export default function bangun(M,{selesai}){
   for(let i=0;i<10;i++)R.pasang('kain',kotak(.6,.3,.05,{r:.02}),{x:-2.65+i*.6,y:3.98,z:.9,warna:i%2?'#fff3dc':'#e98f4a'})
   R.pasang('kayuGelap',kotak(4.1,.1,1.14,{r:.03}),{x:.85,y:1,z:.46,warna:'#5b3a4a'});R.pasang('kain',kotak(3.95,.03,1.02,{r:.01}),{x:.85,y:1.09,z:.46,warna:'#7a3f58'});R.pasang('kain',kotak(3.95,.42,.52,{r:.03}),{x:.85,y:1.1,z:.04,warna:'#6b3550'})
   R.pasang('kain',kotak(1.95,.36,1.5,{r:.1}),{x:-1.4,z:2.7,warna:'#8a4a34'});R.pasang('kuningan',kotak(.24,.2,.05,{r:.02}),{x:-1.4,z:3.47,y:.12})
-  R.pasang('kayuMuda',kotak(2.1,.34,1.5,{r:.08}),{x:1.42,z:2.7,warna:'#d9b079'});R.pasang('kayuMuda',cincin(.72,.05,{sisi:30,ruas:6}).rotateX(PI/2).scale(1.3,1,1),{x:1.42,z:2.0,y:.3,warna:'#c0915c'})
+  R.pasang('kayuMuda',kotak(2.1,.34,1.5,{r:.08}),{x:1.2,z:2.7,warna:'#d9b079'});R.pasang('kayuMuda',cincin(.72,.05,{sisi:30,ruas:6}).rotateX(PI/2).scale(1.3,1,1),{x:1.2,z:2.0,y:.3,warna:'#c0915c'})
   // Dua tabung timbang: belanja dan kembalian di kiri, uang yang dibayar di kanan.
   const TX=[-2.3,-1.42]
   for(const x of TX){R.pasang('kuninganTempa',tabung(.24,.2,.1,{sisi:20}),{x,y:1,z:.35});R.pasang('kuninganTempa',tabung(.2,.12,.12,{sisi:20}),{x,y:TABUNG+2.42,z:.35});R.pasang('kaca',tabung(.17,.17,2.4,{sisi:20,r:0}),{x,y:TABUNG,z:.35,bahan:{tanpaBayang:true}})}
@@ -72,8 +72,8 @@ export default function bangun(M,{selesai}){
     for(let i=0;i<12;i++)r.pasang('kuninganTempa',kotak(i%3?.05:.1,i%3?.2:.34,.03,{r:.01}),{x:1.62*sin(TAU*i/12),y:JY+1.62*cos(TAU*i/12),z:-1.73,rz:-TAU*i/12})
     r.pasang('kuninganTempa',tabung(.13,.06,1.35,{sisi:12}).rotateX(PI/2),{y:JY,z:-1.74});r.pasang('kuningan',bola(.13,{sisi:12}),{y:JY-.13,z:-1.7})
   })
-  const papanMulai=papanAngka(M,'mulai 14.20',{di:T(-.82,1.36,.64),ry:ryT,l:1.55,t:.4,tinggi:.29,tinta:'#070b14'}),papanLama=papanAngka(M,'55 menit',{di:T(-.82,.86,.64),ry:ryT,l:1.55,t:.4,tinggi:.29,tinta:'#070b14'})
-  const papanAlarm=papanAngka(M,'alarm 14.20',{di:T(1,2.36,1.4),ry:ryT,l:1.45,t:.36,tinggi:.27,tinta:'#070b14'})
+  const papanMulai=papanAngka(M,'mulai 14.20',{di:T(-1.24,1.36,.64),ry:ryT,l:1.55,t:.4,tinggi:.29,tinta:'#070b14'}),papanLama=papanAngka(M,'55 menit',{di:T(-1.24,.86,.64),ry:ryT,l:1.55,t:.4,tinggi:.29,tinta:'#070b14'})
+  const papanAlarm=papanAngka(M,'alarm 14.20',{di:T(1.25,2.36,1.4),ry:ryT,l:1.45,t:.36,tinggi:.27,tinta:'#070b14'})
   const tempatBintang=T(0,TY,0),prisma=buatLampu(M,{di:tempatBintang,bentuk:bintang(.4,.3,{r:.05}).rotateY(ryT),warna:'#f2fdff',padam:'#7d8397',pancar:'#6fd6ff',terang:1.5,pendar:1.1,nyala:0})
   const panas=buatPendar(M,{jari:1.4,warna:'#ff6a2a',kuat:0});panas.position.set(...tempatBintang);panas.visible=false;adegan.add(panas)
   const poros=new Group(),W=perakit(M,{ao:false});for(const s of [-1,1])for(let i=0;i<4;i++)W.pasang('kuningan',kotak(.1,.3,.12,{r:.02}),{x:s*.92,y:.1*cos(TAU*i/4)-.15*(i%2?0:1),z:.16*sin(TAU*i/4),rx:TAU*i/4})
@@ -103,7 +103,7 @@ export default function bangun(M,{selesai}){
     titik:{
       kios:{di:[-.6,0,4.5],hadap:4,nama:'kios kaca',lipatJauh:true,tera:[.7,0,4.7,-10],lipat:[3.6,.7,-1.6,-20],kamera:{putar:-9,angkat:11,dekat:6.6,titik:[[-1.4,6.2,-4]],rebah:{putar:-20,angkat:10}}},
       pemoles:{di:T(-.6,0,4.6),hadap:-20,nama:'mesin pemoles',lipatJauh:true,tera:[...T(.75,0,4.7),-34],lipat:[...T(-4.2,.8,.4),-10],kamera:{putar:-27,angkat:12,dekat:6.6,titik:[T(0,7,-2)],rebah:{putar:-36,angkat:10}},
-        tanda:{titik:[T(-2.6,.2,1.6),T(0,8,-2)],putar:-30,angkat:9,rebah:{titik:[T(-8.5,3.2,0),T(-.5,8.7,0)]}}}
+        tanda:{titik:[T(-2,1,1.6),T(2,8,-2)],putar:-30,angkat:9,rebah:{titik:[T(-8.5,3.2,0),T(-.5,8.7,0)]}}}
     },
     jalan:[['kios','pemoles',[[3.4,0,4.2],[6.4,0,3.6]]]],tata({varian}){susun(varian)},
     peran:{
@@ -112,9 +112,9 @@ export default function bangun(M,{selesai}){
     },
     babak:{
       'E22/belanja':{
-        kamera:{putar:-6,angkat:20,get titik(){return [[-2.6,3.5,.3],[2.7,3.4,-.8],...(pendek()?[]:[[-1.4,5.6,-4]])]},rebah:{putar:-10,angkat:18}},
+        kamera:{putar:-6,angkat:20,get titik(){return [[-2.6,3.5,.3],[2.7,3.4,-.8],[2.35,.3,3.4],...(pendek()?[]:[[-1.4,5.6,-4]])]},rebah:{putar:-10,angkat:18}},
         wadah:{etalase:{soket:false,skala:1.25,slot:(i,r,id)=>letakRak(id||['bantalan1','bantalan2','bantalan3','kain1','kain2'][i]||'sikat1')},kotak:{slot:i=>{const b=floor(i/5);return [.85+(i%5-2)*.78,[1.55,1.13,1.33][min(b,2)],[.02,.84,.5][min(b,2)]]},skala:.78,soket:false},
-          dompet:{di:[-1.4,.37,2.7],slot:i=>[(i%2-.5)*.9,floor(i/6)*.06,(floor(i/2)%3-1)*.46],skala:.86,alas:false,soket:false},keranjang:{di:[1.42,.35,2.7],slot:i=>[(i%3-1)*.66,floor(i/6)*.3,(floor(i/3)%2-.5)*.6],soket:false}},
+          dompet:{di:[-1.4,.37,2.7],slot:i=>[(i%2-.5)*.9,floor(i/6)*.06,(floor(i/2)%3-1)*.46],skala:.86,alas:false,soket:false},keranjang:{di:[1.2,.35,2.7],skala:.8,slot:i=>[(i%3-1)*.7,floor(i/6)*.3,(floor(i/3)%2-.5)*.6],soket:false}},
         pasang(){
           hiasKios.visible=false
           return {tampil(r,{awal,baca:b}){
@@ -128,7 +128,7 @@ export default function bangun(M,{selesai}){
       'E22/poles':{
         kamera:{putar:-23,angkat:17,wadah:['keranjang','poros','gantungan','alarm'],titik:[T(-2.2,.2,2),T(2.2,.2,2),T(0,8,-2)],rebah:{putar:-30,angkat:14}},
         wadah:{keranjang:{di:T(0,.27,3.05),ry:TR,slot:i=>[(i%3-1)*.96,0,floor(i/3)*.3],soket:false},poros:{di:tempatBintang,ry:TR,slot:i=>[i?.5:-.5,-.3,0,90]},gantungan:{di:T(0,2.98,.16),ry:TR,slot:()=>[0,0,0],skala:.95}},
-        alat:{alarm:{di:T(1,.58,1.5),ry:TR,skala:1.15},nyala:{di:T(-1.75,.58,1.5),ry:TR}},
+        alat:{alarm:{di:T(1.25,.58,1.5),ry:TR,skala:1.15},nyala:{di:T(-1.75,.58,1.5),ry:TR}},
         pasang(){return {tampil(r,{kejadian,awal,baca:b}){
           papanAlarm.ganti(`alarm ${jam(b.alarm)}`)
           const e=kejadian.find(k=>k.jenis==='memoles'),jernih=b.bening.p/b.bening.q,dari=menit

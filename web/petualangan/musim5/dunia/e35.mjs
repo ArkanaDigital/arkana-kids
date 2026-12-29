@@ -8,7 +8,7 @@ import naskah from '../e35.mjs'
 import {BESI,CM,PATINA,RONA,alatTetap,aliran,daratan,deret,kejauhan,kolomAir,langitHujan,papanAngka,percikan,pipa,taman,tanahHidup,tanpaCermin} from '../dunia.mjs'
 
 const {PI,sin,cos,min,abs,hypot,ceil}=Math
-const K=-12,Z0=.1,ATAS=1.1,ISI=ATAS+.08,LAPIS=5*CM,BAKI=[K,3.55,-1.55],LUAS_BAKI=1500,KERAN=[K-2.15,.25,1.3],TUB=[K+3.3,0,-2.5]
+const K=-12,Z0=.1,ATAS=1.1,ISI=ATAS+.08,LAPIS=5*CM,BAKI=[K,3.55,-1.55],LUAS_BAKI=1500,KERAN=[K-2.25,.25,-.3],TUB=[K+3.3,0,-2.5]
 const KIRI=-1.6,TENGAH=KIRI+30*CM,BELAKANG=-1.45,LT=2,TINGGI=61*CM,GARIS=LT+.03+20*CM,GESER=[[-.93,0,2.8],[1.47,0,2.8]],BIRU={terang:'#38a2f6',dalam:'#0a49a8',buih:'#e8f6ff'},SISI=[-1,1],EMAS={pancar:'#ffb63a',terang:.7},SALURAN=[[5.4,18],[6.6,24],[7.8,30]]
 
 export default function bangun(M,{selesai}){
@@ -23,7 +23,7 @@ export default function bangun(M,{selesai}){
   const W=perakit(M),A=perakit(M),LOGAM={lapuk:[.2,.2,.7,.9]}
   W.di({x:K},r=>{
     r.pasang('batu',tabung(.8,.62,.95,{sisi:18}),{y:-.75,z:Z0,warna:'#5b6670'});r.pasang('tembaga',tabung(.32,.32,.8,{sisi:20}),{y:.18,z:Z0,warna:'#b5663f',bahan:PATINA});r.pasang('kuningan',tabung(.28,.56,.18,{sisi:28}),{y:ATAS-.18,z:Z0,bahan:LOGAM})
-    r.pasang('kayuTua',kotak(4.7,.72,.5,{r:.04}),{z:2.4,warna:'#6b533f'});for(const z of [4.05,5.6])r.pasang('batu',kotak(4.4,.22,1.15,{r:.04}),{y:-.04,z,warna:'#5b6670'});r.pasang('batu',kotak(4.4,.2,2.8,{r:.04}),{x:4.9,y:-.05,z:.9,warna:'#5b6670'})
+    r.pasang('kayuTua',kotak(4.7,.72,.5,{r:.04}),{z:2.4,warna:'#6b533f'});for(const z of [4.05,5.75])r.pasang('batu',kotak(4.4,.22,1.15,{r:.04}),{y:-.04,z,warna:'#5b6670'});r.pasang('batu',kotak(4.4,.2,2.8,{r:.04}),{x:4.9,y:-.05,z:.9,warna:'#5b6670'})
     r.pasang('batu',kotak(.95,.85,.85,{r:.05}),{x:-2.15,y:-.6,z:1.3,warna:'#5b6670'})
     for(const s of SISI)for(const z of [-2.5,-.6])r.pasang('besi',kotak(.15,3.95,.15,{r:.02}),{x:s*1.66,y:-.45,z,bahan:BESI})
     r.pasang('tembaga',kotak(3.3,.12,2.1,{r:.03}),{y:3.42,z:BAKI[2],warna:'#b5663f',bahan:PATINA})
@@ -125,13 +125,13 @@ export default function bangun(M,{selesai}){
         tanda:{titik:[[-2.2,.5,.6],[2.2,.5,.6],[0,LT+2.4,-.6]],putar:17,angkat:12,longgar:1.05}}
     },
     jalan:[['tangki','teras',[[K+4.6,0,3.9],[-5.2,0,3.4]]]],
-    peran:{'E35/rakit':{kila:[K-2.8,0,-.7,32],tera:[K+2.8,0,-.9,-32],lipat:[K+8.6,1.0,.6,192]},'E35/geser':{kila:[0,0,-.5,0],tera:[3.05,0,.9,-28]},'E35/tutup':{lipat:[-5.6,1.1,-1.8,-12]}},
+    peran:{'E35/rakit':{kila:[K-2.85,0,-2.1,28],tera:[K+2.8,0,-.9,-32],lipat:[K+8.6,1.0,.6,192]},'E35/geser':{kila:[0,0,-.5,0],tera:[3.05,0,.9,-28]},'E35/tutup':{lipat:[-5.6,1.1,-1.8,-12]}},
     tata({varian,langkah}){mula(varian);if(langkah>1){isiT=1;bentuk(ukur)}},
     babak:{
       'E35/rakit':{
         get kamera(){const R=rebah();return {putar:R?8:0,angkat:R?19:23,wadah:['rakAlas','rakDinding','keran'],titik:[[K-1.6,4.5,-1.6],[K+1.6,4.5,-1.6],...R?[[K+7.1,.7,1.2]]:[[K+2.45,2,.5],[K,0,6.9]]],longgar:1.02}},
         wadah:{
-          rakAlas:{slot:i=>rebah()?[K+4.9+(i%2-.5)*2.05,.76,.35+1.45*(i>>1),0,26]:[K+(i%2-.5)*2.05,.76,4+1.55*(i>>1),0,26],skala:.6,soket:false},rakDinding:{slot:i=>[K+(i-2)*.9,.74,2.4,0,-14],soket:false},
+          rakAlas:{slot:i=>rebah()?[K+4.9+(i%2-.5)*2.05,.76,.35+1.45*(i>>1),0,26]:[K+(i%2-.5)*2.05,.76,4+1.7*(i>>1),0,26],skala:.6,soket:false},rakDinding:{slot:i=>[K+(i-2)*.9,.74,2.4,0,-14],soket:false},
           dudukan:{slot:[[K,ATAS,Z0]],skala:1},dinding:{slot:(i,r)=>{const a=r?.isi('dudukan')[0];return [K+(a?r.benda(a).panjang:30)/2*CM+.58,ISI+.01+LAPIS*i,Z0+.3,0,0]},soket:false,skala:1}
         },
         alat:{keran:{di:KERAN}},tinggal:true,
