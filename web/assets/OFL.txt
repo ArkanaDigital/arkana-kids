@@ -1,4 +1,6 @@
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+  naskh.woff2 is a subset of Noto Naskh Arabic Regular.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

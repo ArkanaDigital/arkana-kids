@@ -1,6 +1,6 @@
 // Lampu yang bisa menyala dan padam, pendar yang selalu menghadap kamera, dan jejak cahaya di lantai.
-// Tidak memakai sumber cahaya sungguhan, jadi puluhan lampu tetap ringan di ponsel.
-import {Color,Group,Mesh,PlaneGeometry,Vector3} from './tiga.mjs'
+// Tidak memakai sumber cahaya sungguhan, jadi puluhan lampu tetap ringan di ponsel. Suluh adalah pengecualiannya.
+import {Color,Group,Mesh,PlaneGeometry,PointLight,Vector3} from './tiga.mjs'
 import {bubut,lengkungProfil} from './bentuk.mjs'
 import {pegas} from './gerak.mjs'
 
@@ -55,6 +55,19 @@ export function buatLampu(M,{di=[0,0,0],bentuk,warna='#ffe2ad',padam='#4e463e',p
     denyut(kali=1){const a=L.nyala;return M.gerak.dari(.45*kali,(_,t)=>L.pasang(a*(1+.9*Math.abs(Math.sin(t*Math.PI*kali)))),{ease:'rata',atas:g,saat:'lampu'}).then(()=>L.pasang(a))},
     lepas(){if(halo)M.menghadap.hapus(halo);g.removeFromParent();lantai?.removeFromParent()}}
   L.pasang(nyala)
+  return L
+}
+/**
+ * Cahaya sungguhan tanpa bayangan untuk dunia yang gelap. Tiap suluh menambah beban semua permukaan,
+ * jadi paling banyak dua per dunia dan harus dibuat di dalam `bangun`. Kila sudah membawa suluhnya sendiri.
+ */
+export function buatSuluh(M,{induk=M.adegan,di=[0,0,0],warna='#ffc27a',kuat=14,jarak=9,luruh=1.6,nyala=1}={}){
+  if(M.mutu.nama==='hemat'||M.mutu.nama==='kilat')return {cahaya:null,nyala,pasang(){},atur:()=>Promise.resolve(true)}
+  const c=new PointLight(new Color(warna),kuat*nyala,jarak,luruh)
+  c.position.set(...(di.isVector3?di.toArray():di))
+  induk.add(c)
+  const L={cahaya:c,nyala,pasang(n){L.nyala=n;c.intensity=kuat*n},
+    atur(n,{detik=.6,tunda=0}={}){const a=L.nyala;if(!detik){L.pasang(n);return Promise.resolve(true)}return M.gerak.dari(detik,k=>L.pasang(a+(n-a)*k),{tunda,atas:c})}}
   return L
 }
 export {pegas}

@@ -117,19 +117,33 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     }
     M.bangun(1)
   }
+  /** Semua benda yang ikut bergerak bila `id` ditarik, misalnya sel yang bergandengan. `id` sendiri selalu pertama. */
+  function rombongan(id){
+    const dari=s.b[id][0]
+    let bawa=def.ikut?.(r,id)||[]
+    // Tanpa petunjuk dari naskah, aturannya sendiri yang menjawab: benda mana saja yang pindah bersamanya?
+    if(!def.ikut)for(const w of namaWadah){
+      if(w===dari)continue
+      const b=(soal.aksi(s,{jenis:'pindah',benda:id,ke:w}).kejadian||[]).filter(k=>k.jenis==='pindah'&&k.dari===dari&&!k.tukar).map(k=>k.benda)
+      if(b.length>bawa.length)bawa=b
+    }
+    return [id,...bawa.filter(i=>i!==id&&isi.has(i))]
+  }
+  const pulang=(x,detik)=>{for(const i of x.bawa||[x.id]){const q=s.b[i]&&isi.has(i)&&letak(i);if(q)gerak.ke(isi.get(i).g,{di:q.p,putar:hadap(q)},detik,{ease:'keluar'})}}
   function ambil(id){
     if(tutup||!isi.has(id))return
     lepasPilih()
     pilih=id
-    const x=isi.get(id),q=letak(id)
-    gerak.ke(x.g,{di:q.p.clone().add(new Vector3(0,.32,0))},.18,{ease:'keluar'})
+    const x=isi.get(id)
+    x.bawa=rombongan(id)
+    x.bawa.forEach((i,n)=>gerak.ke(isi.get(i).g,{di:letak(i).p.clone().add(new Vector3(0,.32,0))},.18,{ease:'keluar',tunda:n*.02}))
     saat('ambil',{id,b:x.b})
     sorot(id);gelembungkan();S.namai('b:'+id,namai(id))
   }
   function lepasPilih(balik=true){
     const id=pilih
     pilih=null
-    if(id&&isi.has(id)&&balik&&s.b[id]&&letak(id))gerak.ke(isi.get(id).g,{di:letak(id).p},.18,{ease:'keluar'})
+    if(id&&isi.has(id)&&balik)pulang(isi.get(id),.18)
     if(id)S.namai('b:'+id,namai(id))
     sorot(null);gelembungkan()
   }
@@ -162,8 +176,10 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     if(tutup)return false
     if(pilih&&pilih!==x.id)lepasPilih()
     pilih=x.id
-    gerak.hentikan(x.g)
-    x.g.scale.copy(x.g.userData.ukuran||x.g.scale)
+    const asal=letak(x.id).p
+    x.bawa=rombongan(x.id)
+    x.jarak=x.bawa.map(i=>letak(i).p.sub(asal))
+    for(const i of x.bawa){const g=isi.get(i).g;gerak.hentikan(g);g.scale.copy(g.userData.ukuran||g.scale)}
     tinggiTarik=letak(x.id).p.y+.55
     saat('ambil',{id:x.id,b:x.b})
     sorot(x.id);gelembungkan()
@@ -173,6 +189,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     const q=S.bidang(p.x,p.y-(p.sentuh?44:14),tinggiTarik,v)
     if(!q)return
     x.g.position.lerp(q,.62)
+    for(let n=1;n<x.bawa.length;n++){const g=isi.get(x.bawa[n])?.g;if(g)g.position.lerp(q.copy(x.g.position).addScaledVector(x.jarak[n],.94),.5)}
     const d=dekatkan(p.x,p.y-(p.sentuh?44:14),x.id)
     if(d?.W!==x.dekat){x.dekat=d?.W;for(const W of wadah.values())if(W.sorot)for(const t of W.tanda)if(t.visible&&t.material.uniforms.uKuat.value>.1)t.material.uniforms.uKuat.value=W===d?.W?1.9:1.1}
     M.bangun(1)
@@ -212,8 +229,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
   function kembalikan(x){
     if(pilih===x.id)pilih=null
     x.dekat=null
-    const q=s.b[x.id]&&letak(x.id)
-    if(q)gerak.ke(x.g,{di:q.p,putar:hadap(q)},.26,{ease:'keluar'})
+    pulang(x,.26)
     sorot(null);gelembungkan()
   }
 
@@ -348,18 +364,26 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     if(!a)return
     const id=a.benda||a.alat
     if(a.jenis==='pindah'&&isi.has(id)){
-      const x=isi.get(id),W=wadah.get(a.ke),slot=a.slot??(r?.kosong(a.ke)??0),q=W.slot(max(0,slot)),g=x.g.clone(true)
-      g.userData={...x.g.userData};grup.add(g)
+      // Kalau satu tarikan membawa beberapa benda, semua bayangannya ikut terbang.
+      const semua=(soal.aksi(s,a).kejadian||[]).filter(k=>k.jenis==='pindah'&&!k.tukar&&isi.has(k.benda)).slice(0,10)
+      if(!semua.length)semua.push({benda:id,ke:a.ke,slot:a.slot??(r?.kosong(a.ke)??0)})
       const awan=M.bahan('lampu',{warna:'#fff3cf',pancar:'#ffcf70',terang:.9})
-      g.traverse(o=>{if(o.isMesh&&!o.userData.tanpaPeta){o.material=awan;o.castShadow=false}})
+      const hantu=semua.map(k=>{
+        const x=isi.get(k.benda),g=x.g.clone(true)
+        g.userData={...x.g.userData};grup.add(g)
+        g.traverse(o=>{if(o.isMesh&&!o.userData.tanpaPeta){o.material=awan;o.castShadow=false}})
+        return {x,g,q:wadah.get(k.ke).slot(max(0,k.slot??0))}
+      })
       for(let i=0;i<2&&!tutup;i++){
-        g.position.copy(x.g.position);g.scale.copy(x.g.scale).multiplyScalar(1.04)
-        gerak.goyang(x.g,{kuat:.1,detik:.5})
-        await gerak.lompat(g,q.p,{detik:.95,putar:hadap(q)})
-        M.percik?.(q.p,{jumlah:6,sebar:.7,naik:1})
+        await Promise.all(hantu.map(({x,g,q},n)=>{
+          g.position.copy(x.g.position);g.scale.copy(x.g.scale).multiplyScalar(1.04)
+          gerak.goyang(x.g,{kuat:.1,detik:.5})
+          return gerak.lompat(g,q.p,{detik:.95,putar:hadap(q),tunda:n*.05})
+        }))
+        M.percik?.(hantu[0].q.p,{jumlah:6,sebar:.7,naik:1})
         await gerak.jeda(.25)
       }
-      grup.remove(g)
+      for(const {g} of hantu)grup.remove(g)
     }else{
       const x=alat.get(id),W=a.wadah?wadah.get(a.wadah):null,b=isi.get(id),p=x?.titik||W?.tengah||(b&&tengah(b))
       if(!p)return

@@ -5,7 +5,7 @@ import {Vector3} from './tiga.mjs'
 const {max,hypot,abs}=Math
 export function buatSentuh(M,lapisan){
   const {canvas,kam}=M,sasaran=new Map(),v=new Vector3(),t={},jari=new Map()
-  const S={aktif:true,kosong:null,tahan:null}
+  const S={aktif:true,kosong:null,tahan:null,get menarik(){return !!(pegang?.jalan&&pegang.s?.tarik)}}
   let pegang=null,dua=0,kotor=true,urut=0
 
   /**

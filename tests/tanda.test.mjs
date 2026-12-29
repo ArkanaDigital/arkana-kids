@@ -130,7 +130,7 @@ test('teks ayat sama persis dengan yang sudah dicocokkan',()=>{
     `${k}: teks ${a.nomorSurah}:${a.ayat} berubah. Cocokkan huruf demi huruf dengan quran.kemenag.go.id (cara di docs/tauhid.md), baru ganti sidiknya menjadi ${hitungSidik(a)}`)
 })
 
-test('doa berkendara sama dengan ayat penutup cerita',()=>{
+test('doa naik kendaraan sama dengan ayat E42',()=>{
   const {arab,arti}=tanda.E42.ayat
   assert.deepEqual(Object.keys(doa.safar),['arab','arti','rujukan'])
   assert.equal(doa.safar.arab,arab.replace(/^… /,'').replace(/ \u06DD[\u0660-\u0669]+/g,''))

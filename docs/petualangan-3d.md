@@ -137,7 +137,9 @@ Cahaya tanpa lampu: `M.pendar({warna,kuat,pola:'bulat|cincin|bintang|kisi|sinar|
 
 Perabot (`perabot.mjs`): `lentera tiangLentera dermaga pagarTali tong krat bukaan rumah mercusuar tendaKecil gapura
 pohon batuan tangga rel pipa rodaGigi saring`. Hiasan bertaburan (`hias.mjs`): `rumput kerikil bunga tabur`.
-Lampu yang bisa menyala: `buatLampu(M,{di,s,nyala,tanah,induk})` → `atur(0..1,{detik,tunda}) denyut(n)`.
+Lampu yang bisa menyala: `buatLampu(M,{di,s,nyala,tanah,induk})` → `atur(0..1,{detik,tunda}) denyut(n)`. Untuk tempat
+gelap: `buatSuluh(M,{induk,di,warna,kuat,jarak})`, cahaya sungguhan tanpa bayangan, paling banyak dua per dunia dan
+selalu dibuat di dalam `bangun`. Kila sudah membawa suluhnya sendiri.
 
 **Langit dan cuaca**
 
@@ -145,9 +147,14 @@ Lampu yang bisa menyala: `buatLampu(M,{di,s,nyala,tanah,induk})` → `atur(0..1,
 kabut:{jauh,rendah,surut,mulai,warna,cahaya},planet:[{putar,angkat,jari,jenis:'gas|samudra|batu|es',warna:[a,b,c],
 cincin:{dalam,luar,warna,miring,guling},bulan:[{jari,orbit,fase,laju,warna}],redup}]})`. Satu matahari saja.
 
-`M.aturAir({y,pusat,petak,dangkal,dalam,ombak,jernih,arus})` lalu `M.air.riak(x,z,kuat)`. Dari `cuaca.mjs`:
+**Bidang pantul**, satu per dunia: `M.aturAir({jenis,y,pusat,petak,bundar,dangkal,dalam,ombak,jernih,arus,kilap})`.
+`jenis:'air'` untuk laut dan kolam (`M.air.riak(x,z,kuat)`), `'es'` untuk es berurat retak, `'lantai'` untuk marmer, kaca
+atau logam basah. Lantai dipasang 0,012–0,03 di atas permukaannya, dengan `bundar:jari` atau `luas` supaya tidak
+melewati tepi, dan lantainya sendiri tetap terlihat. `petak` adalah sisi persegi yang dihitung kedalamannya.
+
+`M.basah(0..1)` membuat semua permukaan kuyup dan bergenang. Dari `cuaca.mjs`:
 `lautAwan(M,{y,tinggi,terang,teduh})`, `gumpalAwan(M,{letak,jumlah,warna})`, `buatHujan(M,{titik,kuat})` →
-`atur(0..1)`, `serbukBintang(M,{jumlah,luas})`, dan `M.basah(0..1)` yang membuat semua permukaan kuyup.
+`atur(0..1)`, `serbukBintang(M,{jumlah,luas})`.
 
 **Gerak**: `M.gerak.dari(detik,k=>{},{ease:'halus|keluar|masuk|sinus|lenting|pantul|rata',tunda,atas})`,
 `ke(obj,{di,putar,ukuran},detik)`, `lompat(obj,tujuan,{tinggi,detik})`, `goyang(obj,{kuat,kali,sumbu})`, `jeda(detik)`.
@@ -170,7 +177,7 @@ termasuk bayangan dan pantulan. Yang paling menolong:
 - Satu `perakit` untuk semua benda diam. Benda bergerak memakai sedikit bahan.
 - Hiasan kecil lewat `tabur` (satu panggilan untuk ribuan). Sisi tabung kecil 8–12, benda jauh tanpa rincian.
 - Pemandangan jauh satu `perakit(M,{ao:false})`.
-- Tidak ada `PointLight` tambahan. Cahaya palsu memakai `pendar` dan bahan `lampu`.
+- Puluhan lampu memakai `buatLampu` atau `pendar`, bukan sumber cahaya sungguhan.
 - Tidak membuat geometri, bahan atau `Vector3` baru di tiap bingkai.
 
 ## Alat uji

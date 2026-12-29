@@ -5,10 +5,20 @@ import {HalfFloatType,Matrix4,Mesh,OrthographicCamera,PerspectiveCamera,Plane,Pl
 import {kabutGLSL} from './bahan.mjs'
 import {derauGLSL} from './lukis.mjs'
 
+/**
+ * Satu bidang pantul untuk tiap dunia. jenis: 'air' (laut dan kolam), 'es' (berurat retak dan berembun beku),
+ * 'lantai' (marmer, kaca, logam basah: lantainya sendiri tetap terlihat di bawah pantulannya).
+ */
+const jenisAir={
+  air:{},
+  es:{ombak:.09,jernih:.8,kilap:.16,dangkal:'#cfe9f0',dalam:'#4f8fb4',buih:'#f6fcff'},
+  lantai:{ombak:.025,kilap:.2,buih:'#ffffff'}
+}
 export function buatAir(M,o={}){
-  o={y:0,luas:420,pusat:[0,0],petak:44,dangkal:'#3fb6ab',dalam:'#0d4a63',buih:'#eafaf4',ombak:1,jernih:1,arus:[.6,.25],...o}
+  o={y:0,kilap:0,luas:420,pusat:[0,0],petak:44,dangkal:'#3fb6ab',dalam:'#0d4a63',buih:'#eafaf4',ombak:1,jernih:1,arus:[.6,.25],...jenisAir[o.jenis||'air'],...o}
   const {lukis,U,renderer,adegan}=M,w=c=>({value:new Color(c)})
-  U.uAir.value=o.y
+  // Lantai yang kering tidak meninggalkan garis basah dan lumut di kaki benda.
+  U.uAir.value=o.jenis==='lantai'?o.y-2.5:o.y
 
   const tN=lukis.sasaran(256,256)
   lukis.gambar(lukis.layar(`precision highp float;varying vec2 vUv;${derauGLSL}
@@ -35,11 +45,11 @@ export function buatAir(M,o={}){
   const u={...U,uN:{value:tN.texture},uPeta:{value:petaRT.texture},uCermin:{value:cerminRT.texture},uLangit:{value:M.langit?.peta||null},
     uMat:{value:matriks},uDangkal:w(o.dangkal),uDalam:w(o.dalam),uBuih:w(o.buih),uRiak:{value:riak},uOmbak:{value:o.ombak},uJernih:{value:o.jernih},
     uArus:{value:new Vector2(...o.arus)},uBatas:{value:new Vector4(o.pusat[0]-o.petak/2,o.pusat[1]-o.petak/2,o.petak,0)},
-    uPantul:{value:M.mutu.cermin>0?1:0},uCahaya:{value:new Color(1,1,1)}}
-  const bahan=new ShaderMaterial({transparent:true,uniforms:u,toneMapped:false,
+    uPantul:{value:M.mutu.cermin>0?1:0},uKilap:{value:o.kilap},uCahaya:{value:new Color(1,1,1)}}
+  const bahan=new ShaderMaterial({transparent:true,uniforms:u,toneMapped:false,defines:o.jenis==='es'?{ES:1}:o.jenis==='lantai'?{LANTAI:1}:{},
     vertexShader:`varying vec3 vDunia;varying vec4 vC;uniform mat4 uMat;void main(){vec4 p=modelMatrix*vec4(position,1.);vDunia=p.xyz;vC=uMat*p;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`precision highp float;varying vec3 vDunia;varying vec4 vC;
-      uniform sampler2D uN,uPeta,uCermin,uLangit,uDerau;uniform vec3 uDangkal,uDalam,uBuih,uCahaya;uniform vec4 uRiak[8],uBatas;uniform vec2 uArus;uniform float uOmbak,uJernih,uPantul;
+      uniform sampler2D uN,uPeta,uCermin,uLangit,uDerau;uniform vec3 uDangkal,uDalam,uBuih,uCahaya;uniform vec4 uRiak[8],uBatas;uniform vec2 uArus;uniform float uOmbak,uJernih,uPantul,uKilap;
       ${kabutGLSL}
       vec3 langit(vec3 d){return texture2D(uLangit,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)).rgb;}
       void main(){
@@ -71,16 +81,36 @@ export function buatAir(M,o={}){
           vec3 k=texture2D(uCermin,c).rgb;
           pantul=mix(pantul,k,uPantul*smoothstep(0.,.02,min(min(c.x,c.y),min(1.-c.x,1.-c.y))));
         }
-        vec3 w=mix(air,pantul,clamp(f*1.15+.05,0.,1.));
+        float kuat=clamp(f*1.15+.05+uKilap,0.,1.);
+        #ifdef LANTAI
+        // Lantai mengilap hanya menambahkan pantulan. Pola dan bayangannya sendiri tetap terlihat.
+        float gosok=texture2D(uDerau,p*.21).g;
+        kuat*=.72+.4*gosok;
+        vec4 kbL=kabut(vDunia,cameraPosition);
+        gl_FragColor=vec4(mix(pantul,kbL.rgb,kbL.a),clamp(kuat,0.,1.));
+        return;
+        #endif
+        #ifdef ES
+        // Retakan terang di dalam es, embun beku yang memburamkan pantulan, dan salju tipis di kaki benda.
+        vec2 geser=V.xz/max(V.y,.25)*.16;
+        float r1=texture2D(uN,p*.031+.2).z,r2=texture2D(uN,(p-geser)*.074+.6).z,beku=smoothstep(.36,.78,texture2D(uDerau,p*.12).r*.7+texture2D(uDerau,p*.47).g*.42);
+        float retak=smoothstep(.955,.998,r1)*.75+smoothstep(.965,.999,r2)*.5;
+        air=mix(air,uBuih*uCahaya*(.5+.42*max(0.,uMatahari.y)+.2),clamp(retak*.62+beku*.3,0.,.85));
+        kuat*=1.-.72*beku;
+        #endif
+        vec3 w=mix(air,pantul,kuat);
         // Kilau matahari pecah oleh riak kecil.
         vec3 Nk=normalize(vec3((n.x+(halus.x-.5)*1.6)*.2,1.,(n.y+(halus.y-.5)*1.6)*.2));
         float k=pow(max(0.,dot(reflect(-uMatahari,Nk),V)),420.);
-        w+=uKabutCahaya*uCahaya*k*7.;
+        w+=uKabutCahaya*uCahaya*k*7.*clamp(uOmbak*1.4,.1,1.);
         float b=texture2D(uDerau,p*.33+a*.04).g*.6+texture2D(uDerau,p*.9-a*.07).b*.5;
         float gelombang=.05*sin(t*1.1+b*6.+lebarTepi*9.);
         float tepi=smoothstep(.1,.5,dekat+gelombang),pantai=smoothstep(.3,.0,uAir-muka.x)*(1.-muka.y);
         float susul=smoothstep(.045,.0,abs(lebarTepi-.2-.05*sin(t*.7+b*4.)))*.5;
         float buih=clamp(smoothstep(.62,1.05,b+max(tepi,pantai)*.62)*max(tepi,pantai)*1.6+smoothstep(.45,.75,b)*susul,0.,1.);
+        #ifdef ES
+        buih=smoothstep(.12,.6,dekat+b*.16-.1)*.8;
+        #endif
         w=mix(w,uBuih*uCahaya*(.55+.4*uMatahari.y+.25),buih*.8);
         float alfa=max(max(pekat*.97,f),buih);
         vec4 kb=kabut(vDunia,cameraPosition);

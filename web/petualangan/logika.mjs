@@ -109,8 +109,8 @@ export function wadah(def){
     if(!w||!punya(def.wadah,w))return {tolak:'Kemasan itu belum bisa dibuka.'}
     const kunci=tutup(r,w)
     if(kunci)return {tolak:kunci}
-    const k=def.kemas.find(k=>k.jadi===b.rupa&&(!k.di||k.di.includes(w)))
-    if(!k)return {tolak:'Benda ini tidak bisa dibuka.'}
+    const k=def.kemas.find(k=>k.jadi===b.rupa&&(!k.di||k.di.includes(w))),lain=!k&&def.kemas.find(k=>k.jadi===b.rupa)
+    if(!k)return {tolak:lain?`Bawa dulu ke ${def.wadah[lain.di[0]]?.nama||lain.di[0]}, baru bisa dibuka.`:'Benda ini tidak bisa dibuka.'}
     const t=salin(s)
     let isi=r.isi(id)
     if(!isi.length){

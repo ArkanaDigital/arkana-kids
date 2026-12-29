@@ -1,0 +1,39 @@
+dialog:has(.jurnal){width:min(680px,95%)}
+.jurnal-tab{display:flex;gap:6px;margin-bottom:12px;padding:5px;border-radius:18px;background:#e7f1ec}
+.jurnal-tab button{flex:1;min-height:44px;padding:4px 8px;border:0;border-radius:14px;background:none;color:#28505a;font:900 15px/1.15 var(--font);cursor:pointer}
+.jurnal-tab [aria-selected=true]{background:#fff;color:var(--teal);box-shadow:0 2px 7px #14424d24}
+.jurnal h3{margin:14px 0 4px;font:700 21px/1.2 var(--display);color:#0c5450}
+.jurnal-isi>h3:first-child{margin-top:0}
+.jurnal-musim{display:flex;align-items:center;gap:8px;text-align:center}
+.jurnal-musim p{flex:1;margin:0;font:900 17px/1.25 var(--font)}
+.jurnal small{display:block;color:var(--muted);font:700 13.5px/1.3 var(--font)}
+.jurnal-geser{width:44px;height:44px;flex:none;border:0;border-radius:15px;background:#e1f4ee;color:var(--teal);font:900 26px/1 var(--font);cursor:pointer}
+.jurnal-geser:disabled{opacity:.35;cursor:default}
+.jurnal-daftar{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 0;padding:0;list-style:none}
+.jurnal-daftar :is(button,.kosong){display:flex;align-items:center;gap:11px;width:100%;min-height:62px;box-sizing:border-box;padding:8px 12px;border:1.5px solid #e6cf97;border-radius:17px;background:#fffaf0;color:inherit;text-align:left;font:800 15.5px/1.2 var(--font)}
+.jurnal-daftar li.kosong{border-style:dashed;border-color:#c9d6d4;background:none;color:#5d7380}
+.jurnal-daftar button{cursor:pointer}
+.jurnal-daftar button:active{translate:0 2px}
+.jurnal-daftar svg{width:34px;flex:none;fill:#ffca54;stroke:#b9822a;stroke-width:1.4}
+.jurnal-daftar svg circle{fill:#fff4d2}
+.jurnal-daftar .kosong svg{fill:none;stroke:#a9bcbe;stroke-dasharray:3 3}
+.jurnal-daftar .kosong svg circle{fill:none}
+.jurnal-catatan{text-align:center;color:var(--muted);font-weight:800}
+.jurnal-kembali{min-height:44px;padding:0 14px 0 10px;border:0;border-radius:15px;background:#e1f4ee;color:var(--teal);font:900 15px/1 var(--font);cursor:pointer}
+.jurnal .pt-tanda-label{margin:12px 0 0;color:#8a5d10;font:900 13.5px/1.2 var(--font)}
+.jurnal .pt-tanda-label+h3{margin-top:2px}
+.jurnal .pt-ayat{margin:12px 0;padding:12px 16px 14px;border-radius:18px;background:#e9f6f0}
+.jurnal .pt-ayat [lang=ar]{margin:0 0 8px;font:400 clamp(22px,6.3vw,30px)/2 Naskh,"Geeza Pro","Traditional Arabic",serif;text-align:right;color:#12344a}
+.jurnal .pt-ayat p:not([lang]){margin:4px 0}
+.jurnal details{border-top:1px solid var(--line)}
+.jurnal summary{padding:13px 2px;font:900 16.5px/1.25 var(--font);color:var(--teal);cursor:pointer}
+.jurnal dl{margin:0 0 12px}
+.jurnal dt{margin-top:9px;font-weight:900}
+.jurnal dd{margin:1px 0 0;line-height:1.45}
+.jurnal details ul{margin:0 0 14px;padding-left:20px;line-height:1.45}
+.jurnal details li{margin:7px 0}
+@media(max-width:520px){
+  .jurnal-daftar{grid-template-columns:1fr}
+  .jurnal-daftar :is(button,.kosong){min-height:54px;padding-block:6px}
+  .jurnal-tab button{font-size:14px;padding-inline:4px}
+}

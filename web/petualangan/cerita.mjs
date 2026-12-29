@@ -1,6 +1,7 @@
 // Pelaksana episode. Menjalankan `alur` naskah di dunia 3D: cerita, jalan, percobaan, tanda, lalu selesai.
 import {pemain} from './logika.mjs'
 import {aman} from './hud.mjs'
+import {ayatHtml,asmaHtml,renunganHtml} from './kartu.mjs'
 import {pajang} from './mesin/pajang.mjs'
 import {buatJalan} from './mesin/jalan.mjs'
 import {Mesh,PlaneGeometry,Vector3,CylinderGeometry} from './mesin/tiga.mjs'
@@ -180,7 +181,7 @@ export function buatCerita(ctx){
     const lanjutan=titik.keadaan?.[l.id],mula=lanjutan&&!l.soal.beres(lanjutan)?lanjutan:undefined,varian=titik.varian%l.soal.varian
     siapkanTokoh(l,i)
     main=pemain(l.soal,{varian,keadaan:mula||teruskan(l,varian),riwayat:mula?titik.riwayat:[]})
-    let tingkat=0,sibukContoh=false,bacaUmpan=0
+    let tingkat=0,sibukContoh=false,bacaUmpan=0,urutan=0
     const konfig=susunan(l,i,varian,main.keadaan)
     // Benda yang dibawa dari babak sebelumnya sekarang dipegang babak ini.
     for(const n of [l.terus?.dari,...(konfig.ganti||[])])if(n)singkirkan(n)
@@ -198,6 +199,9 @@ export function buatCerita(ctx){
       const h=main.lakukan(a)
       clearTimeout(bacaUmpan)
       if(h.tolak!==undefined)return h
+      // Alat yang masih diputar baru dinilai setelah berhenti, jadi melewati jawaban tidak mengakhiri percobaan
+      // dan umpannya tidak dibacakan bertubi-tubi.
+      const nomor=++urutan,diputar=h.kejadian.some(e=>e.jenis==='putar')
       tingkat=0
       const lama=babak.tampil(h.state,h.kejadian)||0
       simpan()
@@ -206,16 +210,25 @@ export function buatCerita(ctx){
       if(h.umpan){
         const {nada,kata}=h.umpan
         kila.aturRasa(nada==='pas'?'senang':nada==='lebih'?'heran':nada==='maju'?'semangat':'tenang')
-        gerak.jeda(min(.4,lama)).then(()=>{if(mati||!babak)return;tampilTugas(kata,nada);hud.dengar.dataset.ucap=kata
-          if(h.beres||nada==='lebih')ucapkan('guru')
+        gerak.jeda(min(.4,lama)).then(()=>{if(mati||!babak||nomor!==urutan)return;tampilTugas(kata,nada);hud.dengar.dataset.ucap=kata
+          if(!diputar&&(h.beres||nada==='lebih'))ucapkan('guru')
           // Anak yang belum membaca tetap mendengar umpannya, tetapi hanya bila ia berhenti sejenak.
-          else bacaUmpan=setTimeout(()=>!mati&&babak&&ucapkan('guru'),musimAwal?450:1300)})
+          else if(!h.beres)bacaUmpan=setTimeout(()=>!mati&&babak&&ucapkan('guru'),musimAwal||nada==='lebih'?450:1300)})
       }
-      if(h.beres)gerak.jeda(lama+.35).then(()=>selesaiBabak())
+      if(h.beres){
+        const nilai=()=>{
+          if(nomor!==urutan||mati||!babak)return
+          if(S.menarik)return void gerak.jeda(.2).then(nilai)
+          if(diputar)ucapkan('guru')
+          selesaiBabak()
+        }
+        gerak.jeda(diputar?max(.5,lama+.35):lama+.35).then(nilai)
+      }
       return h
     }
     function mundur(h){
       if(!h)return
+      urutan++
       bunyikan('angkat',{nada:-4})
       babak.tampil(h.state,h.kejadian)
       simpan();segarkanTombol()
@@ -308,9 +321,8 @@ export function buatCerita(ctx){
     })
     hud.sembunyi()
     await jaga(kartu(`<p class="pt-tanda-label">Tanda kebesaran Allah</p><h2>${aman(t.judul)}</h2><p>${aman(t.amati)}</p>`,'Lalu?',`${t.judul}. ${t.amati}`))
-    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p><p>${aman(t.renungan)}</p>${t.tanya?`<p><b>${aman(t.tanya)}</b></p>`:''}`,'Baca ayatnya',[t.renungan,t.tanya].filter(Boolean).join(' ')))
-    const a=t.ayat,sebut=a.nama||`QS ${a.surah} ${a.nomorSurah}:${a.ayat}`
-    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p><div class="pt-ayat"><p lang="ar" dir="rtl">${aman(a.arab)}</p><p>“${aman(a.arti)}”</p><p><small>${aman(sebut)}</small></p></div>${t.asma?`<p>${aman(typeof t.asma==='string'?t.asma:`${t.asma.nama}: ${t.asma.arti}`)}</p>`:''}`,'Simpan di jurnal',a.arti))
+    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${renunganHtml(t)}`,'Baca ayatnya',[t.renungan,t.tanya].filter(Boolean).join(' ')))
+    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${ayatHtml(t.ayat)}${asmaHtml(t.asma)}`,'Simpan di jurnal',t.ayat.arti))
     simpanan.temukan(id)
     bunyikan('jurnal')
     hud.tutupPanel()
