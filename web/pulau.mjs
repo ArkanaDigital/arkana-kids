@@ -593,18 +593,20 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
   async function enhance(){
     if(!window.WebGL2RenderingContext || !window.ResizeObserver || navigator.connection?.saveData)return
     try{
-      // High-density screens use a larger drawing buffer. Multisampling
-      // this surface again multiplies the cost of every frame on slower GPUs.
-      const antialias=(window.devicePixelRatio||1)<1.5
-      context=canvas.getContext('webgl2',{antialias,alpha:true,powerPreference:'low-power'})
+      // The world draws into its own multisampled buffer and only copies the result here.
+      context=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'})
       if(!context)return
       const firstVisit=navigator.serviceWorker && !navigator.serviceWorker.controller
-      const api=await import('./vendor/papan-3d.mjs')
+      const api=await import('./petualangan/bebas/pulau.mjs')
       // A direct deep link can beat the worker on first install.
       if(firstVisit)navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage('remember-board')).catch(()=>{})
       if(!live)return
       if(context.isContextLost())return useFlat()
-      board=api.createBoard(canvas,context,change,useFlat,projectFaces)
+      const next=api.createBoard(canvas,context,change,useFlat,projectFaces,{sound})
+      // Shaders compile in the background. The 2D board stays usable until then.
+      await next.siap
+      if(!live || !context)return next.destroy()
+      board=next
       // Never replace an accessible board while a child is using its buttons.
       if(grid.contains(document.activeElement) || history.length || drag)flat=true
       setView()

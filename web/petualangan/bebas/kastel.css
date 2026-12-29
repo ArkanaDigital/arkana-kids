@@ -1,0 +1,11 @@
+/* Kastel Ajaib di dunia 3D. Tiang ukur, bendera dan tuasnya sudah berupa benda, jadi versi HTML-nya disembunyikan. */
+#arcade[data-dunia=siap][data-game=kastel] .castle-ruler{background:none;border:0;box-shadow:none;bottom:var(--tiang-bawah,25%);height:var(--tiang-tinggi,57%);margin-left:var(--tiang-geser,0)}
+#arcade[data-dunia=siap][data-game=kastel] .castle-ruler:after,#arcade[data-dunia=siap][data-game=kastel] .castle-ruler :is(i,b){display:none}
+/* Angka selisih saat menara ditarik, tepat di tinggi barunya pada tiang kuningan. */
+#arcade[data-dunia=siap][data-game=kastel] .castle-ruler em{left:50%;transform:translate(-50%,50%);background:#ffd45f;color:#3a2a10;border-radius:999px;padding:.08em .5em;box-shadow:0 0 0 2px #fff,0 3px 10px #06182a66;font-size:clamp(14px,calc(var(--u)*.5),22px)}
+/* Lencana menempel di papan nama rumah mesinnya. Dulu ia ikut naik bersama puncaknya. */
+#arcade[data-dunia=siap][data-game=kastel] .badge{margin-top:calc((var(--h) - 2.4625)/2*min(100cqh,106cqw)/7 + var(--u)*(1.05*var(--s) - 1.23125))}
+/* Kaki menara yang tinggi tetap bisa diketuk. */
+#arcade[data-dunia=siap][data-game=kastel] .piece.tower:after{display:block;inset:60% 0 auto;height:calc((var(--h) - 2.4625)/2*(min(100cqh,106cqw)/7 - var(--u)) + var(--u)*(.4*var(--h) + .25*var(--s)));background:none;border:0;box-shadow:none}
+/* Angkanya tidak ikut diseret, jadi tetap terbaca di samping selisihnya. */
+#arcade[data-dunia=siap][data-game=kastel] .badge.held{visibility:visible}

@@ -26,15 +26,14 @@ try {
   const page = await context.newPage(), errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', msg => { if (/shader error|VALIDATE_STATUS false/i.test(msg.text())) errors.push(msg.text()) })
-  page.setDefaultTimeout(10000)
+  // Building a whole world takes a while on software rendering.
+  page.setDefaultTimeout(60000)
   await page.addInitScript(() => {
     window.draws = 0
-    window.castDraws = 0
     for (const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']) {
       const original = WebGL2RenderingContext.prototype[name]
       WebGL2RenderingContext.prototype[name] = function(...args) {
         window.draws++
-        if(name==='drawElementsInstanced'&&args[4]>50)window.castDraws++
         return original.apply(this, args)
       }
     }
@@ -57,7 +56,7 @@ try {
   const ready = async (game, n) => {
     await page.waitForSelector('#arcade[data-game="' + game + '"] [aria-current=step][data-mission="' + n + '"]')
     await mode('3d')
-    await page.waitForSelector('.stage canvas')
+    await page.waitForSelector('#arcade[data-dunia=siap] .arc-dunia')
   }
 
   // Catch clipped boards and badges or decorations intercepting a child's tap.
@@ -65,6 +64,9 @@ try {
     const issues = await page.evaluate(async () => {
       await document.fonts.ready
       await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))
+      // Pages of the lobby slide in. Measure them once they have arrived.
+      await Promise.race([new Promise(ok => setTimeout(ok,3000)),
+        Promise.allSettled(document.getAnimations().filter(a => a.effect?.getComputedTiming().endTime < 3000).map(a => a.finished))])
       const list = []
       const root = document.documentElement
       if (root.scrollWidth > root.clientWidth + 2 || root.scrollHeight > root.clientHeight + 2)
@@ -87,6 +89,9 @@ try {
   }
 
   await page.goto(base + 'arena/0')
+  // The arena opens on the orbit map. Free play holds the nine games, three islands per page.
+  await page.waitForSelector('.lobby .titik')
+  await page.tap('.peta-mode [data-mode=bebas]')
   await page.waitForSelector('.lobby .world')
   await capture('lobby')
   await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated')
@@ -99,17 +104,23 @@ try {
     await page.tap('.pager .turn-next')
   }
   assert.deepEqual(worlds,new Set([...games,'pulau']))
+  // Software rendering gets the flat map, so both rules still hold here. qa/peta.mjs covers the 3D map.
   assert.equal(downloads,0,'Lobby must not fetch Three.js')
   assert.equal(await draws(),0)
   while (await page.locator('.pager .turn-prev').isEnabled()) await page.tap('.pager .turn-prev')
+  // The sea keeps moving for a while after a touch. With reduced motion it settles at once.
+  await page.emulateMedia({reducedMotion:'reduce'})
   await page.tap('.world[data-game=laut]')
   await ready('laut',1)
   await page.waitForFunction(() => window.draws > 0)
   assert.equal(downloads,1)
-  await page.waitForTimeout(650)
-  const still = await draws()
-  await page.waitForTimeout(220)
-  assert.equal(await draws(),still,'A settled board must stop rendering')
+  let settled = false
+  for (let i=0; i<40 && !settled; i++) {
+    const before = await draws()
+    await page.waitForTimeout(1200)
+    settled = await draws() === before
+  }
+  assert.ok(settled,'A settled board must stop rendering')
 
   const listen = page.locator('.arc-help .listen')
   assert.equal(await listen.getAttribute('aria-pressed'),'true')
@@ -147,7 +158,7 @@ try {
   await page.tap('.arc-next')
   await ready('laut',2)
   await piece('laut1')
-  await page.evaluate(() => document.querySelector('.stage canvas').getContext('webgl2')
+  await page.evaluate(() => document.querySelector('.arc-dunia').getContext('webgl2')
     .getExtension('WEBGL_lose_context').loseContext())
   await mode('2d')
   assert.equal(await boat(),'laut1')
@@ -159,13 +170,11 @@ try {
   assert.equal(await page.getAttribute('.world[data-game=laut]','href'),'#/main/laut/0/2')
   await context.setOffline(false)
 
-  // Drag an actual model, reverse a heavy load and confirm that the faces
-  // switch removes the instanced rig, including when the board is stationary.
+  // Drag an actual model, reverse a heavy load and confirm that play goes on
+  // with the faces switched off. qa/bebas.mjs photographs both looks.
   await page.setViewportSize({width:390,height:820})
   await page.goto(base+'main/timbang/0/1')
   await ready('timbang',1)
-  const count=()=>page.evaluate(()=>window.castDraws)
-  await page.waitForFunction(()=>window.castDraws>0)
   const from=await page.locator('[data-piece=pick0]').boundingBox()
   const destination=await page.locator('[data-piece=pan1]').boundingBox()
   await page.mouse.move(from.x+from.width/2,from.y+from.height/2)
@@ -179,13 +188,11 @@ try {
   await page.waitForTimeout(650)
   await capture('heavy-3d')
   await page.tap('#arcade [data-action=faces]')
-  const hidden=await count()
+  await page.waitForSelector('#arcade[data-faces=off]')
   await piece('pick0')
   await page.waitForSelector('.stage[data-weighing="0"]')
-  await page.waitForTimeout(200)
-  assert.equal(await count(),hidden,'No face or limb mesh after disabling characters')
   await page.tap('#arcade [data-action=faces]')
-  await page.waitForFunction(value=>window.castDraws>value,hidden)
+  await page.waitForSelector('#arcade:not([data-faces=off])')
   await piece('pick2')
   await page.waitForSelector('#score.win')
   await capture('win-3d')

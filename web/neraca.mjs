@@ -493,6 +493,8 @@ export function balanceGame({page,icon,sound,grade}){
     const b=buttons.get(id)
     on(b,'pointerdown',e=>begin(e,id))
     on(b,'pointermove',move)
+    // Chrome can treat a quick drag as a fling and swallow the next tap on a button, so moves are held here.
+    b.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false,signal:controller.signal})
     on(b,'pointerup',e=>drop(e))
     on(b,'pointercancel',e=>drop(e,true))
     on(b,'lostpointercapture',e=>drop(e,true))

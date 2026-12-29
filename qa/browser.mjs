@@ -163,6 +163,7 @@ async function smoke(browser, base, {name,width,height,mobile}) {
     await page.locator('.sheet-list').waitFor()
     await checkWidth(page,name + ' chapter')
     await press(page.locator('#learn-link'))
+    await page.locator('.chapter-grid').waitFor()
     if (!await page.locator('[data-action="code"]').isVisible()) await press(page.locator('[data-action="menu"]'))
     await press(page.locator('[data-action="code"]:visible'))
     await page.locator('#code').fill(String(cases[0].page))

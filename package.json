@@ -1,7 +1,7 @@
 {
   "name": "arkana-kids",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.4.0",
   "description": "Pendamping buku Jejak Angka, TK B sampai kelas 6 SD",
   "engines": {
     "node": ">=22"
@@ -18,7 +18,9 @@
     "test:3d": "node qa/three.mjs && node qa/pulau.mjs",
     "bench:3d": "node qa/performance.mjs",
     "test:arena": "node qa/arena.mjs && node qa/eksperimen.mjs",
-    "test:neraca": "node qa/neraca.mjs && node qa/dua.mjs"
+    "test:neraca": "node qa/neraca.mjs && node qa/dua.mjs",
+    "test:adventure": "node qa/peta.mjs && node qa/pintu.mjs && node qa/bunyi.mjs && node qa/petualangan.mjs semua main && node qa/petualangan.mjs semua jari && node qa/petualangan.mjs semua pulih",
+    "test:places": "node qa/bebas.mjs semua main jenjang=0,3,6 misi=1,5"
   },
   "devDependencies": {
     "esbuild": "0.27.3",

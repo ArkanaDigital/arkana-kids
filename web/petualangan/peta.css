@@ -1,0 +1,211 @@
+/* Peta Arena 3D memenuhi layar. Dunia 3D atau gambar datar di belakang, tombol dan kartunya DOM biasa di depan. */
+body[data-peta]{overflow:hidden;background:#0b1236}
+body[data-peta]>.top,body[data-peta] .banner{display:none}
+body[data-peta] main.frame{display:block;position:fixed;inset:0;max-width:none;width:auto;min-height:0;margin:0;padding:0;overflow:hidden}
+.peta{position:absolute;inset:0;overflow:hidden;color:#173551;font-family:var(--font);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;
+  --kaca:#fffaf0f2;--tepi:10px;--bilah:60px;--kiri:calc(var(--tepi) + env(safe-area-inset-left));--kanan:calc(var(--tepi) + env(safe-area-inset-right));--dasar:calc(var(--tepi) + env(safe-area-inset-bottom))}
+.peta svg{display:block;flex:none}
+.peta-langit,.peta-kanvas,.peta-datar{position:absolute;inset:0;width:100%;height:100%;display:block}
+.peta-langit{--n1:#8c3d83;--n2:#2c6cb0;background:radial-gradient(70% 40% at 84% 20%,color-mix(in srgb,var(--n1) 62%,transparent),transparent 72%),radial-gradient(75% 42% at 8% 82%,color-mix(in srgb,var(--n2) 50%,transparent),transparent 74%),linear-gradient(165deg,#0b1036,#1c1b57 52%,#0b1036)}
+.peta-langit[data-g="1"]{--n1:#4a66b8;--n2:#2b93b5}.peta-langit[data-g="2"]{--n1:#3f7f7a;--n2:#4b5fb0}.peta-langit[data-g="3"]{--n1:#4a49b8;--n2:#8246a8}
+.peta-langit[data-g="4"]{--n1:#6b62b5;--n2:#3f7fb8}.peta-langit[data-g="5"]{--n1:#a5583f;--n2:#5f4596}.peta-langit[data-g="6"]{--n1:#28549a;--n2:#6a3d94}
+.peta-kanvas{outline:0}
+.peta-padam{filter:grayscale(.65) brightness(.6)}
+
+/* Bilah atas */
+.peta-atas{position:absolute;z-index:4;top:calc(8px + env(safe-area-inset-top));left:var(--kiri);right:var(--kanan);display:flex;align-items:center;gap:8px;pointer-events:none}
+.peta-atas>*{pointer-events:auto}
+.peta-atas .back,.peta-jurnal{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--kaca);color:#0c5450;box-shadow:0 3px 14px #06182a55}
+.peta-jurnal i{position:absolute;right:1px;top:1px;width:14px;height:14px;border-radius:50%;background:#ffca54;border:2.5px solid #fff}
+.peta-atas .peta-judul{flex:1;min-width:0;text-align:center;color:#fff;text-shadow:0 1px 3px #06182acc,0 0 16px #06182a99;pointer-events:none}
+.peta-judul h1{font:700 clamp(17px,4.8vw,25px)/1.12 var(--display);letter-spacing:-.035em;white-space:nowrap}
+.peta-judul h1 em{font-style:normal;color:#ffd368}
+.peta-judul p{margin-top:2px;color:#fff;font:800 clamp(12px,3.2vw,14px)/1.15 var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arc-grade{position:relative;flex:none}
+.arc-grade select{appearance:none;-webkit-appearance:none;height:48px;padding:0 32px 0 16px;border:0;border-radius:24px;background:var(--kaca);color:#0c5450;font:900 16px/1 var(--font);box-shadow:0 3px 14px #06182a55;cursor:pointer}
+.arc-grade .icon{position:absolute;top:50%;right:11px;transform:translateY(-50%) rotate(90deg);pointer-events:none;color:#0c5450}
+
+/* Enam titik. Bentuk, tepi dan lambangnya berbeda untuk tiap keadaan, jadi tidak bergantung pada warna. */
+.peta-titik{list-style:none;margin:0;padding:0}
+.titik{position:absolute;z-index:1;left:0;top:0;width:var(--koin,50px);height:var(--koin,50px);margin:calc(var(--koin,50px)/-2) 0 0 calc(var(--koin,50px)/-2);display:grid;place-items:center;border-radius:50%;color:#173551;font:900 calc(var(--koin,50px)*.46)/1 var(--display);will-change:transform}
+.titik b{position:relative}
+.titik i{position:absolute;right:-7px;top:-7px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#fff;color:#0c5450;box-shadow:0 2px 6px #06182a80}
+.titik .nama{position:absolute;left:50%;top:calc(100% + 4px);translate:-50%;padding:3px 8px 4px;border-radius:10px;background:#0b1a3ad1;color:#fff;font:800 12.5px/1.1 var(--font);white-space:nowrap;pointer-events:none}
+.tanpa-nama .nama{display:none}
+.titik[data-keadaan=terkunci]{background:#16204be6;border:2.5px dashed #aebbe6;color:#dfe6ff;font-size:calc(var(--koin,50px)*.42)}
+.titik[data-keadaan=terkunci] i{right:-9px;top:-9px;background:#dfe6ff;color:#2b3768}
+.titik[data-keadaan=siap]{background:radial-gradient(circle at 34% 28%,#fff0bd,#ffca54 58%,#f0a92e);box-shadow:0 0 0 3.5px #fff,0 5px 16px #06182a80}
+.titik[data-keadaan=siap]:before{content:"";position:absolute;inset:-3px;border-radius:50%;border:4px solid #ffd876;animation:peta-denyut 1.7s ease-out infinite}
+.titik[data-keadaan=siap] i{background:#0c5450;color:#fff}
+.titik[data-keadaan=berjalan]{background:radial-gradient(circle at 34% 28%,#d9f6ff,#7fd0ee 60%,#4ba9d3);box-shadow:0 0 0 3.5px #fff,0 5px 16px #06182a80}
+.titik[data-keadaan=berjalan]:before{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px dotted #bfeaff;animation:peta-putar 9s linear infinite}
+.titik[data-keadaan=berjalan] i{background:#fff6df;color:#124a6b}
+.titik[data-keadaan=tamat]{background:radial-gradient(circle at 34% 28%,#fffdf4,#ffeebf 62%,#f6d27c);box-shadow:0 0 0 4px #ffca54,0 0 22px 5px #ffc65a8c,0 5px 14px #06182a80}
+.titik[data-keadaan=tamat] i{background:#0a7a55;color:#fff}
+.titik[aria-expanded=true]{box-shadow:0 0 0 4px #fff,0 0 0 8px #00706b,0 6px 18px #06182a99}
+.titik:active{filter:brightness(1.08)}
+.titik.luar{visibility:hidden}
+@keyframes peta-denyut{from{transform:scale(1);opacity:.95}to{transform:scale(1.62);opacity:0}}
+@keyframes peta-putar{to{transform:rotate(1turn)}}
+
+/* Kalimat Kila dan kartu satu titik */
+.peta-panel{position:absolute;z-index:3;left:var(--kiri);right:var(--kanan);bottom:calc(var(--dasar) + var(--bilah) + 9px);max-width:620px;margin:auto;padding:12px 14px;border-radius:24px;background:var(--kaca);box-shadow:0 8px 30px #06182a59,inset 0 0 0 1.5px #ffffffb0;display:grid;gap:8px 12px;align-items:center;touch-action:manipulation}
+.peta-panel[data-isi=kila]{grid-template-columns:auto 1fr auto}
+.peta-potret{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fffdf6,#ffe3ac);box-shadow:0 0 0 3px #fff,0 4px 12px #06182a40;display:grid;place-items:center}
+.peta-potret svg{width:42px;height:42px}
+.peta-panel .peta-kata{color:#173551;font:800 clamp(16px,4.3vw,18.5px)/1.3 var(--font)}
+.peta-kata b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.peta-panel[data-isi=kila] .peta-aksi{display:contents}
+.peta-panel[data-isi=kila] .peta-tuju{grid-column:1/-1}
+.peta-panel .listen{flex:none;display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;border:0;border-radius:50%;background:#e1f4ee;color:#0c5450;font-size:0}
+.peta-panel .listen .icon{width:23px;height:23px}
+.peta-panel .listen[aria-pressed=true]{background:#ffe7ad;color:#0c5450}
+.peta-tuju,.peta-utama{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:18px;background:#006c67;color:#fff;box-shadow:0 4px 0 #004641;font:900 17px/1.1 var(--font);text-align:center}
+.peta-tuju:active,.peta-utama:active{translate:0 3px;box-shadow:0 1px 0 #004641}
+.peta-panel[data-isi=kartu]{grid-template-columns:auto 1fr 44px}
+.peta-lambang{width:62px;height:62px;padding:5px;border-radius:18px;background:linear-gradient(160deg,#34478f,#1b2659)}
+.peta-lambang svg{width:100%;height:100%}
+.peta-tentang{min-width:0}
+.peta-panel .peta-bab{color:#8a5a0c;font:900 14px/1.2 var(--font)}
+.peta-tentang h2{margin-top:2px;color:#0c5450;font:700 clamp(19px,5.2vw,25px)/1.14 var(--display);letter-spacing:-.03em}
+.peta-tutup{grid-area:1/3;align-self:start;display:grid;place-items:center;width:44px;height:44px;margin:-4px -6px 0 0;border-radius:50%;color:#0c5450;background:#e1f4ee}
+.peta-panel .peta-tujuan{grid-column:1/-1;color:#173551;font:800 clamp(16px,4.2vw,18px)/1.32 var(--font)}
+.peta-panel .peta-alasan{grid-column:1/-1;display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:14px;background:#e7eaf6;color:#36406b;font:800 15px/1.25 var(--font)}
+.peta-panel[data-keadaan=siap] .peta-alasan{background:#fff0c8;color:#6d4506}
+.peta-panel[data-keadaan=berjalan] .peta-alasan{background:#dff1fb;color:#124a6b}
+.peta-panel[data-keadaan=tamat] .peta-alasan{background:#dcf3e5;color:#0a5a3c}
+.peta-panel[data-isi=kartu] .peta-aksi{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+.peta-utama{flex:1;min-height:50px}
+.peta-panel[data-keadaan=terkunci] .peta-utama{background:#ffca54;color:#173551;box-shadow:0 4px 0 #b9822a}
+
+/* Dua cara bermain */
+.peta-mode{position:absolute;z-index:4;left:var(--kiri);right:var(--kanan);bottom:var(--dasar);height:var(--bilah);max-width:620px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.peta-mode button{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;padding:0 8px;border-radius:20px;background:#111b48d9;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff4d,0 4px 16px #06182a59;text-align:left}
+.peta-mode button>svg{width:36px;height:36px}
+.peta-mode b{display:block;font:900 clamp(15px,4.2vw,18px)/1.1 var(--font);white-space:nowrap}
+.peta-mode small{display:flex;align-items:center;gap:4px;margin-top:4px;font:800 clamp(12px,3.3vw,14px)/1 var(--font);white-space:nowrap;color:#d6e2ff}
+.peta-mode button[aria-pressed=true]{background:var(--kaca);color:#0c5450;box-shadow:inset 0 0 0 3px #ffca54,0 5px 0 #b9822a,0 10px 22px #06182a59}
+.peta-mode button[aria-pressed=true] small{color:#3f566b}
+.star-total svg,.world-stars .earned svg{fill:#ffcd4e;stroke:#c47d0c}
+
+/* Main bebas: tiga pulau per halaman, tiap pulau berpasangan dengan kartu tulisannya */
+.worlds{position:absolute;z-index:2;left:var(--kiri);right:var(--kanan);top:calc(62px + env(safe-area-inset-top));bottom:calc(var(--dasar) + var(--bilah) + 64px);display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;max-width:760px;margin:auto}
+.world{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:6px;border-radius:26px;color:inherit;cursor:pointer}
+.pulau{align-self:stretch;min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
+.pulau .cover-art{width:min(94cqw,94cqh);border-radius:28%;box-shadow:0 10px 30px #06182a80;transition:opacity .45s}
+.world.ada .cover-art{opacity:0}
+.world:nth-child(3n+2) .pulau{order:2}
+.world-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border-radius:22px;background:var(--kaca);box-shadow:0 6px 22px #06182a4d,inset 0 0 0 1.5px #ffffffb0}
+.world-info h2{color:#0c5450;font:700 clamp(17px,4.9vw,25px)/1.12 var(--display);letter-spacing:-.035em}
+.world-info>span{color:#3f566b;font:800 clamp(14px,3.7vw,17px)/1.15 var(--font)}
+.world-stars{display:flex;gap:2px}
+.world-stars span{display:flex}
+.world-stars svg{width:clamp(17px,5vw,23px);height:auto;fill:#dfe6e8;stroke:#93a7b2}
+.world-info b{align-self:stretch;display:grid;place-items:center;min-height:38px;margin-top:2px;border-radius:14px;background:#006c67;color:#fff;box-shadow:0 3px 0 #004641;font:900 clamp(15px,3.9vw,17px)/1 var(--font)}
+.world:active .world-info{translate:0 3px}
+.peta .pager{position:absolute;z-index:4;left:var(--kiri);right:var(--kanan);bottom:calc(var(--dasar) + var(--bilah) + 9px);height:48px;max-width:620px;margin:auto}
+.peta .pager button{min-height:48px;padding:0 15px;border:0;border-radius:18px;background:var(--kaca);color:#0c5450;box-shadow:0 3px 14px #06182a45;font:900 16px/1 var(--font)}
+.peta .pager .turn-next{background:var(--kaca);color:#0c5450;box-shadow:0 3px 14px #06182a45}
+.peta .pager button:disabled{opacity:.42;box-shadow:none}
+.peta .pager>span{color:#fff;font:900 17px/1 var(--font);text-shadow:0 1px 3px #06182acc}
+
+/* Fokus papan ketik: putih dan hijau tua bersusun, terbaca di langit gelap maupun di kartu terang. */
+.peta :is(.back,.peta-jurnal,select,.titik,.world,.peta-mode button,.pager button):focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px #00706b}
+.peta-panel :is(button,a):focus-visible{outline:4px solid #00706b;outline-offset:3px}
+
+@media(max-width:359px){
+  .peta{--tepi:7px;--bilah:56px}
+  .peta-atas{gap:6px}
+  .peta-atas .back,.peta-jurnal{width:44px;height:44px}
+  .arc-grade select{height:44px;padding:0 26px 0 12px;font-size:15px}
+  .arc-grade .icon{right:7px}
+  .peta-judul p{display:none}
+  .peta-mode button{gap:6px;padding:0 6px}
+  .peta-mode button>svg{width:28px;height:28px}
+  .peta-panel{padding:10px 11px;gap:7px 9px}
+  .peta-lambang{width:52px;height:52px;border-radius:15px}
+  .worlds{top:58px;gap:5px;bottom:calc(var(--dasar) + var(--bilah) + 60px)}
+  .world-info{gap:4px;padding:9px 11px}
+  .world-info b{min-height:34px}
+  .peta .pager button{padding:0 11px;font-size:15px}
+}
+@media(min-width:700px) and (orientation:portrait){
+  .peta{--tepi:18px;--bilah:74px}
+  .peta-mode b{font-size:21px}.peta-mode small{font-size:16px}.peta-mode button>svg{width:46px;height:46px}
+  .peta-panel{padding:18px 20px;gap:12px 16px}
+  .peta-lambang{width:84px;height:84px;border-radius:22px}
+  .world{gap:18px}
+  .world-info{gap:10px;padding:20px 22px}
+  .world-info b{min-height:50px;font-size:19px}
+  .worlds{top:84px;gap:16px}
+}
+/* Rebah: kartu di kolom kanan, tombol mode di kiri bawah, dan pulaunya bersebelahan. */
+@media(orientation:landscape){
+  .peta{--bilah:56px;--kolom:clamp(236px,30vw,380px)}
+  .peta-panel{left:auto;width:var(--kolom);top:calc(64px + env(safe-area-inset-top));bottom:var(--dasar);height:fit-content;max-height:calc(100% - 74px);margin:auto 0}
+  .peta-mode{right:auto;margin:0;width:min(46vw,430px)}
+  .worlds{grid-template:minmax(0,1fr)/repeat(3,minmax(0,1fr));gap:12px;max-width:1240px;top:calc(60px + env(safe-area-inset-top));bottom:calc(var(--dasar) + var(--bilah) + 10px)}
+  .world{grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:4px}
+  .world:nth-child(3n+2) .pulau{order:0}
+  .world-info{width:100%;max-width:330px;margin:auto;align-items:center;text-align:center}
+  .peta .pager{left:auto;margin:0;bottom:calc(var(--dasar) + (var(--bilah) - 48px)/2);gap:14px}
+}
+@media(orientation:landscape) and (max-height:480px){
+  .peta{--bilah:48px;--tepi:8px}
+  .peta-atas{top:calc(6px + env(safe-area-inset-top))}
+  .peta-atas .back,.peta-jurnal{width:44px;height:44px}
+  .arc-grade select{height:44px}
+  .peta-judul h1{font-size:19px}.peta-judul p{font-size:12.5px}
+  .peta-panel{top:calc(56px + env(safe-area-inset-top));max-height:calc(100% - 64px);padding:10px 12px;gap:6px 10px}
+  .peta-panel .peta-kata,.peta-panel .peta-tujuan{font-size:clamp(14.5px,2.1vw,17px);line-height:1.27}
+  .peta-potret{width:44px;height:44px}.peta-potret svg{width:36px;height:36px}
+  .peta-lambang{width:44px;height:44px;border-radius:13px;padding:4px}
+  .peta-tentang h2{font-size:clamp(16px,2.5vw,21px)}
+  .peta-panel .peta-bab{font-size:12.5px}
+  .peta-panel .peta-alasan{padding:5px 9px;font-size:clamp(13px,1.8vw,15px)}
+  .peta-tuju,.peta-utama{min-height:44px;font-size:16px}
+  .peta-panel .listen{width:44px;height:44px}
+  .peta-mode button{border-radius:17px;gap:7px}
+  .peta-mode button>svg{width:29px;height:29px}
+  .peta-mode b{font-size:clamp(14px,2vw,17px)}.peta-mode small{font-size:12px;margin-top:3px}
+  .worlds{top:calc(52px + env(safe-area-inset-top));bottom:calc(var(--dasar) + var(--bilah) + 6px)}
+  .world{gap:0}
+  .world-info{display:grid;grid-template-columns:1fr auto;gap:5px 8px;padding:8px 10px;border-radius:18px;text-align:left}
+  .world-info h2{font-size:clamp(14px,2.2vw,18px)}
+  .world-info>span{display:none}
+  .world-stars svg{width:clamp(13px,1.9vw,17px)}
+  .world-info b{grid-column:1/-1;min-height:32px;margin:0;font-size:15px}
+  .peta .pager{bottom:var(--dasar)}
+  .peta .pager button{padding:0 11px;font-size:15px}
+}
+@media(orientation:landscape) and (max-width:640px){
+  .peta-mode{width:47vw}
+  .peta-mode button>svg{width:25px;height:25px}
+  .world-info{grid-template-columns:1fr;gap:4px;justify-items:center;text-align:center}
+  .peta .pager{gap:7px}
+  .peta .pager button{padding:0 8px;font-size:14px;gap:3px}
+  .peta .pager .icon{width:15px}
+  .peta .pager>span{font-size:15px}
+}
+@media(orientation:landscape) and (min-width:1000px) and (min-height:600px){
+  .peta{--tepi:18px;--bilah:70px}
+  .peta-panel{padding:18px 20px;gap:12px 14px}
+  .peta-mode b{font-size:20px}.peta-mode small{font-size:15px}.peta-mode button>svg{width:44px;height:44px}
+  .world-info{padding:16px 20px;gap:8px}
+  .world-info b{min-height:46px}
+}
+/* Layar rebah yang sangat pendek: lambangnya mengalah supaya kartu muat tanpa digulir. */
+@media(orientation:landscape) and (max-height:360px){
+  .peta-lambang{display:none}
+  .peta-panel[data-isi=kartu]{padding:8px 10px;gap:4px 8px}
+  .peta-tentang{grid-column:1/3}
+  .peta-tentang h2{font-size:16px;line-height:1.08}
+  .peta-panel[data-isi=kartu] .peta-tujuan{font-size:14px;line-height:1.2}
+  .peta-panel .peta-alasan{padding:3px 8px;font-size:12.5px;line-height:1.18}
+}
+/* Judul musim yang panjang turun ke baris kedua, tidak dipotong. */
+@media(min-width:360px) and (max-width:699px) and (orientation:portrait){
+  .peta-judul h1{font-size:19px}
+  .peta-judul p{white-space:normal;font-size:11.5px;line-height:1.08;text-wrap:balance}
+}
+@media(prefers-reduced-motion:reduce){.titik:before{animation:none!important}}

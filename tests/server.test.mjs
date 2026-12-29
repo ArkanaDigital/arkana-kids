@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { once } from 'node:events'
 import { createAppServer } from '../server/index.mjs'
+import { checkWorksheet } from '../server/grading.mjs'
 
 const load = file => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
 const keys = load('../server/kunci.json')
@@ -210,4 +211,129 @@ test('Context-specific optional units respect object, dimension and the current 
   await expectAnswer('S5-06-09', 1, ['40 paket'], ['40 cm'])
   await expectAnswer('S6-05-05', 1, [['2 jam','120 menit']], [['2 menit','120 jam']])
   await expectAnswer('S6-05-07', 4, ['7,5 liter per menit','7.5 L/menit'], ['7,5 liter','7,5 liter/jam'])
+})
+
+// Completeness is opt-in: {id, answers, detail:true} adds the IDs that are empty or unfinished.
+const detail = (sheet, answers) => checkWorksheet(worksheets, keys, {id:sheet.id, answers, detail:true})
+const everySheet = Object.values(worksheets)
+const structured = ['order','pattern','gold','chain','bridge','trail','sign']
+
+// A finished answer that is still wrong, in the shape the page submits.
+function mistaken(sheet, q) {
+  const key = submitted(keys[sheet.id][q.id])
+  const other = (options, value) => String(options.find(v => String(v) !== value))
+  switch (sheet.kind) {
+    case 'count': return other(q.options, key)
+    case 'pick': return other([q.left, q.right], key)
+    case 'compare': return other(['<','=','>'], key)
+    case 'choice': return other(['A','B','C'], key)
+    case 'match': return other(sheet.options, key)
+    case 'order': return [key[1], key[0], ...key.slice(2)]
+    case 'sign': return [other(q.options[0], key[0]), ...key.slice(1)]
+    case 'judge': return key.valid ? {valid:false,correct:'999999'} : {valid:true}
+    case 'fork': return {...key, selected:key.selected === 'upper' ? 'lower' : 'upper'}
+    case 'draw': return String(key % 10 + 1)
+    default: return Array.isArray(key) ? key.with(-1, '999999') : '999999'
+  }
+}
+
+test('old requests keep the exact response, while detail:true adds only a list of IDs', async () => {
+  const {id, questions} = worksheets['JA1-S1-02-07']
+  const [first, second, ...rest] = questions.map(q => q.id)
+  const answers = {[first]:submitted(keys[id][first]), [second]:'99999'}
+  const plain = {results:Object.fromEntries(questions.map(q => [q.id, q.id === first])), correct:1, total:questions.length}
+  for (const extra of [{}, {detail:false}, {detail:1}, {detail:'true'}, {detail:null}]) {
+    const {status, data} = await post({id, answers, ...extra})
+    assert.equal(status, 200)
+    assert.equal(JSON.stringify(data), JSON.stringify(plain))
+  }
+  assert.deepEqual((await post({id, answers, detail:true})).data, {...plain, empty:rest})
+  assert.equal((await post({id, answers:[], detail:true})).status, 400)
+  assert.equal((await post({id:'no-sheet', answers, detail:true})).status, 404)
+})
+
+test('all 420 worksheets tell correct, wrong and empty apart', () => {
+  assert.equal(new Set(everySheet.map(s => s.kind)).size, 22)
+  for (const sheet of everySheet) {
+    const {id, questions} = sheet, ids = questions.map(q => q.id)
+    const fill = make => Object.fromEntries(questions.map(q => [q.id, make(q)]))
+    const right = detail(sheet, fill(q => submitted(keys[id][q.id])))
+    assert.deepEqual([right.correct, right.empty], [ids.length, []], id)
+    const wrong = detail(sheet, fill(q => mistaken(sheet, q)))
+    assert.deepEqual([wrong.correct, wrong.empty], [0, []], id + ' ' + sheet.kind)
+    for (const blank of [undefined, null, '', ' \u00a0 ', 0, false, [], {}, 'x'.repeat(97)]) {
+      const none = detail(sheet, fill(() => blank))
+      assert.deepEqual([none.correct, none.empty], [0, ids], id + ' ' + JSON.stringify(blank))
+    }
+    assert.deepEqual(detail(sheet, {}).empty, ids)
+  }
+})
+
+test('a skipped slot, an unprinted option or half a decision is unfinished', () => {
+  const seen = new Set()
+  const unfinished = (sheet, q, answer) => {
+    seen.add(sheet.kind)
+    const report = detail(sheet, {[q.id]:answer})
+    assert.equal(report.results[q.id], false)
+    assert.ok(report.empty.includes(q.id), q.id + ' ' + JSON.stringify(answer))
+  }
+  for (const sheet of everySheet) for (const q of sheet.questions) {
+    const key = submitted(keys[sheet.id][q.id])
+    if (['count','pick','compare','choice','match'].includes(sheet.kind))
+      for (const stray of ['zzz', '-1', '<>']) unfinished(sheet, q, stray)
+    if (structured.includes(sheet.kind)) {
+      for (let i = 0; i < key.length; i++) {
+        if (sheet.checkpoints?.[i + 1] !== undefined) continue
+        for (const blank of ['', '  ', null]) unfinished(sheet, q, key.with(i, blank))
+      }
+      unfinished(sheet, q, key.slice(0, -1))
+      unfinished(sheet, q, [...key, '1'])
+      unfinished(sheet, q, key.join(','))
+    }
+    if (sheet.kind === 'sign') unfinished(sheet, q, key.with(0, '+999'))
+    if (sheet.kind === 'order') {
+      unfinished(sheet, q, key.with(0, '999999'))
+      unfinished(sheet, q, key.with(0, key[1]))
+    }
+    if (sheet.kind === 'judge')
+      for (const half of [{valid:false}, {valid:false,correct:' '}, {valid:'true'}, {correct:'5'}, 'true']) unfinished(sheet, q, half)
+    if (sheet.kind === 'fork') {
+      unfinished(sheet, q, {...key, selected:undefined})
+      unfinished(sheet, q, {...key, selected:'both'})
+      for (const side of ['upper','lower']) unfinished(sheet, q, {...key, [side]:key[side].with(0, '')})
+    }
+    // An erased drawing sends zero. It is a blank page, not an answer.
+    if (sheet.kind === 'draw') unfinished(sheet, q, '0')
+  }
+  assert.deepEqual([...seen].sort(),
+    ['bridge','chain','choice','compare','count','draw','fork','gold','judge','match','order','pattern','pick','sign','trail'])
+})
+
+test('zero is an answer and the posts a trail fills by itself never count as skipped', () => {
+  for (const sheet of everySheet) {
+    if (!['blocks','calc','dots','fill','gap','story','table'].includes(sheet.kind)) continue
+    assert.deepEqual(detail(sheet, Object.fromEntries(sheet.questions.map(q => [q.id, '0']))).empty, [], sheet.id)
+  }
+  const trails = everySheet.filter(s => s.kind === 'trail')
+  assert.equal(trails.length, 20)
+  for (const sheet of trails) for (const q of sheet.questions) {
+    const posts = Object.keys(sheet.checkpoints ?? {}).map(Number)
+    const own = submitted(keys[sheet.id][q.id]).map((v, i) => posts.includes(i + 1) ? '' : '1')
+    const report = detail(sheet, {[q.id]:own})
+    assert.deepEqual([report.total, report.empty], [1, []], sheet.id)
+  }
+})
+
+test('the empty list never depends on the key', () => {
+  // With a key that nothing matches, the same input must give the same list of empty questions.
+  for (const sheet of everySheet) {
+    const answers = Object.fromEntries(sheet.questions.map((q, i) =>
+      [q.id, [mistaken(sheet, q), '', submitted(keys[sheet.id][q.id])][i % 3]]))
+    const nothing = {[sheet.id]:Object.fromEntries(sheet.questions.map(q => [q.id, 'tidak ada']))}
+    const real = detail(sheet, answers)
+    const {results, correct, total, empty, ...extra} = checkWorksheet(worksheets, nothing, {id:sheet.id, answers, detail:true})
+    assert.deepEqual(empty, real.empty, sheet.id)
+    assert.deepEqual([correct, total, extra], [0, sheet.questions.length, {}])
+    assert.ok(Object.values(results).every(pass => pass === false))
+  }
 })

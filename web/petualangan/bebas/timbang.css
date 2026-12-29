@@ -1,0 +1,24 @@
+/* Timbang Tepat di dunia 3D. Neraca, meja dan jarumnya digambar di kanvas. Yang tinggal di HTML hanya angka,
+   selisih kedua sisi, dan ajakan menaruh benda pertama. */
+#arcade[data-dunia=siap][data-game=timbang] .set{display:block}
+#arcade[data-dunia=siap][data-game=timbang] :is(.tmb-desk,.tmb-machine,.tmb-dial){display:none}
+#arcade[data-dunia=siap][data-game=timbang] .tmb-rest{background:none;box-shadow:none;outline:0}
+#arcade[data-dunia=siap][data-game=timbang] .tmb-rest:before{display:none}
+#arcade[data-dunia=siap][data-game=timbang] .tmb-rest b{background:#e9d3a4;color:#6a4a1c;border:2px dashed #a87f3c;box-shadow:none;opacity:.86}
+/* Letaknya dihitung dari piringan 3D di setiap bingkai, jadi tidak perlu peralihan sendiri. */
+#arcade[data-dunia=siap][data-game=timbang] .tmb-amount{transition:none;background:#fff6e0;color:#3a2a10;border:2px solid #d9a441;box-shadow:0 2px 8px #06182a59}
+#arcade[data-dunia=siap][data-game=timbang] .tmb-set[data-lean=even] .tmb-amount{background:#0b7a5e;color:#fff;border-color:#b8f5da}
+#arcade[data-dunia=siap][data-game=timbang] .badge{background:#fff6e0;color:#3a2a10;border:2px solid #d9a441;box-shadow:0 2px 8px #06182a59}
+#arcade[data-dunia=siap][data-game=timbang] .badge.selected{background:#ffd45f;color:#3a2a10;border-color:#fff3c9}
+/* Selisihnya duduk tepat di bawah poros neraca. Tinggi porosnya mengikuti celah di bawah kartu petunjuk. */
+#arcade[data-dunia=siap][data-game=timbang] .tmb-readout{top:calc(var(--tmb-row)*(var(--tmb-poros,0) + .5));left:50%;background:#fff6e0f2;color:#5a3d10;border:2px solid #d9a441;border-radius:16px;box-shadow:0 3px 12px #06182a59}
+#arcade[data-dunia=siap][data-game=timbang] .tmb-set[data-lean=right] .tmb-readout{background:#ffe3c9f5;color:#8a3512;border-color:#e58a4e}
+#arcade[data-dunia=siap][data-game=timbang] .tmb-set[data-lean=even] .tmb-readout{background:#eafff1f5;color:#0a6b4f;border-color:#4fc79c}
+#arcade[data-dunia=siap][data-game=timbang] .tmb-drop{width:auto;height:auto;padding:.3em .8em .42em;gap:2px;background:#fff6e0f0;color:#5a3d10;border:2px solid #d9a441;border-radius:18px;box-shadow:0 3px 12px #06182a59;white-space:nowrap}
+#arcade[data-dunia=siap][data-game=timbang] .tmb-drop svg{width:calc(.62*var(--u))}
+#arcade[data-dunia=siap][data-game=timbang] .stage[data-carry] .tmb-drop{background:#eafff1f5;color:#0a6b4f;border-color:#4fc79c}
+#arcade[data-dunia=siap][data-game=timbang] .tmb-drop[hidden]{display:none}
+/* Undangan "Lihat tanda" menyingkir dari angka benda yang masih ada di meja. */
+@media(orientation:landscape){#arcade[data-dunia=siap][data-game=timbang] .arc-sign{left:auto;right:4px;translate:none;bottom:-58px}}
+@media(orientation:landscape) and (max-height:500px){#arcade[data-dunia=siap][data-game=timbang] .arc-sign{right:auto;left:-300px;bottom:88px}}
+@media(max-width:350px) and (orientation:portrait){#arcade[data-dunia=siap][data-game=timbang] .arc-sign{left:auto;right:2px;translate:none;bottom:calc(var(--tmb-row)*2.2);padding:6px;gap:0;font-size:0}}

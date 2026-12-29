@@ -1,0 +1,45 @@
+/* Main bebas di dunia 3D. Hanya berlaku selama #arcade[data-dunia=siap]; tampilan 2D tidak disentuh. */
+.arc-dunia{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block;animation:arc-muncul .5s ease-out}
+@keyframes arc-muncul{from{opacity:0}}
+#arcade[data-dunia=siap]{--kaca:#fffaf0f0;--accent:#fff;--isi:#173551;background:#0b1d2c}
+#arcade[data-dunia=siap] :is(.set,.sparkles,.trail-water,.trail-flag){display:none}
+#arcade[data-dunia=siap] .piece:before,#arcade[data-dunia=siap] .piece:after{display:none}
+#arcade[data-dunia=siap] .piece .figurine{visibility:hidden}
+#arcade[data-dunia=siap] .piece:is(.show-from,.show-to,.drop-target){border-radius:50%;outline-width:3px;outline-offset:0;box-shadow:0 0 22px #ffe9a0a6}
+#arcade[data-dunia=siap] .piece:is(.show-to,.drop-target){box-shadow:0 0 22px #6bffc8a6}
+#arcade[data-dunia=siap] .piece:focus-visible{border-radius:50%;outline:4px solid #fff;box-shadow:0 0 0 7px #00706b}
+
+/* Kepala: tombol kaca yang sama dengan petualangan, judul putih di atas langit. */
+#arcade[data-dunia=siap] .arc-title h1{color:#fff;-webkit-text-stroke:0;filter:none;letter-spacing:-.02em;text-shadow:0 1px 3px #06182acc,0 0 16px #06182a99}
+#arcade[data-dunia=siap] .arc-title span{background:none;padding:0;color:#fff;text-shadow:0 1px 3px #06182acc,0 0 12px #06182a99}
+#arcade[data-dunia=siap] .bob-round{background:var(--kaca);color:#0c5450;border:0;box-shadow:0 3px 14px #06182a45}
+#arcade[data-dunia=siap] .game-steps a{border:0;border-radius:50%;background:#fffaf0d9;color:#0c5450;box-shadow:0 3px 12px #06182a3d}
+#arcade[data-dunia=siap] .game-steps a[aria-current]{background:#ffca54;color:#4c3207;box-shadow:0 0 0 3px #fff,0 4px 14px #06182a4d}
+#arcade[data-dunia=siap] .game-steps svg{filter:none;stroke:#8a5a12;fill:#ffd860;stroke-width:1.6}
+#arcade[data-dunia=siap] .game-steps a:is(.bob-link,.dua-link){border-radius:24px}
+
+/* Petunjuk dan nilai: kartu krem yang tenang supaya dunianya tetap menjadi pusat perhatian. */
+#arcade[data-dunia=siap] .play-info .bob-piece{display:none}
+#arcade[data-dunia=siap] .play-info{min-height:0}
+#arcade[data-dunia=siap] .arc-help{background:var(--kaca);color:var(--isi);padding:10px 10px 10px 18px;gap:10px;border-radius:24px;box-shadow:0 6px 24px #06182a40}
+#arcade[data-dunia=siap] .arc-help:before{display:none}
+#arcade[data-dunia=siap] #objective{font-weight:800}
+#arcade[data-dunia=siap][data-tone=hint] .arc-help{background:#fff4cbf5;color:#5b3a06}
+#arcade[data-dunia=siap]:is([data-tone=heavy],[data-tone=retry]) .arc-help{background:#fff0dcf5;color:#7d3714}
+#arcade[data-dunia=siap]:is([data-tone=success],[data-tone=win]) .arc-help{background:#eafff1f5;color:#0a6b4f}
+#arcade[data-dunia=siap] .listen{background:#e1f4ee;color:#0c5450;box-shadow:none}
+#arcade[data-dunia=siap] .listen[aria-pressed=true]{background:#ffe7ad}
+#arcade[data-dunia=siap] #score{background:#0b2438d9;box-shadow:0 4px 16px #06182a40}
+#arcade[data-dunia=siap] #score.win{background:#006c67f2}
+#arcade[data-dunia=siap] .arc-controls .bob-round{background:var(--kaca);box-shadow:0 3px 14px #06182a45}
+#arcade[data-dunia=siap] .arc-controls .bob-round:disabled{opacity:.55}
+#arcade[data-dunia=siap] .arc-hint{background:#ffca54;border:0;color:#4c3207;box-shadow:0 4px 0 #c98d1c,0 9px 18px #06182a3d}
+#arcade[data-dunia=siap] .arc-next{background:#006c67;border:0;color:#fff;box-shadow:0 4px 0 #004641,0 9px 18px #06182a3d}
+#arcade[data-dunia=siap] .arc-compare{background:var(--kaca);color:#0c5450;border:0;box-shadow:0 3px 14px #06182a45}
+#arcade[data-dunia=siap] .theatre{border-radius:0;overflow:visible}
+
+/* Angka tetap tulisan HTML supaya tajam, terbaca pembaca layar, dan tidak pernah terbalik. */
+#arcade[data-dunia=siap] .badge{background:#fff6e0;color:#3a2a10;border:2px solid #d9a441;border-radius:999px;box-shadow:0 2px 8px #06182a59}
+#arcade[data-dunia=siap] .badge.selected{background:#ffd45f;border-color:#fff3c9}
+#arcade[data-dunia=siap] .badge.success{background:#0b7a5e;border-color:#b8f5da;color:#fff}
+@media(prefers-reduced-motion:reduce){.arc-dunia{animation:none}}

@@ -1,0 +1,3 @@
+/* Pulau Kubus di dunia 3D. Laut, langit dan bayangannya sudah digambar mesin, jadi latar gambarnya dilepas. */
+#island #cube-stage[data-view="3d"]{background:#8fd6dc}
+#island #cube-stage[data-view="3d"] canvas{filter:none}

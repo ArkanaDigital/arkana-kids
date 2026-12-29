@@ -1,6 +1,8 @@
 @font-face{font-family:Nunito;src:url('/assets/nunito.woff') format('woff');font-weight:600 900;font-display:swap}
 @font-face{font-family:Poppins;src:url('/assets/poppins.woff') format('woff');font-weight:700 900;font-display:swap}
 @font-face{font-family:Fraunces;src:url('/assets/fraunces.woff') format('woff');font-weight:700 900;font-display:swap}
+/* Pengganti sistem bisa menghilangkan huruf yang membawa tanda mushaf, jadi teks Arab menunggu fon ini. */
+@font-face{font-family:Naskh;src:url('/assets/naskh.woff2') format('woff2');font-display:block}
 :root{
   --ink:#173551;--muted:#52687a;--teal:#006c67;--deep:#005853;--sea:#e1f4ee;
   --gold:#ffca54;--line:#d7e1de;--paper:#fffcf5;--font:Nunito,system-ui,sans-serif;

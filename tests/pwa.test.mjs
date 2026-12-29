@@ -114,13 +114,25 @@ test('worker installs public assets, retires its own old cache, and serves lesso
     '/percobaan.json', '/roket.mjs', '/roket.css', '/amati.mjs', '/amati.css', '/jejak.mjs', '/jejak.css',
     '/manifest.webmanifest', '/scan.mjs', '/buku.json', '/vendor/jsQR.js', '/aset.js', '/ilustrasi.mjs',
     '/guru.mjs', '/narasi.mjs',
-    '/dua.mjs', '/dua.css', '/timbangan.mjs', '/timbangan.css', '/ekspresi.mjs', '/hidup.mjs', '/wajah.mjs', '/neraca.mjs', '/neraca.css', '/bobot-toy.mjs', '/bobot-toy.css', '/assets/teluk.webp',
+    '/dua.mjs', '/dua.css', '/timbangan.mjs', '/timbangan.css', '/hidup.mjs', '/wajah.mjs', '/neraca.mjs', '/neraca.css', '/bobot-toy.mjs', '/bobot-toy.css', '/assets/teluk.webp',
     '/arena.css', '/arena.mjs', '/gerak.mjs', '/adegan.mjs', '/assets/taman.webp', '/assets/taman-tegak.webp', '/objek.mjs', '/vendor/benda.mjs', '/assets/arena.webp',
-    '/assets/mainan.webp', '/rute.mjs', '/target.mjs', '/lapisan.mjs', '/dunia.mjs',
+    '/assets/mainan.webp', '/rute.mjs', '/target.mjs',
     '/halaman.mjs', '/halaman.css', '/papan-fit.css', '/misi.mjs', '/pulau.mjs', '/assets/laut.webp', '/suara.mjs', '/ucapan.mjs', '/assets/ketuk.wav']) {
     assert.ok(files.has(path), path)
   }
   assert.ok(!files.has('/vendor/papan-3d.mjs'), 'No Three.js on initial install')
+  assert.ok(![...files.keys()].some(path => /petualangan\/(?:mesin|musim|bebas)/.test(path)), 'No adventure worlds on initial install')
+  // Every page must open offline, so each file it imports up front has to be installed too.
+  const waiting = ['/app.mjs', '/arena.mjs', '/pulau.mjs', '/neraca.mjs', '/dua.mjs'], seen = new Set(waiting)
+  for (const path of waiting) {
+    assert.ok(files.has(path), 'Missing from the installed files: ' + path)
+    const code = await files.get(path).clone().text()
+    for (const [, target] of code.matchAll(/^\s*(?:import|export)\b[^;'"()]*?['"](\.[^'"]+)['"]/gm)) {
+      const next = new URL(target, origin + path).pathname
+      if (!seen.has(next)) { seen.add(next); waiting.push(next) }
+    }
+  }
+  assert.ok(waiting.includes('/petualangan/akses.mjs'))
   const sound = await intercept('/assets/ketuk.wav')
   assert.equal(sound.headers.get('content-type'), 'audio/wav')
   const wave = Buffer.from(await sound.arrayBuffer())
@@ -208,4 +220,38 @@ test('3D streams while the cache write is pending and survives a storage failure
   full=true
   assert.equal(await (await load().reply).text(),'export default 42')
   assert.equal(requests,2)
+})
+
+test('adventure files are remembered on first use, and only those', async () => {
+  const handlers = new Map(), store = new Map(), asked = []
+  const self = {location:{origin}, ASSETS_JA1:[], addEventListener(kind,fn){handlers.set(kind,fn)}}
+  runInNewContext(await (await fetch(origin+'/sw.js')).text(), {
+    self, URL, importScripts(){},
+    caches:{async open(){return {async match(path){return store.get(path)?.clone()}, async put(path,res){store.set(path,res)}}}},
+    fetch:async path=>{
+      asked.push(path)
+      return new Response('x',{status:path.includes('hilang')?404:200,headers:{'content-type':'text/javascript'}})
+    }
+  })
+  async function load(path, method='GET'){
+    let reply, writing
+    handlers.get('fetch')({request:new Request(origin+path,{method}),respondWith(value){reply=value},waitUntil(value){writing=value}})
+    const response = await reply
+    await writing
+    return response
+  }
+  const world='/petualangan/musim0/dunia/e01.mjs'
+  assert.equal((await load(world)).status,200)
+  assert.equal((await load(world)).status,200)
+  assert.deepEqual(asked,[world],'Served from the cache the second time')
+  assert.equal((await load('/petualangan/hilang.mjs')).status,404)
+  assert.ok(!store.has('/petualangan/hilang.mjs'))
+  for (const path of ['/petualangan/../server/kunci.json','/petualangan/kunci.json','/api/check','/petualangan/x.html'])
+    assert.equal(await load(path),undefined,path)
+  // First visit: the page tells the worker which files it already used.
+  let writing
+  handlers.get('message')({data:{remember:['/petualangan/main.mjs','/api/check','/server/kunci.json','https://other.invalid/petualangan/a.mjs',7]},waitUntil(value){writing=value}})
+  await writing
+  assert.deepEqual([...store.keys()],[world,'/petualangan/main.mjs'])
+  for (const data of [null,undefined,'lain',{},{remember:'semua'}])handlers.get('message')({data,waitUntil(){assert.fail('Nothing to remember')}})
 })

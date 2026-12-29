@@ -55,19 +55,40 @@ Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan
 
 ## Arena 3D
 
-[Buka Arena 3D](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/arena) atau pilih **Arena 3D** di peta belajar. Setiap jenjang punya 9 game dengan 5 misi per game. Totalnya 315 misi untuk 7 jenjang. Pilih jenjang, gunakan **Berikutnya** untuk melihat game lainnya, lalu ketuk salah satu kartu. Angka 1–5 di papan membuka misi pilihan. Satu misi memberi satu bintang. Bermain ulang mempertahankan bintang yang sudah didapat di perangkat itu.
+Buka [Arena 3D](http://127.0.0.1:3000/#/arena) dari peta belajar. Peta orbitnya punya dua pintu: **Petualangan** dan **Main bebas**.
 
-| Game | Tantangan anak |
-| --- | --- |
-| Laut Bintang | Ubah rute dan bandingkan jejak kapal dengan banyak langkah yang masih diperlukan. Bintang di luar urutan bisa didatangi lagi. |
-| Roket Angka | Atur tangki dengan dorongan kecil atau besar. Pratinjau jarak ke bendera sebelum melepas paket. Kurangi energi jika terlewat. |
-| Pasar Ceria | Gabungkan ukuran paket. Lihat bagian yang terisi dan kelebihan. Tarik pesanan ke ukuran asal untuk mengembalikan paket tertentu. |
-| Kereta Angka | Tukar gerbong dan perhatikan panah yang membandingkan nilai antargerbong. |
-| Kotak Kejutan | Bandingkan dua kotak. Kotak terakhir tetap terbuka saat berbeda, dan tanda kecil merekam kotak yang sudah dilihat. |
-| Kastel Ajaib | Tarik menara mendekati bendera. Amati penggaris dan pengaruhnya ke menara lain sebelum dilepas. |
-| Timbang Tepat | Bandingkan dua kombinasi beban. Amati selisih, jarum dan perubahan kemiringan saat beban dipindahkan. |
-| Jejak Pola | Pindahkan atau tukar benda. Ciptakan pengulangan lain yang memenuhi hubungan antartanda. |
-| Pulau Kubus | Ubah bentuk, cek perubahan tiap baris atau lapisan, lalu simpan dan tukar dua susunan. Hasil diperbarui otomatis. |
+### Petualangan: Kila dan Tujuh Cahaya
+
+Kila si lentera, Tera si kompas, dan perahu Lipat mengikuti tujuh cahaya. Ada 42 episode, satu untuk tiap bab buku. Anak menolong dengan memindahkan, menyusun, menakar, atau memutar benda di dunia 3D. Tidak ada soal pilihan ganda, batas waktu, atau hukuman. Susunan yang belum tepat memperlihatkan akibatnya, lalu boleh dicoba lagi.
+
+- **Syarat masuk.** Episode pertama di setiap jenjang langsung terbuka. Episode lain terbuka setelah 10 lembar babnya selesai dengan rata-rata nilai 80 atau lebih dan episode sebelumnya tamat.
+- **Kunci pendamping.** Orang tua atau guru menahan tombol kunci selama dua detik untuk membuka semua episode di perangkat itu. Nilai lembar tidak berubah.
+- **Lanjut dan main ulang.** Perjalanan tersimpan di setiap langkah, jadi anak bisa keluar di tengah percobaan. Main ulang memakai susunan angka yang lain.
+- **Jurnal tanda.** Ayat, renungan, dan adab dari episode yang sudah tamat terkumpul di [Jurnal](http://127.0.0.1:3000/#/jurnal), lengkap dengan penjelasan untuk orang tua.
+
+Naskah dan aturan tiap percobaan ada di `web/petualangan/musimN/`. [Kontrak petualangan](docs/petualangan.md) menjelaskan bentuknya serta hal yang sengaja dibuat berbeda dari backlog.
+
+### Tauhid di dalam permainan
+
+Yang diucapkan: tokoh memulai dengan bismillah, bersyukur dengan alhamdulillah, dan setiap episode ditutup satu tanda kebesaran Allah beserta ayat, terjemah Kemenag, dan renungannya. Yang dirasakan: dunia yang teratur, satu matahari untuk semua, cahaya yang dititipkan, amanah, dan saling menolong. Tidak ada kilatan atau pesan tersembunyi. Semuanya dijelaskan terbuka kepada orang tua di Jurnal.
+
+[Sumber dan alasan pemilihannya](docs/tauhid.md) sudah dicocokkan dengan situs Qur'an Kemenag. Sebelum diterbitkan, materi ini masih perlu ditinjau ustaz atau guru agama, dan pemakaian terjemahnya memerlukan izin LPMQ.
+
+### Main bebas
+
+Setiap jenjang punya 9 game dengan 5 misi per game, jadi ada 315 misi untuk 7 jenjang. Semuanya selalu terbuka. Angka 1–5 di papan membuka misi pilihan. Satu misi memberi satu bintang, dan bermain ulang mempertahankan bintangnya.
+
+| Game | Tempatnya | Tantangan anak |
+| --- | --- | --- |
+| Laut Bintang | Teluk mercusuar | Ubah rute dan bandingkan jejak kapal dengan banyak langkah yang masih diperlukan. Bintang di luar urutan bisa didatangi lagi. |
+| Roket Angka | Lintasan Komet | Atur tangki dengan dorongan kecil atau besar. Pratinjau jarak ke bendera sebelum melepas paket. Kurangi energi jika terlewat. |
+| Pasar Ceria | Kios Kargo | Gabungkan ukuran paket. Lihat bagian yang terisi dan kelebihan. Tarik pesanan ke ukuran asal untuk mengembalikan paket tertentu. |
+| Kereta Angka | Rel Saturnus | Tukar gerbong dan perhatikan panah yang membandingkan nilai antargerbong. |
+| Kotak Kejutan | Gudang Tanpa Bobot | Bandingkan dua kotak. Kotak terakhir tetap terbuka saat berbeda, dan tanda kecil merekam kotak yang sudah dilihat. |
+| Kastel Ajaib | Benteng Awan | Tarik menara mendekati bendera. Amati penggaris dan pengaruhnya ke menara lain sebelum dilepas. |
+| Timbang Tepat | Galangan Bulan Madu | Bandingkan dua kombinasi beban. Amati selisih, jarum, dan perubahan kemiringan saat beban dipindahkan. |
+| Jejak Pola | Sabuk Kristal | Pindahkan atau tukar benda. Ciptakan pengulangan lain yang memenuhi hubungan antartanda. |
+| Pulau Kubus | Galangan Modul | Ubah bentuk, cek perubahan tiap baris atau lapisan, lalu simpan dan tukar dua susunan. Hasil diperbarui otomatis. |
 
 **Simpan** merekam satu susunan di misi yang sedang dimainkan. Setelah mengubahnya, tekan **Tukar** untuk bolak-balik di antara dua percobaan. Pada delapan papan utama, menyimpan susunan yang menang membuka percobaan baru jika belum ada pembanding. Untuk Roket Angka, riwayat pilihan ganda dari versi lama tidak bisa diputar sebagai gerakan baru. Bintangnya tetap tersimpan.
 
@@ -75,17 +96,17 @@ Pada delapan papan Arena, anak dapat mengetuk, menyeret, atau memakai Tab dan En
 
 Pada delapan papan ini, panah di bawah membatalkan satu langkah, termasuk setelah misi selesai. Anak bisa mencoba cara lain tanpa kehilangan bintang. Tombol putar mengulang misi. Jika tombol putar tidak sengaja ditekan, langsung tekan panah untuk memulihkan susunan. Progres permainan dan bintang tersimpan di browser, terpisah dari progres buku.
 
-[Kontrol Arena](web/arena.mjs) menyatukan progres, suara, petunjuk dan pergantian misi. [Gesture](web/gerak.mjs) menghasilkan perintah yang bisa diputar kembali oleh [rute](web/rute.mjs) dan [target](web/target.mjs). [Tampilan papan](web/adegan.mjs) menempatkan tombol dan model pada titik yang sama. [Pengaturan karakter](web/wajah.mjs) berlaku untuk kesembilan game, Buat 5, dan Dua Piring.
+[Kontrol Arena](web/arena.mjs) menyatukan progres, suara, petunjuk, dan pergantian misi. [Gesture](web/gerak.mjs) menghasilkan perintah yang bisa diputar kembali oleh [rute](web/rute.mjs) dan [target](web/target.mjs). [Panggung](web/petualangan/bebas/panggung.mjs) menggambar satu dunia per game di titik yang sama dengan tombolnya. [Pengaturan karakter](web/wajah.mjs) berlaku di semua game, petualangan, Buat 5, dan Dua Piring.
 
 ### Grafik dan penggunaan offline
 
-- [Ekspresi](web/ekspresi.mjs) memakai instancing untuk wajah, tangan dan kaki pada delapan papan. Model mengikuti sentuhan, bereaksi saat ditaruh, dan melompat ketika misi selesai. [Titik acuan](web/hidup.mjs) mengatur posisi anggota tubuh per bentuk dan menyediakan animasi SVG untuk tampilan 2D. Pulau Kubus menempatkan ekspresi pada posisi kubus yang diproyeksikan ke layar.
-- [Model](src/benda.mjs) membentuk 36 mainan dari geometri yang dibuat lewat kode. [Renderer arena](web/dunia.mjs) mengelompokkan benda sejenis dengan instancing. Posisi model mengikuti tombol yang sama untuk sentuhan, keyboard dan tampilan 2D.
-- [Material](web/lapisan.mjs) memakai tekstur prosedural 128 × 128 dan normal map dari variasi tinggi permukaan. Goresan, noda dan lumut memberi efek weathering pada batu dan kayu. Shader color grading menyesuaikan kontras, saturasi serta warna cahaya tiap game.
-- Cahaya matahari memakai shadow mapping PCF dengan resolusi 256 atau 512 piksel. Atmospheric fog memudarkan detail yang jauh. Di Laut Bintang dan Pulau Kubus, planar reflection menggambar ulang geometri yang dicerminkan terhadap garis air. Riak dan gradasi transparansi membantu anak membedakan benda dengan bayangannya.
-- Papan game baru dibatasi 840.000 piksel. Animasi mengikuti pengaturan reduced motion. Renderer berhenti menggambar saat papan diam, tab tersembunyi atau mode 2D aktif.
-- Setelah cache terpasang, seluruh misi bisa dimainkan offline dalam 2D. Three.js baru dimuat saat membuka game dengan WebGL2. Buka satu game saat online untuk menyimpan renderer di cache. Jika Save-Data aktif, WebGL2 tidak tersedia, atau konteks GPU hilang, permainan dapat dilanjutkan dalam 2D.
-- Untuk memperbarui bundle dan atlas tampilan 2D, jalankan `npm ci` lalu `npm run build:3d` dengan FFmpeg yang mendukung libwebp. Commit source dan hasil build bersama, lalu perbarui versi cache di [service worker](web/sw.js).
+Kesembilan game dan 42 episode memakai satu [mesin 3D](web/petualangan/mesin/) di atas satu bundle Three.js. [Panduannya](docs/petualangan-3d.md) menjelaskan cara membangun dunia baru.
+
+- **Sembilan teknik.** Geometri prosedural, shadow mapping, tekstur prosedural, normal mapping, weathering, instancing, atmospheric fog, color grading, dan planar reflection. Tidak ada berkas model atau foto tekstur yang diunduh.
+- **Tiga tingkat mutu.** Mutu awal dipilih dari kemampuan perangkat, lalu turun atau naik mengikuti kelancaran gambarnya. Kanvas dibatasi 840.000 piksel. Satu dunia petualangan dibatasi 320 panggilan gambar dan 450.000 segitiga pada mutu sedang.
+- **Hemat baterai.** Mesin berhenti menggambar saat dunia diam atau tab tersembunyi. Gerakan mengikuti pengaturan reduced motion. Kalau konteks GPU hilang, anak bisa memulihkan dunia dari langkah terakhirnya.
+- **Offline.** Setelah cache siap, Arena dan seluruh misi Main bebas bisa dimainkan tanpa koneksi dalam tampilan 2D. Dunia 3D yang pernah dibuka ikut tersimpan. Petualangan memerlukan WebGL2.
+- **Bundle.** Untuk memperbarui bundle dan atlas tampilan 2D, jalankan `npm ci` lalu `npm run build:3d` dengan FFmpeg yang mendukung libwebp. Commit source dan hasil build bersama, lalu perbarui versi cache di [service worker](web/sw.js).
 
 ## Pulau Kubus
 
@@ -105,7 +126,7 @@ Pilih **Pulau Kubus** di peta belajar atau Arena 3D. Ada lima misi per jenjang. 
 
 ### Cara kerja papan kubus
 
-- [Renderer](src/papan.mjs) memakai satu `InstancedMesh` untuk seluruh papan dan satu lagi untuk pantulan air dengan buffer transformasi yang sama. Resolusi dibatasi 620.000 piksel dan rasio piksel 1,75. Papan hanya digambar ulang saat ada perubahan. Selama putaran yang berat, resolusi dapat berkurang sementara dan kembali penuh saat sentuhan dilepas. Saat beralih ke 2D, rendering 3D berhenti. Animasi singkat mengikuti pengaturan reduced motion. Saat meninggalkan pulau, renderer dan listener dilepas.
+- [Dunianya](web/petualangan/bebas/pulau.mjs) memakai mesin 3D yang sama dengan petualangan: rakit kayu di laguna, kubus berbingkai kuningan, bayangan, dan pantulan di air. Semua kubus digambar dari jumlah tiap petak, jadi yang terlihat selalu sama dengan yang dihitung misi. Resolusi dibatasi 616.000 piksel. Papan hanya digambar ulang saat ada perubahan, dan saat beralih ke 2D rendering 3D berhenti. Animasi singkat mengikuti pengaturan reduced motion. Saat meninggalkan pulau, renderer dan listener dilepas.
 - [Misi dan pemeriksaan](web/misi.mjs) dipakai bersama oleh mode 2D dan 3D. [Kontrol](web/pulau.mjs) mempertahankan susunan saat berganti mode. Kunci lembar cetak tetap di server.
 
 ## Jalankan PWA
@@ -130,6 +151,8 @@ Buka [halaman utama](http://127.0.0.1:3000/) dan pilih jenjang. Untuk mencoba in
 | Lokasi | Isi |
 | --- | --- |
 | [web](web/) | Antarmuka, pemindai, renderer, manifest, service worker, dan data soal publik |
+| [web/petualangan](web/petualangan/) | Petualangan 3D: mesin, naskah dan dunia tiap musim, peta, jurnal, dan dunia Main bebas |
+| [docs](docs/) | Kontrak petualangan, panduan mesin 3D, serta sumber materi tauhid |
 | [server](server/) | Server Node, kunci jawaban, dan pemeriksaan hasil |
 | [content](content/) | Kontrak data, indeks editor, dan validasi ID |
 | [book/src](book/src/) | Sumber materi, generator PDF, ekspor data, dan pemeriksaan cetak |
@@ -157,6 +180,8 @@ npm run test:browser
 node qa/illustrations.cjs
 npm run test:3d
 npm run test:arena
+npm run test:adventure
+npm run test:places
 npm run test:neraca
 npm run bench:3d
 ```
@@ -167,13 +192,15 @@ Jalankan `npm run test:layouts` untuk mengecek [semua tampilan lembar](qa/layout
 
 Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Tes [Mode guru](qa/guru.mjs) memeriksa hasil penilaian dari server, urutan efek dan rekaman, pembatalan audio, serta pengaturan. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
 
-Tes [Arena 3D](qa/arena.mjs) memeriksa delapan game pada misi pertama TK B dan misi terakhir kelas 6 di empat ukuran layar. Tes meliputi navigasi, sasaran ketuk, narasi, bintang, pemulihan offline, pergantian 2D dan kehilangan konteks WebGL. Tes [eksperimen](qa/eksperimen.mjs) mencakup drag, contoh satu langkah, koreksi, pemulihan dan mode polos. Gunakan `ARENA_SCREENSHOTS=1 npm run test:arena` untuk menyimpan tangkapan layar di `test-results/arena/`. Tes unit memeriksa penyelesaian semua 280 misi ini, 36 model, tekstur dan color grading.
+[Tes petualangan](qa/petualangan.mjs) memainkan ke-42 episode sampai tamat, lalu menyelesaikan tiap percobaan dengan seret, ketuk, dan papan ketik. Perintah `rupa` memotret tiap langkah, `beban` menghitung panggilan gambar, `pulih` memutus konteks WebGL di tengah percobaan, dan `sembilan` mematikan satu teknik rendering per gambar. Contohnya `node qa/petualangan.mjs E01 rupa`. [Tes peta](qa/peta.mjs) memeriksa peta orbit 3D dan datarnya, [tes pintu](qa/pintu.mjs) memeriksa syarat masuk, kunci pendamping, dan jurnal. [Tes Main bebas](qa/bebas.mjs) memainkan misi yang dipilih di setiap dunia.
+
+Tes [Arena 3D](qa/arena.mjs) memeriksa delapan game pada misi pertama TK B dan misi terakhir kelas 6 di empat ukuran layar. Tes meliputi navigasi, sasaran ketuk, narasi, bintang, pemulihan offline, pergantian 2D dan kehilangan konteks WebGL. Tes [eksperimen](qa/eksperimen.mjs) mencakup drag, contoh satu langkah, koreksi, pemulihan dan mode polos. Gunakan `ARENA_SCREENSHOTS=1 npm run test:arena` untuk menyimpan tangkapan layar di `test-results/arena/`. Tes unit memeriksa penyelesaian semua 280 misi ini, 36 model, dan bahwa setiap dunia 3D bisa dimuat.
 
 Tes [Dua Piring](qa/dua.mjs) memeriksa lima ukuran layar, drag antarpiring, pembatalan, tap, keyboard, dua solusi, susunan cermin, dan mode offline. Gunakan `DUA_SCREENSHOTS=1 node qa/dua.mjs` untuk menyimpan hasilnya di `test-results/dua/`. [Tes logika](tests/dua.test.mjs) memeriksa seluruh 729 kemungkinan posisi benda.
 
 Tes [Buat 5](qa/neraca.mjs) mencakup enam ukuran layar, kedua solusi, kelebihan beban, keyboard, sentuhan, drag, petunjuk, bintang, mode polos dan pemulihan offline. Gunakan `NERACA_SCREENSHOTS=1 npm run test:neraca` untuk melihat hasil di `test-results/neraca/`.
 
-Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 140 KiB, draw call saat diam, batas resolusi, dan kehilangan konteks. Untuk pengukuran lokal, [benchmark](qa/performance.mjs) membuka susunan 48 kubus di viewport 375 × 880 dengan rasio piksel 3. Skrip mengambil sampel putaran lalu 20 ketukan setelah pemanasan. Waktu dihitung dari event pointerup hingga pemanggilan draw WebGL selesai di CPU. Tahap penyelesaian GPU dan penayangan frame di layar berada di luar pengukuran. Bandingkan hasil pada lingkungan yang sama saat mesin tidak menjalankan beban lain. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
+Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 160 KiB untuk seluruh mesin 3D, draw call saat diam dan per putaran, batas resolusi, dan kehilangan konteks. Untuk pengukuran lokal, [benchmark](qa/performance.mjs) membuka susunan 48 kubus di viewport 375 × 880 dengan rasio piksel 3. Skrip mengambil sampel putaran lalu 20 ketukan setelah pemanasan. Waktu dihitung dari event pointerup hingga pemanggilan draw WebGL selesai di CPU. Tahap penyelesaian GPU dan penayangan frame di layar berada di luar pengukuran. Bandingkan hasil pada lingkungan yang sama saat mesin tidak menjalankan beban lain. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
 
 ## Membangun ulang ilustrasi PWA
 

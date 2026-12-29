@@ -2,9 +2,8 @@
 @import url('/roket.css');
 @import url('/jejak.css');
 @import url('/timbangan.css');
-/* The hub borrows the map's toolbar height, leaving the worksheet pager intact. */
 .app-menu a{display:flex;align-items:center;gap:15px;padding:12px 0;border-bottom:1px solid var(--line)}
-.play-links,.arena-link,.lobby-head,.star-total,.game-head,.game-heading,.game-steps,.arc-controls,.arc-help,.arc-hint{display:flex;align-items:center}
+.play-links,.arena-link,.game-head,.game-heading,.game-steps,.arc-controls,.arc-help,.arc-hint{display:flex;align-items:center}
 .play-links{gap:12px;flex:none;align-items:stretch}
 .play-links .cube-open,.arena-link{flex:1;min-width:0}
 .cover-art{
@@ -36,68 +35,10 @@
  .arena-link .cover-art{width:30px}
  #utama .map .play-links .cube-open .toy{zoom:.5}
 }
-body[data-view=arena]{background:radial-gradient(ellipse farthest-side at 100% 0,#e4f4ee,transparent 75%),var(--paper)}
-.lobby,#arcade{min-height:0;flex:1;padding-block:clamp(6px,1.7vh,20px);gap:clamp(9px,1.6vh,18px)}
-.lobby{display:flex;flex-direction:column;max-width:1090px;margin:auto;width:100%}
-.lobby-head{gap:14px;flex:none}
-.lobby-head h1{font-size:clamp(22px,4.2vw,38px);letter-spacing:-.05em;line-height:1.13}
-.lobby-head h1 em{font-style:normal;color:var(--teal)}
-.lobby-head .back,.mode{border:1px solid #b8d6cb;border-radius:14px;background:white;color:var(--teal);min-width:44px;min-height:44px;justify-content:center}
-.arc-grade{position:relative}
-.arc-grade select{appearance:none;font:900 16px var(--font);padding:9px 34px 9px 15px;color:var(--teal);min-height:44px;background:white;border:1px solid #b8d6cb;border-radius:13px;cursor:pointer}
-.arc-grade .icon{position:absolute;top:50%;right:11px;transform:translateY(-50%) rotate(90deg);pointer-events:none;color:var(--teal)}
-.star-total{margin-left:auto;gap:7px;font-size:18px;font-weight:900}
-.star-total svg,.world-stars .earned svg{fill:#ffcd4e;stroke:#d58b13}
-#utama .worlds{--cols:3;--row-min:128;gap:clamp(12px,2.1vh,24px);padding:6px 6px 10px;margin:-6px -6px -8px}
-.world{
-  container-type:size;display:flex;gap:4cqw;align-items:center;background:#fff;
-  border:1px solid #dbe5e4;border-radius:24px;box-shadow:0 4px #dbe5e4,0 7px 14px #233b5410;
-  min-width:0;position:relative;transition:transform .15s,border-color .15s
-}
-.world .cover-art{width:min(46cqw,91cqh);margin-left:3cqw;border-radius:18px}
-.world-info{position:absolute;left:min(52cqw,calc(91cqh + 8cqw));right:2%;display:flex;flex-direction:column;align-items:start;gap:min(5cqh,2cqw)}
-.world-info h2{font-size:clamp(16px,5.6cqw,24px);line-height:1.16}
-.world-info>span{color:var(--muted);font-size:clamp(14px,4cqw,17px)}
-.world-info b{font-size:clamp(14px,4.1cqw,17px);color:var(--teal);background:#e2f5ed;border-radius:12px;padding:5px 14px}
-.world-stars{display:flex;gap:3px}
-.world-stars span{display:flex}
-.world-stars svg{width:clamp(14px,5.6cqw,24px);height:auto;fill:#e5ecef;stroke:#b6c6ce}
-.world-stars .earned svg{fill:#ffcd4e;stroke:#d58b13}
-.world:active{transform:translateY(3px)}
-@media(hover:hover){.world:hover{border-color:#5db3a8;transform:translateY(-3px)}}
-@container (max-height:155px){.world-info b{display:none}}
-@container (min-width:240px) and (max-width:325px){.world-info>span{display:none}}
-@media(max-width:900px){#utama .worlds{--cols:2;--row-min:127;gap:12px}}
-@media(max-width:540px){
- .lobby-head{gap:8px}
- .lobby-head .back,.arc-grade select{min-width:36px;min-height:39px;border-radius:11px}
- .arc-grade select{font-size:14px;padding:6px 24px 6px 9px}
- .arc-grade .icon{right:6px}
- .star-total{font-size:15px;gap:4px}
- #utama .worlds{--row-min:153}
-}
-@container (max-width:239px){
- .world .cover-art{position:absolute;top:5%;left:50%;transform:translateX(-50%);width:min(88cqw,calc(92cqh - 53px));margin:0;border-radius:16px}
- .world-info{left:0;right:0;align-items:center;bottom:5%;gap:5px}
- .world-info h2{font-size:clamp(14px,8.9cqw,20px)}
- .world-stars svg{width:clamp(15px,10cqw,20px)}
- .world-info>span,.world-info b{display:none}
-}
-@media(max-height:520px) and (orientation:landscape){
- .lobby{padding-block:5px;gap:7px}
- .lobby-head .back,.arc-grade select{min-height:36px;padding-block:3px}
- .lobby-head h1{font-size:23px}
- #utama .worlds{--row-min:78;--cols:3;gap:10px}
- .lobby .pager button{min-height:36px;padding-block:4px}
-}
-@container (max-height:125px){
- .world .cover-art{position:static;width:min(40cqw,80cqh);margin-left:4cqw;transform:none;border-radius:12px}
- .world-info{position:absolute;left:min(47cqw,calc(80cqh + 7cqw));bottom:auto;right:3%;align-items:flex-start}
- .world-info h2{font-size:clamp(14px,7cqw,18px)}
- .world-info>span,.world-info b{display:none}
- .world-stars{gap:1px}
- .world-stars svg{width:14px}
-}
+/* Peta Arena 3D gelap seperti langit malam. Tata letaknya ada di petualangan/peta.css. */
+body[data-view=arena]{background:#0b1236}
+#arcade{min-height:0;flex:1}
+.mode{border:1px solid #b8d6cb;border-radius:14px;background:white;color:var(--teal);min-width:44px;min-height:44px;justify-content:center}
 /* A fixed play space. Each scene occupies a quadrant of the shared landscape. */
 body[data-view=game]{overflow:hidden;background:#93dcfb}
 body[data-view=game]>.top,body[data-view=game] #network.offline{display:none}
@@ -259,6 +200,12 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
 .piece.tower:after{inset:auto 0 4%;height:calc(var(--u)*.8)}
 [data-game=kastel] .badge{margin-top:calc(var(--u)*var(--h)*.48)}
 .mat{position:absolute;inset:1% 1% 33%;border-radius:26px;background:#5142958f;border:2px dashed #f5e8ff7a}
+.arc-sign{position:absolute;z-index:5;bottom:6px;left:50%;translate:-50%;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 16px 4px 8px;
+ border:0;border-radius:24px;background:#fffaf0f5;color:#0c5450;box-shadow:0 4px 18px #06182a4d;font:900 16px/1 var(--font);animation:bob-pop .4s ease-out}
+.arc-sign[hidden]{display:none}
+.arc-sign svg{width:30px;height:30px;fill:#ffca54}
+.arc-sign circle{fill:#fff6dc}
+@media(orientation:landscape) and (max-height:500px){.arc-sign{left:auto;right:4px;translate:none;font-size:14px;padding-right:12px}}
 .sparkles{overflow:hidden;z-index:4}
 .sparkles i{width:12px;height:16px;position:absolute;top:-24px;background:#ffcc38;animation:rain 1.3s ease-in forwards}
 .sparkles i:nth-child(3n){background:#74fac7}
