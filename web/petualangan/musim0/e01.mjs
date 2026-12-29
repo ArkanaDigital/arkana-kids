@@ -66,7 +66,7 @@ const kait=({jembatan:n,rel:m})=>wadah({
     const lampu=r.banyak('jembatan')+r.banyak('rel')
     return r.banyak('kait')?{nada:'pas',kata:`Kait terbuka. Masih ${kata(lampu)} lampu yang menyala.`}:{nada:'kurang',kata:'Kaitnya masih kosong.'}
   },
-  langkah:r=>r.banyak('kait')?null:{jenis:'pindah',benda:r.isi('jembatan')[0]||r.isi('rel')[0],ke:'kait'},
+  langkah:r=>r.banyak('kait')?null:{jenis:'pindah',benda:r.isi('rel').at(-1)||r.isi('jembatan')[0],ke:'kait'},
   petunjuk:()=>['Balok mana yang boleh kita pinjam?','Jembatan di belakang sudah kita lewati dan terkunci aman.','Lihat, seperti ini.']
 })
 
@@ -86,12 +86,12 @@ export default {
       soal:bervarian(angka,jembatan),
       tutup:[{oleh:'kila',rasa:'senang',kata:'Alhamdulillah, jembatannya rata. Sekarang kita bisa lewat!'}]},
     {jenis:'jelajah',ke:'seberang',kata:'Ajak Kila menyeberang.'},
-    {jenis:'coba',id:'sambungan',tempat:'seberang',tugas:'Nyalakan semua lampu sampai ke peti.',
+    {jenis:'coba',id:'sambungan',tempat:'seberang',terus:{dari:'jembatan',peta:{rak:'keranjang'}},tugas:'Nyalakan semua lampu sampai ke peti.',
       buka:[{oleh:'kila',rasa:'heran',kata:'Sambungan ini gelap. Balok di keranjang bisa menolong.'}],
       soal:bervarian(angka,sambungan),
       tutup:[{oleh:'guru',kata:'Ayo hitung lampunya. Satu, dua, tiga, empat, lima!'}]},
     {jenis:'jelajah',ke:'peti',kata:'Petinya sudah dekat.'},
-    {jenis:'coba',id:'kait',tempat:'peti',tugas:'Pinjam satu balok untuk membuka kait.',
+    {jenis:'coba',id:'kait',tempat:'peti',terus:{dari:'sambungan'},tugas:'Pinjam satu balok untuk membuka kait.',
       buka:[
         {oleh:'tera',rasa:'cemas',kata:'Tok, tok, tok! Aku di dalam sini.'},
         {oleh:'kila',rasa:'tenang',kata:'Kaitnya butuh satu balok. Kita pinjam dari jalan yang sudah dilewati.'}

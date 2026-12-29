@@ -65,7 +65,8 @@ export function wadah(def){
     const cocok=def.wadah[ke].terima?.(r.benda(id),r,id)??true
     if(cocok!==true)return {tolak:cocok||'Benda ini tidak cocok di sana.'}
     const muat=angka(def.wadah[ke].muat)
-    let tujuan=slot
+    // Tempat tunggal yang boleh bertukar tidak perlu menyebut slotnya.
+    let tujuan=slot??(muat===1&&def.wadah[ke].tukar?0:undefined)
     if(tujuan!==undefined&&(!Number.isInteger(tujuan)||tujuan<0||tujuan>=muat))return {tolak:'Tempat itu tidak ada.'}
     const huni=tujuan===undefined?undefined:r.pada(ke,tujuan)
     if(huni&&def.wadah[ke].tukar){
@@ -97,7 +98,7 @@ export function wadah(def){
     if(!k)return {tolak:`Belum ada ${def.kemas[0]?.banyak??10} yang bisa dikemas.`}
     const isi=r.isi(w).filter(id=>r.benda(id).rupa===k.dari).slice(0,k.banyak)
     const t=salin(s),id='x'+ ++t.n,slot=s.b[isi[0]][1]
-    t.k[id]={rupa:k.jadi,nilai:isi.reduce((n,i)=>n+(r.benda(i).nilai??1),0),nama:k.nama||k.jadi}
+    t.k[id]={rupa:k.jadi,nilai:isi.reduce((n,i)=>n+(r.benda(i).nilai??1),0),nama:k.nama||k.jadi,...(k.label===undefined?{}:{label:k.label}),...(k.warna?{warna:k.warna}:{})}
     isi.forEach((i,urut)=>{t.b[i]=[id,urut]})
     t.b[id]=[w,slot]
     return {state:t,kejadian:[{jenis:'kemas',wadah:w,jadi:id,dari:isi}]}
@@ -170,7 +171,11 @@ export function wadah(def){
     mungkin(s){
       const r=baca(s),hasil=[]
       for(const id of r.luar()){
-        for(const w of Object.keys(def.wadah))if(w!==r.di(id))hasil.push({jenis:'pindah',benda:id,ke:w})
+        for(const w of Object.keys(def.wadah)){
+          if(w!==r.di(id))hasil.push({jenis:'pindah',benda:id,ke:w})
+          // Bertukar tempat dengan penghuni tertentu, juga di dalam wadah yang sama.
+          if(def.wadah[w].tukar&&angka(def.wadah[w].muat)>1)for(const x of r.isi(w))if(x!==id)hasil.push({jenis:'pindah',benda:id,ke:w,slot:r.slot(x)})
+        }
         if(def.kemas.some(k=>k.jadi===r.benda(id).rupa))hasil.push({jenis:'buka',benda:id})
       }
       for(const w of Object.keys(def.wadah))if(aturanKemas(r,w))hasil.push({jenis:'kemas',wadah:w})

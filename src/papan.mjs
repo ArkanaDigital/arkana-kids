@@ -432,3 +432,14 @@ export {DataTexture,RepeatWrapping,SRGBColorSpace,LinearFilter,LinearMipmapLinea
   RGBAFormat,UnsignedByteType,PlaneGeometry,CircleGeometry,DoubleSide,Fog,ShadowMaterial,
   MeshStandardMaterial,InstancedMesh,Matrix4,Object3D,PCFShadowMap,FrontSide,BackSide,Texture,
   CanvasTexture} from 'three'
+
+// The adventure worlds and the orbit map draw with this same runtime.
+export {AdditiveBlending,NormalBlending,MultiplyBlending,CustomBlending,OneFactor,ZeroFactor,SrcAlphaFactor,
+  OneMinusSrcAlphaFactor,AlwaysDepth,LessEqualDepth,
+  BufferAttribute,InstancedBufferAttribute,InstancedBufferGeometry,CapsuleGeometry,CatmullRomCurve3,ClampToEdgeWrapping,CubicBezierCurve3,
+  CurvePath,DepthTexture,DynamicDrawUsage,EquirectangularReflectionMapping,Euler,ExtrudeGeometry,
+  FloatType,Frustum,HalfFloatType,IcosahedronGeometry,Layers,LinearSRGBColorSpace,LineCurve3,MathUtils,Matrix3,
+  MeshDepthMaterial,NearestFilter,NoBlending,NoToneMapping,Path,PerspectiveCamera,Plane,PMREMGenerator,PointLight,
+  Points,QuadraticBezierCurve3,Ray,Raycaster,RedFormat,RingGeometry,ShaderChunk,ShaderMaterial,Shape,ShapeGeometry,
+  Sphere,SpotLight,TorusKnotGeometry,TubeGeometry,UnsignedIntType,Vector4,WebGLRenderTarget} from 'three'
+export {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
