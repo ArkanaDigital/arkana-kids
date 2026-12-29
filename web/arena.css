@@ -1,3 +1,4 @@
+@import url('/timbangan.css');
 /* The hub borrows the map's toolbar height, leaving the worksheet pager intact. */
 .app-menu a{display:flex;align-items:center;gap:15px;padding:12px 0;border-bottom:1px solid var(--line)}
 .play-links,.arena-link,.lobby-head,.star-total,.game-head,.game-heading,.game-steps,.arc-controls,.arc-help,.arc-hint{display:flex;align-items:center}
@@ -157,7 +158,6 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
  box-shadow:0 5px 0 #c46218,0 8px 12px #4c29352b;border-radius:50px;min-width:8.4em;
  padding:3px 13px;font:900 clamp(16px,4vw,22px)/1 var(--font)}
 .arc-next{color:white;background:linear-gradient(#20d19c,#039777);box-shadow:0 5px 0 #006860}
-#arcade .bob-link{font-size:13px;line-height:1.1;padding:6px 12px;gap:4px}
 #arcade :is(.arc-controls>*,.game-steps a,.bob-round):active{translate:0 3px;box-shadow:none}
 #arcade :is(a,button):focus-visible{outline:4px solid #802db3;outline-offset:2px}
 @media(min-width:840px) and (min-height:501px){
@@ -165,7 +165,6 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
  .game-steps{position:absolute;z-index:3;top:2.2dvh;left:50%;transform:translateX(-50%)}
  .arc-title h1{font-size:clamp(20px,2.4vw,36px)}
  .play-info{grid-row:2/4;min-height:11dvh}
- #arcade .bob-link{position:absolute;right:5vw;bottom:2px}
  .game-foot{gap:1.7dvh}
 }
 @media(max-width:359px),(max-height:680px) and (orientation:portrait){
@@ -197,7 +196,6 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
  .arc-controls{gap:7px}
  .arc-hint,.arc-next{min-width:7.55em;padding:3px 6px;font-size:14px;border-width:2px}
  .arc-hint .bob-i{width:18px}
- #arcade .bob-link{font-size:12px;padding:3px 7px}
  .theatre{grid-column:2;grid-row:2/4}
 }
 @media(max-height:345px) and (orientation:landscape){
@@ -284,16 +282,6 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
 .tray{position:absolute;inset:62% 0 0;border-radius:30px;background:linear-gradient(180deg,#ffe194c7,#f7ac55c9);border:3px solid #fff0c7;box-shadow:inset 0 -6px #db8a45,0 4px 0 #91542e}
 [data-game=pasar] .tray{inset:54% 0 4%}
 [data-game=pasar] .shelf{top:42%;border-top:3px solid #fff5b0}
-[data-game=timbang] .piece[data-piece^=pan]:before,[data-game=timbang] .piece.selected:before{display:none}
-[data-game=timbang] .badge.total{margin-top:0}
-[data-game=timbang] .badge.small{font-size:clamp(11px,calc(.35*var(--u)),18px);padding:.1em .36em}
-.beam,.pivot{position:absolute;background:linear-gradient(#ffe684,#efa329);border:2px solid #b56419;box-shadow:0 4px #a35b12}
-.beam{border-radius:14px;width:51%;left:24.5%;height:4%;top:43%;transform:rotate(calc(-8.4deg * var(--slope)));transition:transform .37s ease-out}
-.beam i{position:absolute;left:100%;width:85%;height:160%;bottom:40%;background:linear-gradient(#68eed6,#13bdba 55%,#168895);border:2px solid #076b94;border-radius:5px 5px 50px 50px;transform:translateX(-50%) rotate(calc(8.4deg * var(--slope)));transition:transform .37s ease-out;box-shadow:0 3px #0b4867}
-.beam i:first-child{left:0}
-.pivot{width:9%;height:18%;top:39%;left:45.5%;border-radius:50% 50% 6px 6px}
-.pivot:after{content:'';position:absolute;width:55%;aspect-ratio:1;left:22.5%;top:14%;background:#21bfba;border:2px solid #ba6e16;border-radius:50%;box-sizing:border-box}
-.pivot:before{content:'';position:absolute;width:200%;left:-50%;height:18%;bottom:-4%;background:#ffc344;box-shadow:0 4px #934e19;border-radius:33px}
 .arc-path{position:absolute;inset:0;height:100%;width:100%;z-index:5;pointer-events:none;overflow:visible}
 .arc-float{position:absolute;width:calc(1.74*var(--u));aspect-ratio:1;pointer-events:none;z-index:6;
  transform:translate(-50%,-76%) rotate(5deg);filter:drop-shadow(0 8px 5px #11335650)}
@@ -311,3 +299,37 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
  #arcade *,#arcade *:before,#arcade *:after{transition:none!important;animation:none!important}
 }
 .arc-package{position:absolute;width:calc(var(--u)*1.55);aspect-ratio:1;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background-image:url('/assets/mainan.webp');background-size:600% 600%;filter:drop-shadow(0 7px 3px #1837654f)}
+
+/* Dragging moves the rendered model itself. Flat mode carries a copy of the
+   illustrated body and the same animated features, never a second visible toy. */
+.stage .piece.held:not(.tower) .figurine,.stage .badge.held{visibility:hidden}
+.stage[data-mode="3d"] .arc-float i{display:none}
+.stage[data-mode="3d"] .piece .persona *{animation:none}
+.stage[data-mode="3d"] .arc-float b{bottom:-7%}
+.stage .arc-float{transform:translate(-50%,-72%) rotate(var(--lean,0rad))}
+.stage .arc-float i{animation:toy-lift .25s ease-out}
+.stage[data-mode="2d"] .tower .figurine{transform-origin:center bottom;scale:1 var(--tug,1);transition:scale .19s ease-out}
+.stage[data-mode="2d"] .tower .persona{position:absolute;height:calc(var(--s)*var(--u));bottom:0}
+.stage[data-mode="2d"] .piece[data-mood=heavy] .figurine{animation:toy-shrug .44s ease-in-out}
+.stage[data-mode="2d"] .piece[data-mood=land]:not(.fly) .figurine{animation:toy-bounce .43s ease-out}
+.stage[data-mode="2d"] .piece[data-mood=win] .figurine{animation:toy-bounce .48s ease-in-out 2}
+.stage[data-mode="2d"] .piece.fly .figurine{animation:arc-flight 1.05s ease-in-out}
+.piece.held:before{background:#b3e7ff67;box-shadow:inset 0 4px #00719530;border:3px dashed #fff}
+@keyframes toy-lift{from{scale:.8;rotate:-8deg}65%{scale:1.14}}
+@keyframes toy-bounce{0%,100%{translate:0 0}22%{scale:1.1 .91}45%{scale:.97 1.05;translate:0 -17%;rotate:6deg}80%{scale:1.08 .92}}
+@keyframes toy-shrug{25%{rotate:-10deg}55%{rotate:8deg}80%{rotate:-5deg}}
+
+
+.game-steps a.bob-link{width:auto;padding:0 .84em;white-space:nowrap;font-size:clamp(13px,3.4vw,18px);border-radius:22px}
+@media(orientation:landscape) and (max-height:500px){
+ #arcade[data-game=timbang] .game-steps{left:54%;gap:4px}
+ .game-steps a.bob-link{padding:0 .54em;font-size:13px}
+}
+@media(min-width:840px) and (max-width:1000px) and (min-height:501px){
+ #arcade[data-game=timbang] .game-steps{left:53%;gap:6px}
+}
+#arcade[data-faces=on]:is([data-game=pasar],[data-game=kereta],[data-game=angkasa],[data-game=laut]) .badge{margin-top:calc(var(--u)*var(--h)*.446)}
+#arcade[data-faces=on][data-game=kastel] .badge{margin-top:calc(var(--u)*var(--h)*.47)}
+#arcade[data-faces=on] .piece[data-object=menara] .figurine{top:-5%}
+#arcade[data-faces=on] .piece.numbered:not(.tower) .figurine{top:-7%}
+#arcade .stage[data-weighing] .piece.numbered .figurine{top:-3%}

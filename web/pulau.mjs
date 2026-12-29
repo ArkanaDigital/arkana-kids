@@ -1,5 +1,6 @@
 import {tracks, check, observe, suggest} from './misi.mjs'
 import {toy} from './bobot-toy.mjs'
+import {persona} from './hidup.mjs'
 import {initFaces} from './wajah.mjs'
 
 const sum=values=>values.reduce((a,b)=>a+b,0)
@@ -12,7 +13,12 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
   let canvas, context
   const key=()=>grade+'-'+step
   const played=(g,i)=>records[g+'-'+i]?.earned===true
-  const art=()=>'<span class="cube-icon">'+icon('cube',23)+'</span>'
+  const skin=persona('kubus')
+  const colors=['#f89730','#0cb59d','#478bee','#eb6260']
+  const shade=(i,n)=>current.fullRows ? colors[Math.floor(i/current.cols)] :
+    current.max>1 ? colors[n-1] : current.initial[i] ? '#488cec' : current.rows===1 ? colors[i%4] : '#0cafa0'
+  const events=new AbortController()
+  let drag, reactionTimer, mood='idle', activeCell=-1
   root.innerHTML=`
     <div class="cube-heading">
       <a href="#/" class="back" aria-label="Peta belajar">${icon('back',20)} <span>Peta belajar</span></a>
@@ -37,11 +43,15 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
       <div class="cube-demo">
         <div id="cube-stage" data-view="flat">
           <canvas hidden aria-hidden="true"></canvas>
+          <div class="cube-portraits" aria-hidden="true" hidden></div>
           <div id="cube-grid" role="group" aria-label="Petak susunan kubus"></div>
         </div>
         <div class="cube-readout" role="status"></div>
         <div class="cube-pan">
-          <span class="cube-counter" role="status"></span>
+          <button class="cube-supply" aria-label="Seret kubus dari baki ke papan. Kembalikan ke baki untuk mengambilnya.">
+            <span class="loose-cube">${persona('kubus','wave')}</span>
+            <span class="cube-counter" role="status"></span>
+          </button>
           <div class="spin" hidden>
             <button data-play="left" aria-label="Putar ke kiri">${icon('rotateL',21)}</button>
             <button data-play="top" aria-pressed="false">Atas</button>
@@ -80,11 +90,14 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
         <button class="btn" data-play="check">${icon('check')} Periksa susunan</button>
         <a class="btn" id="cube-next" hidden></a>
       </div>
-    </div>`
+    </div>
+    <div class="cube-held" aria-hidden="true" hidden><div class="loose-cube">${persona('kubus','drag')}</div></div>`
   const stage=$('#cube-stage'), grid=$('#cube-grid'), message=$('#cube-feedback')
   const view=control('view'), hint=$('#cube-hint')
   const guide=$('.bob-piece'), preview=$('.cube-example')
-  const releaseFaces=initFaces(root,$('.cube-faces'))
+  const portraits=$('.cube-portraits'), held=$('.cube-held'), supply=$('.cube-supply')
+  const readout=$('.cube-readout')
+  const releaseFaces=initFaces(root,$('.cube-faces'),()=>sound.play('tap'))
   hint.addEventListener('cancel',()=>sound.stop())
   function links(){
     $('.cube-missions').innerHTML=tracks[grade].missions.map((_,i)=>{
@@ -97,6 +110,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
     save()
   }
   function choose(action){
+    cancelDrag()
     clearMark()
     const wasReview=mode==='layers'
     mode=action
@@ -108,10 +122,11 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
     }
   }
   function setView(){
+    cancelDrag()
     if(!flat && board)clearMark()
     const show=!!board && !flat
     stage.dataset.view=show?'3d':'flat'
-    canvas.hidden=!show
+    portraits.hidden=canvas.hidden=!show
     grid.hidden=show
     $('.spin').hidden=!show
     control('top').setAttribute('aria-pressed','false')
@@ -171,6 +186,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
     const inspect=mode==='layers'
     control('top').hidden=inspect
     grid.inert=inspect
+    supply.disabled=inspect
     stage.classList.toggle('exploded',inspect)
     const counts=$('#layer-counts')
     counts.hidden=!inspect
@@ -186,9 +202,9 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
         'Pilih Pasang atau Ambil untuk melanjutkan.'
       return
     }
-    $('#cube-how').textContent=(multi?'Pilih Pasang atau Ambil, lalu ketuk tumpukan atau petak.':
-      'Ketuk petak untuk memasang kubus. Ketuk kubus untuk mengambilnya.')+
-      (show?' Geser ke samping untuk memutar papan.':multi?' Angka di petak menunjukkan tinggi tumpukan.':'')
+    $('#cube-how').textContent='Seret kubus dari baki ke papan atau kembalikan ke baki. '+
+      (multi?'Pilih Pasang atau Ambil untuk mengetuk.':'Ketuk petak untuk pasang atau ambil.')+
+      (show?' Geser laut untuk memutar.':multi?' Angka menunjukkan tinggi tumpukan.':'')
   }
   // Show feedback in the prompt's place. Keep the board and the action buttons reachable.
   function showResult(show){
@@ -204,10 +220,12 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
     control('check').hidden=false
     $('#cube-next').hidden=true
   }
-  function evaluate(){
+  function evaluate(restored=false){
     const result=check(current,heights)
     clearMark()
     guide.dataset.mood=result.ok?'win':'heavy'
+    react(guide.dataset.mood)
+    if(!restored && board && !flat)board.react(result.ok)
     showResult(true)
     message.textContent=(result.ok?'Tepat! ':'')+result.message
     if(result.ok)message.insertAdjacentHTML('afterbegin',icon('star',23)+' ')
@@ -229,47 +247,172 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
     history.push(heights.slice())
     if(history.length>80)history.shift()
   }
+  // Pool decals in depth order. Adjacent rows can overlap in perspective,
+  // so keep the nearest face whenever two centers are too close together.
+  function express(node,index){
+    const face=node.firstElementChild
+    if(!face)return
+    const next=activeCell===-1 || activeCell===index ? mood : 'idle'
+    if(face.dataset.mood!==next)face.dataset.mood=next
+  }
+  function projectFaces(cubes){
+    const visible=[]
+    for(const c of cubes.sort((a,b)=>a.depth-b.depth)){
+      if(!c.size || visible.some(f=>(f.x2-c.x2)**2+(f.y2-c.y2)**2 < (.83*c.size)**2))continue
+      let el=portraits.children[visible.length]
+      if(!el){
+        el=document.createElement('span')
+        el.innerHTML=skin
+        portraits.append(el)
+      }
+      visible.push(c)
+      const size=c.size*(current.rows===1?1.2:1.04)
+      el.hidden=false
+      if(el.dataset.index!==String(c.i))el.dataset.index=c.i
+      el.style.transform='translate('+(c.x2-size/2)+'px,'+(c.y2-size/2)+'px) scale('+size/100+')'
+      express(el,c.i)
+    }
+    for(let i=visible.length;i<portraits.childElementCount;i++)portraits.children[i].hidden=true
+  }
+  function react(next,index=-1){
+    clearTimeout(reactionTimer)
+    mood=next
+    activeCell=index
+    for(const el of portraits.children)express(el,Number(el.dataset.index))
+    for(const cell of grid.children)express(cell,Number(cell.dataset.cell))
+    express(supply.firstElementChild,-2)
+    if(next==='land'||next==='heavy')reactionTimer=setTimeout(()=>react('idle'),640)
+  }
   function display(index){
     clearMark()
-    $('.cube-readout').textContent=observe(current,heights,grade)
+    readout.textContent=observe(current,heights,grade)
     const {cols,max}=current
     const units=sum(heights)
-    $('.cube-counter').innerHTML=art()+'<b>'+units+'</b> kubus'
+    $('.cube-counter').innerHTML='<b>'+units+'</b> kubus'
     control('undo').disabled=!history.length
     for(let i=0;i<heights.length;i++){
       const value=heights[i],cell=grid.children[i]
       if(cell.dataset.height===String(value))continue
       cell.dataset.height=value
       cell.setAttribute('aria-label','Baris '+(Math.floor(i/cols)+1)+', kolom '+(i%cols+1)+', '+value+' kubus')
-      cell.textContent=value?String(value):'+'
+      cell.innerHTML=value?skin+'<span class="cube-height">'+value+'</span>':'+'
+      if(value)cell.style.setProperty('--paint',shade(i,value))
       cell.classList.toggle('filled',!!value)
       cell.style.setProperty('--rise',(max===1?5:2*value+2)+'px')
     }
     if(board && !flat)board.update(heights,index)
+    react(index===undefined?'idle':'land',index)
     if(mode==='layers')instructions()
   }
-  function change(i){
+  function change(i,delta,from=-1){
     if(mode==='layers')return
     const value=heights[i]
-    const next=current.max===1 ? 1-value : value+(mode==='add'?1:-1)
+    const next=delta ? value+delta : current.max===1 ? 1-value : value+(mode==='add'?1:-1)
     if(next<0 || next>current.max){
       if(!$('#cube-next').hidden)return
       guide.dataset.mood='heavy'
+      react('heavy',i)
       showResult(true)
       message.textContent=next<0?'Petak ini masih kosong.':'Tumpukan sudah penuh. Pilih petak lain atau tekan Ambil.'
       message.dataset.solved='no'
       return
     }
     remember()
+    if(from>=0)heights[from]--
     heights[i]=next
     sound.stop()
     sound.play(next>value?'place':'take')
     resetFeedback()
     store()
     display(next>value?i:undefined)
+    if(next<value)react('land',-2)
     guide.dataset.mood=check(current,heights).ok?'land':sum(heights)>current.target?'heavy':'idle'
   }
+  // A drag is only a preview until a valid drop. Moving between stacks is
+  // one transaction, so a single Undo restores both the source and the target.
+  function startDrag(e){
+    if(!e.isPrimary || e.button!==0 || mode==='layers' || drag)return
+    const fromTray=supply.contains(e.target)
+    const source=fromTray ? -1 : e.target===canvas ? board?.pick(e) : Number(e.target.closest('[data-cell]')?.dataset.cell)
+    if(!fromTray && !heights[source])return
+    drag={id:e.pointerId,from:source,x:e.clientX,y:e.clientY,in3d:!canvas.hidden,active:false}
+  }
+  function destination(e){
+    const el=document.elementFromPoint(e.clientX,e.clientY)
+    if(supply.contains(el) || (drag.from>=0 && readout.contains(el)))return -1
+    if(drag.in3d && el===canvas)return board.pick(e)
+    const cell=el?.closest('[data-cell]')
+    return cell?Number(cell.dataset.cell):-2
+  }
+  function moveDrag(e){
+    if(e.pointerId!==drag?.id)return
+    const {from,in3d}=drag
+    if(!drag.active){
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y
+      if(Math.hypot(dx,dy)<=7)return
+      // A full board has no horizontal destinations. Keep that familiar
+      // swipe for the camera, while downward drags can still return a cube.
+      if(in3d && from>=0 && Math.abs(dx)>Math.abs(dy)*1.5 && heights.every(h=>h===current.max)){
+        drag=null
+        return
+      }
+      drag.active=true
+      root.setPointerCapture(e.pointerId)
+      sound.stop()
+      sound.play('take')
+      held.hidden=false
+      held.style.setProperty('--paint',from>=0 ? shade(from,heights[from]) : '#478bee')
+      if(from>=0){
+        if(in3d){
+          const preview=heights.slice()
+          preview[from]--
+          board.update(preview)
+        }else grid.children[from].classList.add('lifting')
+      }
+      root.dataset.holding=from<0?'add':'move'
+    }
+    e.stopPropagation()
+    const to=destination(e)
+    if(to!==drag.to){
+      grid.querySelector('.receiving')?.classList.remove('receiving')
+      const valid=to>=0 && to!==from && heights[to]<current.max
+      if(valid)grid.children[to].classList.add('receiving')
+      readout.textContent=valid ? 'Lepaskan di petak ini' :
+        to===-1 && from>=0 ? 'Lepaskan untuk mengembalikan' :
+        from<0 ? 'Seret ke petak di papan' : 'Seret ke sini untuk mengambil'
+      if(to>=0 && to!==from && !valid)readout.textContent='Penuh! Coba petak lain.'
+      held.querySelector('.persona').dataset.mood=to>=0 && to!==from && !valid?'heavy':'drag'
+      drag.to=to
+    }
+    held.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0)'
+  }
+  function cancelDrag(){
+    if(!drag)return
+    const {from,active,id,in3d}=drag
+    drag=null
+    if(!active)return
+    if(root.hasPointerCapture(id))root.releasePointerCapture(id)
+    held.hidden=true
+    delete root.dataset.holding
+    grid.querySelector('.receiving')?.classList.remove('receiving')
+    grid.querySelector('.lifting')?.classList.remove('lifting')
+    readout.textContent=observe(current,heights,grade)
+    if(in3d && from>=0 && live)board?.update(heights)
+  }
+  function drop(e){
+    if(e.pointerId!==drag?.id)return
+    if(!drag.active){drag=null;return}
+    e.stopPropagation()
+    const {from}=drag
+    const to=destination(e)
+    cancelDrag()
+    if(to===-1 && from>=0)change(from,-1)
+    else if(to>=0 && to!==from)change(to,1,from)
+    else react('land',from<0?-2:from)
+  }
   function select(g,n){
+    cancelDrag()
+    portraits.replaceChildren()
     grade=g
     step=n
     if(fromArena){
@@ -296,6 +439,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
     $('#cube-prompt').textContent=current.prompt
     if(hint.open)hint.close()
     $('.tools-stack').hidden=current.max===1
+    grid.classList.toggle('stacked',current.max>1)
     grid.style.setProperty('--cols',current.cols)
     grid.style.setProperty('--rows',current.rows)
     grid.innerHTML=heights.map((_,i)=>'<button data-cell="'+i+'"></button>').join('')
@@ -303,12 +447,23 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
     guide.dataset.mood='wave'
     setView()
     display()
-    if(previous?.solved && check(current,heights).ok)evaluate()
+    if(previous?.solved && check(current,heights).ok)evaluate(true)
     else sound.narrate($('.play-intro .listen'),{fallback:'kubus'})
   }
   function click(e){
     const target=e.target.closest('button')
     if(!target)return
+    if(target===supply){
+      const tip=supply.getAttribute('aria-label')
+      if(mode==='remove')choose('add')
+      showResult(true)
+      guide.dataset.mood='wave'
+      message.textContent=tip
+      delete message.dataset.solved
+      sound.stop()
+      sound.play('tap')
+      return
+    }
     const {cell,play}=target.dataset
     if(play){
       sound.stop()
@@ -351,6 +506,7 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
     }
   }
   function release(){
+    cancelDrag()
     if(board)board.destroy()
     else if(context && !context.isContextLost())context.getExtension('WEBGL_lose_context')?.loseContext()
     context=board=null
@@ -373,14 +529,22 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
       if(firstVisit)navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage('remember-board')).catch(()=>{})
       if(!live)return
       if(context.isContextLost())return useFlat()
-      board=api.createBoard(canvas,context,change,useFlat)
+      board=api.createBoard(canvas,context,change,useFlat,projectFaces)
       // Never replace an accessible board while a child is using its buttons.
-      if(grid.contains(document.activeElement) || history.length)flat=true
+      if(grid.contains(document.activeElement) || history.length || drag)flat=true
       setView()
     }catch{useFlat()}
   }
   canvas=$('canvas')
-  root.addEventListener('click',click)
+  const listenTo=(node,type,fn,capture=false)=>node.addEventListener(type,fn,{capture,signal:events.signal})
+  listenTo(root,'click',click)
+  listenTo(root,'pointerdown',startDrag,true)
+  listenTo(root,'pointermove',moveDrag,true)
+  listenTo(root,'pointerup',drop,true)
+  listenTo(root,'pointercancel',cancelDrag)
+  listenTo(root,'lostpointercapture',e=>{if(e.target===root)cancelDrag()})
+  listenTo(root,'keydown',e=>{if(e.key==='Escape')cancelDrag()})
+  listenTo(window,'blur',cancelDrag)
   return {
     select, enhance,
     destroy(){
@@ -388,7 +552,8 @@ export function openIsland(root, book, records, save, icon, {sound,listen,fromAr
       releaseFaces()
       if(hint.open)hint.close()
       release()
-      root.removeEventListener('click',click)
+      clearTimeout(reactionTimer)
+      events.abort()
     }
   }
 }

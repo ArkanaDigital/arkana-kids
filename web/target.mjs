@@ -59,7 +59,7 @@ function market(g, n, seed) {
   const blocked = o => !canFill(o.goal - o.picked, o.small, o.large)
   const full = o => o.picked >= o.goal + (o.large || o.small) * 2
   return {
-    prompt:'Belanja ' + list + '. Ketuk paket di bawah.',
+    prompt:'Belanja ' + list + '. Seret paket ke atas atau ketuk.',
     hint:'Ketuk paket untuk menambah. Ketuk pesanan di atas untuk mengembalikan paket.',
     guide(step) {
       const o = orders.find(blocked) || orders.find(o => o.picked !== o.goal)
@@ -172,7 +172,7 @@ function space(g,n,seed) {
   const current = () => questions[Math.min(pos, length-1)]
   return {
     get prompt() {
-      return 'Berapa hasil ' + current().text + '? Pilih jumlah bahan bakar agar roket tiba di pos.'
+      return 'Berapa hasil ' + current().text + '? Seret bahan bakar ke roket atau ketuk angkanya.'
     },
     get hint() {
       const {text} = current()
@@ -260,7 +260,7 @@ function scales(g,n,seed) {
     return indexes.find(i => selected.has(i) && !best.includes(i)) ?? best.find(i => !selected.has(i))
   }
   return {
-    prompt:'Seimbangkan timbangan. Ketuk benda di bawah agar beratnya ' + goal + '.',
+    prompt:'Seret atau ketuk benda. Bisakah kamu membuat kedua sisi seberat ' + goal + '?',
     hint:(g >= 5 ? 'Satu kilogram sama dengan seribu gram. ' : '') +
       'Gabungkan beberapa benda. Ketuk lagi untuk melepasnya.',
     guide(step) {
@@ -325,7 +325,7 @@ function castle(g,n,seed) {
   const effect = adjacent === 'both' ? ' Tetangga kiri dan kanan ikut naik 1.' :
     adjacent === 'right' ? ' Tetangga kanan ikut naik 1.' : ''
   return {
-    prompt:'Ketuk menara agar naik ' + step + ' lantai.' + effect + ' Capai target!',
+    prompt:'Seret atau ketuk agar naik ' + step + ' lantai.' + effect + ' Capai target!',
     hint:'Ketuk menara untuk naik. Ketuk tanda kurang untuk menurunkannya lagi.',
     guide(level) {
       const lower = raised.findIndex((value,i) => value > needed[i])

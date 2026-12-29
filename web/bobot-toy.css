@@ -31,3 +31,25 @@
 .voice-prompt[aria-pressed=false]{outline:3px solid #ffbd17;outline-offset:2px;position:relative}
 .voice-prompt[aria-pressed=false]:after{content:'Ketuk';position:absolute;top:85%;left:50%;translate:-50%;z-index:9;
  padding:1px 6px;border-radius:12px;background:#ffde63;color:#663601;font:900 12px/1.35 var(--font);pointer-events:none}
+
+.persona{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+[data-faces=off] .persona,.persona :is(.p-joy,.p-oh),
+.persona:is([data-mood=heavy],[data-mood=drag]) .p-smile,
+.persona:is([data-mood=win],[data-mood=land]) .p-eyes{display:none}
+.persona:is([data-mood=heavy],[data-mood=drag]) .p-oh,
+.persona:is([data-mood=win],[data-mood=land]) .p-joy{display:inline}
+.persona .p-arm,.persona .p-leg{transform-origin:0 0;transition:transform .18s ease-out}
+.persona[data-mood=heavy] .p-arm{transform:rotate(21deg)}
+.persona[data-mood=win] .p-arm{transform:rotate(-100deg)}
+.persona[data-mood=drag] .p-arm{transform:rotate(-80deg)}
+.persona[data-mood=drag] .p-leg{transform:rotate(-31deg)}
+@media(prefers-reduced-motion:no-preference){
+ .persona .p-eyes{animation:toy-blink 5.7s infinite}
+ .persona:is([data-mood=wave],[data-mood=land]) .p-arm{animation:toy-arm .32s ease-in-out 2 alternate}
+ .persona:is([data-mood=drag],[data-mood=win]) .p-arm{animation:toy-wave .27s ease-in-out 8 alternate}
+ .persona[data-mood=drag] .p-leg{animation:toy-kick .22s ease-in-out 10 alternate}
+}
+@keyframes toy-arm{to{transform:rotate(-105deg)}}
+@keyframes toy-wave{from{transform:rotate(-62deg)}to{transform:rotate(-117deg)}}
+@keyframes toy-kick{from{transform:rotate(-12deg)}to{transform:rotate(-54deg)}}
+@keyframes toy-blink{0%,78%,81%,100%{transform:scaleY(1)}79.5%{transform:scaleY(.07)}}

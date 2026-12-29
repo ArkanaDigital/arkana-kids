@@ -1,6 +1,6 @@
 # Arkana Kids · Jejak Angka
 
-Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap jenjang memiliki enam bab, masing-masing berisi 10 lembar. Ada 420 lembar, 1.838 soal atau rangkaian, dan 22 model latihan. Buku memakai benda, geometri, serta pemandangan tanpa manusia, hewan, wajah, atau personifikasi. Di game, tombol wajah mengubah pendamping animasi menjadi benda polos tanpa wajah, tangan, dan kaki. Pilihan berlaku di semua game pada perangkat itu.
+Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap jenjang memiliki enam bab, masing-masing berisi 10 lembar. Ada 420 lembar, 1.838 soal atau rangkaian, dan 22 model latihan. Buku memakai benda, geometri, serta pemandangan tanpa manusia, hewan, wajah, atau personifikasi. Di game, benda yang dimainkan dan pendamping dapat berekspresi. Tombol wajah menyembunyikan wajah, tangan, dan kaki keduanya. Pilihan berlaku di semua game pada perangkat itu.
 
 [PDF A4 lengkap](book/release/Jejak-Angka-TK-SD.pdf) · [Paket produksi](book/release/Jejak-Angka-Produksi.zip) · [Panduan cetak](book/BACA-DULU.txt) · [Indeks halaman](content/indeks.csv)
 
@@ -33,13 +33,15 @@ Coba langsung di server lokal.
 | Kelas 2 | [186](http://127.0.0.1:3000/#/latihan/JA1-S2-06-02) | Membaca jam dan menghitung waktu selesai |
 | Kelas 3 | [241](http://127.0.0.1:3000/#/latihan/JA1-S3-05-05) | Mengurutkan pecahan dengan pita berarsir |
 
-## Timbang Tepat · Eksperimen
+## Timbang Tepat
 
-[Mainkan satu level di Teluk](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/neraca) lewat menu atau pintasan di Arena 3D. Berat peti di kiri adalah 5. Ketuk atau seret benda ke piring kanan. Jika terlalu berat, lihat sisi kanan turun, lalu ketuk lagi atau seret benda ke meja. Bulatan di atas timbangan mewakili satuan berat. Warna merah menunjukkan kelebihan. Tombol **Petunjuk** membantu bertahap, mulai dari demonstrasi gerakan sampai saran satu langkah. Suara memakai pengaturan Mode guru.
+[Mainkan Timbang Tepat](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/main/timbang/0/1) di Arena. Dalam 35 misi, anak bisa memindahkan benda antara meja dan piring kanan, mengamati jarum serta kemiringan timbangan, lalu mengubah pilihannya. Ketika beberapa benda digabungkan, angka di bawah menunjukkan bagaimana jumlahnya dibandingkan dengan beban kiri.
 
-Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan bebas. Dua bintang eksperimen disimpan lokal dan terpisah dari 45 bintang per jenjang. Pilihan tampilan wajah dari versi sebelumnya juga dipakai di Arena.
+Pilih [Buat 5](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/neraca) di samping nomor misi untuk mencoba dua kombinasi. Berat peti di kiri adalah 5. Ketuk atau seret benda ke piring kanan. Jika terlalu berat, lihat sisi kanan turun, lalu ketuk lagi atau seret benda ke meja. Bulatan di atas timbangan mewakili satuan berat. Warna merah menunjukkan kelebihan. Tombol **Petunjuk** membantu bertahap, mulai dari demonstrasi gerakan sampai saran satu langkah. Suara memakai pengaturan Mode guru.
 
-[Timbangan](web/neraca.mjs) menggunakan SVG, kontrol tombol, dan simulasi pegas teredam. Gunakan Tab dan Enter untuk bermain dengan keyboard. Animasi mengikuti pengaturan reduced motion. Setelah cache siap, level dapat dimainkan offline tanpa WebGL.
+Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan bebas. Dua bintang Buat 5 disimpan lokal dan terpisah dari 45 bintang per jenjang. Pilihan tampilan wajah dari versi sebelumnya juga dipakai di Arena.
+
+[Buat 5](web/neraca.mjs) menggunakan SVG, kontrol tombol, dan simulasi pegas teredam. Gunakan Tab dan Enter untuk bermain dengan keyboard. Animasi mengikuti pengaturan reduced motion. Setelah cache siap, level dapat dimainkan offline tanpa WebGL.
 
 ## Arena 3D
 
@@ -59,12 +61,13 @@ Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan
 
 Pada delapan papan Arena, anak dapat mengetuk, menyeret, atau memakai Tab dan Enter. Geser latar mendatar untuk memutar model 3D. Tekan **Petunjuk**, **Bantu lagi**, lalu **Contohkan** untuk melihat satu langkah yang sesuai dengan keadaan papan. Contoh tidak mengubah jawaban. Pulau Kubus memakai panel petunjuk sendiri dengan contoh petak dan pilihan tampilan 2D.
 
-Panah di bawah membatalkan satu langkah. Tombol putar mengulang misi. Jika tombol putar tidak sengaja ditekan, langsung tekan panah untuk memulihkan susunan. Progres permainan dan bintang tersimpan di browser, terpisah dari progres buku.
+Pada delapan papan ini, panah di bawah membatalkan satu langkah, termasuk setelah misi selesai. Anak bisa mencoba cara lain tanpa kehilangan bintang. Tombol putar mengulang misi. Jika tombol putar tidak sengaja ditekan, langsung tekan panah untuk memulihkan susunan. Progres permainan dan bintang tersimpan di browser, terpisah dari progres buku.
 
-[Kontrol Arena](web/arena.mjs) menyatukan progres, suara, petunjuk dan pergantian misi. [Gesture](web/gerak.mjs) menghasilkan perintah yang bisa diputar kembali oleh [rute](web/rute.mjs) dan [target](web/target.mjs). [Tampilan papan](web/adegan.mjs) menempatkan tombol dan model pada titik yang sama. [Pengaturan karakter](web/wajah.mjs) berlaku untuk kesembilan game dan eksperimen Teluk.
+[Kontrol Arena](web/arena.mjs) menyatukan progres, suara, petunjuk dan pergantian misi. [Gesture](web/gerak.mjs) menghasilkan perintah yang bisa diputar kembali oleh [rute](web/rute.mjs) dan [target](web/target.mjs). [Tampilan papan](web/adegan.mjs) menempatkan tombol dan model pada titik yang sama. [Pengaturan karakter](web/wajah.mjs) berlaku untuk kesembilan game dan Buat 5.
 
 ### Grafik dan penggunaan offline
 
+- [Ekspresi](web/ekspresi.mjs) memakai instancing untuk wajah, tangan dan kaki pada delapan papan. Model mengikuti sentuhan, bereaksi saat ditaruh, dan melompat ketika misi selesai. [Titik acuan](web/hidup.mjs) mengatur posisi anggota tubuh per bentuk dan menyediakan animasi SVG untuk tampilan 2D. Pulau Kubus menempatkan ekspresi pada posisi kubus yang diproyeksikan ke layar.
 - [Model](src/benda.mjs) membentuk 36 mainan dari geometri yang dibuat lewat kode. [Renderer arena](web/dunia.mjs) mengelompokkan benda sejenis dengan instancing. Posisi model mengikuti tombol yang sama untuk sentuhan, keyboard dan tampilan 2D.
 - [Material](web/lapisan.mjs) memakai tekstur prosedural 128 × 128 dan normal map dari variasi tinggi permukaan. Goresan, noda dan lumut memberi efek weathering pada batu dan kayu. Shader color grading menyesuaikan kontras, saturasi serta warna cahaya tiap game.
 - Cahaya matahari memakai shadow mapping PCF dengan resolusi 256 atau 512 piksel. Atmospheric fog memudarkan detail yang jauh. Di Laut Bintang dan Pulau Kubus, planar reflection menggambar ulang geometri yang dicerminkan terhadap garis air. Riak dan gradasi transparansi membantu anak membedakan benda dengan bayangannya.
@@ -74,7 +77,7 @@ Panah di bawah membatalkan satu langkah. Tombol putar mengulang misi. Jika tombo
 
 ## Pulau Kubus
 
-Pilih **Pulau Kubus** di peta belajar atau Arena 3D. Ada lima misi per jenjang. Anak mengetuk petak, menambah atau mengambil kubus, lalu memeriksa susunannya. Geser papan ke samping untuk memutar atau tekan **Atas** untuk menjangkau petak di belakang. **2D** menyediakan tombol yang bisa dipilih dengan keyboard. Pada latihan volume, angka di tiap petak 2D menyatakan tinggi tumpukan. Pilih **Lapisan** untuk memisahkan susunan 3D dan menghitung kubus pada setiap tingkat. Selama melihat lapisan, susunan terkunci agar tidak terubah saat diputar. Tekan **Pasang** atau **Ambil** untuk melanjutkan.
+Pilih **Pulau Kubus** di peta belajar atau Arena 3D. Ada lima misi per jenjang. Anak bisa menyeret kubus dari baki, memindahkannya antarpetak, atau mengembalikannya ke baki. Ketukan pada petak juga bisa digunakan. Geser papan ke samping untuk memutar atau tekan **Atas** untuk menjangkau petak di belakang. **2D** menyediakan tombol yang bisa dipilih dengan keyboard. Pada latihan volume, angka di tiap petak 2D menyatakan tinggi tumpukan. Pilih **Lapisan** untuk memisahkan susunan 3D dan menghitung kubus pada setiap tingkat. Selama melihat lapisan, susunan terkunci agar tidak terubah saat diputar. Tekan **Pasang** atau **Ambil** untuk melanjutkan.
 
 | Jenjang | Misi pertama di server lokal | Konsep | Halaman buku yang terhubung |
 | --- | --- | --- | --- |
@@ -152,7 +155,7 @@ Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tuj
 
 Tes [Arena 3D](qa/arena.mjs) memeriksa delapan game pada misi pertama TK B dan misi terakhir kelas 6 di empat ukuran layar. Tes meliputi navigasi, sasaran ketuk, narasi, bintang, pemulihan offline, pergantian 2D dan kehilangan konteks WebGL. Tes [eksperimen](qa/eksperimen.mjs) mencakup drag, contoh satu langkah, koreksi, pemulihan dan mode polos. Gunakan `ARENA_SCREENSHOTS=1 npm run test:arena` untuk menyimpan tangkapan layar di `test-results/arena/`. Tes unit memeriksa penyelesaian semua 280 misi ini, 36 model, tekstur dan color grading.
 
-Tes [eksperimen timbangan](qa/neraca.mjs) mencakup enam ukuran layar, kedua solusi, kelebihan beban, keyboard, sentuhan, drag, petunjuk, bintang, mode polos dan pemulihan offline. Gunakan `NERACA_SCREENSHOTS=1 npm run test:neraca` untuk melihat hasil di `test-results/neraca/`.
+Tes [Buat 5](qa/neraca.mjs) mencakup enam ukuran layar, kedua solusi, kelebihan beban, keyboard, sentuhan, drag, petunjuk, bintang, mode polos dan pemulihan offline. Gunakan `NERACA_SCREENSHOTS=1 npm run test:neraca` untuk melihat hasil di `test-results/neraca/`.
 
 Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 140 KiB, draw call saat diam, batas resolusi, dan kehilangan konteks. Untuk pengukuran lokal, [benchmark](qa/performance.mjs) membuka susunan 48 kubus di viewport 375 × 880 dengan rasio piksel 3. Skrip mengambil sampel putaran lalu 20 ketukan setelah pemanasan. Waktu dihitung dari event pointerup hingga pemanggilan draw WebGL selesai di CPU. Tahap penyelesaian GPU dan penayangan frame di layar berada di luar pengukuran. Bandingkan hasil pada lingkungan yang sama saat mesin tidak menjalankan beban lain. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
 

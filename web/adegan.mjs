@@ -1,3 +1,5 @@
+import {timbangan,weigh} from './timbangan.mjs'
+import {persona} from './hidup.mjs'
 import {objects} from './objek.mjs'
 
 export const guides={
@@ -6,7 +8,7 @@ export const guides={
 }
 export function scenery(game){
   switch(game){
-    case 'timbang':return '<div class="beam"><i></i><i></i></div><div class="pivot"></div><div class="tray"></div>'
+    case 'timbang':return timbangan()
     case 'kereta':return '<div class="rail"></div>'
     case 'angkasa':return '<div class="orbit"></div>'
     case 'pasar':return '<div class="shelf"></div><div class="tray"></div>'
@@ -16,27 +18,18 @@ export function scenery(game){
   }
 }
 
-// Keep selected weights on the balance. The total is a non-interactive label.
-function onScale(items,tilt){
-  const selected=items.filter(item=>item.state==='selected')
-  const count=selected.length
-  return items.map(item=>{
-    if(item.id==='pan0')return {...item,y:1.7+.4*tilt,x:2.45,size:2.25}
-    if(item.id==='pan1')return {...item,y:3.12-.4*tilt,x:7.55,size:1.3,model:'kosong',tile:false,total:true}
-    const i=selected.indexOf(item)
-    if(i<0)return item
-    const size=count>3?1.19:count>2?1.35:1.85
-    const x=7.55+(count===4?i%2-.5:i-(count-1)/2)*(size+(count===4?.75:.16))
-    return {...item,x,y:(count===4?.72+Math.floor(i/2)*1.24:1.57)-.39*tilt,size}
-  })
-}
 
-export function drawPieces(field,view,tapped,locked,won,reduced){
+export function drawPieces(field,view,tapped,locked,won,reduced,tone){
   const {balance,flight}=view
   field.querySelector('.arc-package')?.remove()
   const tilt=balance?Math.max(-1,Math.min(1,(balance.left-balance.right)/balance.left)):0
   field.style.setProperty('--slope',tilt)
-  const items=balance?onScale(view.items,tilt):view.items
+  const items=balance?weigh(field,view,tilt):view.items
+  const game=field.closest('[data-game]').dataset.game
+  const tappedItem=items.find(item=>item.id===tapped)
+  const fill=/^fill(\d)-(\d)$/.exec(tapped||'')
+  const swap=/^swap(\d)-(\d)$/.exec(tapped||'')
+  const correction=tone==='retry'||tone==='heavy'||game==='angkasa'&&tone==='light'
   const controls=document.createDocumentFragment(),badges=document.createDocumentFragment()
   const result=items.map(item=>{
     const {id,model,x,y,size,state,label,disabled,tile,height}=item
@@ -55,10 +48,22 @@ export function drawPieces(field,view,tapped,locked,won,reduced){
     const sprite=document.createElement('span')
     sprite.className='figurine'
     const i=objects.indexOf(model)
-    if(i>=0)sprite.style.backgroundPosition=`${i%6*20}% ${Math.floor(i/6)*20}%`
+    const actor=game==='laut'&&model==='kapal'||game==='angkasa'&&model==='roket'
+    const receiving=game==='pasar'&&id.startsWith('order')&&tappedItem?.model===model||
+      game==='kastel'&&id.startsWith('pick')&&tapped==='down'+id.slice(-1)||
+      fill&&id==='pola'+fill[2]||swap&&id.startsWith('gerbong')&&swap.slice(1).includes(id.slice(-1))
+    const reacts=tapped&&(id===tapped||receiving||actor||state==='danger'||
+      game==='timbang'&&(id==='pan0'||state==='selected'))
+    const mood=won?'win':reacts?(correction?'heavy':'land'):'idle'
+    if(i>=0){
+      sprite.style.backgroundPosition=`${i%6*20}% ${Math.floor(i/6)*20}%`
+      sprite.innerHTML=persona(model,mood)
+      piece.dataset.mood=mood
+    }
     else if(model==='tanya'||model==='minus')sprite.textContent=model==='tanya'?'?':'−'
     if(label!=null&&label!==''&&model!=='minus'){
       const badge=document.createElement('span')
+      badge.dataset.labelFor=id
       badge.className='badge '+(state||'')+(item.attached||balance&&state==='selected'?' small':'')+(item.total?' total':'')
       badge.style.cssText=geometry
       badge.textContent=label
@@ -67,7 +72,7 @@ export function drawPieces(field,view,tapped,locked,won,reduced){
     }
     piece.append(sprite)
     controls.append(piece)
-    const display={...item,element:sprite}
+    const display={...item,element:sprite,mood,actor}
     if(model==='roket'&&flight&&tapped&&!reduced){
       const next=items[items.indexOf(item)+1]
       const factor=flight.chosen>flight.answer?Math.min(1.28,(9.57-x)/(next.x-x)):.54
@@ -125,6 +130,7 @@ export function animateMove(field,game,id,old,items){
     if(deliver){
       flying=document.createElement('i')
       flying.className='arc-package'
+      flying.innerHTML=persona(item.model,'drag')
       flying.style.cssText=`left:${item.x*10}%;top:${item.y*100/7}%;background-position:${sprite.style.backgroundPosition}`
       field.append(flying)
     }

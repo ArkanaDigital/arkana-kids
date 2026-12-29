@@ -168,7 +168,13 @@ try {
   await state(0)
   assert.equal(await root.locator('.bob-guide').count(),0)
   await root.getByRole('link',{name:'Kembali ke arena'}).tap()
-  await page.locator('.lobby .bob-launch').tap()
+  await page.waitForSelector('.lobby')
+  while(!await page.locator('.world[data-game=timbang]').isVisible()){
+    assert.ok(await page.locator('.turn-next').isEnabled())
+    await page.tap('.turn-next')
+  }
+  await page.tap('.world[data-game=timbang]')
+  await page.tap('.game-steps .bob-link')
   await state(0)
   assert.equal(await root.locator('.bob-star.lit').count(),2)
   await toy('lonceng').press('Enter')

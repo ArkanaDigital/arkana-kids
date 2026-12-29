@@ -1,3 +1,5 @@
+import {persona} from './hidup.mjs'
+
 // Translate gestures into the same stable action ids as taps and replay.
 // All coordinates belong to the board, 10 units across and 7 down.
 export function dropActions(game,source,hit,{x,y,dy},open=false){
@@ -29,7 +31,7 @@ export function dropActions(game,source,hit,{x,y,dy},open=false){
   }
 }
 
-export function gestures(field,{game,items,choose,rotate,paused,mood,clearHint,feedback}){
+export function gestures(field,{game,items,choose,rotate,paused,mood,clearHint,feedback,carry}){
   const events=new AbortController()
   const on=(node,type,fn,capture=false)=>node.addEventListener(type,fn,{signal:events.signal,capture})
   const ghost=field.querySelector('.arc-float')
@@ -57,7 +59,8 @@ export function gestures(field,{game,items,choose,rotate,paused,mood,clearHint,f
     if(!e.isPrimary||e.button!==0||pointer)return
     dragged=false
     if(paused())return
-    const source=hitTest(e.clientX,e.clientY)
+    let source=hitTest(e.clientX,e.clientY)
+    if(source?.model==='minus'&&!source.disabled)source=items().find(item=>item.id==='pick'+source.id.slice(-1))
     const actor=game==='laut'?source?.model==='kapal':game==='angkasa'&&source?.model==='roket'
     const movable=actor||source&&game!=='laut'&&(!source.disabled||game==='kastel'&&source.model==='menara')
     pointer={id:e.pointerId,source:movable?source:null,x:e.clientX,y:e.clientY,start:position(e)}
@@ -88,18 +91,37 @@ export function gestures(field,{game,items,choose,rotate,paused,mood,clearHint,f
         clearHint()
         mood('drag')
         field.dataset.carry=s.id
-        if(game!=='laut'&&game!=='kastel'){
+        p.lastX=e.clientX
+        if(game!=='kastel'){
           ghost.hidden=false
           ghost.firstElementChild.style.backgroundPosition=s.element.style.backgroundPosition
+          ghost.firstElementChild.innerHTML=persona(s.model,'drag')
           ghost.lastElementChild.textContent=s.label??''
         }
       }
     }
     if(!s)return rotate((e.clientX-p.x)/field.clientWidth*Math.PI*3)
-    if(game==='laut')return sail(e)
     const {x,y}=position(e)
+    const dy=y-p.start.y
+    const lean=Math.max(-.26,Math.min(.26,(p.lastX-e.clientX)*.019))
+    p.lastX=e.clientX
+    if(game==='laut'){
+      sail(e)
+      // Arrival can complete a route before the finger lifts.
+      if(paused())return end(e,true)
+    }
+    const item=game==='laut'?items().find(t=>t.model==='kapal'):s
+    if(paused()||!item)return
+    carry(item,{x,y,dy,lean})
+    item.element.parentNode.classList.add('held')
+    field.querySelector('[data-label-for="'+item.id+'"]')?.classList.add('held')
+    const figure=item.element.querySelector('.persona')
+    if(figure)figure.dataset.mood='drag'
+    if(game==='kastel')item.element.style.setProperty('--tug',Math.max(.75,Math.min(1.25,1-dy*.19)))
+    ghost.style.setProperty('--lean',-lean+'rad')
     ghost.style.left=x*10+'%'
     ghost.style.top=y*100/7+'%'
+    if(game==='laut')return
     const hit=hitTest(e.clientX,e.clientY)
     mark(hit?.id!==s.id?hit:null)
     if(game==='kastel')mark(items().find(t=>t.id===(y>p.start.y?'down':'pick')+s.id.slice(-1)))
@@ -112,6 +134,14 @@ export function gestures(field,{game,items,choose,rotate,paused,mood,clearHint,f
     if(!dragged)return
     if(!s)return rotate(null)
     delete field.dataset.carry
+    carry(null)
+    for(const node of field.querySelectorAll('.held')){
+      node.classList.remove('held')
+      const sprite=node.querySelector('.figurine')
+      sprite?.style.removeProperty('--tug')
+      const actor=sprite?.querySelector('.persona')
+      if(actor)actor.dataset.mood=node.dataset.mood
+    }
     mark()
     ghost.hidden=true
     if(paused())return
@@ -130,6 +160,7 @@ export function gestures(field,{game,items,choose,rotate,paused,mood,clearHint,f
   on(window,'pointermove',move)
   on(window,'pointerup',e=>end(e))
   on(window,'pointercancel',e=>end(e,true))
+  on(field,'lostpointercapture',e=>{if(e.target===field)end(e,true)})
   on(window,'blur',()=>end(null,true))
   on(field,'contextmenu',e=>e.preventDefault())
   on(field,'click',e=>{

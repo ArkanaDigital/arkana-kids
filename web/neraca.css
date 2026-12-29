@@ -1,24 +1,4 @@
 @import url('/bobot-toy.css');
-/* Bonus entry kept separate from the 45 graded missions in each class. */
-.bob-launch,.bob-link{border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;color:#613313;background:#fff0c1;font-weight:900}
-.bob-launch{padding:5px 11px;flex:none;color:#683b19;min-height:40px;border:1px solid #ffd58c}
-.bob-launch strong{font:800 16px var(--display)}
-.bob-launch span:not(.cover-art){font-size:13px;background:#ffda70;padding:3px 10px;border-radius:14px}
-.bob-launch .cover-art{width:33px;border-radius:10px}
-.bob-link{padding:6px 9px;font-size:14px}
-.bob-launch:is(:hover,:focus-visible),.bob-link:hover{background:#ffdf88}
-@media(max-width:400px){
- .bob-launch{padding:3px 7px;gap:6px}
- .bob-launch strong{font-size:14px}
- .bob-launch span:not(.cover-art){font-size:12px;padding:2px 6px}
-}
-@media(max-height:490px) and (orientation:landscape){
- .bob-launch{position:absolute;top:62px;left:35%;font-size:14px;padding:2px 8px;min-height:34px}
- .bob-launch .cover-art{width:24px}
- .bob-launch strong{font-size:13px}
- .bob-launch span:not(.cover-art){display:none}
-}
-
 /* An edge-to-edge stage with room for iOS system bars. */
 body[data-view=neraca]{background:#7ae3fb;overflow:hidden}
 body[data-view=neraca]>.top,body[data-view=neraca] #network.offline{display:none}
@@ -157,8 +137,16 @@ body[data-view=neraca] #utama{width:100%;max-width:none;padding:0}
 .bob-guide path{fill:none;stroke:white;stroke-width:10;stroke-dasharray:1 24;stroke-linecap:round;filter:drop-shadow(0 2px 2px #1986b5)}
 .bob-guide circle{fill:#fff6a4;stroke:#ff9817;stroke-width:6}
 @media(max-height:499px) and (max-width:670px) and (orientation:landscape){
- .bob-link{display:none}
  #neraca .bob-title{left:12%}
  #neraca .bob-title h1{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){#neraca *{animation:none!important;transition:none!important}}
+
+#neraca .bob-bar .bob-return{background:linear-gradient(#2bdbc1,#008f82);color:#fff;border-color:#dfffea;box-shadow:0 4px #096861}
+@media(max-width:480px){
+ #neraca .bob-bar{gap:clamp(6px,2.3vw,12px)}
+ #neraca .bob-cta{min-width:124px;padding:0 8px;gap:4px;font-size:14px}
+}
+@media(max-height:500px) and (min-aspect-ratio:17/10){
+ #neraca .bob-bar{gap:10px}
+}

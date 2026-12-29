@@ -6,6 +6,7 @@ import {WebGLRenderer,Scene,OrthographicCamera,Mesh,MeshLambertMaterial,
   LinearFilter,LinearMipmapLinearFilter} from './vendor/papan-3d.mjs'
 import {createTextureSet,grade} from './lapisan.mjs'
 import {model} from './vendor/benda.mjs'
+import {cast} from './ekspresi.mjs'
 
 // One draw per type of toy, including repeated cars, presents and towers.
 function bake(name){
@@ -61,7 +62,9 @@ export function stage(canvas,context,fail){
   sun.position.set(-5,9,7)
   rim.position.set(4,5,-7)
   scene.add(new HemisphereLight(0xfffcf5,0xe2cdde,1.96),sun,rim)
-  const game=canvas.closest('#arcade').dataset.game
+  const arcade=canvas.closest('#arcade'),game=arcade.dataset.game
+  const friends=cast(scene)
+  let grip=null
   const textures=createTextureSet({DataTexture,RepeatWrapping,SRGBColorSpace,LinearFilter,LinearMipmapLinearFilter})
   const coat=(map,strength)=>grade(new MeshLambertMaterial({vertexColors:true,
     map,normalMap:textures.normalMap,normalScale:new Vector2(strength,strength)}),game)
@@ -77,7 +80,7 @@ export function stage(canvas,context,fail){
   sun.shadow.bias=-.00055
   sun.shadow.normalBias=.5
   sun.shadow.radius=2
-  const ground=new Mesh(new PlaneGeometry(1,1),new ShadowMaterial({opacity:.25,color:0x0a264a,depthWrite:false}))
+  const ground=new Mesh(new PlaneGeometry(1,1),new ShadowMaterial({opacity:.15,color:0x0a264a,depthWrite:false}))
   ground.receiveShadow=true
   scene.add(ground,sun.target)
   const outerSpace=game==='angkasa'
@@ -120,25 +123,52 @@ export function stage(canvas,context,fail){
     frame=0
     if(!live||document.hidden||!width||!height||canvas.parentElement.dataset.mode==='2d')return
     let more=false
+    const faces=arcade.dataset.faces==='on'
+    friends.start()
     for(const p of pieces){
       const t=motion.matches?1:Math.min(1,Math.max(0,(now-p.since)/p.duration))
       const d=1-(1-t)**3, pulse=t===1?0:Math.sin(t*Math.PI)
       if(t<1)more=true
       const {to,from,action,swap,travel,enter,name,group,index}=p
-      const lift=travel?.2:action?.105:enter?.04:0
+      const held=grip&&(grip.id===p.item.id||p.item.actor&&grip.name===name)
+      const age=held&&!motion.matches?Math.max(0,now-grip.since):0
+      if(held&&!motion.matches&&age<1700)more=true
+      const mood=held?'drag':p.item.mood
+      const beat=held?Math.sin(age*.017)*Math.min(1,Math.max(0,1.7-age/1000))*Math.min(1,age/65):
+        t===1?0:Math.sin(t*Math.PI*4)*(1-t)
+      const unhappy=mood==='heavy'
+      const lift=mood==='win'?.39:travel?.28:action?.17:enter?.04:0
       const fly=p.fly, reach=fly?Math.sin(Math.PI*t)**2:0
-      const float=lift*to.w*pulse
-      pose.position.set(from.x+(to.x-from.x)*d+(fly?reach*width*fly.dx:0),
-        from.y+(to.y-from.y)*d+float+(fly?reach*(height*(-fly.dy)+to.h*.45*(1-reach)):0),
-        travel||fly?280*pulse:0)
-      const scale=(enter?.78+.22*d:1)*(action?1+.08*pulse:1)
-      const w=from.w+(to.w-from.w)*d
-      pose.scale.set(w*scale,(from.h+(to.h-from.h)*d)*scale,w*scale)
-      pose.rotation.set(name==='menara'?.11:.35,yaw(name)+spin+(swap?-1.7*(1-d):action?.5*pulse:0),
-        (name==='kapal'?.12:name==='roket'?-.2:0)*pulse)
+      const float=lift*to.w*(mood==='win'?Math.abs(Math.sin(t*2*Math.PI))*(1-.36*t):pulse)
+      const rebound=!held&&(travel||action||mood==='win')?Math.sin(t*3*Math.PI)*pulse:0
+      const scale=(enter?.78+.22*d:1)*(action?1+.065*pulse:1)
+      let w=(from.w+(to.w-from.w)*d)*scale,h=(from.h+(to.h-from.h)*d)*scale
+      let x=from.x+(to.x-from.x)*d+(fly?reach*width*fly.dx:0)+(unhappy?beat*to.w*.16:0)
+      let y=from.y+(to.y-from.y)*d+float+(fly?reach*(height*(-fly.dy)+to.h*.45*(1-reach)):0)
+      if(held){
+        if(game==='kastel'){
+          // A tower grows from its base while the child pulls its roof.
+          h=Math.max(to.w*.83,Math.min(to.h-grip.dy*height/7,2*(height-to.y)+to.h))
+          y=to.y+(h-to.h)/2
+          w=to.w
+          x=to.x
+        }else{
+          const size=Math.min(Math.max(to.w*1.18,width*.126),width*.248,height*.32)
+          w=size;h=size
+          x=Math.min(width-w*.57,Math.max(w*.57,grip.x*width/10))
+          y=Math.min(height-h*.59,Math.max(h*.59,(1-grip.y/7)*height+h*.21))
+        }
+      }
+      p.current.x=x;p.current.y=y;p.current.w=w;p.current.h=h
+      pose.position.set(x,y,held?410:travel||fly?280*pulse:0)
+      pose.scale.set(w*(1-.075*rebound),h*(1+.09*rebound),w)
+      const roll=held?(motion.matches?0:grip.lean+.065*beat):
+        (name==='kapal'?.18:name==='roket'?-.24:0)*pulse+.15*beat
+      pose.rotation.set(name==='menara'?.11:.3,yaw(name)+spin+(held?.23*beat:swap?-1.3*(1-d):action?.5*pulse:0),roll)
       pose.updateMatrix()
       group.setMatrixAt(index,pose.matrix)
       group.instanceMatrix.needsUpdate=true
+      if(faces)friends.pose(name,pose,mood,t,beat,w<46)
       if(group.reflection){
         pose.position.y=-(pose.position.y-2*float-.87*pose.scale.y)
         pose.updateMatrix()
@@ -146,8 +176,9 @@ export function stage(canvas,context,fail){
         group.reflection.instanceMatrix.needsUpdate=true
       }
     }
+    friends.finish()
     // Refresh depth on settled poses. Reuse it during drags and brief hops.
-    if(shadowDirty||(!more&&!turning&&!spin)){
+    if(shadowDirty||(!more&&!turning&&!spin&&!grip)){
       renderer.shadowMap.needsUpdate=true
       shadowDirty=false
     }
@@ -168,7 +199,7 @@ export function stage(canvas,context,fail){
     camera.right=width;camera.top=height;camera.updateProjectionMatrix()
     const span=Math.max(width,height),cx=width/2,cy=height/2
     ground.scale.set(width,height,1)
-    ground.position.set(cx,cy,-span*.17)
+    ground.position.set(cx,cy,-span*.097)
     sun.target.position.set(cx,cy,0)
     sun.position.set(cx-span*.7,cy+span,span*2.9)
     Object.assign(sun.shadow.camera,{left:-span*.6,right:span*.6,top:span*.6,bottom:-span*.6,near:1,far:span*5})
@@ -184,11 +215,15 @@ export function stage(canvas,context,fail){
       mist.setMatrixAt(i,pose.matrix)
     }
     mist.instanceMatrix.needsUpdate=true
-    for(const p of pieces)p.from=p.to=position(p.item,root)
+    for(const p of pieces){
+      p.from=p.to=position(p.item,root)
+      p.current={...p.to}
+    }
     request()
   }
   function show(items,tapped){
     const old=pieces,root=rect(),since=performance.now()
+    const start=old.find(p=>p.item.id===tapped)
     for(const group of batches.values()){
       group.count=0
       if(group.reflection)group.reflection.count=0
@@ -200,15 +235,16 @@ export function stage(canvas,context,fail){
       const group=batch(name),index=group.count++
       if(group.reflection)group.reflection.count++
       const to=position(item,root)
-      const actor=name==='kapal'||name==='roket'
-      const prev=old.find(p=>actor?p.name===name:p.item.id===item.id)
-      const from=prev?.to||to
+      const prev=old.find(p=>item.actor?p.item.actor:p.item.id===item.id)
+      const delivered=start&&(game==='pasar'&&tapped.startsWith('pick')&&item.id.startsWith('order')&&start.name===name||
+        game==='pola'&&item.hole&&name===start.name&&tapped.startsWith('pilih')&&prev?.name!==name)
+      const from=delivered?start.current:prev?.current||to
       const travel=Math.hypot(to.x-from.x,to.y-from.y)>to.w*.3
       const swap=prev&&prev.name!==name
-      const action=tapped===item.id||prev?.item.state!==item.state
+      const action=tapped===item.id||prev?.item.state!==item.state||item.mood!=='idle'
       const enter=!prev
-      pieces.push({item,name,group,index,to,from,action,swap,travel,enter,since,
-        fly:item.fly,duration:item.fly?1050:travel?405:action||enter||swap||to.h!==from.h?300:1})
+      pieces.push({item,name,group,index,to,from,current:{...from},action,swap,travel,enter,since,
+        fly:item.fly,duration:item.fly?1050:item.mood==='win'?820:travel?465:action||swap?470:enter||to.h!==from.h?310:1})
     }
     request()
   }
@@ -220,7 +256,25 @@ export function stage(canvas,context,fail){
   canvas.addEventListener('webglcontextlost',fail)
   return {
     show,
+    refresh:request,
+    carry(item,point){
+      if(item){
+        grip={id:item.id,name:item.model,...point,since:grip?.since??performance.now()}
+      }else if(grip){
+        const held=pieces.find(p=>p.item.id===grip.id||p.item.actor&&p.name===grip.name)
+        if(held){
+          held.from={...held.current}
+          held.travel=true
+          held.enter=held.swap=false
+          held.since=performance.now()
+          held.duration=400
+        }
+        grip=null
+      }
+      request()
+    },
     pause(){
+      grip=null
       cancelAnimationFrame(frame)
       frame=spin=0
       turning=false
@@ -249,6 +303,7 @@ export function stage(canvas,context,fail){
         item.material.dispose()
       }
       mist.dispose()
+      friends.dispose()
       sun.shadow.dispose()
       textures.dispose()
       material.dispose();aged.dispose();mirror?.dispose()

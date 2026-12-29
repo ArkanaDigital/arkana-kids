@@ -52,7 +52,6 @@ export function lobby(g,{book,cubes,page,icon,pager,paginate,sound}){
       <span class="star-total">${icon('star',21)} ${starCount(g,cubes)}/45</span>
       <label class="arc-grade"><select aria-label="Pilih jenjang">${gradeOptions(book.levels,g)}</select>${icon('right',16)}</label>
     </div>
-    <a class="bob-launch" href="#/neraca">${illustration(6)} <strong>Timbang Tepat</strong><span>Eksperimen</span> ${icon('right',16)}</a>
     <div class="worlds tiles">${tiles}</div>
     ${pager()}
   </section>`)
@@ -106,7 +105,10 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
       <button class="bob-round" data-action="faces"></button>
       <button class="bob-round" data-action="sound" aria-label="Pengaturan suara" aria-haspopup="dialog">${icon('sound',22)}</button>
     </div>
-    <nav class="game-steps" aria-label="Pilih misi">${stars}</nav>
+    <nav class="game-steps" aria-label="Pilih misi">
+      ${game==='timbang'?'<a class="bob-link" href="#/neraca" aria-label="Timbang Tepat, buat lima">Buat 5</a>':''}
+      ${stars}
+    </nav>
     <div class="play-info">
       <div class="bob-piece" aria-hidden="true" data-toy="${guides[game]}" data-mood="wave">${toy(guides[game])}</div>
       <div class="arc-help"><p id="objective" aria-live="polite"></p>${listen('')}</div>
@@ -129,7 +131,6 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
         <a class="arc-next" hidden></a>
         <button data-do="reset" class="bob-round" aria-label="Ulangi misi" title="Ulangi">${icon('reset',24)}</button>
       </div>
-      ${game==='timbang'?'<a class="bob-link" href="#/neraca">Coba bebas '+icon('right',17)+'</a>':''}
     </div>
     <div class="sparkles" aria-hidden="true"></div>
   </section>`)
@@ -139,7 +140,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
   const speech=$('.listen'),mode=$('.mode'),next=$('.arc-next'),undo=$('[data-do=undo]'),score=$('#score')
   const ask=$('.arc-hint'),friend=$('.bob-piece')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
-  const clearFaces=initFaces(root,$('[data-action=faces]'))
+  const clearFaces=initFaces(root,$('[data-action=faces]'),()=>three?.refresh())
   const mood=value=>{friend.dataset.mood=value}
   function praise(){
     const layer=$('.sparkles')
@@ -167,13 +168,24 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     const view=mission.view()
     const focus=document.activeElement?.dataset?.piece
     score.className=won?'win':''
-    score.textContent=won?'Misi selesai! '+(answer.message||'Kamu dapat satu bintang.'):view.status
+    score.textContent=won?answer.message||'Misi selesai! Kamu dapat satu bintang.':view.status
+    if(view.balance?.right){
+      const weights=view.items.filter(item=>item.state==='selected').map(item=>item.label)
+      // Show the child's actual sum, including equivalent ways to balance.
+      if(won||weights.length>1){
+        const {left,right}=view.balance
+        const sign=left===right?'=':left>right?'>':'<'
+        score.textContent=view.items[0].label+' '+sign+' '+weights.join(' + ')
+      }
+    }
     const tone=won?'win':answer.tone||(!answer.message?'':'retry')
     say(won?'Alhamdulillah, '+name+' misi '+n+' selesai!':answer.message||mission.prompt,tone)
     mood(won?'win':tone==='heavy'||tone==='retry'?'heavy':tapped?'land':'wave')
     next.hidden=!won
     undo.disabled=(!moves.length&&!prior)||locked
-    ask.hidden=undo.hidden=won
+    ask.hidden=won
+    undo.title=won?'Coba cara lain':'Batal'
+    undo.setAttribute('aria-label',won?'Coba cara lain dari langkah terakhir':'Batalkan langkah')
     ask.disabled=locked
     if(won){
       const a=$('[aria-current=step]')
@@ -184,9 +196,9 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
       next.textContent=step?'Lanjut misi '+step:'Pilih game'
     }
     const old=displayed
-    displayed=drawPieces(field,view,tapped,locked,won,motion.matches)
+    displayed=drawPieces(field,view,tapped,locked,won,motion.matches,tone)
     if(three&&!flat)three.show(displayed,tapped)
-    if(tapped&&answer.ok&&!motion.matches)animateMove(field,game,tapped,old,displayed)
+    if(tapped&&answer.ok&&!motion.matches&&field.dataset.mode==='2d')animateMove(field,game,tapped,old,displayed)
     if(focus){
       const target=board.querySelector('[data-piece="'+focus+'"]:enabled')||board.querySelector('button:enabled')||next
       target.focus({preventScroll:true})
@@ -244,14 +256,15 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     if(piece&&!piece.disabled)choose(piece.dataset.piece)
   }
   const drag=gestures(field,{game,choose,feedback,items:()=>displayed,clearHint,mood,
+    carry:(item,pos)=>{if(!flat)three?.carry(item,pos)},
     paused:()=>won||locked,rotate:angle=>{if(!flat)three?.rotate(angle)}})
   function reset(all){
     drag.cancel()
     cancel()
+    $('.sparkles').replaceChildren()
     if(all){
       if(moves.length)prior=moves
       moves=[]
-      $('.sparkles').replaceChildren()
     }else{
       moves=prior||moves.slice(0,-1)
       prior=null
@@ -284,6 +297,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     mode.hidden=true
   }
   mode.onclick=()=>{
+    drag.cancel()
     flat=!flat
     field.dataset.mode=flat?'2d':'3d'
     mode.textContent=flat?'3D':'2D'

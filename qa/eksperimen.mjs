@@ -31,6 +31,7 @@ try{
   async function visit(game){
     await page.goto(base+'main/'+game+'/0/1')
     await page.waitForSelector('#arcade[data-game="'+game+'"] .bob-piece .bobot-toy')
+    assert.ok(await page.locator('[data-piece] .persona').count()>0,game+' has animated objects')
     const before=await status()
     await guide();await guide();await guide()
     assert.equal(await page.locator('.show-from').count(),1,game)
@@ -50,6 +51,12 @@ try{
     await page.mouse.move(from.x,from.y)
     await page.mouse.down()
     await page.mouse.move(to.x,to.y,{steps:10})
+    if(await page.locator('#score.win').count())assert.equal(await page.locator('.stage[data-carry]').count(),0)
+    if(await page.locator('.stage[data-carry]').count()){
+      assert.ok(await page.locator('.held .persona[data-mood=drag]').count()>0)
+      if(!await page.locator('.stage[data-carry] .tower').count())
+        assert.equal(await page.locator('.arc-float .persona').isVisible(),await root.getAttribute('data-faces')==='on')
+    }
     await page.mouse.up()
   }
   await visit('laut')
@@ -114,6 +121,12 @@ try{
   await drag('pick2','pan1')
   await win()
   await capture('equal')
+  assert.equal(await status(),'1 = 1')
+  await undo()
+  assert.match(await status(),/Kanan 0/)
+  assert.equal(await page.locator('.game-steps a[data-mission="1"].earned').count(),1)
+  await piece('pick2').tap()
+  await win()
   await visit('pola')
   await drag('pilih0','pola3')
   assert.equal(await piece('pola3').getAttribute('data-object'),'bola')

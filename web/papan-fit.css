@@ -244,3 +244,76 @@ body[data-view=island]{background:linear-gradient(175deg,#85e1ff,#e5fbff 52%,#a1
   #island #cube-hint{width:min(94vw,660px);padding:8px 16px;max-height:95dvh}
   #island .cube-hint-tools{margin-top:4px}
 }
+
+/* The tray is a source and a return target. The free cube stays under the
+   pointer while the board continues to show where it can be placed. */
+#island :is(#cube-grid button,#cube-stage canvas,.cube-supply){
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+#island .cube-portraits{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#island .cube-portraits>span{position:absolute;top:0;left:0;width:100px;height:100px;transform-origin:0 0}
+#island .cube-held{position:fixed;left:0;top:0;z-index:20;pointer-events:none}
+#island .loose-cube{
+  display:block;position:relative;isolation:isolate;width:44px;height:44px;pointer-events:none;
+}
+#island .loose-cube:before{
+  content:'';position:absolute;inset:12% 16% 23%;border-radius:20%;
+  background:linear-gradient(#ffffff4f,transparent 60%,#05194c1c),var(--paint,#478bee);
+  box-shadow:inset 0 3px #ffffff59,0 4px var(--paint,#478bee),0 6px #1c458f8a;
+  transform:rotate(-4deg);z-index:-1;
+}
+#island .cube-held .loose-cube{
+  width:clamp(68px,17vw,106px);height:auto;aspect-ratio:1;
+  translate:-50% -74%;filter:drop-shadow(0 8px 4px #1447694f);
+}
+#island .cube-pan .cube-supply{
+  display:flex;gap:2px;justify-content:center;padding:0 10px 2px 2px;cursor:grab;
+  color:#143d70;background:#fff4ca;border:1px solid #fbd372;border-radius:17px;
+}
+#island .cube-pan .cube-supply:disabled{cursor:default}
+#island .cube-supply .cube-counter{display:grid;justify-items:center;font-size:12px;gap:1px;line-height:1.1}
+#island .cube-supply .cube-counter b{font:800 19px/1 var(--display)}
+#island[data-holding=move] :is(.cube-supply,.cube-readout){background:#fff1a0;color:#743808}
+#island[data-holding] .cube-readout{font-size:.93rem}
+#island[data-holding]{cursor:grabbing;user-select:none;-webkit-user-select:none}
+#island #cube-grid button.filled{
+  position:relative;isolation:isolate;cursor:grab;
+  background:linear-gradient(#ffffff35,transparent 70%,#091e430d),var(--paint);
+  border-color:#ffffff73;box-shadow:0 var(--rise) var(--paint),0 calc(var(--rise) + 2px) #19265288;
+}
+#island #cube-grid button .persona{position:absolute;inset:0;scale:1.1}
+#island #cube-grid .cube-height{
+  display:none;position:absolute;top:-5%;right:-5%;z-index:1;border-radius:50%;background:#fff9da;
+  color:#173551;place-items:center;width:35%;aspect-ratio:1;line-height:1;font-size:clamp(12px,calc(.28 * var(--u)),18px);
+}
+#island #cube-grid.stacked .cube-height{display:grid}
+#island[data-faces=off] #cube-grid .cube-height{
+  display:grid;position:static;background:transparent;color:white;font-size:inherit;width:100%;aspect-ratio:auto;
+}
+#island #cube-grid .lifting{opacity:.45}
+#island #cube-grid button:is(.receiving,.marked){outline:3px solid #fb8a25;outline-offset:-1px;box-shadow:0 0 0 4px #ffef8b}
+#island #cube-grid button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+  #island .cube-held .loose-cube{animation:cube-carry .32s ease-in-out alternate infinite}
+  #island #cube-grid button:has([data-mood=land]),
+  #island .cube-supply .loose-cube:has([data-mood=land]){animation:cube-land .36s ease-out}
+  #island #cube-grid button:has([data-mood=win]){animation:cube-cheer .46s ease-out 2}
+  #island #cube-grid button:has([data-mood=heavy]){animation:cube-shake .36s ease-out}
+  @keyframes cube-carry{from{rotate:-7deg}to{rotate:8deg}}
+  @keyframes cube-land{0%{translate:0 -28%}55%{translate:0 3%;scale:1.03 .92}78%{translate:0 -6%}}
+  @keyframes cube-cheer{45%{translate:0 -13%;rotate:4deg}}
+  @keyframes cube-shake{25%{translate:-5% 0}75%{translate:5% 0}}
+}
+@container island (width < 350px) or (height < 480px){
+  #island .cube-pan{gap:3px;padding-inline:4px}
+  #island .cube-pan .cube-supply{padding-right:5px}
+  #island .cube-supply .loose-cube{width:37px;height:37px}
+  #island .spin{gap:3px}
+  #island .cube-pan button{min-width:37px}
+}
+@container island (height < 246px) and (width >= 480px){
+  #island .cube-pan .cube-supply{flex-direction:column;padding:0 2px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+  #island .persona *{animation:none;transition:none}
+}

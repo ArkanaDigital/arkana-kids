@@ -1,8 +1,7 @@
 import {initFaces} from './wajah.mjs'
 import {toy} from './bobot-toy.mjs'
 
-// This experiment has its own record. A discovery is a combination, not
-// a sequence of taps. Reversing the addition doesn't earn a second star.
+// Buat 5 records combinations. Reversing the addition doesn't earn a second star.
 const names=['lonceng','apel','susu','kado']
 const goal=5
 const storageKey='arkana.ja1.teluk.v1'
@@ -98,6 +97,7 @@ function panel(grade,icon){
       <button data-action="hint" class="bob-cta">${bulb}Petunjuk</button>
       <button data-action="again" class="bob-cta" hidden></button>
       <button data-action="reset" class="bob-round" aria-label="Ulangi dari awal" title="Ulangi">${icon('reset',22)}</button>
+      <a class="bob-round bob-return" aria-label="Lanjut ke misi Timbang Tepat" href="#/main/timbang/${grade}/1">${icon('right',22)}</a>
     </div>
   </section>`
 }

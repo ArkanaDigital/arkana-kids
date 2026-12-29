@@ -29,10 +29,12 @@ try {
   page.setDefaultTimeout(10000)
   await page.addInitScript(() => {
     window.draws = 0
+    window.castDraws = 0
     for (const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']) {
       const original = WebGL2RenderingContext.prototype[name]
       WebGL2RenderingContext.prototype[name] = function(...args) {
         window.draws++
+        if(name==='drawElementsInstanced'&&args[4]>50)window.castDraws++
         return original.apply(this, args)
       }
     }
@@ -77,7 +79,7 @@ try {
       for (const node of document.querySelectorAll('[data-piece]:enabled,.world:not([hidden]),.arc-controls button:enabled:not([hidden]),.game-steps a,.game-head button:not([hidden]),.arc-help .listen,.game-head a')) {
         const r = node.getBoundingClientRect()
         const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
-        if (!hit || !node.contains(hit)) list.push(['blocked tap', node.dataset.piece || node.dataset.game || node.dataset.do])
+        if (!hit || !node.contains(hit)) list.push(['blocked tap', node.dataset.piece || node.dataset.game || node.getAttribute('aria-label') || node.dataset.do])
       }
       return list
     })
@@ -156,6 +158,38 @@ try {
   assert.match(await page.textContent('.star-total'), /\b1\/45/)
   assert.equal(await page.getAttribute('.world[data-game=laut]','href'),'#/main/laut/0/2')
   await context.setOffline(false)
+
+  // Drag an actual model, reverse a heavy load and confirm that the faces
+  // switch removes the instanced rig, including when the board is stationary.
+  await page.setViewportSize({width:390,height:820})
+  await page.goto(base+'main/timbang/0/1')
+  await ready('timbang',1)
+  const count=()=>page.evaluate(()=>window.castDraws)
+  await page.waitForFunction(()=>window.castDraws>0)
+  const from=await page.locator('[data-piece=pick0]').boundingBox()
+  const destination=await page.locator('[data-piece=pan1]').boundingBox()
+  await page.mouse.move(from.x+from.width/2,from.y+from.height/2)
+  await page.mouse.down()
+  await page.mouse.move(destination.x+destination.width/2,destination.y+destination.height/2,{steps:10})
+  await page.waitForSelector('.stage[data-carry=pick0]')
+  assert.equal(await page.locator('.arc-float i').isVisible(),false)
+  await capture('hold-3d')
+  await page.mouse.up()
+  await page.waitForSelector('.stage[data-weighing="1"] [data-piece=pick0][data-mood=heavy]')
+  await page.waitForTimeout(650)
+  await capture('heavy-3d')
+  await page.tap('#arcade [data-action=faces]')
+  const hidden=await count()
+  await piece('pick0')
+  await page.waitForSelector('.stage[data-weighing="0"]')
+  await page.waitForTimeout(200)
+  assert.equal(await count(),hidden,'No face or limb mesh after disabling characters')
+  await page.tap('#arcade [data-action=faces]')
+  await page.waitForFunction(value=>window.castDraws>value,hidden)
+  await piece('pick2')
+  await page.waitForSelector('#score.win')
+  await capture('win-3d')
+  await page.tap('[data-do=reset]')
 
   // Each mission gets one WebGL context, resized for the four viewports.
   await page.emulateMedia({reducedMotion:'reduce'})

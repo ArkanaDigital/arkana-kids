@@ -1,0 +1,104 @@
+/* The two metal trays ride on self-levelling joints. Their measurements and
+   the drop cue follow the same short spring, even when a new move interrupts. */
+.stage[data-weighing]{
+  --tmb-row:min(14.285714cqh,15.142857cqw);
+  --tmb-gap:calc(var(--tmb-row) - var(--u));
+  --tmb-spring:540ms cubic-bezier(.24,1.48,.34,.98)
+}
+@supports (transition-timing-function:linear(0,1)){
+  .stage[data-weighing]{--tmb-spring:580ms linear(0,.06 6%,.31 13%,.81 24%,1.075 34%,1.12 41%,1 62%,.978 70%,1 92%,1)}
+}
+.tmb-set,.tmb-machine,.tmb-rests{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tmb-machine{overflow:visible}
+.stage:not([data-weighing="4"]) .tmb-rack{display:none}
+.tmb-arm,.tmb-bearing,.tmb-needle{transition:transform var(--tmb-spring)}
+.tmb-arm,.tmb-bearing{transform-origin:0 0;transform-box:view-box}
+.tmb-arm{transform:rotate(calc(-1 * var(--tmb-roll)))}
+.tmb-bearing{transform:rotate(var(--tmb-roll))}
+.tmb-needle{transform-origin:0 0;transform-box:view-box;transform:rotate(var(--tmb-point))}
+.tmb-dial{position:absolute;left:50%;width:calc(var(--u)*1.67);height:auto;translate:-50% -50%;filter:drop-shadow(0 2px 1px #12327655)}
+.tmb-set[data-lean=even] .tmb-needle path{fill:#14c399;stroke:#067553}
+.tmb-set[data-lean=even] .tmb-dial{filter:drop-shadow(0 0 8px #fff38a)}
+.tmb-desk{
+  position:absolute;inset:57% 0 2%;border-radius:calc(var(--u)*.5);
+  border:calc(var(--u)*.075) solid #b85921;
+  background:
+    repeating-linear-gradient(177deg,transparent 0 5px,#a7430713 6px 7px,transparent 8px 20px),
+    repeating-linear-gradient(180deg,#ffe59b 0%,#ffd070 8%,#f9b759 30%,#d47b34 31%,#f5a353 31.8%,#ffeb9b 33.3%);
+  box-shadow:inset 0 calc(var(--u)*.12) #fff1ac,inset 0 0 calc(var(--u)*.4) #e2772380,
+    0 calc(var(--u)*.108) #8e391b,0 calc(var(--u)*.18) calc(var(--u)*.16) #50261246
+}
+.tmb-rest{
+  position:absolute;width:calc(var(--u)*2.14);height:calc(var(--u)*.56);
+  border-radius:50%;background:#a15c204d;translate:-50% -50%;
+  box-shadow:inset 0 3px 4px #81361c55,0 2px 1px #fff7b4
+}
+.tmb-rest[data-empty=true]{outline:2px dashed #fff5c2;outline-offset:-3px;background:#aa561e61}
+.tmb-rest[data-empty=true]::before{
+  position:absolute;content:'';bottom:140%;left:50%;translate:-50%;
+  width:calc(var(--u)*.74);height:calc(var(--u)*.77);
+  clip-path:polygon(30% 0,70% 0,70% 47%,100% 47%,50% 100%,0 47%,30% 47%);
+  background:#bc5a1861
+}
+.stage[data-carry] .tmb-rest[data-empty=true]::before{background:#fff8de}
+.tmb-rest b,.tmb-amount,.stage[data-weighing] .badge{
+  display:grid;place-items:center;white-space:nowrap;width:max-content;height:auto;
+  min-width:1.7em;min-height:1.58em;padding:.12em .42em;
+  background:linear-gradient(#fffef5,#fff3c4);color:#123f74;
+  font:900 clamp(14px,calc(.52*var(--u)),32px)/1.1 var(--font);
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;border-radius:2em;
+  border:clamp(1px,calc(.063*var(--u)),3px) solid #be611e;
+  box-shadow:0 2px #8d421e,0 4px 6px #60200d33
+}
+.tmb-rest b,.tmb-amount{position:absolute;translate:-50% -50%}
+.tmb-rest b{
+  top:calc(50% + var(--tmb-row)*.49);left:50%;
+  background:#ffdd86;color:#874813;box-shadow:0 2px #ba6721;
+  font-size:clamp(12px,calc(.44*var(--u)),25px)
+}
+.tmb-rest[data-empty=false] b{visibility:hidden}
+.tmb-amount{transition:top var(--tmb-spring),left var(--tmb-spring)}
+.tmb-set[data-lean=even] .tmb-amount{background:#dbffbb;color:#006744;border-color:#048362;box-shadow:0 2px #075948}
+.tmb-drop{
+  position:absolute;display:grid;justify-items:center;align-content:center;gap:calc(.09*var(--u));
+  translate:-50% -50%;width:calc(3.34 * var(--u));height:calc(1.78*var(--tmb-row));
+  font:900 clamp(12px,calc(.42*var(--u)),24px)/1.15 var(--font);color:#094b82;
+  background:#ebffffd9;border-radius:calc(.62*var(--u));
+  border:clamp(2px,calc(.07*var(--u)),4px) dashed #0d76ac;box-shadow:0 0 0 3px #fff9;
+  transition:top var(--tmb-spring),left var(--tmb-spring)
+}
+.tmb-drop svg{width:calc(.8*var(--u));height:auto;animation:tmb-down 1s ease-in-out 4}
+@keyframes tmb-down{50%{translate:0 10%}}
+.stage[data-carry] .tmb-drop{color:transparent;background:#d0ffce;box-shadow:0 0 0 4px #fff;border-color:#07916c}
+.stage[data-carry] .tmb-rest[data-empty=true]{outline-color:white;background:#3edb798c}
+.tmb-readout{
+  position:absolute;top:5%;left:48%;translate:-50% 0;text-align:center;
+  display:grid;justify-items:center;gap:calc(var(--u)*.06);color:#195485;
+  font:900 clamp(11px,calc(.37*var(--u)),22px)/1.16 var(--font);
+  padding:.35em .6em;border:2px solid white;border-radius:1em;
+  background:#fffcde;box-shadow:0 3px #3176a84a,0 5px 8px #18557e2b
+}
+.tmb-readout b{font:900 1.15em/1.09 var(--font);white-space:nowrap}
+.tmb-set[data-lean=right] .tmb-readout{background:#ffe4c8;color:#963610}
+.tmb-set[data-lean=even] .tmb-readout{background:#dfffc8;color:#046747}
+.tmb-beads{display:flex;justify-content:center;flex-wrap:wrap;gap:.18em;max-width:4.44em}
+.tmb-beads:empty{display:none}
+.tmb-beads i{width:.73em;height:.73em;border-radius:50%;background:#eef2e8;box-shadow:inset 0 0 0 1px #15568177}
+.tmb-beads .tmb-fill{background:radial-gradient(at 34% 23%,white 1%,#49f1bb 28%,#008879 90%)}
+.tmb-beads .tmb-extra{background:radial-gradient(at 34% 23%,white 1%,#ffaf35 28%,#e8561b 90%)}
+/* The projected board gets taller in portrait. Anchor each row to the table
+   or tray rim, independently of the square toy size or WebGL availability. */
+.stage[data-weighing] .piece:not(.total){margin-top:calc(var(--tmb-gap)*var(--s)*.4)}
+.stage[data-weighing] .badge:not(.selected){margin-top:calc(var(--tmb-row)*1.2)}
+.stage[data-weighing] .badge.selected{
+  margin-top:calc(var(--tmb-row)*var(--s)*.33);
+  font-size:clamp(10px,calc(.32*var(--u)),18px);
+  padding:.09em .29em;min-height:1.42em;border:1px solid #fff;
+  color:#fff;background:#134f83;box-shadow:0 2px #083562
+}
+.stage[data-weighing="3"] .badge.selected{padding:.08em .2em;font-size:clamp(10px,calc(.33*var(--u)),17px)}
+.stage[data-weighing="4"] .badge.selected{font-size:clamp(11px,calc(.38*var(--u)),20px)}
+.stage[data-weighing] .piece[data-piece=pan1]{border-radius:50%}
+@media(prefers-reduced-motion:reduce){
+ .stage[data-weighing] .tmb-set *{animation:none;transition:none}
+}

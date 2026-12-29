@@ -113,7 +113,7 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   for (const path of ['/', '/app.mjs', '/app.css', '/latihan.mjs', '/latihan.css',
     '/manifest.webmanifest', '/scan.mjs', '/buku.json', '/vendor/jsQR.js', '/aset.js', '/ilustrasi.mjs',
     '/guru.mjs', '/narasi.mjs',
-    '/wajah.mjs', '/neraca.mjs', '/neraca.css', '/bobot-toy.mjs', '/bobot-toy.css', '/assets/teluk.webp',
+    '/timbangan.mjs', '/timbangan.css', '/ekspresi.mjs', '/hidup.mjs', '/wajah.mjs', '/neraca.mjs', '/neraca.css', '/bobot-toy.mjs', '/bobot-toy.css', '/assets/teluk.webp',
     '/arena.css', '/arena.mjs', '/gerak.mjs', '/adegan.mjs', '/assets/taman.webp', '/assets/taman-tegak.webp', '/objek.mjs', '/vendor/benda.mjs', '/assets/arena.webp',
     '/assets/mainan.webp', '/rute.mjs', '/target.mjs', '/lapisan.mjs', '/dunia.mjs',
     '/halaman.mjs', '/halaman.css', '/papan-fit.css', '/misi.mjs', '/pulau.mjs', '/assets/laut.webp', '/suara.mjs', '/ucapan.mjs', '/assets/ketuk.wav']) {

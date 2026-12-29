@@ -586,7 +586,7 @@ async function route(){
   const play=path.match(/^\/pulau\/([0-6])\/([1-5])$/)
   const hub=path.match(/^\/arena(?:\/([0-6]))?$/)
   const game=path.match(/^\/main\/([a-z]+)\/([0-6])\/([1-5])$/)
-  const experiment=path==='/neraca'
+  const buatLima=path==='/neraca'
   arena?.destroy()
   arena=null
   if(!play && island){island.destroy();island=null}
@@ -594,9 +594,9 @@ async function route(){
   $('#progress-link').setAttribute('aria-current',path==='/kemajuan'?'page':'false')
   const chapterMatch=path.match(/^\/bab\/([0-6])\/([1-6])$/)
   const sheet=path.startsWith('/latihan/')&&cariLembar(book,path.slice(9))
-  document.body.dataset.view=experiment?'neraca':hub||game?'arena':play?'island':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
+  document.body.dataset.view=buatLima?'neraca':hub||game?'arena':play?'island':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
   $('#home-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
-  if(experiment){
+  if(buatLima){
     try{
       const {balanceGame}=await import('./neraca.mjs')
       if(turn!==navigation)return
@@ -684,12 +684,12 @@ document.addEventListener('click',async event=>{
   }
   if(action==='menu')showDialog('Menu',`<div class="app-menu">
     <a href="#/arena/${state.grade}">${icon('cube')} Arena 3D</a>
-    <a href="#/neraca">${icon('star')} Timbang Tepat · Eksperimen</a>
+    <a href="#/neraca">${icon('star')} Timbang Tepat · Buat 5</a>
     <button data-action="code">${icon('hash')} Masukkan kode buku</button>
     <button data-action="scan">${icon('scan')} Pindai QR</button>
     <button data-action="help">${icon('help')} Cara menggunakan</button>
     <button data-action="install">${icon('download')} Pasang aplikasi</button>
-    </div><small class="note">Arkana Kids · Jejak Angka 1.8.0</small>`)
+    </div><small class="note">Arkana Kids · Jejak Angka 1.9.0</small>`)
   if(action==='preview'){
     $('#sound-error').textContent=''
     sound.preview()

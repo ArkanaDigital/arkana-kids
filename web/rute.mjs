@@ -12,6 +12,7 @@ const themes = [
 const names = {layang: 'layang-layang', peti: 'peti harta', susu: 'kotak susu'}
 const describe = id => names[id] || id
 const retry = message => ({ok: false, message})
+const moved = (done, tone, message) => ({ok: true, done, tone, message})
 const invalid = () => retry('Ketuk petak lain, ya.')
 const center = (index, length, step) => 5 + (index - (length - 1) / 2) * step
 
@@ -74,9 +75,8 @@ function voyage(g, n) {
     }
   }
   return {
-    prompt: ordered
-      ? 'Ketuk petak di sebelah kapal. Ambil bintang sesuai nomor, lalu ke mercusuar.'
-      : 'Ketuk petak di sebelah kapal. Ambil semua bintang, lalu ke mercusuar.',
+    prompt: 'Seret kapal atau ketuk petak sebelah. ' +
+      (ordered ? 'Ikuti nomor bintang, lalu ke mercusuar.' : 'Ambil bintang, lalu ke mercusuar.'),
     hint: 'Kapal bisa maju satu petak ke atas, bawah, kiri, atau kanan. Hindari batu. Boleh berbalik.',
     guide(level = 1) {
       if (cells[ship] === 'L') return {text: 'Kapal sudah berlabuh!'}
@@ -103,7 +103,8 @@ function voyage(g, n) {
           disabled: i === ship || cells[ship] === 'L'
         }
       })
-      return {items, status: 'Bintang ' + found + '/' + total + ' · ' + moves + ' langkah'}
+      const goal = found === total && cells[ship] !== 'L' ? ' · Ke mercusuar!' : ''
+      return {items, status: 'Bintang ' + found + '/' + total + ' · ' + moves + ' langkah' + goal}
     },
     tap(id) {
       const i = ids.indexOf(id)
@@ -111,17 +112,21 @@ function voyage(g, n) {
       if (!near(i)) return retry('Satu petak saja. Coba ke samping, atas, atau bawah.')
       if (blocked(i)) {
         if (cells[i] === '#') return retry('Ada batu di sana. Cari jalan lain, ya.')
-        if (cells[i] === 'L') return retry('Ambil semua bintang sebelum berlabuh.')
+        if (cells[i] === 'L') return retry('Masih ada ' + (total - found) + ' bintang. Coba rute lain.')
         return retry('Cari bintang nomor ' + (found + 1) + ' dulu.')
-      }
-      if (Number(cells[i])) {
-        cells[i] = '.'
-        found++
       }
       ship = i
       visited.add(i)
       moves++
-      return {ok: true, done: cells[i] === 'L'}
+      if (cells[i] === 'L') return moved(true, 'success', found + ' bintang dalam ' + moves + ' langkah!')
+      if (!Number(cells[i])) return {ok: true, done: false}
+      cells[i] = '.'
+      found++
+      // Keep a short first voyage quiet. The chime and the destination in the score suffice.
+      if (total === 1) return {ok: true, done: false, tone: 'success'}
+      const goal = found === total ? 'Sekarang ke mercusuar!'
+        : ordered ? 'Cari nomor ' + (found + 1) + '.' : 'Tinggal ' + (total - found) + ' lagi.'
+      return moved(false, 'success', 'Dapat ' + found + ' bintang! ' + goal)
     }
   }
 }
@@ -136,15 +141,25 @@ function memory(g, n, seed) {
   }
   const layout = {2:[2,2], 3:[3,3], 4:[4,4], 5:[3,4,3], 6:[4,4,4]}[pairs]
   const step = [0,0,3.4,2.9,2.4,2.3,2.3][pairs]
-  const boxes = layout.flatMap((cols, row) => Array.from({length: cols}, (_, col) => ({
+  // The boxes have no visible numbers. Name positions as the child sees them.
+  const rows = layout.length === 2 ? ['atas', 'bawah'] : ['atas', 'tengah', 'bawah']
+  const positions = layout.flatMap((cols, row) => Array.from({length: cols}, (_, col) => ({cols, row, col})))
+  const boxes = positions.map(({cols,row,col}, i) => ({
+    id: 'kotak' + i, size: step * .82,
     x: center(col, cols, step), y: 3.5 + (row - (layout.length - 1) / 2) * step
-  }))).map((point, i) => ({id: 'kotak' + i, ...point, size: step * .82}))
+  }))
+  function place(i) {
+    const {cols, row, col} = positions[i]
+    if (col === 0 || col === cols - 1) return (col === 0 ? 'kiri ' : 'kanan ') + rows[row]
+    if (cols === 3) return rows[row] === 'tengah' ? 'tengah' : 'tengah ' + rows[row]
+    return 'baris ' + rows[row] + ', kolom ' + (col + 1)
+  }
   const matched = new Set(), seen = new Set()
   let first = -1, miss = -1
-  const contrast = () => 'Kotak ' + (first + 1) + ' berisi ' + describe(deck[first]) +
-    ', kotak ' + (miss + 1) + ' berisi ' + describe(deck[miss]) + '. Ingat letaknya!'
+  const clue = i => describe(deck[i]) + ' di ' + place(i)
+  const contrast = () => 'Ada ' + clue(first) + ' dan ' + clue(miss) + '.'
   return {
-    prompt: 'Ketuk dua hadiah. Temukan semua pasangan benda yang sama.',
+    prompt: 'Ketuk dua kotak atau seret satu ke kotak lain. Cari benda yang sama!',
     hint: 'Ingat letak benda saat kotak terbuka. Buka lagi saat kamu melihat pasangannya.',
     guide(level = 1) {
       if (matched.size === deck.length) return {text: 'Semua pasangan sudah bertemu!'}
@@ -154,9 +169,10 @@ function memory(g, n, seed) {
       // Start with a familiar object when possible. Never expose its partner in the view.
       const i = first < 0 ? [...seen].find(j => !matched.has(j)) ?? deck.findIndex((_, j) => !matched.has(j))
         : deck.findIndex((item, j) => j !== first && item === deck[first])
-      const row = [...new Set(boxes.map(b => b.y))].indexOf(boxes[i].y) + 1
-      if (level === 2) return {text: 'Coba ingat isi kotak di baris ke-' + row + ' dari atas.'}
-      return {text: 'Buka kotak ' + (i + 1) + ' untuk menemukan ' + describe(deck[i]) + '.', from: boxes[i].id}
+      const row = rows[positions[i].row]
+      if (level === 2) return {text: seen.has(i) ? 'Tadi ada ' + describe(deck[i]) + ' di baris ' + row + '. Ingat letaknya?'
+        : 'Coba periksa kotak di baris ' + row + '.'}
+      return {text: 'Buka kotak di ' + place(i) + ' untuk menemukan ' + describe(deck[i]) + '.', from: boxes[i].id}
     },
     view() {
       const items = boxes.map((box, i) => {
@@ -177,7 +193,7 @@ function memory(g, n, seed) {
       seen.add(i)
       if (first < 0) {
         first = i
-        return {ok: true, done: false}
+        return moved(false, 'light', 'Ada ' + clue(i) + '. Mana pasangannya?')
       }
       if (deck[i] !== deck[first]) {
         miss = i
@@ -186,7 +202,7 @@ function memory(g, n, seed) {
       matched.add(first)
       matched.add(i)
       first = -1
-      return {ok: true, done: matched.size === deck.length}
+      return moved(matched.size === deck.length, 'success', 'Dua ' + describe(deck[i]) + ' jadi sepasang!')
     },
     settle() {
       if (miss >= 0) first = miss = -1
@@ -226,14 +242,25 @@ function train(g, n, seed) {
   })
   const picked = []
   const direction = desc ? 'terbesar' : 'terkecil'
+  const trend = desc ? 'kecil' : 'besar'
   const misplaced = () => picked.findIndex((i, pos) => values[i] !== order[pos])
   const solved = () => picked.length === count && misplaced() < 0
   function compare(pos) {
-    return badge(order[pos]) + ' lebih ' + (desc ? 'besar' : 'kecil') + ' dari ' +
-      wagons[picked[pos]].label + '. Mana yang harus di depan?'
+    const first = order[pos], second = values[picked[pos]]
+    const relation = desc ? 'besar' : 'kecil'
+    return badge(first) + ' lebih ' + relation + ' dari ' + badge(second) + '. Seret untuk menukar.'
+  }
+  function compareHint(pos) {
+    const a = order[pos], b = values[picked[pos]]
+    if (a < 0 || b < 0) return 'Di garis bilangan, ' + badge(Math.min(a,b)) + ' ada di kiri ' + badge(Math.max(a,b)) + '. Mana yang lebih kecil?'
+    if (!Number.isInteger(a) || !Number.isInteger(b)) {
+      const align = value => value.toFixed(2).replace('.', ',')
+      return 'Sejajarkan komanya. Bandingkan ' + align(a) + ' dan ' + align(b) + ' dari kiri.'
+    }
+    return 'Bandingkan ' + badge(a) + ' dan ' + badge(b) + '. Mana yang lebih ' + (desc ? 'besar?' : 'kecil?')
   }
   return {
-    prompt: 'Ketuk gerbong dari bilangan ' + direction + ' ke ' + (desc ? 'terkecil.' : 'terbesar.') + ' Ketuk lagi untuk melepas.',
+    prompt: 'Seret ke rel atau ketuk gerbong, dari bilangan ' + direction + ' ke ' + (desc ? 'terkecil.' : 'terbesar.'),
     hint: g === 6 ? 'Semakin jauh ke kiri dari nol, semakin kecil bilangannya.' :
       values.some(v => !Number.isInteger(v)) ? 'Bandingkan angka satuannya, lalu persepuluhan dan perseratusannya.' :
       g === 0 ? 'Sebutkan angkanya sambil menghitung. Pilih yang ' + direction + ' dulu.' :
@@ -241,9 +268,9 @@ function train(g, n, seed) {
     guide(level = 1) {
       if (solved()) return {text: 'Semua gerbong sudah berurutan!'}
       const pos = misplaced()
-      if (level === 1) return {text: 'Baca dari lokomotif. Apakah angkanya makin ' + (desc ? 'kecil?' : 'besar?')}
+      if (level === 1) return {text: 'Baca dari lokomotif. Apakah angkanya makin ' + trend + '?'}
       if (pos >= 0) {
-        if (level === 2) return {text: compare(pos)}
+        if (level === 2) return {text: compareHint(pos)}
         const wagon = wagons[picked[pos]]
         return {text: 'Ketuk gerbong ' + wagon.label + ' untuk melepasnya dari urutan ke-' + (pos + 1) + '.', from: wagon.id}
       }
@@ -282,11 +309,19 @@ function train(g, n, seed) {
         if (i < 0) return invalid()
         const position = picked.indexOf(i)
         if (position < 0) picked.push(i)
-        else picked.splice(position, 1)
+        else {
+          picked.splice(position, 1)
+          return moved(false, 'light', 'Gerbong ' + wagons[i].label + ' dilepas. Coba susunan lain.')
+        }
       }
       const wrong = misplaced()
-      if (wrong >= 0) return {ok: true, done: false, message: compare(wrong), tone: 'retry'}
-      return {ok: true, done: picked.length === count}
+      if (wrong >= 0) return moved(false, 'retry', compare(wrong))
+      const size = picked.length
+      const last = badge(order[size - 1])
+      if (size === 1) return moved(false, 'success', last + ' yang ' + direction + '. Mana berikutnya?')
+      const done = size === count
+      const start = badge(order[done ? 0 : size - 2])
+      return moved(done, 'success', start + (done ? ' sampai ' : ' lalu ') + last + '. Makin ' + trend + '!')
     }
   }
 }
@@ -310,12 +345,14 @@ function sequence(g, n, seed) {
   const open = () => holes.find(i => !board[i])
   const misplaced = () => holes.find(i => board[i] && board[i] !== target[i])
   const next = () => open() ?? misplaced()
-  const reference = i => board.findIndex((_, j) => !holes.includes(j) && j % period.length === i % period.length)
+  // Show one repeat, even when a third copy of the same object is visible.
+  const reference = i => i >= period.length ? i - period.length : i + period.length
   function compare(i) {
-    return 'Bandingkan tempat ' + (i + 1) + ' dan ' + (reference(i) + 1) + '. Seharusnya bendanya sama.'
+    const j = reference(i)
+    return 'Di tempat ' + (j + 1) + ' ada ' + describe(board[j]) + '. Apa yang berulang di tempat ' + (i + 1) + '?'
   }
   return {
-    prompt: 'Ketuk benda di bawah untuk mengisi pola. Ketuk isian untuk melepasnya.',
+    prompt: 'Seret benda ke tanda tanya atau ketuk. Ketuk isian untuk melepas.',
     hint: 'Baca dari kiri ke kanan, baris atas dulu. Ulangi kelompok berisi ' + period.length + ' benda.',
     guide(level = 1) {
       const i = misplaced() ?? open()
@@ -362,9 +399,12 @@ function sequence(g, n, seed) {
       if (!holes.includes(i) || !options[choice]) return invalid()
       if (board[i] === options[choice]) return retry('Benda ini sudah di sana. Coba pilihan lain.')
       board[i] = options[choice]
-      const wrong = board[i] !== target[i] ? i : misplaced()
-      if (wrong != null) return {ok: true, done: false, message: compare(wrong), tone: 'retry'}
-      return {ok: true, done: open() == null}
+      if (board[i] !== target[i]) return moved(false, 'retry', compare(i))
+      const wrong = misplaced(), done = open() == null && wrong == null
+      const a = Math.min(i, reference(i)) + 1, b = a + period.length
+      const example = 'Ada ' + describe(board[i]) + ' di tempat ' + a + ' dan ' + b + '!'
+      // A correct repair deserves feedback even if an earlier experiment still needs work.
+      return moved(done, 'success', example + (wrong == null ? '' : ' Cek juga tempat ' + (wrong + 1) + '.'))
     }
   }
 }

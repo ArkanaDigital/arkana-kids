@@ -60,6 +60,27 @@ try{
   const idle=await draws()
   await page.waitForTimeout(650)
   assert.equal(await draws(),idle,'A stationary board must not redraw')
+  const center=async selector=>{
+    const box=await page.locator(selector).boundingBox()
+    return [box.x+box.width/2,box.y+box.height/2]
+  }
+  const drag=async (from,to)=>{
+    await page.mouse.move(...await center(from))
+    await page.mouse.down()
+    await page.mouse.move(...await center(to),{steps:4})
+    await page.waitForSelector('.cube-held .persona[data-mood=drag]')
+    await page.mouse.up()
+    await page.waitForSelector('.cube-held',{state:'hidden'})
+    await nextFrame()
+  }
+  await drag('.cube-supply','canvas')
+  assert.equal(await totals(),1,'Drag from the tray')
+  await page.waitForSelector('.cube-portraits .persona')
+  await page.tap('.cube-faces')
+  assert.equal(await page.isVisible('.cube-portraits .persona'),false)
+  await page.tap('.cube-faces')
+  await drag('canvas','.cube-supply')
+  assert.equal(await totals(),0,'Drag back to the tray')
   await tapAt(.5,.5)
   assert.equal(await totals(),1)
   await play('check')

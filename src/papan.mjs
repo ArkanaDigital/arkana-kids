@@ -81,7 +81,7 @@ function lighting(renderer,scene){
   return shadow
 }
 
-export function createBoard(canvas, context, change, fallback) {
+export function createBoard(canvas, context, change, fallback, project) {
   const renderer = new WebGLRenderer({canvas, context, alpha:true})
   const scene = new Scene()
   const camera = new OrthographicCamera(-4,4,4,-4,0.1,60)
@@ -108,7 +108,8 @@ export function createBoard(canvas, context, change, fallback) {
   let aspect, alive=true, dirty=true, active=false, growing=-1
   // Drop resolution only for a sustained slow drag. Always present the
   // settled board at full quality, and never change its CSS touch area.
-  let draft=false, separated=false
+  const cubes=[]
+  let draft=false, separated=false, response=0
   const tilt=()=>mission.max>1 || mission.rows===1 ? .72 : 1.04
   function add(x,y,z,w,h,d,hex) {
     const i=parts.count++
@@ -123,6 +124,7 @@ export function createBoard(canvas, context, change, fallback) {
     const spacing=fullRows?1.16:1
     const levelSpacing=separated?2.15:.94
     const width=cols+.44, depth=(rows-1)*spacing+1.44
+    cubes.length=0
     parts.count=0
     growing=-1
     // Depth testing can reject most of the covered board if cubes go first.
@@ -133,7 +135,9 @@ export function createBoard(canvas, context, change, fallback) {
         const color=fullRows ? colors[row] : mission.max>1 ? colors[j] :
           initial[i] ? '#488cec' : mission.rows===1 ? colors[i%4] : '#0cafa0'
         if(i===changed && j===h-1)growing=parts.count
-        add(x,.08+j*levelSpacing+.46,z,.92,.92,.92,color)
+        const y=.54+j*levelSpacing
+        cubes.push({i,j,x,y,slot:parts.count})
+        add(x,y,z,.92,.92,.92,color)
       }
       if(!h){
         add(x,.084,z,.302,.01,.061,0xbc955f)
@@ -153,16 +157,63 @@ export function createBoard(canvas, context, change, fallback) {
     mirror.count=parts.count
     dirty=false
   }
-  function grow(scale){
+  function grow(scale,lift){
     if(growing<0)return
     parts.getMatrixAt(growing,pose.matrix)
     pose.position.setFromMatrixPosition(pose.matrix)
-    pose.position.y=.08+(heights[changed]-1)*.94+.46*scale
+    pose.position.y=.08+(heights[changed]-1)*.94+.46*scale+lift
     pose.scale.setScalar(.92*scale)
     pose.updateMatrix()
     parts.setMatrixAt(growing,pose.matrix)
     parts.instanceMatrix.addUpdateRange(16*growing,16)
     parts.instanceMatrix.needsUpdate=true
+  }
+  // Each column hops as one stack. Keep the instance buffer, shadows and
+  // decals in sync instead of running a separate animation on the DOM.
+  function react(now){
+    const elapsed=motion.matches ? 1000 : now-since
+    const attr=parts.instanceMatrix
+    for(const {i,x,y,slot} of cubes){
+      const t=Math.max(0,Math.min(1,(elapsed-(i%5)*34)/420))
+      const offset=16*slot+12
+      attr.array[offset]=x+(response<0 ? .115*Math.sin(4*Math.PI*t)*(1-t):0)
+      attr.array[offset+1]=y+(response>0 ? .24*Math.sin(Math.PI*t):0)
+    }
+    attr.addUpdateRange(0,16*parts.count)
+    attr.needsUpdate=true
+    if(elapsed>=556)response=0
+  }
+  // A projected face belongs to a visible cube, never to a hidden one in
+  // the next row. Pass the true depth and rendered size for occlusion tests.
+  function faces(){
+    if(!project)return
+    const data=parts.instanceMatrix.array
+    const unit=canvas.clientHeight/(2*camera.top)
+    const sideX=Math.abs(Math.sin(azimuth))>Math.abs(Math.cos(azimuth))
+    const dir=Math.sign(sideX?Math.sin(azimuth):Math.cos(azimuth))
+    const stacked=mission.max>1 && !separated
+    for(const c of cubes){
+      const offset=16*c.slot
+      const w=data[offset]
+      point.fromArray(data,offset+12)
+      if(stacked && c.j<heights[c.i]-1){
+        // In a solid block a face can only appear on an exposed wall.
+        const adjacent=c.i+dir*(sideX?1:mission.cols)
+        const sameRow=Math.floor(c.i/mission.cols)===Math.floor(adjacent/mission.cols)
+        if(pitch>1.5 || ((!sideX || sameRow) && heights[adjacent]>c.j)){
+          c.size=0
+          continue
+        }
+        point[sideX?'x':'z']+=dir*w*.5
+      }else if(stacked)point.y+=.47*w
+      else if(pitch>.9)point.y+=.23*w
+      point.project(camera)
+      c.x2=(1+point.x)*camera.right*unit
+      c.y2=(1-point.y)*camera.top*unit
+      c.size=w*unit*(stacked && pitch<1.5 ? .84 : 1)
+      c.depth=point.z
+    }
+    project(cubes)
   }
   function resize(schedule=true) {
     if(!alive || !active) return
@@ -213,11 +264,14 @@ export function createBoard(canvas, context, change, fallback) {
       azimuth=endTurn.from+endTurn.delta*(1-(1-t)**3)
       if(t===1)endTurn=null
     }
-    if(dirty || changed>=0)renderer.shadowMap.needsUpdate=true
+    if(dirty || changed>=0 || response)renderer.shadowMap.needsUpdate=true
     if(dirty)place()
+    if(response)react(now)
     if(changed>=0){
-      const t=motion.matches ? 1 : Math.min(1,Math.max(0,(now-since)/165))
-      grow(1-.35*(1-t)**3+.05*Math.sin(Math.PI*t))
+      const t=motion.matches ? 1 : Math.min(1,Math.max(0,(now-since)/260))
+      const fall=Math.min(1,t/.55)
+      const bounce=Math.sin(Math.PI*Math.max(0,t-.55)/.45)
+      grow(1-.12*(1-fall)-.045*bounce,.42*(1-fall*fall)+.105*bounce)
       if(t===1)changed=-1
     }
     positionCamera()
@@ -225,7 +279,8 @@ export function createBoard(canvas, context, change, fallback) {
     // during a slow drag and in the exploded layer diagram as well.
     mirror.visible=!draft && !separated && pitch<1.5
     renderer.render(scene,camera)
-    if(endTurn || changed>=0)queue()
+    faces()
+    if(endTurn || changed>=0 || response)queue()
   }
   function pick(e){
     const rect=canvas.getBoundingClientRect()
@@ -244,7 +299,7 @@ export function createBoard(canvas, context, change, fallback) {
         if(distance<nearest){nearest=distance;selected=i}
       }
     }
-    if(selected>=0)change(selected)
+    return selected
   }
   on(canvas,'pointerdown',e=>{
     if(!e.isPrimary || e.button!==0 || !mission)return
@@ -270,7 +325,10 @@ export function createBoard(canvas, context, change, fallback) {
   }
   on(canvas,'pointerup',e=>{
     if(touch?.id!==e.pointerId)return
-    if(!separated && !touch.drag && Math.hypot(e.clientX-touch.x,e.clientY-touch.y)<=7)pick(e)
+    if(!separated && !touch.drag && Math.hypot(e.clientX-touch.x,e.clientY-touch.y)<=7){
+      const cell=pick(e)
+      if(cell>=0)change(cell)
+    }
     finishDrag()
   })
   on(canvas,'lostpointercapture',finishDrag)
@@ -282,6 +340,15 @@ export function createBoard(canvas, context, change, fallback) {
   const observer=new ResizeObserver(()=>resize())
   observer.observe(canvas)
   return {
+    pick,
+    react(success){
+      if(motion.matches || separated || !active)return
+      changed=-1
+      dirty=true
+      response=success?1:-1
+      since=performance.now()
+      queue()
+    },
     pause(){
       active=false
       draft=false
@@ -293,6 +360,7 @@ export function createBoard(canvas, context, change, fallback) {
       active=true
       draft=false
       separated=false
+      response=0
       mission=next
       heights=values
       endTurn=touch=null
@@ -303,6 +371,7 @@ export function createBoard(canvas, context, change, fallback) {
       resize()
     },
     update(values, index){
+      response=0
       heights=values
       dirty=true
       changed=values[index] && !motion.matches ? index : -1
@@ -312,6 +381,7 @@ export function createBoard(canvas, context, change, fallback) {
     layers(enabled){
       // Inspection is read-only. The same instances spread apart vertically.
       finishDrag()
+      response=0
       separated=enabled
       changed=-1
       dirty=true
