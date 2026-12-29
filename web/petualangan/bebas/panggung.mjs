@@ -22,7 +22,9 @@ let simpan=null
 async function siapkan(game,opsi){
   if(simpan?.game===game&&!simpan.putus){clearTimeout(simpan.tunda);return simpan}
   simpan?.buang()
-  const {default:bangun}=await import(`./${game}.mjs`),kanvas=document.createElement('canvas')
+  const {default:bangun,gaya}=await import(`./${game}.mjs`),kanvas=document.createElement('canvas')
+  // Tempat yang menggambar sendiri takaran, rel atau neracanya menyembunyikan versi HTML-nya lewat berkas gaya kecil.
+  if(gaya)await muatGaya(new URL(`./${game}.css`,import.meta.url).href)
   kanvas.className='arc-dunia'
   kanvas.setAttribute('aria-hidden','true')
   const S={game,kanvas,putus:false,saatPutus:null,tunda:0,contoh:new Map()}
@@ -48,7 +50,7 @@ async function siapkan(game,opsi){
  */
 function buatKamera(M){
   const k=M.kamera,sudut=pegas(0,{kaku:7}),v=new Vector3(),w=new Vector3(),nol=new Vector3()
-  let c={angkat:24,putar:0,fov:52,fovRebah:36},angkat=24,getar=0,u=39,kiri=0,atas=0
+  let c={angkat:24,putar:0,fov:52,fovRebah:36},angkat=24,getar=0,u=39,kiri=0,atas=0,datang=0
   const P={M,k,papan:new Group(),vy:1,jarak:22,tegak:true,lebar:10,tinggi:20,satuan:.955,
     /** Titik di bidang papan. x 0–10, y 0–7 dari atas, z menjauhi papan ke arah kamera. */
     di:(x,y,z=0,ke=new Vector3())=>ke.set(x-5,-(y-3.5)*P.vy,z).applyQuaternion(P.papan.quaternion),
@@ -62,8 +64,8 @@ function buatKamera(M){
     skala:q=>v.copy(q).sub(P.asal).dot(P.pandang)/P.jarak,
     asal:new Vector3(),pandang:new Vector3(),kanan:new Vector3(1,0,0)}
   function letakkan(){
-    const a=angkat*rad,b=c.putar*rad+sudut.x
-    k.position.set(sin(b)*cos(a),sin(a),cos(b)*cos(a)).multiplyScalar(P.jarak)
+    const a=(angkat+7*datang)*rad,b=c.putar*rad+sudut.x-.16*datang
+    k.position.set(sin(b)*cos(a),sin(a),cos(b)*cos(a)).multiplyScalar(P.jarak*(1+.34*datang))
     if(M.air)k.position.y=max(k.position.y,M.air.y+.4)
     if(getar>.0005)k.position.y+=getar*sin(M.waktu*52)
     k.lookAt(nol)
@@ -81,6 +83,8 @@ function buatKamera(M){
   M.kam={hentak(n=.05){if(!M.diam)getar=max(getar,n);M.bangun(1)}}
   return {P,
     putar(n){sudut.tuju=max(-.26,min(.26,n));M.bangun(2)},
+    /** Sampai di tempat ini dari orbit: kamera melayang turun sebentar, lalu papannya pas dengan tombolnya. */
+    datang(){if(!M.diam)M.gerak.dari(1.1,k=>{datang=1-k},{ease:'keluar',atas:k,saat:'datang'}).then(()=>{datang=0})},
     /** Baca ukuran layar dan letak papan di dalamnya. */
     ukur(kanvas,papan,teater,L){
       c={...c,...L.kamera}
@@ -97,12 +101,12 @@ function buatKamera(M){
       k.fov=fov
       M.ukur(r.width,r.height)
       k.setViewOffset(r.width,r.height,r.width/2-kiri-s.width/2,r.height/2-atas-s.height/2,r.width,r.height)
-      const x=sudut.x
-      sudut.x=0;letakkan()
+      const x=sudut.x,d=datang
+      sudut.x=datang=0;letakkan()
       P.asal.copy(k.position);P.papan.quaternion.copy(k.quaternion)
       P.pandang.set(0,0,-1).applyQuaternion(k.quaternion);P.kanan.set(1,0,0).applyQuaternion(k.quaternion)
       P.papan.updateMatrixWorld()
-      sudut.x=x;letakkan()
+      sudut.x=x;datang=d;letakkan()
       return true
     }}
 }
@@ -280,6 +284,7 @@ export async function panggung(root,{game,sound,simpanan,putus}){
   ukur()
   root.dataset.dunia='siap'
   ingatLuring()
+  if(!S.pernah){S.pernah=true;kamera.datang()}
   if(uji)globalThis.panggung={M,L,P,S,pajangan:()=>pajangan,maju:M.maju,statistik:M.statistik}
 
   return {

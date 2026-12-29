@@ -28,6 +28,7 @@ petualangan.md. Tidak ada manusia, hewan, alat musik, sihir, atau benda yang mew
 |---|---|
 | `musimN/dunia.mjs` | langit, laut atau awan musim itu, pemandangan jauh, perabot khusus musim, dan `export default async function bangun(M,ctx)` yang mengimpor kawasan `./dunia/eNN.mjs` |
 | `musimN/dunia/eNN.mjs` | kawasan satu episode: `export default function bangun(M,ctx)` mengembalikan `D` |
+| `bebas/<permainan>.mjs` | satu tempat Main bebas, lihat bagiannya di bawah |
 
 Impor Three hanya lewat `../../mesin/tiga.mjs`. Kawasan yang dimainkan dibuat rinci. Kawasan episode lain cukup
 siluet sederhana di kejauhan yang berubah kalau `selesai('E09')` bernilai benar.
@@ -170,6 +171,53 @@ Hentakan kamera untuk benda berat: `M.kam.hentak(.04)`.
 **Tokoh**: `kila, tera, lipat` punya `aturRasa, lengan(kiri,kanan,buka), lihat(p), lirik(p), lonjak(n), jalan(titik[]),
 taruh(p,hadap), akar, kepala`. Kila: `aturCahaya(n), kedipkan(n)`. Tera: `aturJarum(rad)`. Lipat adalah kapal kertas yang
 bisa dinaiki: `dudukan()`.
+
+## Main bebas: satu tempat untuk tiap permainan
+
+Sembilan permainan lama tetap memakai papan HTML 10 × 7, soal, ID, petunjuk, batal, tukar dan bintangnya sendiri. Dunia
+3D hanya menggantikan **gambarnya**. Pusat tiap tombol ditembakkan dari kamera ke dunia, jadi benda 3D selalu berada
+persis di bawah sasaran sentuhnya, di semua ukuran layar. Contoh lengkap: `bebas/laut.mjs`.
+
+`bebas/<permainan>.mjs` mengekspor `default function bangun(M,P)` yang membangun tempatnya dan mengembalikan `L`.
+`export const gaya=true` memuat `bebas/<permainan>.css`, dengan semua aturan diawali `#arcade[data-dunia=siap][data-game=…]`,
+untuk menyembunyikan gambar HTML yang digantikan (`.tmb-set`, `.castle-ruler`, `.order-meter`, `.trail-signal`, …).
+
+```js
+return {
+  kamera:{angkat:24,fov:52,putar:0,angkatRebah,fovRebah:36},   // selalu menghadap titik tengah papan
+  rona:'pagi', pasca:{pajanan:1}, suasana:'cincin', teduh:{pusat,jari},
+  bidang:'papan',          // letak benda: 'papan' | {papan:z} | {lantai:y} | (item)=>salah satunya
+  susut:0,                 // 0–1: benda di kejauhan boleh sedikit mengecil
+  hadap:{gerbong:.2}, besar:{gerbong:1.1},          // putaran (radian) dan pembesaran per model
+  rupa:{gerbong:(M,P)=>Group},                      // rupa sendiri. userData.ukur=[l,t,d], userData.wajah={x,y,z,s,tangan}|false
+  sorot:P=>[x,y,z,jari],   // pusat bayangan
+  mulai(P){},              // misi baru dibuka, dunia yang sama dipakai lagi
+  tata(P){},               // sesudah ukuran layar diketahui atau berubah: letakkan bingkai, rel, neraca
+  tampil({items,view,tapped,awal,benda(id),P}){},   // setiap perubahan. awal:true berarti pasang tanpa animasi
+  menang({items,view,benda,P}){},
+  pindah(b,t,{jauh,item,tapped,pulang,P}){return true},   // cara berpindah sendiri. false memakai lompatan bawaan
+  bawa(b,{x,y,dy,lean},P){return true},             // benda selama dipegang. false: melayang di bawah jari
+  angkat(b,P){}, mendarat(b,P){}, hilang(b,P){return true},   // true: bendanya tetap disimpan tempat ini
+  kirim(item,tapped){return true},                  // benda baru ini berasal dari benda yang diketuk
+  cincin(item){return 'selected'|'success'|'danger'|null},
+  ayun(b,t,dipegang,dt){}                           // gerak suasana tiap bingkai
+}
+```
+
+`P`: `di(x,y,z)` titik di bidang papan, `lantai(x,y,tinggi,geser)` titik papan yang jatuh di bidang mendatar, `skala(q)`
+pengali supaya ukuran di layar tetap sama, `letak(item)` → `{di,s,jari,hadap}`, `pajang(item)` benda tambahan milik
+tempat ini, `papan` (Group di bidang papan), `tegak`, `lebar`, `tinggi` (ukuran layar dalam satuan papan), `vy`,
+`satuan`, `jarak`, `asal`, `pandang`, `kanan`. Catatan benda `b`: `{item,g,badan,nama,muka,tuju:{di,s,jari,hadap}}`.
+`g` milik panggung, `badan` bebas digerakkan.
+
+- Angka tetap tulisan HTML. Tidak ada benda, cahaya atau percikan yang boleh menutupinya.
+- `view` berisi ukuran yang sama dengan tampilan 2D: `voyage`, `fuel`, `baskets`, `castle`, `balance`, `train`, `memory`, `pattern`.
+- Misi tidak boleh bocor: benda, warna, bunyi atau bayangan tidak membedakan pilihan benar sebelum anak mencobanya.
+
+```sh
+node qa/bebas.mjs laut rupa jenjang=5 misi=3 arah=0           # potret awal, tengah dan menang, dengan beban gambarnya
+node qa/bebas.mjs laut main jenjang=0,3,6 misi=1              # seret, ketuk, 2D, wajah, tanda, lanjut, kembali
+```
 
 ## Anggaran
 
