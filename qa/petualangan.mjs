@@ -2,6 +2,7 @@
 //
 //   node qa/petualangan.mjs E01 main            mainkan sampai tamat lewat tombol dan penyelesai naskah
 //   node qa/petualangan.mjs E01 jari            selesaikan tiap babak dengan seret, ketuk dan papan ketik
+//                                               rinci=1 menulis tiap gerakannya
 //   node qa/petualangan.mjs E01 rupa            potret tiap langkah menjadi satu lembar gambar
 //   node qa/petualangan.mjs E01 beban           panggilan gambar dan segitiga di tiap langkah
 //   node qa/petualangan.mjs E01 pulih           tinggalkan lalu lanjutkan, putuskan gambar 3D lalu pulihkan, di tengah percobaan
@@ -118,7 +119,8 @@ async function jari(id,u,alur){
     // Tombol −/+, Kemas dan Buka mengikuti bendanya, dan letaknya baru ditulis saat gambar dibuat.
     await u.lari(0)
     const nama=`${id} [${i}] ${l.id}`
-    for(const m of await u.p.evaluate(()=>{
+    // Jarak antarbenda 30 px di ponsel biasa. Layar kecil dan rebah memakai batas WCAG 2.2 (24 px).
+    for(const m of await u.p.evaluate(dekat=>{
       // Tiap sasaran harus bisa diraih di titik tengahnya sendiri dan tidak tertutup tulisan.
       const {M}=petualangan,S=M.sentuh,x=[],L=M.canvas.clientWidth,T=M.canvas.clientHeight,p=[]
       for(const el of document.querySelectorAll('.pt-sasaran:not([hidden])')){
@@ -134,11 +136,11 @@ async function jari(id,u,alur){
           const k=S.cari(q.x,q.y)
           if(k&&k.id!==s.id)x.push(`${el.dataset.id} direbut ${k.id}`)
         }
-        for(const [n,a] of p){const j=Math.hypot(a.x-q.x,a.y-q.y);if(j<30)x.push(`${el.dataset.id} terlalu dekat ${n} (${j|0}px)`)}
+        for(const [n,a] of p){const j=Math.hypot(a.x-q.x,a.y-q.y);if(j<dekat)x.push(`${el.dataset.id} terlalu dekat ${n} (${j|0}px)`)}
         p.push([el.dataset.id,{x:q.x,y:q.y}])
       }
       return x
-    })){cat(nama,'JANGKAUAN',m);gagal++}
+    },o.l<360||o.t<450?24:30)){cat(nama,'JANGKAUAN',m);gagal++}
     let n=0,sama=0
     for(;n<90;n++){
       await u.lari(0)
@@ -166,7 +168,7 @@ async function jari(id,u,alur){
           await u.p.focus(d?`.pt-sasaran[data-id="b:${d}"]`:`.pt-sasaran[data-id="w:${a.ke}"]`);await u.p.keyboard.press('Enter')
         }
       }else if(a.jenis==='kemas')await u.tekan(`.pt-gelembung[data-id="kemas:${a.wadah}"]`)
-      else if(a.jenis==='buka'){await ketuk(q.dari);await u.tekan('.pt-gelembung[data-id=buka]')}
+      else if(a.jenis==='buka'){await ketuk(q.dari);await u.lari(0);await u.tekan('.pt-gelembung[data-id=buka]')}
       else if(a.jenis==='tekan')await ketuk(q.alat)
       else{
         const naik=await u.p.evaluate(a=>a.nilai>petualangan.cerita.main.keadaan.a[a.alat],a),b=await u.p.$(`.pt-gelembung[data-id="${naik?'tambah':'kurang'}:${a.alat}"]`)
@@ -174,6 +176,7 @@ async function jari(id,u,alur){
         else await ketuk(q.alat)
       }
       await u.diam(1.1)
+      if(o.rinci)cat(nama,n+1,cara,kata(a),'→',await u.p.evaluate(()=>document.querySelector('.pt-kata').textContent))
       const lagi=await u.p.evaluate(()=>petualangan.cerita.main?JSON.stringify(petualangan.cerita.main.keadaan):'beres')
       if(lagi===s.k){
         if(++sama>2){await u.lari(0);await u.potret(`${id}-${i}-jari-gagal`);cat(nama,'GAGAL',cara,kata(a),'tidak mengubah apa pun, lihat potret');gagal++;break}

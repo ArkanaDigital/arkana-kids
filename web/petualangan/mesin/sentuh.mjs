@@ -121,9 +121,20 @@ export function buatSentuh(M,lapisan){
   canvas.addEventListener('lostpointercapture',batalkan)
   canvas.addEventListener('wheel',roda,{passive:false})
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
-  // Ketukan jari di dekat tombol HTML digeser peramban ke tombol itu, jadi satu ketukan bisa melakukan dua hal.
-  // Semua gerakan kanvas sudah ditangani lewat pointer event di atas.
-  canvas.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+  // Peramban memberikan sentuhan di dekat tombol HTML ke tombol itu, walau jarinya beberapa piksel di luarnya.
+  // Kalau di bawah jari itu ada benda, sentuhannya milik benda, dan klik tombolnya dibatalkan.
+  let luput=null
+  const luar=e=>{
+    luput=null
+    const b=e.pointerType==='touch'&&e.target.closest?.('.pt-gelembung')
+    if(!b)return
+    const r=b.getBoundingClientRect(),p=titik(e)
+    if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom||!S.cari(p.x,p.y))return
+    luput=b;e.stopPropagation();turun(e)
+  }
+  const bukan=e=>{if(luput?.contains(e.target)){luput=null;e.stopPropagation();e.preventDefault()}}
+  M.lapisan.addEventListener('pointerdown',luar,true)
+  M.lapisan.addEventListener('click',bukan,true)
 
   /** Letakkan tombol kembaran tepat di atas bendanya. Cukup beberapa kali per detik. */
   let hitung=0
@@ -140,6 +151,7 @@ export function buatSentuh(M,lapisan){
   S.tata=tata
   M.simpanBuang(M.tiapTokoh(()=>{if(++hitung%8===0||kotor){kotor=false;tata()}}))
   M.simpanBuang(()=>{
+    M.lapisan.removeEventListener('pointerdown',luar,true);M.lapisan.removeEventListener('click',bukan,true)
     for(const [n,f] of [['pointerdown',turun],['pointermove',gerak],['pointerup',turunkan],['pointercancel',batalkan],['lostpointercapture',batalkan],['wheel',roda]])canvas.removeEventListener(n,f)
     S.bersihkan()
   })
