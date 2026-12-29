@@ -5,6 +5,7 @@ import {drawPieces,illustrate,scenery,guides,animateMove} from './adegan.mjs'
 import {puzzle} from './rute.mjs'
 import {target} from './target.mjs'
 import {toy} from './bobot-toy.mjs'
+import {bukaPeta} from './petualangan/peta.mjs'
 
 const games=[
   ['laut','Laut Bintang','Arah dan rute',puzzle],
@@ -31,38 +32,16 @@ try{
 }catch{/* Continue in memory. */}
 const earned=(game,g,n,cubes)=>game==='pulau'?!!cubes[g+'-'+n]?.earned:log[slot(game,g,n)]?.star===true
 export const starCount=(g,cubes)=>games.reduce((s,[id])=>s+steps.filter(n=>earned(id,g,n,cubes)).length,0)
-const pages=new Map()
-const illustration=i=>`<span class="cover-art" style="--col:${i%3};--row:${Math.floor(i/3)}" aria-hidden="true"></span>`
 
-export function lobby(g,{book,cubes,page,icon,pager,paginate,sound}){
-  const tiles=games.map(([game,name,summary],i)=>{
-    const done=n=>earned(game,g,n,cubes)
-    const pending=steps.find(n=>!done(n)),count=steps.filter(done).length
-    const saved=log[slot(game,g,pending)]
-    return `<a class="world" data-game="${game}" href="${route(game,g,pending||1)}">
-      ${illustration(i)}
-      <div class="world-info"><h2>${name}</h2><span>${summary}</span>
-        <div class="world-stars" aria-label="${count} dari 5 bintang">${steps.map(n=>`<span class="${done(n)?'earned':''}">${icon('star',19)}</span>`).join('')}</div>
-        <b>${!pending?'Main lagi':saved?.moves?.length||count?'Lanjut misi '+pending:'Mulai'}</b>
-      </div>
-    </a>`
-  }).join('')
-  page('Arena 3D',`<section class="lobby">
-    <div class="lobby-head"><a class="back" href="#/" aria-label="Peta belajar">${icon('back',22)}</a>
-      <h1>Arena <em>3D</em></h1>
-      <span class="star-total">${icon('star',21)} ${starCount(g,cubes)}/45</span>
-      <label class="arc-grade"><select aria-label="Pilih jenjang">${gradeOptions(book.levels,g)}</select>${icon('right',16)}</label>
-    </div>
-    <div class="worlds tiles">${tiles}</div>
-    ${pager()}
-  </section>`)
-  document.querySelector('.arc-grade select').onchange=e=>{location.hash=hub(e.target.value)}
-  const list=document.querySelector('.worlds')
-  for(const [i,a] of [...list.children].entries())a.onclick=()=>{pages.set(g,i)}
-  return {destroy:paginate(list,document.querySelector('.pager'),i=>{
-    pages.set(g,i)
-    sound.play('tap')
-  },pages.get(g)||0)}
+/** Layar pertama Arena: peta petualangan dan sembilan game. Gambar dan tombolnya di petualangan/peta.mjs. */
+export function lobby(g,api){
+  const {cubes,book}=api
+  const tujuan=games.map(([game,nama,ringkas])=>{
+    const bintang=steps.map(n=>earned(game,g,n,cubes)),n=bintang.indexOf(false)+1
+    const mulai=log[slot(game,g,n)]?.moves?.length||bintang.includes(true)
+    return {game,nama,ringkas,bintang,ke:route(game,g,n||1),aksi:!n?'Main lagi':mulai?'Lanjut misi '+n:'Mulai'}
+  })
+  return bukaPeta(g,api,{tujuan,bintang:starCount(g,cubes),pilihan:gradeOptions(book.levels,g),alamat:hub})
 }
 
 const seal='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l5.6 6h8.2v8.2L40 20l-6.2 5.6v8.2h-8.2L20 39l-5.6-5.2H6.2v-8.2L0 20l6.2-4.8V7h8.2Z"/><circle cx="20" cy="20" r="7.5"/></svg>'

@@ -5,7 +5,7 @@ import {wadah,bervarian} from '../logika.mjs'
 const ribu=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.')
 const bilang=n=>['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan'][n]
 const jumlah=d=>d.reduce((a,b)=>a+b,0)
-const pintu=(nilai,warna)=>({rupa:'modul',nilai,warna,label:ribu(nilai)+' L',nama:`pintu air ${ribu(nilai)} liter`})
+const pintu=(nilai,warna)=>({rupa:'pintu',nilai,warna,label:ribu(nilai)+' L',nama:`pintu air ${ribu(nilai)} liter`})
 
 /**
  * Kerangka kedua babak. hitung(ambil,alat) menelusuri air dari hulu ke ujung. ambil(w) adalah banyak liter

@@ -7,7 +7,7 @@ const paket=Object.fromEntries([3,2,2,1,1].map((n,i)=>['paket'+(i+1),
   {rupa:'baterai',nilai:n,panjang:n,warna:['kuning','hijau','biru'][n-1],nama:`paket ${ucap(n)} baterai`}]))
 const semua=Object.keys(paket)
 const tetap=n=>Object.fromEntries(Array.from({length:n},(_,i)=>['tetap'+(i+1),
-  {rupa:'baterai',nilai:1,panjang:1,warna:'jingga',nama:'baterai terpasang'}]))
+  {rupa:'baterai',nilai:1,panjang:1,warna:'putih',nama:'baterai terpasang'}]))
 
 // Paket berjajar sesudah baterai yang terpasang. `lewat` adalah bagian yang keluar dari tempat kesepuluh.
 function jajar(r,w,n){
@@ -35,6 +35,19 @@ function pilihPaket(r,w,butuh){
   return dekat.masuk.length?{jenis:'pindah',benda:dekat.masuk[0],ke:w}:null
 }
 
+// Paket yang baru masuk selalu di ujung, dan sisanya merapat. Paket paling belakang tidak perlu dipindah lagi.
+const merapat=(w,def)=>{
+  const soal=wadah(def)
+  return {...soal,aksi(s,a){
+    const h=soal.aksi(s,a)
+    if(!h.state||a.jenis!=='pindah')return h
+    const r=soal.pembaca(h.state),ada=r.isi(w).filter(id=>id!==a.benda),isi=r.di(a.benda)===w?[...ada,a.benda]:ada
+    isi.forEach((id,i)=>{h.state.b[id]=[w,i]})
+    if(isi.includes(a.benda)&&isi.every((id,i)=>s.b[id][0]===w&&s.b[id][1]===i))return {tolak:''}
+    return {...h,kejadian:h.kejadian.map(k=>k.benda===a.benda&&k.ke===w?{...k,slot:isi.length-1}:k)}
+  }}
+}
+
 const isian=(n,w,nama)=>({
   benda:{...paket,...tetap(n)},
   wadah:{
@@ -46,7 +59,7 @@ const isian=(n,w,nama)=>({
 })
 
 // Tiap baterai menyalakan satu jendela dan memutar roda sepersepuluh putaran.
-const gerbong=({gerbong:n})=>wadah({
+const gerbong=({gerbong:n})=>merapat('gerbong',{
   ...isian(n,'gerbong','gerbong kereta'),
   baca(r){const j=jajar(r,'gerbong',n);return {...j,roda:Math.min(j.isi,10)/10}},
   beres:r=>n+r.jumlah('gerbong')===10,
@@ -66,7 +79,7 @@ const gerbong=({gerbong:n})=>wadah({
 })
 
 // Lampu di tepi rel menunjukkan sejauh mana tenaganya sampai. Rel baru berputar saat tuas ditarik.
-const rel=({mesin:n})=>wadah({
+const rel=({mesin:n})=>merapat('mesin',{
   ...isian(n,'mesin','mesin rel putar'),
   alat:{meja:{rupa:'roda',nama:'rel putar',min:0,max:n+9,awal:n,kunci:()=>'Relnya berat sekali. Tuas merah bisa menggerakkannya.'}},
   tekan:{tuas:{rupa:'tuas',nama:'tuas merah',jalan(r,s){

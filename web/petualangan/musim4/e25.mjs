@@ -129,7 +129,7 @@ const turun=({teras})=>{
 const angka=[
   {lift:9480,teras:9750,cadangan:{1000:1,100:6,10:4,1:2}},
   {lift:9697,teras:9798,cadangan:{1000:1,100:4,10:2,1:5}},
-  {lift:8980,teras:9860,cadangan:{1000:2,100:2,10:4,1:2}}
+  {lift:8980,teras:9680,cadangan:{1000:2,100:2,10:4,1:2}}
 ]
 
 export default {
@@ -144,7 +144,7 @@ export default {
     {jenis:'coba',id:'terbang',tempat:'dermaga',tugas:'Terbangkan Lipat sampai sejajar dengan lift yang macet.',
       buka:[
         {oleh:'lipat',rasa:'senang',kata:'Assalamu’alaikum! Naiklah, masih ada tempat. Jangan lupa doa naik kendaraan, ya.'},
-        {oleh:'tera',kata:'Liftnya macet jauh di atas. Cocokkan tinggi Lipat dengan papan di lift itu.'}
+        {oleh:'tera',kata:'Liftnya macet jauh di atas. Cocokkan roda Lipat dengan papan tinggi lift itu.'}
       ],
       soal:bervarian(angka,terbang),
       tutup:[{oleh:'lipat',rasa:'tenang',kata:'Pintu kita sudah berhadapan. Silakan melangkah, aku tunggu di sini.'}]},
@@ -163,7 +163,7 @@ export default {
       {oleh:'kila',rasa:'tenang',kata:'Hanya Allah yang melihat semuanya. Kita cari alat supaya bisa melihat lebih teliti, yuk.'}
     ]},
     {jenis:'tanda',tempat:'cincin'},
-    {jenis:'coba',id:'turun',tempat:'cincin',tugas:'Turunkan lift sampai rata dengan teras perawatan.',
+    {jenis:'coba',id:'turun',tempat:'lift',tugas:'Turunkan lift sampai rata dengan teras perawatan.',
       buka:[
         {oleh:'tera',kata:'Teras perawatan ada di bawah cincin. Mesin kubah teleskop ada di sana.'},
         {oleh:'kila',rasa:'heran',kata:'Modulnya tinggal satu dan besar sekali. Kalau dia istirahat, liftnya turun sampai mana, ya?'}

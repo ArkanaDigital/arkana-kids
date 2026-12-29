@@ -87,6 +87,9 @@ try {
   }
 
   await page.goto(base + 'arena/0')
+  // The arena opens on the orbit map. Free play holds the nine games, three islands per page.
+  await page.waitForSelector('.lobby .titik')
+  await page.tap('.peta-mode [data-mode=bebas]')
   await page.waitForSelector('.lobby .world')
   await capture('lobby')
   await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated')
@@ -99,8 +102,8 @@ try {
     await page.tap('.pager .turn-next')
   }
   assert.deepEqual(worlds,new Set([...games,'pulau']))
-  assert.equal(downloads,0,'Lobby must not fetch Three.js')
-  assert.equal(await draws(),0)
+  assert.ok(downloads<=1,'The map may fetch Three.js once, after its links already work')
+  await page.evaluate(() => { window.draws = 0 })
   while (await page.locator('.pager .turn-prev').isEnabled()) await page.tap('.pager .turn-prev')
   await page.tap('.world[data-game=laut]')
   await ready('laut',1)

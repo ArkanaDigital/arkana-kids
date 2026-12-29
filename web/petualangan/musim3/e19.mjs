@@ -28,7 +28,7 @@ const rodaHitung=inti=>({...inti,
 
 // Kartu menyebut alamat peti sebagai kemasan, tidak selalu rapi: 7 ratusan 12 puluhan ada di rak 820.
 const lengan=({kartu,mula})=>{
-  const peti=Object.fromEntries(kartu.map((k,i)=>['peti'+(i+1),{rupa:'paket',nama:'peti kode',nomor:isi(k),label:sebut(k)}]))
+  const peti=Object.fromEntries(kartu.map((k,i)=>['peti'+(i+1),{rupa:'petikode',nama:'peti kode',nomor:isi(k),label:sebut(k)}]))
   const nomor=id=>peti[id].nomor,urut=(a,b)=>nomor(a)-nomor(b),semua=Object.keys(peti)
   const jarum=r=>{
     const di=r.alat('satuan'),dekat=r.isi('rak').map(id=>nomor(id)-di).sort((a,b)=>Math.abs(a)-Math.abs(b))[0]

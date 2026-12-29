@@ -104,7 +104,7 @@ const bulatkan=({potongan})=>{
   })
 }
 
-const angka=[{roda:8,baki:7,potongan:[6,8,4]},{roda:9,baki:5,potongan:[5,7,3]},{roda:7,baki:6,potongan:[2,9,8]}]
+export const angka=[{roda:8,baki:7,potongan:[6,8,4]},{roda:9,baki:5,potongan:[5,7,3]},{roda:7,baki:6,potongan:[2,9,8]}]
 
 export default {
   id:'E08',

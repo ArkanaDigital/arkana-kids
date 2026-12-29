@@ -122,10 +122,10 @@ const lompat={kubus:'Jarumnya melompat jauh.',batang:'Jarumnya naik beberapa rua
 
 // Isi tiap ruang harus sama dengan angka di pelat. Ruang yang kosong tetap menulis nol.
 const panel=({butuh})=>{
-  const {id,benda}=muatan([6,9,9]),rel=['relKubus','relBatang','relSel']
+  const {id,benda}=muatan([6,6,6]),rel=['relKubus','relBatang','relSel']
   return antrean({
     benda,
-    wadah:{...meja([6,9,9]),...meja([6,9,9],['rel kubus','rel batang','rel sel'],rel)},
+    wadah:{...meja([6,9,9]),...meja([6,6,6],['rel kubus','rel batang','rel sel'],rel)},
     letak:Object.fromEntries(rel.map((w,i)=>[w,id[i]])),
     baca:r=>({angka:hitung(r),daya:daya(r),beda:daya(r)-butuh,maks:699}),
     beres:r=>daya(r)===butuh,
@@ -147,10 +147,10 @@ const panel=({butuh})=>{
 
 // Daya yang sama, tetapi ruang ratusannya kehilangan satu soket. Satu kubus harus menjadi sepuluh batang.
 const pintu=({butuh})=>{
-  const [h,p,s]=angka(butuh),{id,benda}=muatan([h+1,p+3,9]),rel=['relKubus','relBatang','relSel'],mau=[h-1,p+10,s]
+  const [h,p,s]=angka(butuh),{id,benda}=muatan([h+1,p+3,6]),rel=['relKubus','relBatang','relSel'],mau=[h-1,p+10,s]
   return antrean({
     benda,
-    wadah:{...meja([h-1,20,9]),...meja([9,20,9],['rel kubus','rel batang','rel sel'],rel)},
+    wadah:{...meja([h-1,20,9]),...meja([6,20,6],['rel kubus','rel batang','rel sel'],rel)},
     letak:Object.fromEntries(rel.map((w,i)=>[w,id[i]])),
     kemas:penukar(['ratusan','puluhan'],['relKubus','relBatang']),
     baca:r=>({angka:hitung(r),daya:daya(r),beda:daya(r)-butuh,maks:699,lokomotif:[h,p,s],soket:h-1}),
@@ -196,7 +196,7 @@ const gandeng=({gerbong})=>{
   }
   const beres=r=>r.banyak('rel')===n&&bola(r).sebab==='sampai'
   return wadah({
-    benda:Object.fromEntries(gerbong.map(x=>[id(x),{rupa:'gerbong',nilai:x,label:String(x),nama:`gerbong ${x} sel`,isi:angka(x)}])),
+    benda:Object.fromEntries(gerbong.map(x=>[id(x),{rupa:'gerbong',nilai:x,label:String(x),corak:String(x),nama:`gerbong ${x} sel`,isi:angka(x)}])),
     wadah:{rel:{nama:'rel magnet',muat:n,tukar:true},simpang:{nama:'jalur simpang',muat:n,tukar:true}},
     letak:{simpang:gerbong.map(id)},
     baca(r){
@@ -231,7 +231,7 @@ export default {
       {oleh:'lipat',rasa:'heran',kata:'Aku Lipat, kapalnya. Rodanya sudah pas di poros, tapi panel tenaganya masih kosong.'},
       {oleh:'kila',rasa:'semangat',kata:'Tenang, cahayaku pasti cukup untuk satu kereta. Bismillah, ayo kita hidupkan!'}
     ]},
-    {jenis:'jelajah',ke:'lokomotif',kata:'Naik ke lokomotif. Panel tenaganya ada di depan.'},
+    {jenis:'jelajah',ke:'lokomotif',kata:'Jalan ke lokomotif. Panel tenaganya ada di sisinya.'},
     {jenis:'coba',id:'panel',tempat:'lokomotif',tugas:'Isi tiga ruang sampai jarumnya berhenti di tanda.',
       buka:[
         {oleh:'kila',rasa:'malu',kata:'Eh, cahayaku cuma cukup untuk satu lampu kecil. Kereta ini punya takarannya sendiri.'},

@@ -250,6 +250,7 @@ export async function panggung(root,{game,sound,simpanan,putus}){
     b.badan.rotation.z+=(lean*1.4-b.badan.rotation.z)*.3
   }
   const henti=[M.tiapTokoh(()=>{
+    if(tunda&&(!gerak.sibuk||M.waktu>tunda))tataUlang()
     if(pegang)ikut()
     cincin.mulai()
     for(const b of pajangan.values()){
@@ -261,7 +262,9 @@ export async function panggung(root,{game,sound,simpanan,putus}){
     cincin.usai()
   }),M.ambien((t,dt)=>{for(const b of pajangan.values()){b.muka?.kedip(t);L.ayun?.(b,t,pegang?.b===b,dt)}})]
 
+  let tertata=false,tunda=0
   function ukur(){
+    const {tegak}=P
     if(!hidup||!kamera.ukur(kanvas,field,teater,L))return
     L.tata?.(P)
     if(!S.siap){
@@ -275,7 +278,13 @@ export async function panggung(root,{game,sound,simpanan,putus}){
     }
     const [x,y,z,jari]=L.sorot?.(P)||[0,0,0,9]
     M.langit?.sorot(w.set(x,y,z),jari)
-    for(const b of pajangan.values()){b.tuju=letak(b.item);gerak.hentikan(b.g);tempelkan(b,b.tuju)}
+    // Kartu petunjuk yang berganti tinggi menggeser papan beberapa piksel. Lompatan dan perayaan diselesaikan dulu.
+    if(tertata&&P.tegak===tegak&&gerak.sibuk){tunda||=M.waktu+1.6;M.bangun(1.8);return}
+    tataUlang()
+  }
+  function tataUlang(){
+    tertata=true;tunda=0
+    for(const b of pajangan.values()){if(pegang?.b===b)continue;b.tuju=letak(b.item);gerak.hentikan(b.g);tempelkan(b,b.tuju)}
     if(terakhir)L.tampil?.({...terakhir,awal:true,tapped:null,benda:id=>pajangan.get(id),P})
     M.bangun(2)
   }

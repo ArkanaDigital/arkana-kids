@@ -17,7 +17,7 @@ const salinan=({muatan:[a,b],kali:[ka,kb,kc]})=>{
   const atas=a>0&&ka>1,bawah=b>0&&kb>1
   if(kc>1)return atas||bawah?'Satu jalur disalin dulu, lalu gabungannya disalin lagi.':'Semua muatan yang bergabung ikut disalin.'
   if(atas&&bawah)return 'Tiap jalur disalin sendiri-sendiri.'
-  return atas?'Hanya muatan jalur atas yang disalin.':bawah?'Hanya muatan jalur bawah yang disalin.':'Belum ada muatan yang disalin.'
+  return atas?'Hanya muatan jalur jingga yang disalin.':bawah?'Hanya muatan jalur biru yang disalin.':'Belum ada muatan yang disalin.'
 }
 
 /** Semua letak benda yang mungkin. Setiap dudukan hanya muat satu, rak muat semuanya. */
@@ -48,8 +48,8 @@ const mesin=({muatan:[a,b],ganda,cadangan},{butuh,letak,terkunci,kata})=>{
   })
   return wadah({
     benda,letak,
-    wadah:{jalurAtas:jalur('jalur atas'),jalurBawah:jalur('jalur bawah'),atas:untukGerbang('dudukan jalur atas'),
-      bawah:untukGerbang('dudukan jalur bawah'),akhir:untukGerbang('dudukan sesudah penggabung'),rak:{nama:'rak',muat:4}},
+    wadah:{jalurAtas:jalur('jalur jingga'),jalurBawah:jalur('jalur biru'),atas:untukGerbang('dudukan jalur jingga'),
+      bawah:untukGerbang('dudukan jalur biru'),akhir:untukGerbang('dudukan sesudah penggabung'),rak:{nama:'rak',muat:4}},
     baca:r=>({...alir(r),butuh}),
     beres:r=>alir(r).energi===butuh,
     umpan(r){
@@ -88,7 +88,7 @@ const motor=({muatan,ganda})=>{
     .filter(l=>cocok(bagi(w=>l.gerbang1===w||l.gerbang2===w?ganda:1,l.wesel)))
   return wadah({
     benda:{gerbang1:gerbang(ganda),gerbang2:gerbang(ganda)},
-    wadah:{...Object.fromEntries(sisi.flatMap(m=>bagian.map(b=>[m+b,untukGerbang(`dudukan ${b.toLowerCase()} mesin ${m}`)]))),rak:{nama:'rak',muat:2}},
+    wadah:{...Object.fromEntries(sisi.flatMap(m=>bagian.map(b=>[m+b,untukGerbang(`dudukan ${{Atas:'jingga',Bawah:'biru',Akhir:'akhir'}[b]} mesin ${m}`)]))),rak:{nama:'rak',muat:2}},
     letak:{kiriAtas:['gerbang1'],kananAkhir:['gerbang2']},
     alat:{wesel:{rupa:'tuas',nama:'tuas pipa',min:0,max:1}},
     baca(r){const h=hasil(r);return {kiri:h.kiri,kanan:h.kanan,wesel:r.alat('wesel'),keKubah:h.kubah.energi,keMotor:h.motor.energi,butuhKubah:butuh.kubah,butuhMotor:butuh.motor}},

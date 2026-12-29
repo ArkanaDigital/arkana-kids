@@ -33,8 +33,8 @@ const perekam=({posisi:[mesin,awal]})=>{
   const dasar=wadah({
     benda:{sinyal:{rupa:'kapsul',nama:'kapsul sinyal',warna:'biru'}},
     wadah:{
-      baki:{nama:'baki perekam'},
-      ...Object.fromEntries(ids.map((id,i)=>[id,{nama:'mesin '+nama(mesin[i])}])),
+      baki:{nama:'baki perekam',muat:1},
+      ...Object.fromEntries(ids.map((id,i)=>[id,{nama:'mesin '+nama(mesin[i]),muat:1}])),
       gerbang:{nama:'gerbang jalur maju',muat:1}
     },
     letak:{baki:['sinyal']},
@@ -139,7 +139,7 @@ const anjungan=({arah:[mesin,awal]})=>{
 
 const angka=[
   {posisi:[[['+',8],['×',3],['−',6]],12],arah:[[['×',4],['−',12],['÷',2]],18]},
-  {posisi:[[['−',4],['×',5],['+',10]],16],arah:[[['÷',3],['+',25],['×',2]],45]},
+  {posisi:[[['−',4],['×',5],['+',10]],16],arah:[[['÷',3],['+',15],['×',2]],15]},
   {posisi:[[['+',15],['÷',3],['×',4]],21],arah:[[['×',5],['+',30],['÷',3]],12]}
 ]
 
@@ -167,7 +167,7 @@ export default {
     {jenis:'jelajah',ke:'anjungan',kata:'Sekarang kita perlu arahnya. Ajak Kila naik ke anjungan.'},
     {jenis:'coba',id:'arah',tempat:'anjungan',tugas:'Rakit jalan balik untuk sinyal arah, lalu jalankan maju.',
       buka:[
-        {oleh:'lipat',rasa:'cemas',kata:'Mesin yang ini tersumbat debu. Tidak mau diputar ke belakang.'},
+        {oleh:'kila',rasa:'heran',kata:'Mesin yang ini tersumbat debu. Tidak mau diputar ke belakang.'},
         {oleh:'tera',kata:'Kalau begitu kita rakit sendiri. Modul mana yang membatalkan pekerjaan tiap mesin?'}
       ],
       soal:bervarian(angka,anjungan),

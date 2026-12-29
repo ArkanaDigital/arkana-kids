@@ -1,0 +1,14 @@
+/* Roket Angka di dunia 3D. Rel, tabung cahaya dan benderanya digambar 3D. Di sini tinggal angkanya. */
+#arcade[data-dunia=siap][data-game=angkasa] .set{display:block}
+#arcade[data-dunia=siap][data-game=angkasa] .rocket-tank,#arcade[data-dunia=siap][data-game=angkasa] .rocket-track:before,#arcade[data-dunia=siap][data-game=angkasa] .rocket-track:after{display:none}
+#arcade[data-dunia=siap][data-game=angkasa] .rocket-track{top:calc(18% + var(--u)*.735);height:0;font-size:clamp(14px,calc(.46*var(--u)),27px)}
+#arcade[data-dunia=siap][data-game=angkasa] .rocket-now{top:calc(var(--u)*.42);background:#0b3f63;color:#fffaf0;border:2px solid #e9bd62;box-shadow:0 2px 8px #06182a73}
+#arcade[data-dunia=siap][data-game=angkasa] .rocket-target{top:calc(var(--u)*1.2);transform:translate(-50%,-50%);background:#fff6e0;color:#3a2a10;border:2px solid #d9a441;box-shadow:0 2px 8px #06182a59}
+#arcade[data-dunia=siap][data-game=angkasa] .rocket-target svg{filter:none}
+#arcade[data-dunia=siap][data-game=angkasa] .rocket-track[data-arrived=yes] .rocket-target{background:#0b7a5e;color:#fff;border-color:#b8f5da}
+#arcade[data-dunia=siap][data-game=angkasa] .badge:is([data-label-for=pick2],[data-label-for=pick3]){background:#e3f1ff;border-color:#5c97cf;color:#12304f}
+#arcade[data-dunia=siap][data-game=angkasa] .badge.muted{background:#dfe3ea;border-color:#a9b3c2;color:#4a5566}
+/* Angka roket bergerak serempak dengan luncurannya: menunggu tabung terpasang, lalu melaju. */
+@media(prefers-reduced-motion:no-preference){
+ #arcade[data-dunia=siap][data-game=angkasa] .rocket-now{transition:left .78s cubic-bezier(.37,0,.63,1) .3s}
+}

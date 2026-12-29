@@ -57,7 +57,7 @@ const pita=p=>{
   }
   const lurus=r=>jalur(r).every(j=>j.naik>0)
   return wadah({
-    benda:Object.fromEntries(ujung.map((id,i)=>[id,{rupa:'pita',nilai:1,warna:'biru',urutan:i+1,nama:'ujung pita'}])),
+    benda:Object.fromEntries(ujung.map((id,i)=>[id,{rupa:'jepit',nilai:1,warna:'biru',urutan:i+1,nama:'ujung pita'}])),
     wadah:{gulungan:{nama:'gulungan pita',muat:3},...satuan('pelampung',tambat)},
     letak:{gulungan:ujung},
     baca(r){const j=jalur(r),belok=j.findIndex(j=>j.naik<0);return {jalur:j,belok:belok<0?null:belok,lipat:belok<0?j.length:belok}},
@@ -116,7 +116,7 @@ const sela=p=>{
   })
 }
 
-const angka=[
+export const angka=[
   {lampu:[16,8,12],mula:[12,16,10],dek:[14,8],bentuk:'baris'},
   {lampu:[11,20,9],mula:[20,15,11],dek:[9,10],bentuk:'dadu'},
   {lampu:[13,7,18],mula:[7,18,16],dek:[5,13],bentuk:'bunga'}

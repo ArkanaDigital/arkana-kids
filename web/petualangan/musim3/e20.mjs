@@ -31,7 +31,7 @@ const angkut=({awal,masuk,keluar})=>{
   const stok=susun('r',awal).flat(),muatan=susun('g',masuk)
   const baki=muatan.map((b,i)=>{
     const nilai=b.reduce((n,[,x])=>n+x.nilai,0)
-    return ['baki'+(i+1),{rupa:'baki',bahan:'kaca',nama:'baki kaca',nilai,label:nilai+' keping'}]
+    return ['baki'+(i+1),{rupa:'baki',bahan:'kaca',nama:'baki kaca',nilai,corak:b[0][1].rupa+b.length,label:nilai+' keping'}]
   })
   const ruang=['gerbong','rak','meja'],selesai=r=>!r.banyak('gerbong')&&r.jumlah('meja')===keluar
   const langkah=r=>{
@@ -97,7 +97,7 @@ const angkut=({awal,masuk,keluar})=>{
 
 // Panel memutar balik kedua kiriman. Stoknya tetap meleset selama pinjaman yang lupa dicatat belum pulang.
 const periksa=({awal,masuk,keluar,pinjam})=>{
-  const kiriman=(nilai,nama)=>({rupa:'paket',bahan:'kaca',nilai,nama,label:nilai+' keping'})
+  const kiriman=(nilai,nama)=>({rupa:'kiriman',bahan:'kaca',nilai,nama,label:nilai+' keping'})
   const pulang=[['keluar','rak'],['masuk','gerbong'],['ganjal','rak']]
   const stok=r=>awal-keluar-pinjam+r.jumlah('rak')
   const langkah=r=>{
