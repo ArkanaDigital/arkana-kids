@@ -13,7 +13,7 @@ const pdf = process.argv[2] || fileURLToPath(new URL('../book/release/Jejak-Angk
 const data = execFileSync('python3', ['-c', `
 import fitz,sys,json
 doc = fitz.open(sys.argv[1])
-assert len(doc)==488
+assert len(doc)==532
 for page in json.load(sys.stdin):
     x = 65 if page % 2 else 473
     crop = fitz.Rect(x, 761, x+57, 818)
@@ -30,3 +30,23 @@ for (const [i,s] of pages.entries()) {
   assert.equal(cariLembar(book,code)?.id,s.id,'Halaman '+s.page+' terbaca sebagai '+code)
 }
 console.log(pages.length+' QR pada PDF sesuai dengan lembar PWA.')
+
+// Decode the 42 extension links from the actual print, with the same scanner as the PWA.
+const cards=JSON.parse(readFileSync(new URL('../web/percobaan.json',import.meta.url)))
+const symbols=execFileSync('python3',['-c',`
+import fitz,sys
+doc=fitz.open(sys.argv[1])
+for num in range(487,529):
+    x=25 if num%2 else -4
+    pix=doc[num-1].get_pixmap(matrix=fitz.Matrix(2,2),clip=fitz.Rect(x+445,668,x+535,758),colorspace=fitz.csGRAY)
+    sys.stdout.buffer.write(pix.samples)
+`,pdf],{maxBuffer:2*1024*1024})
+const width=180,area=width*width,pixels=new Uint8ClampedArray(area*4).fill(255)
+assert.equal(cards.length,42)
+assert.equal(symbols.length,area*cards.length)
+for(const [i,{game,n}] of cards.entries()){
+  for(let j=0;j<area;j++)pixels[4*j]=pixels[4*j+1]=pixels[4*j+2]=symbols[area*i+j]
+  const path=(game==='pulau'?'pulau':'main/'+game)+'/'+Math.floor(i/6)+'/'+n
+  assert.equal(jsQR(pixels,width,width)?.data,'https://arkana-kids.maple-eagle-2476.chatgpt.site/#/'+path,'QR percobaan '+(487+i))
+}
+console.log('42 QR percobaan sesuai dengan misi Arena.')

@@ -461,3 +461,12 @@ body:has(#network.offline:not([hidden])) .brand:after{content:'Offline';font:800
  .task .lesson .task-nav .sheet-code{min-height:26px}
  .task .lesson .directions p{line-height:1.16}
 }
+.try-chapter{
+  color:#72410a;background:#ffe395;border:1px solid #edbd5a;min-height:36px;
+  box-shadow:0 2px 0 #bc7a2b;border-radius:22px;padding:4px 14px;
+  font:900 clamp(13px,3vw,16px) var(--font);line-height:1.1
+}
+@media(max-width:420px){
+ .try-chapter{padding:3px 8px}
+ .chapter-page .task-nav>.small-meta{display:none}
+}

@@ -1,4 +1,5 @@
 import {initFaces} from './wajah.mjs'
+import {preview} from './amati.mjs'
 import {gestures} from './gerak.mjs'
 import {drawPieces,illustrate,scenery,guides,animateMove} from './adegan.mjs'
 import {puzzle} from './rute.mjs'
@@ -7,7 +8,7 @@ import {toy} from './bobot-toy.mjs'
 
 const games=[
   ['laut','Laut Bintang','Arah dan rute',puzzle],
-  ['angkasa','Roket Angka','Hitung bahan bakar',target],
+  ['angkasa','Roket Angka','Atur bahan bakar',target],
   ['pasar','Pasar Ceria','Jumlah dan paket',target],
   ['kereta','Kereta Angka','Urutan bilangan',puzzle],
   ['ingatan','Kotak Kejutan','Cari pasangan',puzzle],
@@ -72,8 +73,10 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
   const [,name,,factory]=entry
   const active=slot(game,g,n),memory=log[active]
   let star=memory?.star===true
-  let moves=Array.isArray(memory?.moves)?memory.moves:[]
-  let mission,won,locked=false,settling,reminder,live=true,flat=false,three,context
+  let moves=Array.isArray(memory?.moves)&&(game!=='angkasa'||memory.lab)?memory.moves:[]
+  let sample=Array.isArray(memory?.sample)?memory.sample:null
+  let shown
+  let mission,won,reminder,live=true,flat=false,three,context
   let displayed=[],level=0,hint,spoken,prior
   function replay(){
     mission=factory(game,g,n)
@@ -89,7 +92,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     moves=moves.slice(0,used)
   }
   function save(){
-    log[active]={star,moves}
+    log[active]={star,moves,sample,lab:true}
     try{localStorage.setItem(key,JSON.stringify(log))}
     catch{toast('Progres tersimpan selama halaman ini terbuka.')}
   }
@@ -129,6 +132,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
         <button data-do="undo" class="bob-round" aria-label="Batalkan langkah" title="Batal">${icon('back',23)}</button>
         <button class="arc-hint">${bulb}<span>Petunjuk</span></button>
         <a class="arc-next" hidden></a>
+        <button class="arc-compare" data-do="compare">Simpan</button>
         <button data-do="reset" class="bob-round" aria-label="Ulangi misi" title="Ulangi">${icon('reset',24)}</button>
       </div>
     </div>
@@ -138,6 +142,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
   const $=s=>root.querySelector(s)
   const field=$('.stage'),board=$('.pieces'),canvas=$('canvas')
   const speech=$('.listen'),mode=$('.mode'),next=$('.arc-next'),undo=$('[data-do=undo]'),score=$('#score')
+  const compare=$('.arc-compare')
   const ask=$('.arc-hint'),friend=$('.bob-piece')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   const clearFaces=initFaces(root,$('[data-action=faces]'),()=>three?.refresh())
@@ -165,7 +170,11 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     illustrate(field,{})
   }
   function paint(tapped,answer={}){
-    const view=mission.view()
+    const view=shown=mission.view()
+    compare.classList.toggle('saved',!!sample)
+    compare.textContent=sample?'Tukar':'Simpan'
+    compare.title=sample?'Tukar dengan percobaan tersimpan':'Simpan susunan untuk dibandingkan'
+    compare.setAttribute('aria-label',compare.title)
     const focus=document.activeElement?.dataset?.piece
     score.className=won?'win':''
     score.textContent=won?answer.message||'Misi selesai! Kamu dapat satu bintang.':view.status
@@ -182,11 +191,10 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     say(won?'Alhamdulillah, '+name+' misi '+n+' selesai!':answer.message||mission.prompt,tone)
     mood(won?'win':tone==='heavy'||tone==='retry'?'heavy':tapped?'land':'wave')
     next.hidden=!won
-    undo.disabled=(!moves.length&&!prior)||locked
+    undo.disabled=(!moves.length&&!prior)
     ask.hidden=won
     undo.title=won?'Coba cara lain':'Batal'
     undo.setAttribute('aria-label',won?'Coba cara lain dari langkah terakhir':'Batalkan langkah')
-    ask.disabled=locked
     if(won){
       const a=$('[aria-current=step]')
       a.classList.add('earned')
@@ -196,7 +204,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
       next.textContent=step?'Lanjut misi '+step:'Pilih game'
     }
     const old=displayed
-    displayed=drawPieces(field,view,tapped,locked,won,motion.matches,tone)
+    displayed=drawPieces(field,view,tapped,won,motion.matches,tone)
     if(three&&!flat)three.show(displayed,tapped)
     if(tapped&&answer.ok&&!motion.matches&&field.dataset.mode==='2d')animateMove(field,game,tapped,old,displayed)
     if(focus){
@@ -205,8 +213,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     }
   }
   function cancel(){
-    clearTimeout(settling);clearTimeout(reminder);clearTimeout(spoken)
-    locked=false
+    clearTimeout(reminder);clearTimeout(spoken)
     clearHint()
     sound.stop()
   }
@@ -219,25 +226,19 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     sound.result(speech,{cue:'retry',clip:'coba',follow:message})
   }
   function choose(id){
-    if(locked||won)return
+    if(won)return
     cancel()
     const before=mission.prompt
     const answer=mission.tap(id)
     won=!!answer.done
     if(answer.ok){moves.push(id);prior=null}
-    else if(mission.settle){
-      // An unmatched pair closes both boxes. Neither belongs in the replay.
-      moves.pop()
-      locked=true
-      settling=setTimeout(()=>{locked=false;mission.settle();paint()},1400)
-    }
     if(won)star=true
     save()
     paint(id,answer)
     if(won){
       praise()
       sound.result(speech,{cue:'win',clip:'misi'})
-    }else if(!answer.ok||answer.tone==='retry'||answer.tone==='heavy'||game==='angkasa'&&answer.tone==='light'){
+    }else if(!answer.ok||answer.tone==='retry'||answer.tone==='heavy'){
       feedback(answer.message,answer.tone)
     }else{
       const right=answer.tone==='success'||game==='ingatan'&&displayed.some(i=>i.id===id&&i.state==='success')
@@ -256,8 +257,11 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     if(piece&&!piece.disabled)choose(piece.dataset.piece)
   }
   const drag=gestures(field,{game,choose,feedback,items:()=>displayed,clearHint,mood,
-    carry:(item,pos)=>{if(!flat)three?.carry(item,pos)},
-    paused:()=>won||locked,rotate:angle=>{if(!flat)three?.rotate(angle)}})
+    carry:(item,pos)=>{
+      if(shown?.castle||shown?.baskets)preview(field,shown,item,pos?.dy)
+      if(!flat)three?.carry(item,pos)
+    },
+    paused:()=>won,rotate:angle=>{if(!flat)three?.rotate(angle)}})
   function reset(all){
     drag.cancel()
     cancel()
@@ -273,10 +277,29 @@ export function playGame(game,g,n,{page,icon,listen,sound,toast,cubes}){
     if(all&&sound.teacher)sound.narrate(speech,{fallback:'soal'})
     else sound.play('take')
   }
+  compare.onclick=()=>{
+    drag.cancel()
+    cancel()
+    const previous=sample
+    sample=[...moves]
+    if(previous||won){
+      moves=previous||[]
+      prior=null
+      $('.sparkles').replaceChildren()
+      replay()
+    }
+    save()
+    paint()
+    say(previous?'Perhatikan apa yang berubah. Ketuk Tukar untuk melihat susunan tadi.':
+      'Tersimpan! Coba cara lain, lalu ketuk Tukar untuk membandingkan.','hint')
+    sound.play('place')
+    sound.narrate(speech)
+    reminder=setTimeout(()=>say(won?'Misi selesai!':mission.prompt),4700)
+  }
   undo.onclick=()=>reset(false)
   $('[data-do=reset]').onclick=()=>reset(true)
   ask.onclick=()=>{
-    if(locked||won)return
+    if(won)return
     clearTimeout(reminder);clearTimeout(spoken)
     level=level%3+1
     hint=mission.guide(level)

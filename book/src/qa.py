@@ -1,6 +1,6 @@
 from catalog import *
 from base import code,pageof,keypage,doc,art,hero
-import ilustrasi as ill
+import ilustrasi as ill, percobaan
 import fitz,sys,ctypes as C, re,hashlib
 from pathlib import Path
 from ctypes import c_void_p as ptr,c_char_p as chars,c_uint as uint,c_int as num
@@ -22,7 +22,7 @@ def decode(pm):
  ns=scan(scanner,img);v=get(first(img)).decode('utf8') if ns>0 else ''
  destroy(img);return v
 def testdoc(src):
- book=fitz.open(src);assert len(book)==488
+ book=fitz.open(src);assert len(book)==532
  fail=[];total=0;sizes=[];coll=[];badlinks=[];missing=[];dots=0;badprint=[]
  pages={pageof(g,k,i):(g,k,i,pg) for g,chs in db.items() for k,ch in enumerate(chs,1) for i,pg in enumerate(ch['pages'],1)}
  for obj in range(1,book.xref_length()):
@@ -48,6 +48,12 @@ def testdoc(src):
    pm=page.get_pixmap(matrix=fitz.Matrix(2.5,2.5),clip=fitz.Rect(x,757,x+82,825),colorspace=fitz.csGRAY)
    v=decode(pm)
    if v!=expect:fail.append((p,v,expect))
+   assert any(a.get('page') in (485+g*6+k,str(486+g*6+k)) for a in page.get_links()),p
+  if 487<=p<=528:
+   x=25 if p%2 else -4
+   pm=page.get_pixmap(matrix=fitz.Matrix(3,3),clip=fitz.Rect(x+445,668,x+535,753),colorspace=fitz.csGRAY)
+   if decode(pm)!=percobaan.url(p-487):fail.append((p,'game'))
+   assert any(a.get('uri')==percobaan.url(p-487) for a in page.get_links()),p
   tx=page.get_text('dict',flags=0)
   spans=[]
   for b in tx['blocks']:
@@ -63,8 +69,9 @@ def testdoc(src):
   for a in page.get_links():
    dots+=1
    if a.get('kind')==fitz.LINK_GOTO:
-    if not 0<=a['page']<488:badlinks.append((p,a))
-   elif 'page' not in a:badlinks.append((p,a))
+    if not 0<=a['page']<532:badlinks.append((p,a))
+   elif a.get('kind')==fitz.LINK_URI and 487<=p<=528:assert a['uri']==percobaan.url(p-487)
+   elif not str(a.get('page','')).isdigit() or not 1<=int(a['page'])<=532:badlinks.append((p,a))
   if p>=443 and p<=484:
    grade=(p-443)//6;k=(p-443)%6+1
    for i,q in enumerate(db[grade][k-1]['pages'],1):

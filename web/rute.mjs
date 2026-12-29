@@ -56,33 +56,42 @@ function voyage(g, n) {
   let ship = cells.indexOf('S'), found = 0, moves = 0
   const row = i => Math.floor(i / cols)
   const visited = new Set([ship])
+  const origin = ship, trail = new Map()
+  const arrived = () => cells[ship] === 'L' && found === total
   const near = (i, from = ship) => Math.abs(i % cols - from % cols) + Math.abs(row(i) - row(from)) === 1
-  const blocked = i => cells[i] === '#' || (cells[i] === 'L' && found < total) ||
-    (ordered && Number(cells[i]) && Number(cells[i]) !== found + 1)
 
-  // Find a shortest route to the next accessible star, or to the lighthouse.
-  // Previously visited water is still navigable, including in dead ends.
-  function nextCell() {
-    const queue = [ship], seen = new Set(queue), firstStep = []
-    for (const from of queue) {
-      for (let i = 0; i < cells.length; i++) {
-        if (seen.has(i) || !near(i, from) || blocked(i)) continue
-        firstStep[i] = from === ship ? i : firstStep[from]
-        if (Number(cells[i]) || cells[i] === 'L') return firstStep[i]
-        seen.add(i)
-        queue.push(i)
+  // Plan over (cell, remaining stars). Crossing a later star or visiting
+  // the harbour early is legal, but neither collects that star nor wins.
+  const dock = cells.indexOf('L')
+  const stars = cells.map(cell => Number(cell) ? 1 << (Number(cell) - 1) : 0)
+  const adjacent = cells.map((_, from) => cells.flatMap((cell,i) => cell !== '#' && near(i,from) ? [i] : []))
+  const collect = (mask,i) => !ordered || stars[i] === (mask & -mask) ? mask & ~stars[i] : mask
+  let remaining = (1 << total) - 1
+  function route() {
+    const queue = [{at:ship, mask:remaining, steps:0}]
+    const seen = new Set([ship + remaining * cells.length])
+    for (const {at, mask, first, steps} of queue) {
+      if (at === dock && !mask) return {first,steps}
+      for (const i of adjacent[at]) {
+        const next = collect(mask,i)
+        const key = i + next * cells.length
+        if (!seen.has(key)) {
+          seen.add(key)
+          queue.push({at:i, mask:next, first:first ?? i, steps:steps + 1})
+        }
       }
     }
   }
+  const best = route().steps
   return {
     prompt: 'Seret kapal atau ketuk petak sebelah. ' +
       (ordered ? 'Ikuti nomor bintang, lalu ke mercusuar.' : 'Ambil bintang, lalu ke mercusuar.'),
     hint: 'Kapal bisa maju satu petak ke atas, bawah, kiri, atau kanan. Hindari batu. Boleh berbalik.',
     guide(level = 1) {
-      if (cells[ship] === 'L') return {text: 'Kapal sudah berlabuh!'}
-      const goal = found === total ? 'mercusuar' : ordered ? 'bintang ' + (found + 1) : 'bintang terdekat'
+      if (arrived()) return {text: 'Kapal sudah berlabuh!'}
+      const goal = found === total ? 'mercusuar' : ordered ? 'bintang ' + (found + 1) : 'satu bintang'
       if (level === 1) return {text: 'Cari ' + goal + '. Bisakah kapal ke sana tanpa melewati batu?'}
-      const next = nextCell()
+      const next = route().first
       if (level === 2) return {text: visited.has(next)
         ? 'Coba kembali lewat jejak kapal. Air yang sama boleh dilewati lagi.'
         : 'Coba jalur baru ke ' + goal + '. Bergeraklah satu petak tanpa menyerong.'}
@@ -100,25 +109,32 @@ function voyage(g, n) {
           x: center(i % cols, cols, step), y: 3.5 + (row(i) - (rows - 1) / 2) * step,
           size: step * .82, name: title + ', baris ' + (row(i) + 1) + ', kolom ' + (i % cols + 1),
           state: i === ship ? 'selected' : cell === '#' ? 'muted' : undefined,
-          disabled: i === ship || cells[ship] === 'L'
+          disabled: i === ship || arrived()
         }
       })
-      const goal = found === total && cells[ship] !== 'L' ? ' · Ke mercusuar!' : ''
-      return {items, status: 'Bintang ' + found + '/' + total + ' · ' + moves + ' langkah' + goal}
+      const ahead = route().steps
+      const suffix = found === total && !arrived() ? ' · Ke mercusuar!' : ' · ' + ahead + ' lagi'
+      return {items, voyage:{origin,trail:[...trail.values()],best,moves,ahead},
+        status: 'Bintang ' + found + '/' + total + ' · ' + moves + ' langkah' + suffix}
     },
     tap(id) {
       const i = ids.indexOf(id)
-      if (i < 0 || i === ship || cells[ship] === 'L') return invalid()
+      if (i < 0 || i === ship || arrived()) return invalid()
       if (!near(i)) return retry('Satu petak saja. Coba ke samping, atas, atau bawah.')
-      if (blocked(i)) {
-        if (cells[i] === '#') return retry('Ada batu di sana. Cari jalan lain, ya.')
-        if (cells[i] === 'L') return retry('Masih ada ' + (total - found) + ' bintang. Coba rute lain.')
-        return retry('Cari bintang nomor ' + (found + 1) + ' dulu.')
-      }
+      if (cells[i] === '#') return retry('Ada batu di sana. Cari jalan lain, ya.')
+      const segment = Math.min(ship,i) * cells.length + Math.max(ship,i)
+      trail.set(segment, {from:ship, to:i, visits:(trail.get(segment)?.visits || 0) + 1})
       ship = i
       visited.add(i)
       moves++
-      if (cells[i] === 'L') return moved(true, 'success', found + ' bintang dalam ' + moves + ' langkah!')
+      if (arrived()) {
+        return moved(true, 'success', moves === best ? found + ' bintang dalam ' + moves + ' langkah. Pas!'
+          : found + ' bintang · ' + moves + ' langkah. Coba ' + best + '?')
+      }
+      if (cells[i] === 'L') return moved(false, 'light', 'Kita singgah dulu. Masih ada ' + (total - found) + ' bintang di laut!')
+      if (Number(cells[i]) && collect(remaining,i) === remaining)
+        return moved(false, 'light', 'Bintang ' + cells[i] + ' tetap di sini. Ambil nomor ' + (found + 1) + ' dahulu.')
+      remaining = collect(remaining,i)
       if (!Number(cells[i])) return {ok: true, done: false}
       cells[i] = '.'
       found++
@@ -155,18 +171,16 @@ function memory(g, n, seed) {
     return 'baris ' + rows[row] + ', kolom ' + (col + 1)
   }
   const matched = new Set(), seen = new Set()
-  let first = -1, miss = -1
+  let first = -1, previous = -1
   const clue = i => describe(deck[i]) + ' di ' + place(i)
-  const contrast = () => 'Ada ' + clue(first) + ' dan ' + clue(miss) + '.'
   return {
-    prompt: 'Ketuk dua kotak atau seret satu ke kotak lain. Cari benda yang sama!',
+    prompt: 'Ketuk atau seret kotak. Ingat isinya lalu temukan dua benda yang sama!',
     hint: 'Ingat letak benda saat kotak terbuka. Buka lagi saat kamu melihat pasangannya.',
     guide(level = 1) {
       if (matched.size === deck.length) return {text: 'Semua pasangan sudah bertemu!'}
-      if (miss >= 0) return {text: contrast()}
       if (level === 1) return {text: first < 0 ? 'Buka satu kotak dan ingat letak bendanya.'
         : 'Di mana lagi kamu melihat ' + describe(deck[first]) + '?'}
-      // Start with a familiar object when possible. Never expose its partner in the view.
+      // Start with a familiar object when possible.
       const i = first < 0 ? [...seen].find(j => !matched.has(j)) ?? deck.findIndex((_, j) => !matched.has(j))
         : deck.findIndex((item, j) => j !== first && item === deck[first])
       const row = rows[positions[i].row]
@@ -177,35 +191,37 @@ function memory(g, n, seed) {
     view() {
       const items = boxes.map((box, i) => {
         const solved = matched.has(i)
-        const open = solved || i === first || i === miss
+        const open = solved || i === first
+        const familiar = !open && seen.has(i)
+        const stamp = familiar && (g < 2 || i === previous) ? deck[i] : undefined
+        const note = stamp ? ', tanda ' + describe(stamp) : familiar ? ', pernah dibuka' : ''
         return {
-          ...box, model: open ? deck[i] : 'hadiah',
-          name: 'Kotak ' + (i + 1) + (open ? ', ' + describe(deck[i]) : ', tertutup'),
-          disabled: open || miss >= 0,
-          state: solved ? 'success' : !open ? undefined : miss >= 0 ? 'danger' : 'selected'
+          ...box, model: open ? deck[i] : 'hadiah', familiar, stamp,
+          name: 'Kotak ' + (i + 1) + (open ? ', ' + describe(deck[i]) : ', tertutup' + note),
+          disabled: open, state: solved ? 'success' : open ? 'selected' : undefined
         }
       })
-      return {items, status: matched.size / 2 + ' dari ' + pairs + ' pasangan'}
+      return {items, memory:true, status: matched.size / 2 + ' dari ' + pairs + ' pasangan · ' + seen.size + ' kotak dilihat'}
     },
     tap(id) {
       const i = boxes.findIndex(b => b.id === id)
-      if (i < 0 || matched.has(i) || i === first || miss >= 0) return invalid()
+      if (i < 0 || matched.has(i) || i === first) return invalid()
       seen.add(i)
       if (first < 0) {
         first = i
         return moved(false, 'light', 'Ada ' + clue(i) + '. Mana pasangannya?')
       }
       if (deck[i] !== deck[first]) {
-        miss = i
-        return retry(contrast())
+        // Keep the second object open. Each comparison is a real, replayable
+        // step, and an unopened box never discloses its contents.
+        previous = first
+        first = i
+        return moved(false, 'light', 'Tadi ' + clue(previous) + '. Kini ' + describe(deck[first]) + '. Cari kembarannya!')
       }
       matched.add(first)
       matched.add(i)
-      first = -1
+      first = previous = -1
       return moved(matched.size === deck.length, 'success', 'Dua ' + describe(deck[i]) + ' jadi sepasang!')
-    },
-    settle() {
-      if (miss >= 0) first = miss = -1
     }
   }
 }
@@ -245,10 +261,14 @@ function train(g, n, seed) {
   const trend = desc ? 'kecil' : 'besar'
   const misplaced = () => picked.findIndex((i, pos) => values[i] !== order[pos])
   const solved = () => picked.length === count && misplaced() < 0
-  function compare(pos) {
-    const first = order[pos], second = values[picked[pos]]
-    const relation = desc ? 'besar' : 'kecil'
-    return badge(first) + ' lebih ' + relation + ' dari ' + badge(second) + '. Seret untuk menukar.'
+  // Couplings only compare neighbours. A single trial cannot be
+  // judged wrong when the rest of the train has not been built yet.
+  function couplings() {
+    return picked.slice(1).map((curr,i) => {
+      const prev = picked[i]
+      const up = values[prev] < values[curr]
+      return {prev, curr, up, aligned:up !== desc}
+    })
   }
   function compareHint(pos) {
     const a = order[pos], b = values[picked[pos]]
@@ -280,7 +300,7 @@ function train(g, n, seed) {
     },
     view() {
       const x = i => center(i, count + 1, step)
-      const wrong = misplaced(), done = solved()
+      const links = couplings(), done = solved()
       const items = [{
         id: 'mesin', model: 'kereta', x: x(0), y: 1.2, size: step * .92, name: 'Lokomotif', disabled: true
       }]
@@ -289,10 +309,13 @@ function train(g, n, seed) {
         items.push(position < 0 ? {...wagon, attached: false} : {
           ...wagon, x: x(position + 1), y: 1.2, size: step * .86, disabled: done, attached: true,
           name: wagon.name + ', urutan ke-' + (position + 1) + (done ? '' : ', ketuk untuk melepas'),
-          state: position === wrong ? 'danger' : wrong < 0 || position < wrong ? 'success' : undefined
+          state: done ? 'success' : position === 0 ? undefined : links[position - 1].aligned ? 'success' : undefined
         })
       })
-      return {items, status: 'Gerbong ' + picked.length + '/' + count + ' · mulai dari yang ' + direction}
+      const aligned = links.filter(link => link.aligned).length
+      return {items, train:{links,desc}, status: links.length
+        ? 'Makin ' + trend + ' · ' + aligned + '/' + (count - 1) + ' sambungan pas'
+        : 'Gerbong ' + picked.length + '/' + count + ' · mulai dari yang ' + direction}
     },
     tap(id) {
       if (solved()) return invalid()
@@ -314,20 +337,23 @@ function train(g, n, seed) {
           return moved(false, 'light', 'Gerbong ' + wagons[i].label + ' dilepas. Coba susunan lain.')
         }
       }
-      const wrong = misplaced()
-      if (wrong >= 0) return moved(false, 'retry', compare(wrong))
       const size = picked.length
-      const last = badge(order[size - 1])
-      if (size === 1) return moved(false, 'success', last + ' yang ' + direction + '. Mana berikutnya?')
+      const label = position => wagons[picked[position]].label
+      if (size === 1) return moved(false, 'light', 'Mulai dari ' + label(0) + '. Coba sambung. Angkanya naik atau turun?')
+      const breakAt = couplings().findIndex(link => !link.aligned)
+      if (breakAt >= 0) {
+        const turn = desc ? 'naik' : 'turun'
+        return moved(false,'light', 'Dari ' + label(breakAt) + ' ke ' + label(breakAt + 1) + ' arahnya ' + turn + '. Coba tukar gerbong.')
+      }
       const done = size === count
-      const start = badge(order[done ? 0 : size - 2])
-      return moved(done, 'success', start + (done ? ' sampai ' : ' lalu ') + last + '. Makin ' + trend + '!')
+      return moved(done, 'success', label(done ? 0 : size - 2) + (done ? ' sampai ' : ' lalu ') +
+        label(size - 1) + '. Makin ' + trend + '!')
     }
   }
 }
 
-// Each missing position has a visible counterpart in a known period.
-// Two visual rows read from left to right, with a separate row of choices.
+// Each blank starts with a visible counterpart in a known period.
+// Two rows form an editable pattern above a tray of reusable objects.
 const patterns = [
   ['AB', 4, [3]], ['AB', 6, [4]], ['AAB', 6, [5]], ['ABC', 6, [4]],
   ['ABB', 6, [2,4]], ['ABBA', 8, [6,7]], ['ABAC', 8, [2,7]],
@@ -342,39 +368,66 @@ function sequence(g, n, seed) {
   const options = shuffled(objects.slice(0, Math.max(new Set(period).size, g < 2 ? 2 : 3)), seed + 7)
   const cols = length / 2
   const board = target.map((item, i) => holes.includes(i) ? null : item)
-  const open = () => holes.find(i => !board[i])
-  const misplaced = () => holes.find(i => board[i] && board[i] !== target[i])
-  const next = () => open() ?? misplaced()
-  // Show one repeat, even when a third copy of the same object is visible.
-  const reference = i => i >= period.length ? i - period.length : i + period.length
-  function compare(i) {
-    const j = reference(i)
-    return 'Di tempat ' + (j + 1) + ' ada ' + describe(board[j]) + '. Apa yang berulang di tempat ' + (i + 1) + '?'
+  const roles = target.map((_, i) => period.charCodeAt(i % period.length) - 65)
+  const symbols = ['lingkaran','segitiga','persegi','bintang']
+  const distinct = new Set(roles).size
+
+  // A, B, etc. describe relationships, not particular pictures. Accept
+  // every one-to-one assignment (at most 24), including a whole new motif.
+  const designs = []
+  function extend(models) {
+    if (models.length === distinct) designs.push(roles.map(role => models[role]))
+    else for (const model of objects.slice(0,options.length))
+      if (!models.includes(model)) extend([...models,model])
+  }
+  extend([])
+  function nearest() {
+    let best, changes = Infinity
+    for (const design of designs) {
+      const cost = design.reduce((sum,model,i) => sum + Number(board[i] !== model), 0)
+      if (cost < changes) {best = design; changes = cost}
+    }
+    return best
+  }
+  let selected
+  function focus(design) {
+    const blank = selected ?? board.findIndex(model => !model)
+    return blank >= 0 ? blank : board.findIndex((model,i) => model !== design[i])
+  }
+  function example(i) {
+    const j = roles.findIndex((role,k) => k !== i && role === roles[i] && board[k])
+    if (j < 0) return 'Pilih satu benda untuk tanda ' + symbols[roles[i]] + '.'
+    return 'Lihat tanda ' + symbols[roles[i]] + ' di tempat ' + (i + 1) + ' dan ' + (j + 1) + '. Apa isinya?'
+  }
+  function group(role) {
+    const indices = roles.flatMap((r,i) => r === role ? [i] : [])
+    const models = indices.map(i => board[i]).filter(Boolean)
+    const conflict = new Set(models).size > 1 || board.some((model,i) => roles[i] !== role && model && models.includes(model))
+    return {complete: !conflict && indices.length === models.length,conflict}
   }
   return {
-    prompt: 'Seret benda ke tanda tanya atau ketuk. Ketuk isian untuk melepas.',
-    hint: 'Baca dari kiri ke kanan, baris atas dulu. Ulangi kelompok berisi ' + period.length + ' benda.',
+    prompt: 'Tanda sama, benda sama. Seret untuk menukar atau ketuk untuk mengganti.',
+    hint: 'Gunakan benda berbeda untuk tiap tanda. Boleh ganti semua benda di papan.',
     guide(level = 1) {
-      const i = misplaced() ?? open()
-      if (i == null) return {text: 'Kelompok bendanya sudah berulang!'}
-      if (level === 1) return {text: 'Sebutkan benda dari kiri ke kanan. Apa yang berulang tiap ' + period.length + ' tempat?'}
-      if (level === 2) return {text: compare(i)}
+      const design = nearest(), i = focus(design)
+      if (i < 0) return {text: 'Kelompok bendanya sudah berulang!'}
+      if (level === 1) return {text: 'Lihat tandanya. Tanda yang sama perlu benda yang sama. Apa yang berulang?'}
+      if (level === 2) return {text: example(i)}
       if (board[i]) return {text: 'Ketuk ' + describe(board[i]) + ' di tempat ' + (i + 1) + ' untuk melepasnya.', from: 'pola' + i}
-      return {text: 'Isi tempat ' + (i + 1) + ' dengan ' + describe(target[i]) + ' seperti di tempat ' + (reference(i) + 1) + '.',
-        from: 'pilih' + options.indexOf(target[i]), to: 'pola' + i}
+      return {text: 'Coba isi tanda ' + symbols[roles[i]] + ' dengan ' + describe(design[i]) + '.',
+        from: 'pilih' + options.indexOf(design[i]), to: 'pola' + i}
     },
     view() {
-      const filled = holes.filter(i => board[i]).length
-      const focus = next(), done = focus == null
+      const current = focus(nearest()), done = current < 0
+      const groups = Array.from({length:distinct}, (_,i) => group(i))
       const items = board.map((model, i) => {
-        const hole = holes.includes(i)
-        const editable = hole && model && !done
+        const role = roles[i]
         return {
           id: 'pola' + i, x: center(i % cols, cols, cols === 4 ? 2.38 : 2.85),
-          y: i < cols ? 1.18 : 3.35, size: 1.76, model: model ?? 'tanya', hole, disabled: !editable,
-          name: 'Posisi ' + (i + 1) + ', ' + (model ? describe(model) : 'tanda tanya') + (editable ? ', ketuk untuk melepas' : ''),
-          state: !hole ? undefined : !model ? (i === focus ? 'selected' : undefined)
-            : model === target[i] ? 'success' : 'danger'
+          y: i < cols ? 1.18 : 3.35, size: 1.76, model: model ?? 'tanya', hole:true, disabled:!model || done, role,
+          name: 'Tempat ' + (i + 1) + ', tanda ' + symbols[role] + ', ' + (model ? describe(model) : 'kosong') +
+            (model && !done ? ', ketuk untuk mengganti' : ''),
+          state: !model && i === current ? 'selected' : groups[role].complete ? 'success' : undefined
         }
       })
       options.forEach((model, i) => items.push({
@@ -382,29 +435,44 @@ function sequence(g, n, seed) {
         x: center(i, options.length, options.length === 4 ? 2.38 : 2.85),
         y: 5.88, size: 2.05
       }))
-      return {items, status: 'Pola tiap ' + period.length + ' benda · ' + filled + '/' + holes.length + ' terisi'}
+      const count = groups.filter(group => group.complete).length
+      return {items, pattern:{groups}, status:'Pola tiap ' + period.length + ' benda · ' + count + '/' + distinct + ' tanda cocok'}
     },
     tap(id) {
-      const focus = next()
-      if (focus == null) return invalid()
-      const remove = holes.find(i => id === 'pola' + i)
-      if (remove != null) {
+      const current = focus(nearest())
+      if (current < 0) return invalid()
+      const remove = board.findIndex((_,i) => id === 'pola' + i)
+      if (remove >= 0) {
         if (!board[remove]) return invalid()
         board[remove] = null
-        return {ok: true, done: false}
+        selected = remove
+        return moved(false,'light','Coba isi tanda ' + symbols[roles[remove]] + ' dengan benda lain.')
+      }
+      const swap = /^tukar(\d)-(\d)$/.exec(id)
+      if (swap) {
+        const a = Number(swap[1]), b = Number(swap[2])
+        if (!board[a] || b >= length || board[a] === board[b]) return invalid()
+        ;[board[a], board[b]] = [board[b], board[a]]
+        if (selected === b) selected = a
+        if (focus(nearest()) < 0) return moved(true,'success','Pola buatanmu berulang!')
+        return moved(false, 'light', board[a] ? 'Dua benda bertukar tempat. Apa yang berubah?' :
+          'Bendanya pindah. Coba lengkapi tempat yang kosong.')
       }
       const drag = /^fill(\d)-(\d)$/.exec(id)
-      const i = drag ? Number(drag[2]) : focus
+      const i = drag ? Number(drag[2]) : current
       const choice = drag ? Number(drag[1]) : options.findIndex((_, j) => id === 'pilih' + j)
-      if (!holes.includes(i) || !options[choice]) return invalid()
+      if (i >= length || !options[choice]) return invalid()
       if (board[i] === options[choice]) return retry('Benda ini sudah di sana. Coba pilihan lain.')
       board[i] = options[choice]
-      if (board[i] !== target[i]) return moved(false, 'retry', compare(i))
-      const wrong = misplaced(), done = open() == null && wrong == null
-      const a = Math.min(i, reference(i)) + 1, b = a + period.length
-      const example = 'Ada ' + describe(board[i]) + ' di tempat ' + a + ' dan ' + b + '!'
-      // A correct repair deserves feedback even if an earlier experiment still needs work.
-      return moved(done, 'success', example + (wrong == null ? '' : ' Cek juga tempat ' + (wrong + 1) + '.'))
+      if (i === selected) selected = undefined
+      if (focus(nearest()) < 0) return moved(true,'success','Pola buatanmu berulang!')
+      const shape = symbols[roles[i]]
+      const other = roles.findIndex((role,j) => role !== roles[i] && board[j] === board[i])
+      if (other >= 0) return moved(false,'light', 'Ada ' + describe(board[i]) + ' di tanda berbeda. Coba bedakan isinya.')
+      const {complete,conflict} = group(roles[i])
+      if (conflict) return moved(false,'light',example(i))
+      if (complete) return moved(false,'success','Semua tanda ' + shape + ' berisi ' + describe(board[i]) + '!')
+      return moved(false,'light','Tanda ' + shape + ' berisi ' + describe(board[i]) + '. Coba ulangi!')
     }
   }
 }

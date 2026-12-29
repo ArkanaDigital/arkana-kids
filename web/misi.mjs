@@ -1,10 +1,10 @@
 // Pulau Kubus uses its own examples. The sheet number links back to the matching
 // concept in the book, never to the answer key. Cells run left to right by row.
-function mission(sheet, cols, rows, target, prompt, hint, explain, {start = 0, max = 1, fullRows = false} = {}) {
+function mission(sheet, cols, rows, target, prompt, hint, explain, {start = 0, max = 1, fullRows = false, parts} = {}) {
   const area = cols * rows
   const initial = Array.from({length: area}, (_, i) =>
     Math.floor(start / area) + Number(i < start % area))
-  return {sheet, cols, rows, target, prompt, hint, explain, initial, max, fullRows}
+  return {sheet, cols, rows, target, prompt, hint, explain, initial, max, fullRows, parts}
 }
 
 export const tracks = [
@@ -93,19 +93,19 @@ export const tracks = [
     missions: [
       mission(1, 3, 2, 2, 'Isi 1/3 papan dengan kubus. Ada 6 petak.',
         'Kalikan penyebut 3 dengan 2 agar menjadi 6. Kalikan pembilang dengan bilangan yang sama.',
-        '1/3 = 2/6. Setiap bagian semula terbagi menjadi dua petak.'),
+        '1/3 = 2/6. Setiap bagian semula terbagi menjadi dua petak.', {parts: 3}),
       mission(2, 4, 2, 6, 'Tunjukkan 3/4 pada papan berisi 8 petak.',
         'Untuk mengubah 4 menjadi 8, kamu mengalikannya dengan berapa? Kalikan 3 dengan bilangan yang sama.',
-        '3/4 = 6/8. Pembilang dan penyebut dikalikan 2.'),
+        '3/4 = 6/8. Pembilang dan penyebut dikalikan 2.', {parts: 4}),
       mission(6, 5, 3, 6, 'Isi 2/5 bagian dari papan berisi 15 petak.',
         'Kelompokkan 15 petak menjadi lima bagian yang sama besar, lalu isi dua bagian.',
-        '6 dari 15 petak terisi. Bagi kedua bilangan dengan 3 untuk mendapatkan 2/5.'),
+        '6 dari 15 petak terisi. Bagi kedua bilangan dengan 3 untuk mendapatkan 2/5.', {parts: 5}),
       mission(8, 4, 3, 8, 'Sudah terisi 4 dari 12 petak. Ubah isinya agar senilai dengan 4/6 papan.',
         'Penyebut berubah dari 6 menjadi 12. Apakah pembilangnya juga perlu diubah?',
-        '4/6 = 8/12. Saat penyebut menjadi dua kali semula, pembilang juga harus dikali 2.', {start: 4}),
+        '4/6 = 8/12. Saat penyebut menjadi dua kali semula, pembilang juga harus dikali 2.', {start: 4, parts: 6}),
       mission(10, 4, 4, 10, 'Di papan lain, 15 dari 24 petak terisi. Tunjukkan bagian yang sama pada 16 petak.',
         'Sederhanakan 15/24 dengan membagi kedua bilangan dengan 3. Cari pecahan senilainya dengan penyebut 16.',
-        '15/24 = 5/8 = 10/16. Kedua papan menunjukkan pecahan yang senilai.')
+        '15/24 = 5/8 = 10/16. Kedua papan menunjukkan pecahan yang senilai.', {parts: 24})
     ]
   },
   {
@@ -175,8 +175,8 @@ export function check(mission, heights) {
   }
   if (total === target) return {ok: true, message: explain}
   if (max > 1) return retry(total < target
-    ? 'Balok masih terlalu pendek. Tambahkan satu lapis penuh, lalu cek lagi.'
-    : 'Balok terlalu tinggi. Ambil satu lapis penuh, lalu cek lagi.')
+    ? 'Balok masih terlalu pendek. Apa yang terjadi jika satu lapis ditambahkan?'
+    : 'Balok terlalu tinggi. Apa yang berubah jika satu lapis diambil?')
   if (fullRows) return retry(total < target
     ? 'Baris penuh masih kurang. Isi satu baris lagi.'
     : 'Baris penuh terlalu banyak. Kosongkan satu baris dulu.')
@@ -212,6 +212,36 @@ export function observe(m, heights, grade) {
 
 function rowCounts({cols, rows}, heights) {
   return Array.from({length:rows}, (_, i) => heights.slice(i*cols, (i+1)*cols).filter(Boolean).length)
+}
+
+// The two scales share a physical width. A reference third takes up the same
+// space as two sixths on the child's scale. For rows and layers preserve the
+// actual groups, so two constructions with the same total can look different.
+export function compare(m, heights, grade) {
+  const {max, cols, target} = m
+  const area = heights.length
+  const total = heights.reduce((a,b) => a + b, 0)
+  const size = max > 1 ? area : m.fullRows ? cols : 1
+  const groups = max > 1
+    ? Array.from({length:max}, (_,i) => heights.filter(h => h>i).length)
+    : m.fullRows ? rowCounts(m, heights) : [total]
+  const grouped = max > 1 || m.fullRows
+  const parts = m.parts || area
+  const goal = grouped ? target / size + ' × ' + size :
+    grade === 6 ? String(target * 100 / area).replace('.', ',') + '%' :
+    grade >= 3 ? target * parts / area + '/' + parts : String(target)
+  const shape = total === target && groups.some(n => n % size !== 0)
+  const state = shape ? 'shape' : total < target ? 'short' : total > target ? 'over' : 'equal'
+  let detail = observe(m, heights, grade)
+  if (shape) detail = max > 1 ? 'Cukup! Ratakan tumpukannya.' : 'Cukup! Satukan baris yang terpisah.'
+  else if (grouped) detail = (max > 1 ? 'Per lapis' : 'Per baris') + ' · ' + groups.join(' + ') + ' = ' + total
+  else if (grade < 2 && !m.initial.some(Boolean)) {
+    const delta = Math.abs(total - target)
+    detail = state === 'equal' ? 'Sama banyak!' :
+      (state === 'short' ? 'Kurang ' : 'Lebih ') + delta + ' kubus'
+  }
+  return {goal, groups, goalParts:grouped ? groups.length : parts,
+    scale:area * max, total, state, detail, actual:grouped || grade < 3 ? String(total) : total + '/' + area}
 }
 
 // Offer just one reversible move. Keep the fullest rows, wherever they are,

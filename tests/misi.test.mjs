@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {tracks, check, observe, suggest} from '../web/misi.mjs'
+import {tracks, check, observe, suggest, compare} from '../web/misi.mjs'
 
 const book = JSON.parse(readFileSync(new URL('../web/buku.json', import.meta.url), 'utf8'))
 const expected = [
@@ -113,4 +113,29 @@ test('One-step hints adapt to every board without modifying it or forcing a fixe
   assert.match(observe(tracks[6].missions[1], [1,...Array(11).fill(0)], 6), /≈ 8,3%/)
   assert.match(observe(tracks[1].missions[0], [1,0,0,0,0,0], 1), /3 − 2 = 1/)
   assert.equal(suggest(tracks[2].missions[0], [0,0,1,1,1,0]).index,5)
+})
+
+test('Rulers compare quantities, equivalent fractions and physical group shapes', () => {
+  for (const [grade, {missions}] of tracks.entries()) {
+    for (const m of missions) {
+      const size=m.initial.length
+      const target=Array.from({length:size},(_,i)=>m.max>1 ? m.target/size : Number(i<m.target))
+      for (const layout of [m.initial,target,[...target].reverse(),Array(size).fill(m.max)]) {
+        const state=compare(m,Object.freeze(layout),grade)
+        assert.equal(state.state==='equal',check(m,layout).ok,m.prompt)
+        assert.equal(state.groups.reduce((a,b)=>a+b),state.total)
+        assert.equal(state.scale,size*m.max)
+        assert.equal((m.target*state.goalParts/state.scale)%1,0)
+      }
+    }
+  }
+  const third=compare(tracks[4].missions[0],[1,0,0,0,0,1],4)
+  assert.deepEqual([third.goal,third.actual],['1/3','2/6'])
+  assert.equal(compare(tracks[6].missions[3],Array(16).fill(0),6).goal,'62,5%')
+  const layers=compare(tracks[5].missions[1],[1,3,2,2,2,2],5)
+  assert.equal(layers.state,'shape')
+  assert.deepEqual(layers.groups,[6,5,1])
+  const rows=compare(tracks[2].missions[0],[1,0,1,1,0,1],2)
+  assert.equal(rows.state,'shape')
+  assert.deepEqual(rows.groups,[1,2,1])
 })

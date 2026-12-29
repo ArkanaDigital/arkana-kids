@@ -1,4 +1,7 @@
 import {timbangan,weigh} from './timbangan.mjs'
+import {orbit,fly} from './roket.mjs'
+import {jejak} from './jejak.mjs'
+import {observe} from './amati.mjs'
 import {persona} from './hidup.mjs'
 import {objects} from './objek.mjs'
 
@@ -10,7 +13,7 @@ export function scenery(game){
   switch(game){
     case 'timbang':return timbangan()
     case 'kereta':return '<div class="rail"></div>'
-    case 'angkasa':return '<div class="orbit"></div>'
+    case 'angkasa':return orbit()
     case 'pasar':return '<div class="shelf"></div><div class="tray"></div>'
     case 'pola':return '<div class="mat"></div>'
     case 'kastel':return '<div class="wall"></div>'
@@ -19,8 +22,9 @@ export function scenery(game){
 }
 
 
-export function drawPieces(field,view,tapped,locked,won,reduced,tone){
-  const {balance,flight}=view
+export function drawPieces(field,view,tapped,won,reduced,tone){
+  const {balance}=view
+  if(view.fuel)fly(field,view.fuel)
   field.querySelector('.arc-package')?.remove()
   const tilt=balance?Math.max(-1,Math.min(1,(balance.left-balance.right)/balance.left)):0
   field.style.setProperty('--slope',tilt)
@@ -29,7 +33,7 @@ export function drawPieces(field,view,tapped,locked,won,reduced,tone){
   const tappedItem=items.find(item=>item.id===tapped)
   const fill=/^fill(\d)-(\d)$/.exec(tapped||'')
   const swap=/^swap(\d)-(\d)$/.exec(tapped||'')
-  const correction=tone==='retry'||tone==='heavy'||game==='angkasa'&&tone==='light'
+  const correction=tone==='retry'||tone==='heavy'
   const controls=document.createDocumentFragment(),badges=document.createDocumentFragment()
   const result=items.map(item=>{
     const {id,model,x,y,size,state,label,disabled,tile,height}=item
@@ -37,7 +41,7 @@ export function drawPieces(field,view,tapped,locked,won,reduced,tone){
     piece.type='button'
     piece.dataset.piece=id
     piece.dataset.object=model
-    piece.disabled=!!disabled||won||locked
+    piece.disabled=!!disabled||won
     piece.setAttribute('aria-label',item.name)
     const h=height?1.35+height*4.45:size
     const top=y-(height?(h-size)/2:0)
@@ -51,6 +55,9 @@ export function drawPieces(field,view,tapped,locked,won,reduced,tone){
     const actor=game==='laut'&&model==='kapal'||game==='angkasa'&&model==='roket'
     const receiving=game==='pasar'&&id.startsWith('order')&&tappedItem?.model===model||
       game==='kastel'&&id.startsWith('pick')&&tapped==='down'+id.slice(-1)||
+      /^tukar/.test(tapped)&&id.startsWith('pola')&&tapped.slice(5).includes(id.slice(4))||
+      game==='pasar'&&/^ambil/.test(tapped)&&id.startsWith('order')&&model===items.find(s=>s.id==='pick'+tapped.slice(-1))?.model||
+      game==='kastel'&&id.startsWith('pick')&&view.castle.influence[Number(tapped?.slice(-1))]?.[id.slice(-1)]>0||
       fill&&id==='pola'+fill[2]||swap&&id.startsWith('gerbong')&&swap.slice(1).includes(id.slice(-1))
     const reacts=tapped&&(id===tapped||receiving||actor||state==='danger'||
       game==='timbang'&&(id==='pan0'||state==='selected'))
@@ -73,18 +80,12 @@ export function drawPieces(field,view,tapped,locked,won,reduced,tone){
     piece.append(sprite)
     controls.append(piece)
     const display={...item,element:sprite,mood,actor}
-    if(model==='roket'&&flight&&tapped&&!reduced){
-      const next=items[items.indexOf(item)+1]
-      const factor=flight.chosen>flight.answer?Math.min(1.28,(9.57-x)/(next.x-x)):.54
-      display.fly={dx:(next.x-x)*factor/10,dy:(next.y-y)*factor/7}
-      piece.style.setProperty('--flight-x',(next.x-x)*factor+'')
-      piece.style.setProperty('--flight-y',(next.y-y)*factor+'')
-      piece.classList.add('fly')
-    }
     return display
   })
   field.querySelector('.pieces').replaceChildren(controls)
   field.querySelector('.badges').replaceChildren(badges)
+  jejak(field,view)
+  observe(field,view)
   return result
 }
 

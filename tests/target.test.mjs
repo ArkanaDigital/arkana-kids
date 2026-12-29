@@ -111,50 +111,86 @@ function solve(text) {
   return Number(text.replace(',', '.'))
 }
 
-test('Angkasa offers exactly one mathematically correct choice per hop and moves the rocket', () => {
-  all('angkasa', (mission,g) => {
-    const route = () => mission.view().items.filter(i => i.id.startsWith('stop'))
-    const hops = route().length - 1
-    assert.ok(hops >= 2 && hops <= 5)
-    for (let hop = 0; hop < hops; hop++) {
-      assert.equal(route()[hop].model, 'roket')
-      const {status, items} = mission.view()
-      const text = status.split(' · ')[1].split(' = ?')[0]
-      assert.ok(mission.prompt.includes(text))
-      assert.ok(mission.prompt.length <= 90 && status.length <= 50)
+test('Roket keeps its position, carries energy between all stops and replays every adjustment', () => {
+  all('angkasa', (mission,g,n) => {
+    const replay = target('angkasa',g,n)
+    const {length} = mission.view().fuel
+    assert.ok(length >= 2 && length <= 5)
+    let amount = mission.view().fuel.amount
+    for (let pos=0; pos<length; pos++) {
+      const {fuel} = mission.view()
+      assert.equal(fuel.pos,pos)
+      const goal = Math.round(solve(fuel.text))
+      assert.equal(goal,fuel.goal)
+      assert.ok(mission.prompt.includes(fuel.text))
+      assert.ok(mission.prompt.length <= 90)
       assert.doesNotMatch(ucap(mission.prompt), /\d|undefined|NaN|[+÷×%]/)
-      const answer = solve(text)
-      const choices = items.filter(item => !item.disabled)
-      assert.equal(choices.length, new Set(choices.map(p => p.label)).size)
-      const matches = choices.filter(item => Math.abs(Number(item.label) - answer) < 1e-8)
-      assert.equal(matches.length, 1, text)
-      for (const choice of choices) {
-        assert.ok(Number(choice.label) >= 0 && (g > 0 || Number(choice.label) <= 5))
-        const chosen = Number(choice.label)
-        if (choice === matches[0]) continue
-        for (const attempt of [1,2]) {
-          const result = mission.tap(choice.id)
-          assert.ok(result.ok && !result.done)
-          assert.equal(result.tone, chosen < answer ? 'light' : 'heavy')
-          assert.match(result.message, chosen < answer ? /kurang/ : /lebih/)
-          const view = mission.view()
-          assert.deepEqual(view.flight, {chosen,answer:Math.round(answer)})
-          assert.equal(view.items.find(p => p.state === 'selected').id, choice.id)
-          assert.equal(route()[hop].model,'roket')
-          assert.equal(mission.guide(3).from, matches[0].id)
-          assert.match(mission.guide(2).text, chosen < answer ? /lebih besar/ : /lebih kecil/)
-          if (attempt === 2) assert.ok(view.attempts >= 2)
+      assert.notEqual(amount,goal,'reaching each new flag requires a move')
+      let reached = false
+      for (let step=0;!reached && step<40;step++) {
+        const {items, fuel:before} = mission.view()
+        const [ship,...packs] = items
+        assert.equal(ship.id,'stop'+pos)
+        assert.equal(ship.model,'roket')
+        assert.equal(before.amount,amount)
+        const deltas = packs.map(p=>Number(p.label.replace('−','-')))
+        assert.deepEqual(deltas,[1,before.big,-1,-before.big])
+        for (const [i,p] of packs.entries()) {
+          const after=amount+deltas[i]
+          assert.equal(p.disabled,after<0 || after>before.limit)
+          if (p.disabled) wrong(mission,p.id)
         }
+        const {from,to} = mission.guide(3)
+        assert.equal(to,ship.id)
+        const delta=deltas[packs.findIndex(p=>p.id===from)]
+        const result=mission.tap(from)
+        assert.ok(result.ok)
+        assert.deepEqual(replay.tap(from),result)
+        assert.deepEqual(replay.view(),mission.view())
+        amount+=delta
+        const next=mission.view()
+        assert.equal(next.fuel.amount,amount)
+        assert.equal(Math.sign(next.items[0].x-ship.x),Math.sign(delta))
+        reached = amount===goal
+        assert.equal(result.done,reached && pos===length-1)
+        assert.equal(next.fuel.pos,pos+Number(reached))
+        assert.equal(result.tone==='success',reached)
       }
-      const result = mission.tap(matches[0].id)
-      assert.ok(result.ok)
-      assert.equal(result.done,hop === hops-1)
-      assert.equal(result.tone,'success')
-      assert.ok(!mission.view().flight)
+      assert.ok(reached)
     }
-    assert.equal(route().at(-1).model, 'roket')
     finished(mission)
   })
+})
+
+test('Roket overshoot stays visible, can be corrected and accepts a different route', () => {
+  all('angkasa', (mission,g) => {
+    const {goal,big,amount}=mission.view().fuel
+    // When starting with a full tank, approach from the right instead.
+    const back = amount>goal
+    for(let i=0;i<Math.abs(amount-goal)-1;i++) assert.equal(mission.tap(back?'pick2':'pick0').done,false)
+    const before=mission.view().items[0].x
+    if (!back || goal>=big-1) {
+      const over=mission.tap(back?'pick3':'pick1')
+      assert.ok(over.ok)
+      assert.match(over.message,g>=2 ? (back?/kanan/:/kiri/) : (back?/kurang/:/lebih/))
+      const {fuel,items}=mission.view()
+      assert.equal(fuel.pos,0)
+      assert.equal(fuel.amount,goal+(back?-1:1)*(big-1))
+      assert.equal(items[0].x>before,!back)
+      assert.equal(mission.guide(3).from,back?'pick0':'pick2')
+      assert.ok(mission.tap(back?'pick1':'pick3').ok)
+      assert.equal(mission.view().items[0].x,before)
+    }
+    assert.equal(mission.tap(back?'pick2':'pick0').tone,'success')
+    assert.equal(mission.view().fuel.pos,1)
+  })
+  const route = moves => {
+    const mission = target('angkasa',0,1)
+    for (const id of moves) assert.ok(mission.tap('pick'+id).ok)
+    return mission.view().fuel
+  }
+  assert.deepEqual(route([0,0]),route([0,1,2]))
+  assert.deepEqual(route([1]),route([0,1,2]))
 })
 
 test('Timbang accepts every valid subset in grams, allows excess and lets children undo selection', () => {
@@ -371,5 +407,34 @@ test('Timbang guides children back from every reachable off-balance subset', () 
       })
       guidedFinish(mission)
     }
+  })
+})
+
+test('Market returns a chosen pack size, even when it went into the basket first',()=>{
+  all('pasar',(game,g)=>{
+    const {items}=game.view()
+    const packs=items.filter(p=>p.id.startsWith('pick')&&p.model===items[0].model)
+    const take='ambil'+packs[0].id.slice(-1)
+    assert.equal(game.tap(take).ok,false)
+    for(const pack of packs)assert.ok(game.tap(pack.id).ok)
+    const box=game.view().baskets[0]
+    assert.deepEqual(box.stack,packs.map(p=>Number(p.label)))
+    assert.ok(game.tap(take).ok)
+    assert.equal(game.view().baskets[0].total,g>=3?Number(packs[1].label):0)
+    assert.equal(box.stack.length,packs.length)
+    assert.equal(game.tap(take).ok,false)
+  })
+})
+
+test('Castle preview measures actual changes, including linked neighbours and reversals',()=>{
+  all('kastel',game=>{
+    const {castle}=game.view()
+    castle.influence.forEach((effects,i)=>{
+      assert.ok(game.tap('pick'+i).ok)
+      const actual=game.view().castle.heights
+      assert.deepEqual(actual,castle.heights.map((old,j)=>old+effects[j]))
+      assert.ok(game.tap('down'+i).ok)
+      assert.deepEqual(game.view().castle.heights,castle.heights)
+    })
   })
 })

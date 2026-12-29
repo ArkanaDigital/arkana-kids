@@ -1,6 +1,6 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v1.9.0'
+const VERSION='arkana-kids-ja1-v2.0.0'
 const files = new Set([
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
@@ -8,6 +8,7 @@ const files = new Set([
     'nunito.woff','poppins.woff','fraunces.woff'].map(file=>'/assets/'+file),
   '/misi.mjs', '/pulau.mjs', '/assets/laut.webp',
   '/timbangan.mjs', '/timbangan.css', '/ekspresi.mjs', '/hidup.mjs', '/wajah.mjs', '/neraca.mjs', '/neraca.css', '/bobot-toy.mjs', '/bobot-toy.css', '/assets/teluk.webp',
+  '/amati.mjs', '/amati.css', '/roket.mjs', '/roket.css', '/jejak.mjs', '/jejak.css', '/percobaan.json',
   '/arena.mjs', '/gerak.mjs', '/adegan.mjs', '/assets/taman.webp', '/assets/taman-tegak.webp', '/arena.css', '/rute.mjs', '/target.mjs', '/dunia.mjs',
   '/lapisan.mjs', '/objek.mjs', '/vendor/benda.mjs', '/assets/arena.webp', '/assets/mainan.webp',
   '/halaman.mjs', '/halaman.css', '/papan-fit.css',

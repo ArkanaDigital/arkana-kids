@@ -317,3 +317,113 @@ body[data-view=island]{background:linear-gradient(175deg,#85e1ff,#e5fbff 52%,#a1
 @media(prefers-reduced-motion:reduce){
   #island .persona *{animation:none;transition:none}
 }
+
+/* Both rulers use the same scale. A child can line up thirds and sixths or
+   spot two half-filled rows without locking the construction in place. */
+#island .cube-meter{
+  --fill:#00a797;background:#f3fcff;padding:5px 8px 3px;
+  border-top:1px solid white;font:800 13px/1.16 var(--font);
+}
+#island .cube-meter[data-state=equal]{background:#dcffec;--fill:#06ad79}
+#island .cube-meter[data-state=over]{--fill:#e07237}
+#island .cube-rulers{
+  display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:2px 8px;
+  max-width:580px;margin:auto;font-variant-numeric:tabular-nums;
+}
+#island .cube-rulers b{text-align:right;min-width:3.3em}
+#island .cube-ruler.now{display:flex;gap:0}
+#island :is(.cube-ruler.goal,.cube-ruler.now i){
+  flex:1;position:relative;display:block;height:11px;overflow:hidden;border-radius:4px;
+  background:#d2e9f4;box-shadow:inset 0 0 0 1px #07386324;
+}
+#island .cube-ruler.goal{--fill:#f7b02c}
+#island :is(.cube-ruler.goal,.cube-ruler.now i)::before,
+#island :is(.cube-ruler.goal,.cube-ruler.now i)::after{
+  content:'';position:absolute;inset:0;
+}
+#island :is(.cube-ruler.goal,.cube-ruler.now i)::before{
+  background:var(--fill);width:var(--extent);box-shadow:inset 0 -2px #0a2d6026;
+}
+#island :is(.cube-ruler.goal,.cube-ruler.now i)::after{
+  background:linear-gradient(to left,#fff 1px,transparent 1px) repeat-x;
+  background-size:calc(100% / var(--ticks)) 100%;
+}
+#island .cube-ruler.now i+i{box-shadow:inset 2px 0 #fff}
+#island .cube-meter[data-preview=true] .cube-ruler.now{outline:2px dashed #165388;outline-offset:1px}
+#island .cube-meter .cube-readout{font-size:clamp(.86rem,3.65cqw,1.04rem);line-height:1.35;background:none;margin-top:2px}
+#island .cube-lab{display:flex;align-items:center;gap:5px;min-width:0}
+#island .cube-lab .btn{flex:1;min-width:0;padding-inline:4px;gap:5px;min-height:46px;font-size:1.02rem}
+#island .cube-lab [data-play=forget]{display:grid;place-items:center;min-width:38px;height:38px;border-radius:50%;background:white}
+#island .cube-mini{
+  display:grid;grid-template-columns:repeat(var(--cols),1fr);width:36px;height:26px;gap:1px;
+  padding:2px;background:#ac631d;border-radius:5px;
+}
+#island .cube-mini i{display:grid;place-items:center;background:var(--fill);font:900 8px/1 var(--font);color:#122648}
+@media(prefers-reduced-motion:no-preference){
+  #island .cube-meter[data-preview=false] .cube-ruler.now i::before{transition:width .15s ease-out}
+}
+@container island (width < 380px) or (height < 480px){
+  #island .cube-lab .btn{min-height:42px;font-size:.91rem;gap:3px}
+  #island .cube-lab:has(#cube-next:not([hidden])) .cube-word{display:none}
+  #island .cube-meter{padding:3px 6px;font-size:12px}
+  #island .cube-meter .cube-readout{font-size:.8rem}
+}
+@container island (height < 340px){
+  #island .cube-meter .cube-readout{display:none}
+  #island .cube-meter{font-size:11px}
+}
+@container island (height < 246px) or ((width < 480px) and (height < 500px)){
+  #island .cube-lab:has(#cube-next:not([hidden])){grid-column:1/-1}
+  #island .cube-lab .cube-word{display:none}
+  #island .cube-lab .btn{font-size:.82rem;gap:2px;min-height:38px}
+  #island .cube-lab .cube-mini{width:28px;height:25px}
+  #island .play-controls:has(#layer-counts:not([hidden])) .cube-lab{grid-column:1/-1}
+}
+@container island (height < 246px) and (width >= 480px){
+  #island .cube-demo:has([data-view=flat]){grid-template-rows:minmax(0,1fr) auto}
+  #island .cube-demo:has([data-view=flat]) .cube-meter{grid-column:1/-1;grid-row:2}
+  #island .cube-meter{font-size:10px;padding-block:1px}
+  #island .play-controls:has(#layer-counts:not([hidden])) .cube-lab{display:none}
+}
+/* In landscape or on very short phones put the tray beside a flat board,
+   leaving enough room to reach the rear row and the next mission. */
+@container island (height < 316px) or ((width < 480px) and (height < 540px)){
+  #island .cube-demo:has([data-view=flat]){
+    grid-template-columns:minmax(0,1fr) 49px;grid-template-rows:minmax(0,1fr) auto;
+  }
+  #island .cube-demo:has([data-view=flat]) .cube-meter{grid-column:1/-1;grid-row:2}
+  #island [data-view=flat]~.cube-pan{flex-direction:column;justify-content:center;gap:4px}
+  #island [data-view=flat]~.cube-pan .cube-supply{flex-direction:column;padding:0 1px 5px;border-radius:13px}
+  #island .play-intro h2,#island .cube-result{font-size:.89rem;line-height:1.2}
+  #island .play-intro,#island .cube-result{padding:4px}
+  #island .cube-result{padding-left:7px}
+  #island .play-controls{
+    display:grid;grid-template-columns:repeat(3,34px) minmax(0,1fr);align-items:center;gap:3px;
+  }
+  #island .tools-stack,#island #layer-counts{grid-column:1/-1;margin:0}
+  #island .cube-tools{display:contents}
+  #island .cube-tools button.text-btn{
+    font-size:0;min-height:36px;gap:0;border-radius:12px;background:white;
+  }
+  #island .cube-tools button .icon{height:20px;width:20px}
+  #island .cube-lab{gap:3px}
+  #island .cube-lab:has(#cube-next:not([hidden])){grid-column:auto}
+  #island .cube-lab .cube-word,#island .cube-lab:has(#cube-next:not([hidden])) :is(.cube-mini, .btn svg){display:none}
+  #island .cube-lab [data-play=forget]{min-width:28px;height:36px}
+  #island .cube-lab .btn{font-size:.8rem;line-height:1.1;min-height:37px;padding:3px 1px;gap:2px}
+  #island .play-controls:has(#layer-counts:not([hidden])) :is(.cube-tools,.cube-lab){display:none}
+}
+@container island (width >= 480px) and (height < 316px){
+  #island .bob-piece{display:none}
+  #island .play-intro{grid-template-columns:minmax(0,1fr)}
+  #island .cube-result{grid-column:1/-1}
+  #island .cube-lab .cube-mini{width:23px}
+  #island .play-area{grid-template-rows:minmax(0,1fr) auto}
+  #island .cube-demo:has([data-view="3d"]){grid-template-columns:minmax(0,1fr) 43px;grid-template-rows:minmax(0,1fr) auto auto}
+  #island .cube-demo:has([data-view="3d"]) .cube-meter{grid-column:1/-1;grid-row:2}
+  #island [data-view="3d"]~.cube-pan{display:contents}
+  #island [data-view="3d"]~.cube-pan .spin{grid-column:1/-1;grid-row:3;justify-content:center;gap:8px}
+  #island [data-view="3d"]~.cube-pan [data-play=view]{grid-column:2;grid-row:3}
+  #island [data-view="3d"]~.cube-pan .cube-supply{grid-column:2;grid-row:1;flex-direction:column;padding:0 1px 3px;align-self:center}
+  #island .cube-pan button{min-height:34px}
+}

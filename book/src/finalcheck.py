@@ -78,9 +78,9 @@ src=fitz.open(doc);root=Path(doc).parent
 inside=fitz.open(root/'kit/Cetak/Isi-A4.pdf')
 cover=fitz.open(root/'kit/Cetak/Sampul-A4.pdf')
 for j,pg in enumerate(src):
- other=cover[j if j<2 else j-484] if j<2 or j>=486 else inside[j-2]
+ other=cover[j if j<2 else j-528] if j<2 or j>=530 else inside[j-2]
  def pix(p):return p.get_pixmap(matrix=fitz.Matrix(.64,.64),colorspace=fitz.csGRAY)
  pic=pix(pg)
  assert not pic.is_monochrome or pic.color_count()>1
  assert pic.digest==pix(other).digest,j+1
-print('All 488 page renderings match press package.')
+print('All 532 page renderings match press package.')

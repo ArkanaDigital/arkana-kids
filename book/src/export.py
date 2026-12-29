@@ -33,6 +33,7 @@ def export():
  from shutil import copyfile
  for folder in [api/'aplikasi',api/'server',prd]:folder.mkdir(parents=True,exist_ok=True)
  repo=work.parents[1]
+ copyfile(repo/'web/percobaan.json',api/'aplikasi/percobaan.json')
  copyfile(repo/'web/kode.mjs',api/'aplikasi/kode.mjs')
  copyfile(repo/'content/uji.mjs',api/'uji.mjs')
  copyfile(repo/'content/README.md',api/'README.md')
@@ -72,13 +73,13 @@ def export():
  print('Rows:',n,'kinds:',len(set(p['kind'] for p in data['worksheets'].values())))
 def press():
  src=fitz.open(doc)
- for title,pairs in [('Isi-A4',[(2,485)]),('Sampul-A4',[(0,1),(486,487)])]:
+ for title,pairs in [('Isi-A4',[(2,529)]),('Sampul-A4',[(0,1),(530,531)])]:
   pdf=fitz.open()
   for n,(lo,hi) in enumerate(pairs):
    pdf.insert_pdf(src,from_page=lo,to_page=hi,links=False,annots=False,final=n==len(pairs)-1)
   pdf.set_metadata(dict(title='Jejak Angka | '+title,author='Jejak Angka'))
   for ix,page in enumerate(pdf):
-   if title=='Isi-A4' and ix%2==0:assert ix+3<=486
+   if title=='Isi-A4' and ix%2==0:assert ix+3<=530
    page.set_trimbox(page.rect)
   file=prd/(title+'.pdf')
   pdf.save(file,garbage=4,deflate=True)

@@ -1,3 +1,6 @@
+@import url('/amati.css');
+@import url('/roket.css');
+@import url('/jejak.css');
 @import url('/timbangan.css');
 /* The hub borrows the map's toolbar height, leaving the worksheet pager intact. */
 .app-menu a{display:flex;align-items:center;gap:15px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -247,7 +250,6 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
 [data-game=laut] .piece[data-object=kosong]:after{inset:42%;border-radius:50%;background:#ddffffa8}
 [data-game=laut] .piece[data-object=mercusuar]:before{background:linear-gradient(150deg,#ffe9ac,#f6b573)}
 [data-game=angkasa] .piece:before{border-radius:50%;background:linear-gradient(140deg,#b1e6ff75,#7689eb3b);border-color:#a5c5ff9c;box-shadow:0 4px #10176066}
-.orbit{position:absolute;top:22%;left:15%;width:70%;height:13%;border-top:3px dashed #fff8;border-radius:50%}
 .shelf{position:absolute;top:46%;left:-10%;width:120%;border-radius:10px;height:5%;background:#f7c176;box-shadow:0 5px #a9532d,0 9px 12px #3e0b2630}
 [data-game=pasar] .piece:disabled:not(.success):not(.selected):before{background:#fffa;border:2px dashed #fffe;box-shadow:none}
 .rail{position:absolute;top:28%;height:6%;width:120%;left:-10%;border-top:4px solid #47566a;border-bottom:4px solid #47566a;background:repeating-linear-gradient(90deg,#b26337 0 4%,transparent 4% 7%)}
@@ -292,9 +294,7 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
 .piece.show-from{animation:arc-pulse .82s ease-in-out 4}
 .stage[data-carry] .piece{cursor:grabbing}
 .stage[data-mode="2d"] .land .figurine{animation:bob-pop .34s ease-out}
-.stage[data-mode="2d"] .fly .figurine{animation:arc-flight 1.05s ease-in-out}
 @keyframes arc-pulse{50%{outline-width:8px;outline-offset:1px}}
-@keyframes arc-flight{35%,65%{translate:calc(var(--u)*var(--flight-x)) calc(var(--u)*var(--flight-y));rotate:18deg}}
 @media(prefers-reduced-motion:reduce){
  #arcade *,#arcade *:before,#arcade *:after{transition:none!important;animation:none!important}
 }
@@ -311,9 +311,8 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
 .stage[data-mode="2d"] .tower .figurine{transform-origin:center bottom;scale:1 var(--tug,1);transition:scale .19s ease-out}
 .stage[data-mode="2d"] .tower .persona{position:absolute;height:calc(var(--s)*var(--u));bottom:0}
 .stage[data-mode="2d"] .piece[data-mood=heavy] .figurine{animation:toy-shrug .44s ease-in-out}
-.stage[data-mode="2d"] .piece[data-mood=land]:not(.fly) .figurine{animation:toy-bounce .43s ease-out}
+.stage[data-mode="2d"] .piece[data-mood=land] .figurine{animation:toy-bounce .43s ease-out}
 .stage[data-mode="2d"] .piece[data-mood=win] .figurine{animation:toy-bounce .48s ease-in-out 2}
-.stage[data-mode="2d"] .piece.fly .figurine{animation:arc-flight 1.05s ease-in-out}
 .piece.held:before{background:#b3e7ff67;box-shadow:inset 0 4px #00719530;border:3px dashed #fff}
 @keyframes toy-lift{from{scale:.8;rotate:-8deg}65%{scale:1.14}}
 @keyframes toy-bounce{0%,100%{translate:0 0}22%{scale:1.1 .91}45%{scale:.97 1.05;translate:0 -17%;rotate:6deg}80%{scale:1.08 .92}}
@@ -333,3 +332,11 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
 #arcade[data-faces=on] .piece[data-object=menara] .figurine{top:-5%}
 #arcade[data-faces=on] .piece.numbered:not(.tower) .figurine{top:-7%}
 #arcade .stage[data-weighing] .piece.numbered .figurine{top:-3%}
+@media (orientation:landscape) and (max-height:500px){
+ #arcade{grid-template-columns:minmax(min(235px,46%),36%) minmax(0,1fr)}
+ #arcade .game-foot{min-width:0;grid-template-columns:minmax(0,1fr)}
+ #arcade .arc-controls{gap:5px;max-width:100%}
+ #arcade .arc-compare,#arcade .arc-hint,#arcade .arc-next{min-width:0;padding:3px 5px;font-size:13px}
+ #arcade .arc-hint .bob-i{display:none}
+ #arcade .arc-controls .bob-round{flex:none}
+}

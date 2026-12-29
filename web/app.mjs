@@ -80,7 +80,7 @@ function visualExample(picture,id){
 }
 const sheetHref=id=>'#/latihan/'+id
 const chapterHref=(g,c)=>`#/bab/${g}/${c}`
-let book, timer, installEvent, stopCamera, modalTicket=0
+let book, experiments=[], timer, installEvent, stopCamera, modalTicket=0
 let storageOK=true
 const storeKey='arkana.ja1.progress.v1'
 const cubeKey='arkana.ja1.cubes.v1'
@@ -219,7 +219,7 @@ function chapter(g,c){
   const n=countDone(ch.worksheets)
   state.grade=g;save()
   page(ch.title,`<section class="narrow chapter-page">
-    <div class="task-nav">${back('#/','Peta belajar')}<span class="small-meta">${n} / 10 selesai</span></div>
+    <div class="task-nav">${back('#/','Peta belajar')}<button class="try-chapter" data-action="discover" data-index="${g*6+c-1}">Coba di rumah</button><span class="small-meta">${n} / 10 selesai</span></div>
     <div class="scene">${sceneArt(ch.worksheets[0],c)}<div><div class="eyebrow">${level.name} &nbsp; / &nbsp; Bab ${c}${ch.optional?' · Bonus':''}</div>
     <h1>${escapeText(ch.title)}</h1><p>${escapeText(ch.goal)}</p>
     ${listen(ch.title+'. '+ch.goal+' Pilih satu lembar untuk mulai berlatih.')}</div></div>
@@ -400,6 +400,7 @@ function exercises(s){
     showDialog('Lembar '+num+' dari 10',`
     <p>${s.id} · Halaman ${s.page}</p>
     <div class="app-menu">
+      <button data-action="discover" data-index="${g*6+s.chapter-1}">${icon('star',17)} Coba di rumah · Hlm. ${486+g*6+s.chapter}</button>
       ${previousLink}${nextRoute(s)}
       <button data-action="retry">${icon('reset',17)} Ulangi lembar</button>
       ${back(chapterHref(g,s.chapter),'Pilih lembar lain')}
@@ -522,7 +523,34 @@ function lookup(value){
   }
   return cariLembar(book,raw)
 }
+function extension(index) {
+  const {game,n}=experiments[index]
+  return '#/'+(game==='pulau'?'pulau':'main/'+game)+'/'+Math.floor(index/6)+'/'+n
+}
+function experiment(index,step=0){
+  const card=experiments[index]
+  if(!card){toast('Percobaan belum termuat. Coba buka ulang saat online.');return}
+  const text=[card.a,card.b,card.reflect][step]
+  const heading=['Coba dulu','Ubah satu hal','Apa yang kamu temukan?'][step]
+  const tools=step===0?'<p>Siapkan '+escapeText(card.tools)+'.</p>':''
+  const next=step===2?`<a class="btn" href="${extension(index)}">Main di Arena ${icon('right',17)}</a>`:
+    `<button class="btn" id="test-next">${step?'Bandingkan':'Coba lagi'} ${icon('right',17)}</button>`
+  showDialog(escapeText(card.title),`<small>Hlm. ${487+index} · ${step+1} / 3</small>${tools}
+    <p><strong>${heading}</strong><br>${escapeText(text)}</p>
+    <div class="modal-actions">${listen((step?'':'Siapkan '+card.tools+'. ')+text)}
+    ${step?'<button id="test-back" class="btn outline">Kembali</button>':''}${next}</div>`)
+  if(step)$('#test-back').onclick=()=>experiment(index,step-1)
+  if(step<2)$('#test-next').onclick=()=>experiment(index,step+1)
+}
 function useCode(raw){
+  const code=String(raw).trim()
+  if(/^\d{3}$/.test(code)&&experiments[Number(code)-487]){
+    experiment(Number(code)-487)
+    return true
+  }
+  // Accept only the exact published destinations printed on the experiment cards.
+  const i=experiments.findIndex((_,j)=>code==='https://arkana-kids.maple-eagle-2476.chatgpt.site/'+extension(j))
+  if(i>=0){hideDialog();openLesson(extension(i));return true}
   const s=lookup(raw)
   if(!s)return false
   hideDialog()
@@ -682,6 +710,7 @@ document.addEventListener('click',async event=>{
     btn.setAttribute('aria-checked',sound.teacher)
     $('#sound-error').textContent=''
   }
+  if(action==='discover')experiment(Number(btn.dataset.index))
   if(action==='menu')showDialog('Menu',`<div class="app-menu">
     <a href="#/arena/${state.grade}">${icon('cube')} Arena 3D</a>
     <a href="#/neraca">${icon('star')} Timbang Tepat · Buat 5</a>
@@ -689,7 +718,7 @@ document.addEventListener('click',async event=>{
     <button data-action="scan">${icon('scan')} Pindai QR</button>
     <button data-action="help">${icon('help')} Cara menggunakan</button>
     <button data-action="install">${icon('download')} Pasang aplikasi</button>
-    </div><small class="note">Arkana Kids · Jejak Angka 1.9.0</small>`)
+    </div><small class="note">Arkana Kids · Jejak Angka 2.0.0</small>`)
   if(action==='preview'){
     $('#sound-error').textContent=''
     sound.preview()
@@ -734,7 +763,7 @@ document.addEventListener('click',async event=>{
     <p><strong>Android atau komputer</strong><br>Di menu browser, pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia.</p>
     <p class="note">Buka aplikasi sekali saat online sebelum bepergian.</p>`)
   }
-  if(action==='help')showDialog('Cara menggunakan',`<p><strong>Dari buku cetak</strong><br>Pindai QR pada satu lembar. Jika kamera tidak tersedia, pilih foto atau ketik kodenya. Ikuti petunjuk tiap soal.</p>
+  if(action==='help')showDialog('Cara menggunakan',`<p><strong>Dari buku cetak</strong><br>Pindai QR pada satu lembar. Jika kamera tidak tersedia, pilih foto atau ketik kodenya. Ketuk nomor halaman di lembar, lalu pilih Coba di rumah. Untuk langsung ke percobaan, masukkan nomor halaman 487 sampai 528.</p>
     <p><strong>Tanpa buku</strong><br>Pilih jenjang, bab, dan lembar di Peta belajar. Bab 4–6 untuk TK B adalah pengayaan bersama pendamping.</p>
     <p><strong>Arena 3D</strong><br>Pilih jenjang dan permainan. Ketuk benda untuk bermain atau geser untuk memutarnya. Pilih Petunjuk jika perlu bantuan. Setiap misi yang selesai mendapat satu bintang. Permainan dan bintang tersimpan di perangkat ini.</p>
     <p><strong>Pulau Kubus</strong><br>Susun kubus di papan. Tekan Atas untuk melihat papan dari atas. Untuk memakai keyboard, pilih 2D. Hasil misi dapat diperiksa saat offline.</p>
@@ -753,9 +782,10 @@ if('serviceWorker' in navigator){
 }
 async function start(){
   try {
-    const response=await fetch('/buku.json')
+    const [response,labs]=await Promise.all([fetch('/buku.json'),fetch('/percobaan.json').catch(()=>null)])
     if(!response.ok)throw new Error()
     book=await response.json()
+    if(labs?.ok)experiments=await labs.json().catch(()=>[])
     route()
   }catch{
     main.innerHTML='<div class="loading"><p>Buku belum bisa dibuka. Periksa koneksi internetmu.</p><button class="btn" data-action="reload">Coba lagi</button></div>'

@@ -3,7 +3,8 @@
 body[data-view=neraca]{background:#7ae3fb;overflow:hidden}
 body[data-view=neraca]>.top,body[data-view=neraca] #network.offline{display:none}
 body[data-view=neraca] #utama{width:100%;max-width:none;padding:0}
-#neraca{position:relative;display:flex;flex-direction:column;flex:auto;min-height:0;overflow:hidden;
+/* Keep the stage fixed if a focused toy moves while the device rotates. */
+#neraca{position:relative;display:flex;flex-direction:column;flex:auto;min-height:0;overflow:hidden;overflow:clip;
   --ocean:#164e80;--hud:clamp(40px,min(6.5dvh,12vw),58px);
   color:var(--ocean);isolation:isolate;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #neraca button,#neraca a{touch-action:manipulation}

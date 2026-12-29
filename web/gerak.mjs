@@ -7,7 +7,10 @@ export function dropActions(game,source,hit,{x,y,dy},open=false){
   const other=hit?.id
   switch(game){
     case 'pasar':
-      if(id.startsWith('order'))return y>3.4?[id]:[]
+      if(id.startsWith('order')){
+        if(other?.startsWith('pick')&&hit.model===model)return ['ambil'+other.slice(-1)]
+        return y>3.4?[id]:[]
+      }
       return y<3.4&&(!hit||model===hit.model)?[id]:[]
     case 'timbang':
       if(state==='selected')return y>3.7?[id]:[]
@@ -25,7 +28,7 @@ export function dropActions(game,source,hit,{x,y,dy},open=false){
       if(!hit||hit.disabled||other===id)return []
       return open?[other]:[id,other]
     case 'pola':
-      if(id.startsWith('pola'))return y>4.45?[id]:[]
+      if(id.startsWith('pola'))return hit?.hole&&other!==id?['tukar'+id.slice(4)+'-'+other.slice(4)]:y>4.45?[id]:[]
       return hit?.hole?['fill'+id.slice(-1)+'-'+other.slice(4)]:[]
     default:return []
   }

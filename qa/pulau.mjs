@@ -83,6 +83,18 @@ async function exercise(base, mobile) {
     const tray=page.locator('.cube-supply')
     const square=i=>page.locator('[data-cell="'+i+'"]')
     await tray.dragTo(square(0))
+    await page.locator('#cube-feedback[data-solved=yes]').waitFor()
+    await play('keep')
+    await press(square(1))
+    assert.equal(await count(),'2')
+    assert.equal(await page.locator('.cube-meter').getAttribute('data-state'),'over')
+    assert.ok(await page.locator('.cube-missions .earned').count())
+    await play('keep')
+    assert.equal(await count(),'1')
+    await play('undo')
+    assert.equal(await count(),'2')
+    await play('undo')
+    await play('forget')
     assert.equal(await count(),'1')
     assert.ok(await square(0).locator('.persona').isVisible())
     await press(face)
@@ -119,14 +131,14 @@ async function exercise(base, mobile) {
     for (const [grade, track] of tracks.entries()) {
       await page.goto(base + '#/')
       await press(page.locator('[data-grade="' + grade + '"]'))
-      assert.equal(await open.getAttribute('href'),'#/pulau/' + grade + '/1')
+      assert.equal(await open.getAttribute('href'),'#/pulau/' + grade + (grade ? '/1' : '/2'),'First star is earned immediately')
       await fits(page, 'home ' + grade)
       await press(open)
       const sheets = book.levels[grade].chapters[track.chapter-1].worksheets
       for (const [index, m] of track.missions.entries()) {
         const hash = '#/pulau/' + grade + '/' + (index + 1)
         const label = viewport.width + ' ' + hash
-        if (index) await page.goto(base + hash)
+        await page.goto(base + hash)
         await page.waitForURL(base + hash)
         await page.locator('#cube-stage[data-view="flat"]').waitFor()
         const sheet = '#/latihan/' + sheets[m.sheet-1]
@@ -134,9 +146,8 @@ async function exercise(base, mobile) {
         assert.equal(await link.getAttribute('href'),sheet,label)
         const area = m.cols * m.rows
         assert.equal(await page.locator('[data-cell]').count(),area,label)
-        const check = page.locator('[data-play="check"]')
-        await press(check)
-        await page.locator('#cube-feedback[data-solved="no"]').waitFor()
+        assert.equal(await page.locator('[data-play=check]').count(),0)
+        assert.equal(await page.locator('.cube-meter').getAttribute('data-state'),'short')
         await fits(page, label + ' retry')
         const cell = i => page.locator('[data-cell="' + i + '"]')
         if (m.max === 1) {
@@ -149,7 +160,6 @@ async function exercise(base, mobile) {
           const desired = m.max === 1 ? Number(i < m.target) : m.target / area
           for (let step = 0; step < Math.abs(desired - start); step++) await press(cell(i))
         }
-        await press(check)
         await page.locator('#cube-feedback[data-solved="yes"]').waitFor()
         await fits(page, label + ' solved')
         await press(link)

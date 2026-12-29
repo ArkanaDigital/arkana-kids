@@ -4,6 +4,12 @@ Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap 
 
 [PDF A4 lengkap](book/release/Jejak-Angka-TK-SD.pdf) · [Paket produksi](book/release/Jejak-Angka-Produksi.zip) · [Panduan cetak](book/BACA-DULU.txt) · [Indeks halaman](content/indeks.csv)
 
+## Coba di rumah
+
+Buka [bab pertama](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/bab/0/1) dan pilih **Coba di rumah**. Kegiatan juga tersedia di menu nomor halaman setiap lembar. Ketik 487 sampai 528 di **Kode buku** untuk membuka percobaan per bab. Anak membuat dugaan, mencoba dua cara dengan benda sehari-hari, lalu menceritakan perbedaannya. [Katalog bersama](web/percobaan.json) memasok instruksi yang sama ke PWA dan buku.
+
+Di PDF pilih **COBA HLM.** pada setiap lembar untuk mencapai halaman percobaan. QR pada 42 halaman itu dapat dipindai dengan kamera HP atau pemindai PWA dan menuju misi pendamping. Misi ini memiliki contoh sendiri. QR pada 420 lembar latihan tetap memuat kode JA1 untuk pemindai di aplikasi. Halaman 529 dan 530 berisi bahan yang bisa disalin serta lembar percobaan bebas.
+
 ## Navigasi di HP
 
 Gunakan **Sebelumnya** dan **Berikutnya** di peta, daftar lembar dan catatan kemajuan. Jumlah kartu menyesuaikan ruang layar. Di latihan, anak melihat satu soal atau satu baris tabel per layar. Semua pasangan tetap terlihat bersama saat mencocokkan. Ketuk nomor soal untuk langsung berpindah. Aplikasi menyimpan jawaban dan posisi terakhir di setiap lembar.
@@ -49,15 +55,17 @@ Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan
 
 | Game | Tantangan anak |
 | --- | --- |
-| Laut Bintang | Seret kapal melintasi petak, ikuti jejak, ambil bintang, lalu berlabuh di mercusuar. |
-| Roket Angka | Coba jumlah bahan bakar, amati lompatan yang terlalu jauh atau pendek, lalu hitung selisihnya. |
-| Pasar Ceria | Gabungkan paket. Ketuk pesanan untuk mengembalikan satu paket jika jumlahnya berlebih. |
-| Kereta Angka | Susun gerbong dari angka terkecil atau terbesar. Seret ke gerbong lain untuk bertukar tempat atau ketuk lagi untuk melepas. |
-| Kotak Kejutan | Buka dua hadiah dan amati isinya. Ingat posisi benda saat kotak menutup kembali. |
-| Kastel Ajaib | Tambah atau kurangi lantai, lalu perhatikan efeknya pada menara tetangga. |
-| Timbang Tepat | Seret benda ke sisi kanan. Amati kemiringan timbangan dan kembalikan benda ke meja bila perlu. |
-| Jejak Pola | Seret benda ke tanda tanya, bandingkan dengan pola di sekitarnya, lalu ganti atau lepas. |
-| Pulau Kubus | Ubah susunan dan amati nilai yang berubah. Buka petunjuk untuk menandai satu petak atau buka halaman buku terkait. |
+| Laut Bintang | Ubah rute dan bandingkan jejak kapal dengan banyak langkah yang masih diperlukan. Bintang di luar urutan bisa didatangi lagi. |
+| Roket Angka | Atur tangki dengan dorongan kecil atau besar. Pratinjau jarak ke bendera sebelum melepas paket. Kurangi energi jika terlewat. |
+| Pasar Ceria | Gabungkan ukuran paket. Lihat bagian yang terisi dan kelebihan. Tarik pesanan ke ukuran asal untuk mengembalikan paket tertentu. |
+| Kereta Angka | Tukar gerbong dan perhatikan panah yang membandingkan nilai antargerbong. |
+| Kotak Kejutan | Bandingkan dua kotak. Kotak terakhir tetap terbuka saat berbeda, dan tanda kecil merekam kotak yang sudah dilihat. |
+| Kastel Ajaib | Tarik menara mendekati bendera. Amati penggaris dan pengaruhnya ke menara lain sebelum dilepas. |
+| Timbang Tepat | Bandingkan dua kombinasi beban. Amati selisih, jarum dan perubahan kemiringan saat beban dipindahkan. |
+| Jejak Pola | Pindahkan atau tukar benda. Ciptakan pengulangan lain yang memenuhi hubungan antartanda. |
+| Pulau Kubus | Ubah bentuk, cek perubahan tiap baris atau lapisan, lalu simpan dan tukar dua susunan. Hasil diperbarui otomatis. |
+
+**Simpan** merekam satu susunan di misi yang sedang dimainkan. Setelah mengubahnya, tekan **Tukar** untuk bolak-balik di antara dua percobaan. Pada delapan papan utama, menyimpan susunan yang menang membuka percobaan baru jika belum ada pembanding. Untuk Roket Angka, riwayat pilihan ganda dari versi lama tidak bisa diputar sebagai gerakan baru. Bintangnya tetap tersimpan.
 
 Pada delapan papan Arena, anak dapat mengetuk, menyeret, atau memakai Tab dan Enter. Geser latar mendatar untuk memutar model 3D. Tekan **Petunjuk**, **Bantu lagi**, lalu **Contohkan** untuk melihat satu langkah yang sesuai dengan keadaan papan. Contoh tidak mengubah jawaban. Pulau Kubus memakai panel petunjuk sendiri dengan contoh petak dan pilihan tampilan 2D.
 
@@ -121,7 +129,7 @@ Buka [halaman utama](http://127.0.0.1:3000/) dan pilih jenjang. Untuk mencoba in
 | [server](server/) | Server Node, kunci jawaban, dan pemeriksaan hasil |
 | [content](content/) | Kontrak data, indeks editor, dan validasi ID |
 | [book/src](book/src/) | Sumber materi, generator PDF, ekspor data, dan pemeriksaan cetak |
-| [book/release](book/release/) | PDF utuh 488 halaman dan ZIP produksi edisi JA1 yang telah diserahkan |
+| [book/release](book/release/) | PDF utuh 532 halaman dan ZIP produksi edisi JA1 yang telah diserahkan |
 | [book/archive](book/archive/) | Edisi awal 24 halaman beserta source terpisah dari edisi JA1 |
 | [tests](tests/) dan [qa](qa/) | Tes otomatis, integrasi browser, dan pembacaan QR dari PDF |
 
@@ -179,7 +187,7 @@ Build menghasilkan PDF lengkap, file cetak terpisah, data, dan ZIP di `book/buil
 
 Pertahankan ID edisi JA1 untuk buku yang telah dicetak. Jika mengubah substansi soal, siapkan kode edisi baru dan pertahankan pemetaan edisi lama. Saat memperbarui aset atau materi, naikkan versi cache di `web/sw.js` dan restart server. Untuk membangun versi arsip terpisah, jalankan `python3 book/archive/book.py`.
 
-**Khusus produksi.** Hanya kirim dua PDF dalam folder `Cetak` di ZIP ke percetakan. ZIP menyertakan kunci jawaban terstruktur untuk tim internal. File cetak terdiri atas 484 halaman isi dan empat sisi sampul. Sesuaikan punggung buku dengan ketebalan kertas dan uji cetak sebelum produksi massal.
+**Khusus produksi.** Hanya kirim dua PDF dalam folder `Cetak` di ZIP ke percetakan. ZIP menyertakan kunci jawaban terstruktur untuk tim internal. File cetak terdiri atas 528 halaman isi dan empat sisi sampul. Sesuaikan punggung buku dengan ketebalan kertas dan uji cetak sebelum produksi massal.
 
 ## Menyiapkan hosting
 

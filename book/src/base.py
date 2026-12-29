@@ -202,17 +202,17 @@ def bottom(label=None):
   center(mid,794,label,11.5,'B',GR)
   link(mid-119,774,238,32,5 if g<4 else 6)
 def done(label):bottom(label);leave()
-def qr(data,x,y,d=1.94):
- enc=qrencoder.QRCode(1,qrencoder.QRErrorCorrectLevel.Q)
+def qr(data,x,y,d=1.94,version=1):
+ enc=qrencoder.QRCode(version,qrencoder.QRErrorCorrectLevel.Q if version==1 else qrencoder.QRErrorCorrectLevel.M)
  enc.addData(data);enc.make()
- assert enc.moduleCount==21
+ assert enc.moduleCount==17+4*version
  q=c.beginPath()
  for i,r in enumerate(enc.modules):
   j=0
-  while j<21:
+  while j<enc.moduleCount:
    if not r[j]:j+=1;continue
    start=j
-   while j<21 and r[j]:j+=1
+   while j<enc.moduleCount and r[j]:j+=1
    q.rect(x+start*d/.965,H-y-(i+1)*d,(j-start)*d/.965+.02,d+.015)
  c.setFillColorRGB(0,0,0);c.drawPath(q,fill=1,stroke=0)
 def sheetfoot(data):
@@ -231,10 +231,14 @@ def head(grade,ch,i,name,pg):
  if i==1:section('Bab '+str(k)+'   '+name,1)
  small=lvl(g).upper()+'   /   BAB '+str(k)+'   /   '+name.upper()
  if g==0 and k>=4:small+='   /   BONUS'
- txt(L,51,small,11.5,'P',A,'l',376)
+ txt(L,51,small,11.5,'P',A,'l',297)
  label='LEMBAR '+str(i).zfill(2)+' / 10'
  txt(R,51,label,11.1,'P',A,'r')
- link(L,30,369,32,9+62*g)
+ link(L,30,304,32,9+62*g)
+ labpage=487+6*g+k-1
+ rect(349,34,93,25,9,pale)
+ center(395,51,'COBA HLM. '+str(labpage),10.7,'P',A)
+ link(348,31,94,30,labpage)
  if g<=3:
   ill.place(sys.modules[__name__],ill.chapter(g,k),478,109,151,103)
   txt(L,92,pg['title'],25.5,'P',NAVY,'l',358)
@@ -551,7 +555,7 @@ def front():
  center(mid,219,'TK B sampai kelas 6 SD',24,'F',NAVY)
  c.drawImage(hero,42,H-591,W-84,(W-84)/1.5)
  center(mid,653,'420 lembar latihan bertahap',26,'P',NAVY)
- center(mid,692,'Dari membilang balok hingga memecahkan soal cerita',16.8,'B',GR)
+ center(mid,692,'42 percobaan dengan benda di rumah dan permainan interaktif',16.8,'B',GR)
  line(70,724,W-70,724,DOT,1)
  for i,t in enumerate(['7 jenjang','42 bab','Kunci jawaban']):
   center([120,282,461][i],764,t,15.5,'P',T)
@@ -578,7 +582,7 @@ def directions():
  textlines(L,145,'Pilih jenjang yang paling dekat dengan kemampuan anak.\nCoba satu lembar dulu. Perhatikan cara anak menemukan hasilnya.',16.5,23,'B',NAVY,505)
  for i,(t,bod) in enumerate([
  ('Sebelum mulai','Ajak anak membaca basmalah. Siapkan pensil, penghapus, dan beberapa balok. Untuk anak yang belum lancar membaca, bacakan satu perintah setiap kali.'),
- ('Lihat, coba, lalu ceritakan','Mulailah dengan benda. Minta anak menggambar titik untuk mewakili jumlahnya. Setelah itu, perkenalkan lambang bilangannya. Tanyakan, “Bagaimana kamu tahu?”'),
+ ('Lihat, coba, lalu ceritakan','Ikuti tanda COBA di tiap lembar ke halaman 487–528. Ajak anak menduga, memindahkan benda, lalu menguji cara kedua. Pindai QR percobaan jika ingin bermain di HP.'),
  ('Pilih langkah berikutnya','Jika anak masih menebak, kembali ke contoh dengan bilangan lebih kecil. Jika sudah bisa menjelaskan caranya, lanjutkan. Anak boleh berhenti dan kembali besok.'),
  ('Beri tanda pada kemajuan','Warnai bintang “Sudah kucoba” setelah mencoba. Warnai “Bisa sendiri” saat anak sudah bisa tanpa bantuan. Tandai juga lembar yang selesai di peta kemajuan setiap jenjang.')]):
   y=226+121*i;badge(59,y-4,i+1,14)
@@ -624,8 +628,8 @@ def toc(second=False):
   y=602
   txt(L,y,'Halaman pendamping',18,'P',A)
   line(L,y+12,R,y+12,A,1)
-  for j,(s,n) in enumerate([('Panduan belajar',3),('Alat bantu hitung',7),('Kunci jawaban',443),('Jalur buatanku',485),('Catatan belajarku',486),('Piagam',487)]):
-   x=L+264*(j//3);yy=y+41+(j%3)*30
+  for j,(s,n) in enumerate([('Panduan belajar',3),('Alat bantu hitung',7),('Kunci jawaban',443),('Jalur buatanku',485),('Catatan belajarku',486),('Percobaan per bab',487),('Kartu dan catatan',529),('Piagam',531)]):
+   x=L+264*(j//4);yy=y+37+(j%4)*29
    txt(x,yy,s,13.5,'B',NAVY);txt(x+246,yy,str(n),13.4,'P',GR,'r')
    link(x,yy-17,246,25,n)
  done('Di PDF, ketuk judul bab untuk langsung membuka halamannya.')
@@ -787,6 +791,8 @@ def endpages():
   txt(87,y+112,'Cara yang ingin kucoba lagi',14,'B',NAVY)
   line(87,y+145,R,y+145,LINE,1,[2,4])
  done('Aku berlatih sedikit demi sedikit.')
+ import percobaan
+ percobaan.insert(sys.modules[__name__])
  enter(0);section('Piagam')
  rect(45,48,W-90,H-96,21,None,T,2.2)
  rect(53,56,W-106,H-112,16,None,T,.8)
@@ -810,7 +816,7 @@ def endpages():
  xs=[99,mid,496];row(xs,340,[2,4,None],['+2','−1'],30,fs=24,last='end')
  for x,v in zip(xs,[1,2,4]):vignette(v,x,458,110)
  line(65,551,W-65,551,DOT)
- for y,s in enumerate(['420 lembar latihan dalam 42 bab, dari TK B sampai kelas 6 SD.','Jalur hitung, pola, soal cerita, pecahan, pengukuran, dan data.','Contoh bergambar, peta kemajuan, dan kunci jawaban.']):
+ for y,s in enumerate(['420 lembar latihan dalam 42 bab, dari TK B sampai kelas 6 SD.','Jalur hitung, pola, soal cerita, pecahan, pengukuran, dan data.','42 percobaan, QR permainan, dan kunci jawaban.']):
   center(mid,597+y*34,s,15.6,'B',NAVY,472)
  wave(mid-24,720,3,16,T,2)
  center(mid,766,'MATEMATIKA    /    EDISI 1',11.5,'P',GR)
@@ -826,7 +832,7 @@ def main():
  for grade,chs in db.items():
   for chnum,ch in enumerate(chs,1):
    keypagecontent(grade,chnum,ch)
- endpages();assert p==488
+ endpages();assert p==532
  c.save()
  print('Saved',doc,'pages',p,os.stat(doc).st_size,'warnings',qa)
 if __name__=='__main__':main()

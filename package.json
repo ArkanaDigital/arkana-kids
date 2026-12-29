@@ -1,7 +1,7 @@
 {
   "name": "arkana-kids",
   "private": true,
-  "version": "1.9.0",
+  "version": "2.0.0",
   "description": "Pendamping buku Jejak Angka, TK B sampai kelas 6 SD",
   "engines": {
     "node": ">=22"

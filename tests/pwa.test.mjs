@@ -111,6 +111,7 @@ test('worker installs public assets, retires its own old cache, and serves lesso
     return reply
   }
   for (const path of ['/', '/app.mjs', '/app.css', '/latihan.mjs', '/latihan.css',
+    '/percobaan.json', '/roket.mjs', '/roket.css', '/amati.mjs', '/amati.css', '/jejak.mjs', '/jejak.css',
     '/manifest.webmanifest', '/scan.mjs', '/buku.json', '/vendor/jsQR.js', '/aset.js', '/ilustrasi.mjs',
     '/guru.mjs', '/narasi.mjs',
     '/timbangan.mjs', '/timbangan.css', '/ekspresi.mjs', '/hidup.mjs', '/wajah.mjs', '/neraca.mjs', '/neraca.css', '/bobot-toy.mjs', '/bobot-toy.css', '/assets/teluk.webp',
