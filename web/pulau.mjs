@@ -41,8 +41,10 @@ export function openIsland(root, book, records, save, icon) {
       <div class="play-controls">
         <div class="tools-stack" hidden>
           <button data-play="add">+ Pasang</button><button data-play="remove">− Ambil</button>
+          <button data-play="layers" aria-controls="layer-counts">Lapisan</button>
         </div>
         <p id="cube-how"></p>
+        <div id="layer-counts" role="status" hidden></div>
         <div class="cube-tools">
           <button data-play="undo" class="text-btn">${icon('back',17)} Batal</button>
           <button data-play="reset" class="text-btn">${icon('reset',17)} Ulangi</button>
@@ -67,8 +69,14 @@ export function openIsland(root, book, records, save, icon) {
     save()
   }
   function choose(action){
+    const wasReview=mode==='layers'
     mode=action
-    for(const name of ['add','remove'])control(name).setAttribute('aria-pressed',name===mode)
+    for(const name of ['add','remove','layers'])control(name).setAttribute('aria-pressed',name===mode)
+    if(mode==='layers' || wasReview){
+      if(!flat)board?.layers(mode==='layers')
+      control('top').setAttribute('aria-pressed','false')
+      instructions()
+    }
   }
   function setView(){
     const show=!!board && !flat
@@ -80,11 +88,36 @@ export function openIsland(root, book, records, save, icon) {
     view.hidden=!board
     view.textContent=show?'2D':'3D'
     view.setAttribute('aria-label',show?'Gunakan papan 2D dengan tombol':'Gunakan papan 3D')
+    if(show){
+      board.setup(current,heights)
+      if(mode==='layers')board.layers(true)
+    }else board?.pause()
+    instructions()
+  }
+  function instructions(){
+    const show=!!board && !flat
     const multi=current.max>1
+    const inspect=mode==='layers'
+    control('top').hidden=inspect
+    grid.inert=inspect
+    stage.classList.toggle('exploded',inspect)
+    const counts=$('#layer-counts')
+    counts.hidden=!inspect
+    if(inspect){
+      const level=Math.max(...heights)
+      counts.innerHTML=Array.from({length:level},(_,i)=>{
+        const n=level-i
+        const count=heights.filter(h=>h>=n).length
+        return `<div><span class="level-dot level-${n}"></span> Lapis ${n} <b>${count} kubus</b></div>`
+      }).join('')
+      $('#cube-how').textContent=level===0?'Papan masih kosong. Pilih Pasang untuk mulai menyusun kubus.':
+        (show?'Putar papan untuk melihat tiap lapisan. ':'Angka di petak menunjukkan tinggi tumpukan. ')+
+        'Pilih Pasang atau Ambil untuk melanjutkan.'
+      return
+    }
     $('#cube-how').textContent=(multi?'Pilih Pasang atau Ambil, lalu ketuk tumpukan atau petak.':
       'Ketuk petak untuk memasang kubus. Ketuk kubus untuk mengambilnya.')+
       (show?' Geser ke samping untuk memutar papan.':multi?' Angka di petak menunjukkan tinggi tumpukan.':'')
-    if(show)board.setup(current,heights)
   }
   function resetFeedback(){
     message.textContent=''
@@ -124,8 +157,10 @@ export function openIsland(root, book, records, save, icon) {
       cell.style.setProperty('--rise',(max===1?5:2*value+2)+'px')
     }
     if(board && !flat)board.update(heights,index)
+    if(mode==='layers')instructions()
   }
   function change(i){
+    if(mode==='layers')return
     const value=heights[i]
     const next=current.max===1 ? 1-value : value+(mode==='add'?1:-1)
     if(next<0 || next>current.max){
@@ -183,6 +218,7 @@ export function openIsland(root, book, records, save, icon) {
     }
     if(play==='left'||play==='right')board?.rotate(play==='left'?-1:1)
     if(play==='add'||play==='remove')choose(play)
+    if(play==='layers')choose(mode==='layers'?'add':'layers')
     if(play==='undo'||play==='reset'){
       if(play==='reset'){
         history=[]
@@ -217,7 +253,10 @@ export function openIsland(root, book, records, save, icon) {
   async function enhance(){
     if(!window.WebGL2RenderingContext || !window.ResizeObserver || navigator.connection?.saveData)return
     try{
-      context=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'})
+      // High-density screens use a larger drawing buffer. Multisampling
+      // this surface again multiplies the cost of every frame on slower GPUs.
+      const antialias=(window.devicePixelRatio||1)<1.5
+      context=canvas.getContext('webgl2',{antialias,alpha:true,powerPreference:'low-power'})
       if(!context)return
       const firstVisit=navigator.serviceWorker && !navigator.serviceWorker.controller
       const api=await import('./vendor/papan-3d.mjs')

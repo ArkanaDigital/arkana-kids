@@ -19,7 +19,7 @@ Coba langsung di server lokal.
 
 ## Pulau Kubus
 
-Pilih jenjang di **Peta belajar** lalu tekan **Main**. Ada lima misi per jenjang. Anak mengetuk petak, menambah atau mengambil kubus, lalu memeriksa susunannya. Geser papan ke samping untuk memutar atau tekan **Atas** untuk menjangkau petak di belakang. **2D** menyediakan tombol yang bisa dipilih dengan keyboard. Pada latihan volume, angka di tiap petak 2D menyatakan tinggi tumpukan.
+Pilih jenjang di **Peta belajar** lalu tekan **Main**. Ada lima misi per jenjang. Anak mengetuk petak, menambah atau mengambil kubus, lalu memeriksa susunannya. Geser papan ke samping untuk memutar atau tekan **Atas** untuk menjangkau petak di belakang. **2D** menyediakan tombol yang bisa dipilih dengan keyboard. Pada latihan volume, angka di tiap petak 2D menyatakan tinggi tumpukan. Pilih **Lapisan** untuk memisahkan susunan 3D dan menghitung kubus pada setiap tingkat. Selama melihat lapisan, susunan terkunci agar tidak terubah saat diputar. Tekan **Pasang** atau **Ambil** untuk melanjutkan.
 
 | Jenjang | Misi pertama di server lokal | Konsep | Halaman buku yang terhubung |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ Pilih jenjang di **Peta belajar** lalu tekan **Main**. Ada lima misi per jenjang
 ### Cara kerja 3D
 
 - Papan 2D dan 35 misi tersedia setelah service worker selesai memasang cache. PWA mencoba memuat Three.js dari server sendiri hanya saat Pulau Kubus dibuka dan WebGL2 tersedia. Buka sekali saat online untuk menyimpan renderer 3D di cache. Saat koneksi terputus sebelum unduhan selesai, mode hemat data aktif melalui Save-Data, atau konteks GPU hilang, papan 2D tetap bisa dimainkan.
-- [Renderer](src/papan.mjs) memakai satu `InstancedMesh` untuk seluruh papan. Resolusi dibatasi 620.000 piksel dan rasio piksel 1,75. Panel hanya digambar ulang saat ada perubahan. Animasi singkat mengikuti pengaturan reduced motion. Saat meninggalkan pulau, renderer dan listener dilepas.
+- [Renderer](src/papan.mjs) memakai satu `InstancedMesh` untuk seluruh papan. Resolusi dibatasi 620.000 piksel dan rasio piksel 1,75. Papan hanya digambar ulang saat ada perubahan. Selama putaran yang berat, resolusi dapat berkurang sementara dan kembali penuh saat sentuhan dilepas. Saat beralih ke 2D, rendering 3D berhenti. Animasi singkat mengikuti pengaturan reduced motion. Saat meninggalkan pulau, renderer dan listener dilepas.
 - [Misi dan pemeriksaan](web/misi.mjs) dipakai bersama oleh mode 2D dan 3D. [Kontrol](web/pulau.mjs) mempertahankan susunan saat berganti mode. Kunci lembar cetak tetap di server.
 - Bundle di [web/vendor](web/vendor/) sudah tersedia. Hanya saat mengubah renderer, jalankan `npm ci` lalu `npm run build:3d`. Commit source dan bundle bersama, kemudian perbarui versi cache. Server Node memakai gzip untuk aset teks jika didukung browser.
 
@@ -90,11 +90,12 @@ npx playwright install chromium
 npm run test:browser
 node qa/illustrations.cjs
 npm run test:3d
+npm run bench:3d
 ```
 
 Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browser memakai server sementara, 28 lembar per viewport, gambar halaman 11 dari PDF, dan pemutusan koneksi saat belajar.
 
-Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 140 KiB, draw call saat diam, batas resolusi, dan kehilangan konteks. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
+Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 140 KiB, draw call saat diam, batas resolusi, dan kehilangan konteks. Untuk pengukuran lokal, [benchmark](qa/performance.mjs) membuka susunan 48 kubus di viewport 375 × 880 dengan rasio piksel 3. Skrip mengambil sampel putaran lalu 20 ketukan setelah pemanasan. Waktu dihitung dari event pointerup hingga pemanggilan draw WebGL selesai di CPU. Tahap penyelesaian GPU dan penayangan frame di layar berada di luar pengukuran. Bandingkan hasil pada lingkungan yang sama saat mesin tidak menjalankan beban lain. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
 
 ## Membangun ulang ilustrasi PWA
 

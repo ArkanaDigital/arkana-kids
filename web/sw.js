@@ -1,6 +1,6 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v1.2.0'
+const VERSION='arkana-kids-ja1-v1.2.1'
 const files = new Set([
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
@@ -32,7 +32,11 @@ self.addEventListener('fetch', event=>{
   const url=new URL(request.url)
   // The optional renderer is never downloaded by the initial install.
   if(request.method==='GET' && url.origin===self.location.origin && url.pathname===renderer){
-    event.respondWith(loadRenderer())
+    // Send the stream to the browser now. Keep the worker alive for the
+    // independent cache write without blocking the first interactive frame.
+    const pending=loadRenderer()
+    event.respondWith(pending.then(result=>result.response))
+    event.waitUntil(pending.then(result=>result.write).catch(()=>{}))
     return
   }
   if (request.method!=='GET'||url.origin!==self.location.origin||!files.has(url.pathname)) return
@@ -41,18 +45,17 @@ self.addEventListener('fetch', event=>{
 
 const renderer='/vendor/papan-3d.mjs'
 async function loadRenderer(){
-  const cache=await caches.open(VERSION)
-  const saved=await cache.match(renderer)
-  if(saved)return saved
+  const cache=await caches.open(VERSION).catch(()=>null)
+  const saved=await cache?.match(renderer).catch(()=>null)
+  if(saved)return {response:saved}
   const response=await fetch(renderer)
-  if(response.ok && response.headers.get('content-type')?.includes('javascript')){
-    try{await cache.put(renderer,response.clone())}catch{/* continue when storage is full */}
-  }
-  return response
+  const keep=cache && response.ok && response.headers.get('content-type')?.includes('javascript')
+  const write=keep?cache.put(renderer,response.clone()).catch(()=>{}):undefined
+  return {response,write}
 }
 
 self.addEventListener('message',event=>{
   if(event.data==='remember-board'){
-    event.waitUntil(loadRenderer().catch(()=>{}))
+    event.waitUntil(loadRenderer().then(result=>result.write).catch(()=>{}))
   }
 })

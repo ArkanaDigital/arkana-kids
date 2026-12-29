@@ -148,3 +148,45 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   assert.equal(intercept('/api/check', 'POST'), undefined)
   assert.equal(intercept('/buku.json', 'POST'), undefined)
 })
+
+test('3D streams while the cache write is pending and survives a storage failure', async () => {
+  const handlers = new Map()
+  const self = {location:{origin}, ASSETS_JA1:[], addEventListener(kind,fn){handlers.set(kind,fn)}}
+  const req = new Request(origin + '/vendor/papan-3d.mjs')
+  let persist, saved, requests=0
+  const cache = {
+    async match(){return saved?.clone()},
+    async put(path,res){
+      assert.equal(path, '/vendor/papan-3d.mjs')
+      await new Promise(done=>{persist=done})
+      saved=res
+    }
+  }
+  let full=false
+  runInNewContext(await (await fetch(origin+'/sw.js')).text(), {
+    self, URL, importScripts(){},
+    caches:{async open(){if(full)throw Error('storage unavailable');return cache}},
+    fetch:async path=>{
+      assert.equal(path,'/vendor/papan-3d.mjs')
+      requests++
+      return new Response('export default 42',{headers:{'content-type':'text/javascript'}})
+    }
+  })
+  function load(){
+    let reply, writing
+    handlers.get('fetch')({request:req,respondWith(value){reply=value},waitUntil(value){writing=value}})
+    return {reply,writing}
+  }
+  const first=load()
+  await new Promise(done=>setImmediate(done))
+  assert.equal(typeof persist,'function')
+  assert.equal(await Promise.race([first.reply.then(r=>r.status),new Promise(done=>setImmediate(()=>done('waiting')))]),200)
+  assert.equal(saved,undefined)
+  persist()
+  await first.writing
+  assert.equal(await (await load().reply).text(),'export default 42')
+  assert.equal(requests,1)
+  full=true
+  assert.equal(await (await load().reply).text(),'export default 42')
+  assert.equal(requests,2)
+})
