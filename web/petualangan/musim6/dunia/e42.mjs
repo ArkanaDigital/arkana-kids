@@ -39,6 +39,8 @@ function busur(sisi,km){
   return {km,b,di(f,ke=[0,0,0]){const d=jepit(f)*s[80];let i=1;while(i<80&&s[i]<d)i++;const k=(d-s[i-1])/(s[i]-s[i-1]||1),A=t[i-1],B=t[i];ke[0]=A[0]+(B[0]-A[0])*k;ke[1]=A[1]+(B[1]-A[1])*k;ke[2]=atan2(B[1]-A[1],B[0]-A[0]);return ke}}
 }
 
+// Layar tegak yang pendek: benda dan tombolnya direnggangkan supaya tetap bisa disentuh satu per satu.
+const pendek=()=>window.innerHeight>window.innerWidth&&window.innerHeight<660
 export default function bangun(M,{selesai,episode}){
   const fajar=langitFajar(M,{
     malam:{zenit:'#0a1440',tengah:'#2c448c',ufuk:'#8d9ed2',bawah:'#121c42',lebarUfuk:.15,nebula:['#6a5ad0','#3f9fc6'],awan:.75,bintang:1.35,biji:19,cahayaLangit:1.6,pantulTanah:'#4a558f',
@@ -439,18 +441,18 @@ export default function bangun(M,{selesai,episode}){
   const kendali=(P,pose)=>{const g=P.benda('lipat'),q=pose(P.s.b.lipat[0]),m=mukaDi(q);laut.ke(g.position.x-m[0]+q[0],g.position.z-m[2]+q[1],q[2]*rad)}
   const kRute={putar:0,longgar:1.05},kPulang={putar:0,longgar:1.06}
   function bingkaiRute(n,L,langsung){
-    if(!n)Object.assign(kRute,{tegak:{angkat:27},rebah:{angkat:24},wadah:['rak','meja','jalurA','jalurB'],titik:[[0,0,5.4],[-2.5,.2,2.3],[2.5,.2,2.3],[-2.4,2.3,-1.8],[2.4,2.3,-1.8],[-2.0,0,-7.8],[2.6,2.4,-7.8],[0,3.4,-30]]})
+    if(!n)Object.assign(kRute,{tegak:{angkat:27},rebah:{angkat:24},wadah:['rak','meja','jalurA','jalurB'],titik:[[0,0,pendek()?7.2:5.4],[-2.5,.2,2.3],[2.5,.2,2.3],[-2.4,2.3,-1.8],[2.4,2.3,-1.8],[-2.0,0,-7.8],[2.6,2.4,-7.8],[0,3.4,-30]]})
     else{
       const t=[],f=ikutan(n,L)
       for(const i of new Set([n,min(3,n+1)])){const q=POSE['laut'+L+i];t.push([q[0]-2.5,0,q[1]+1.4],[q[0]+2.6,0,q[1]+1.4],[q[0],3.4,q[1]])}
       t.push([f[0],.2,f[1]])
-      Object.assign(kRute,{tegak:{angkat:n<3?31:17},rebah:{angkat:n<3?25:14},wadah:n<3?['laut'+L+n,'laut'+L+(n+1)]:['laut'+L+n],titik:t})
+      Object.assign(kRute,{tegak:{angkat:n<3?31:36},rebah:{angkat:n<3?25:30},wadah:n<3?['laut'+L+n,'laut'+L+(n+1)]:['laut'+L+n],titik:t})
     }
     M.kam.bingkai(kRute.titik,kRute,langsung)
   }
   const konfigRute=({varian,keadaan})=>{
     v=varian;susunMeja()
-    const J=JALUR[v],YR=YP+.13,w={rak:{slot:[0,1,2].map(i=>[-1.5+i*.66,YR,3.95]),jarak:[.66,.66],skala:1.1},meja:{slot:[[1.05,YR,3.95]],jarak:[.9,.9],skala:1.3},pangkal:{slot:[mukaDi(POSE.pangkal)],jarak:[2.4,2.4],skala:SKALA}}
+    const J=JALUR[v],YR=YP+.13,w={rak:{slot:[0,1,2].map(i=>[pendek()||innerHeight<450?-2.1+i*1.03:-1.5+i*.66,YR,3.95]),jarak:[.66,.66],skala:1.1},meja:{slot:[[1.05,YR,3.95]],jarak:[.9,.9],skala:1.3},pangkal:{slot:[mukaDi(POSE.pangkal)],jarak:[2.4,2.4],skala:SKALA}}
     for(const L of ['A','B']){
       const s=L==='A'?-1:1
       let km=0

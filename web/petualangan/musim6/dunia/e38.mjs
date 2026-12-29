@@ -17,6 +17,8 @@ const LS=1.6,TEPI=.86,GANTUNG=[[1.3,.5],[1.96,.5],[2.62,.5],[1.63,.04],[2.29,.04
 const urut=(n,f)=>Array.from({length:max(0,n)},(_,i)=>f(i))
 const diRangka=(i,n)=>[(-.5+(i%(n/2)+.5)/(n/2))*4,i<n/2?3.43:2.73,-2.33]
 
+// Layar tegak yang pendek: benda dan tombolnya direnggangkan supaya tetap bisa disentuh satu per satu.
+const pendek=()=>window.innerHeight>window.innerWidth&&window.innerHeight<660
 export default function bangun(M,{selesai,episode}){
   const R=perakit(M),bidik=pembidik(M)
   let v=0,bagian=2,potongan=0,ulurKini=0,kini=0,tokoh=null,lipat=null,rusak=null,utuh=null,layar=null,angin=0
@@ -138,7 +140,7 @@ export default function bangun(M,{selesai,episode}){
       v=varian
       return {
         kamera:{putar:PB,tegak:{angkat:25},rebah:{angkat:20},titik:[B(-2.4,YA,3.4),B(2.4,YA,3.4),B(-2,4.6,-2.35),B(2,4.6,-2.35)]},
-        alat:{pisau:{di:B(-1.95,YA,2.9),ry:PB,skala:.95},ulur:{di:B(-.42,YA+.1,3),ry:PB,panjang:1.2},potong:{di:B(.72,YA,3),ry:PB,warna:'#e2553d'},satukan:{di:B(1.42,YA,3),ry:PB,warna:'#3f83cf',skala:.82}},
+        alat:{pisau:{di:B(pendek()?-2.15:-1.95,YA,2.9),ry:PB,skala:.95},ulur:{di:B(pendek()?-.15:-.42,YA+.1,3),ry:PB,panjang:1.2},potong:{di:B(pendek()?.98:.72,YA,3),ry:PB,warna:'#e2553d'},satukan:{di:B(pendek()?1.72:1.42,YA,3),ry:PB,warna:'#3f83cf',skala:.82}},
         pasang(){
           gPotong.visible=true
           return {lepas:sepi,tampil(r,{awal,baca:b}){

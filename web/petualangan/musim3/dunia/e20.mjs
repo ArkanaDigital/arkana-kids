@@ -253,7 +253,7 @@ export default function bangun(M,{selesai}){
     },
     babak:{
       'E20/angkut':{
-        kamera:{putar:-14,angkat:25,wadah:['rak','meja'],get titik(){return [[-1.75,.4,RZ],[1.75,.4,RZ],[-2.75,1.3,.04],[-2.75,.3,2.02],...(pendek()?[]:[[0,2.6,-4.7]])]},rebah:{putar:-30,angkat:22}},
+        kamera:{putar:-14,angkat:25,wadah:['rak','meja'],get titik(){return [[-1.75,.4,RZ],[1.75,.4,RZ],[-2.75,1.3,.04],[-2.75,.3,2.02],...(pendek()?[]:[[0,innerHeight<450?1.5:2.6,-4.7]])]},rebah:{putar:-30,angkat:22}},
         wadah:{
           gerbong:{di:[0,TINGGIBAK,RZ],soket:false,slot(i,r,id){
             if(!id)return [(i%3-1)*1.04,0,0]

@@ -161,6 +161,8 @@ export function gestures(field,{game,items,choose,rotate,paused,mood,clearHint,f
   }
   on(field,'pointerdown',begin)
   on(window,'pointermove',move)
+  // Chrome can treat a quick drag as a fling and swallow the next tap on a button, so moves are held here.
+  field.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false,signal:events.signal})
   on(window,'pointerup',e=>end(e))
   on(window,'pointercancel',e=>end(e,true))
   on(field,'lostpointercapture',e=>{if(e.target===field)end(e,true)})

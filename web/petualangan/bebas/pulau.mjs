@@ -288,6 +288,8 @@ export function createBoard(canvas,context,change,fallback,project,{sound}={}){
     batalTilik()
     sentuh={x:e.clientX,y:e.clientY,id:e.pointerId,az,geser:false}
   })
+  // Chrome menganggap seretan cepat sebagai lemparan dan menelan ketukan berikutnya, kecuali geraknya ditahan di sini.
+  canvas.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
   on(canvas,'pointermove',e=>{
     if(sentuh?.id!==e.pointerId)return
     const dx=e.clientX-sentuh.x

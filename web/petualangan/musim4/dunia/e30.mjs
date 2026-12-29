@@ -45,6 +45,8 @@ function papanBatang(M,induk,{x,arah}){
   }}
 }
 
+// Layar tegak yang pendek: benda dan tombolnya direnggangkan supaya tetap bisa disentuh satu per satu.
+const pendek=()=>window.innerHeight>window.innerWidth&&window.innerHeight<660
 export default function bangun(M,{selesai}){
   const {awan}=latar(M,{selesai,tanpa:['antena','galeri','landasan','roda','kubah','sunyi','barat'],biji:6,gumpal:9,warna:'#c998ac',teduh:'#48458a',langit:{zenit:'#060a2c',tengah:'#2b2a7c',ufuk:'#ff8f6b',bawah:'#3a2f6e',nebula:['#4b3fc0','#d0628f'],bintang:1.4,lebarUfuk:.17,cahayaLangit:1.2,matahari:{putar:-64,angkat:20,warna:'#ff9f7c',kuat:3.1},
     planet:[{putar:-7,angkat:15,jari:15,jenis:'es',warna:['#8fd0e6','#e6fbff','#5f9fd0'],udara:'#c8f0ff',cincin:{dalam:1.4,luar:1.9,warna:'#d8f2ff',miring:.35,guling:.4},biji:5},{putar:84,angkat:15,jari:19,jenis:'gas',warna:['#d98a8f','#ffd9b8','#8a5fb0'],biji:7}],
@@ -73,15 +75,15 @@ export default function bangun(M,{selesai}){
   for(const [x,z,s,b] of [[-11,-1.4,1.5,3],[8.6,-3.4,1.6,5],[-6.4,-17.4,1.5,7],[10.4,-9.6,1.4,2]]){R.pasang('marmer',bubut([[.42,0],[.52,.1],[.46,.5],[.58,.62],[.42,.5]],{sisi:16}),{x,z});p.pohon(R,{x,z,y:.42,s,biji:b,jenis:b%2?'cemara':'bundar'})}
   const tiang=[[-5,3],[5.4,1.6],[-4.6,-5],[-7,-15]].map(([x,z],i)=>p.tiangLentera(R,{x,z,ry:i%2?PI:0,tinggi:2.3,nyala:null}))
   // Meja tabel di depan papan pertama.
-  const meja=(r,sel)=>{
-    r.pasang('marmer',kotak(5.5,.26,2.7,{r:.05}),{z:-.25,warna:'#b9aecb'});r.pasang('kuningan',kotak(5.62,.06,2.82,{r:.02}),{y:.2,z:-.25})
+  const meja=(r,sel,l=5.5)=>{
+    r.pasang('marmer',kotak(l,.26,2.7,{r:.05}),{z:-.25,warna:'#b9aecb'});r.pasang('kuningan',kotak(l+.12,.06,2.82,{r:.02}),{y:.2,z:-.25})
     if(sel)for(const [i,a] of ['utara','selatan'].entries())for(const [w,z] of [['pagi',.4],['sore',-.9]]){const x=(i?1:-1)*1.45;r.pasang('mainan',cincin(.46,.05,{sisi:28,ruas:6}),{x,y:.29,z,warna:WARNA[a][1]});tanda(r,w,{x:(i?1:-1)*.78,y:.3,z:z+.12,rx:-.7,s:.9})}
   }
   meja(R,true);R.pasang('kayu',kotak(5.6,.26,1,{r:.05}),{z:2.1});R.pasang('kuningan',kotak(5.7,.05,1.08,{r:.02}),{y:.2,z:2.1})
   R.jadi(adegan,{nama:'teras antena'})
   for(const [t,z] of [['Pagi',.44],['Sore',-.86]]){const h=M.angka.tulisan(t,{tinggi:.3,warna:'#2a2358',maks:.9});h.rotation.x=-.9;h.position.set(0,.36,z);adegan.add(h)}
   const kilat=new Group();kilat.position.set(AN[0],0,AN[1]);kilat.rotation.y=-PI/2;adegan.add(kilat)
-  {const r=perakit(M);meja(r,false);for(const s of [-1,1])r.pasang('kaca',kotak(2.85,.06,1.7,{r:.02}),{x:s*1.45,y:.27,z:.1});r.jadi(kilat,{nama:'meja kilatan'})}
+  {const r=perakit(M);meja(r,false,6.2);for(const s of [-1,1])r.pasang('kaca',kotak(2.9,.06,2.1,{r:.02}),{x:s*1.66,y:.27,z:-.2});r.jadi(kilat,{nama:'meja kilatan'})}
   const lampu=tiang.map(t=>buatLampu(M,{di:t,s:.8,nyala:1,pendar:1}))
   buatSuluh(M,{di:[0,5,3.4],warna:'#ffcf9a',kuat:20,jarak:12});buatSuluh(M,{di:K(0,5,3.4),warna:'#ffcf9a',kuat:20,jarak:12})
   const buatPapan=induk=>[papanBatang(M,induk,{x:-1.45,arah:'utara'}),papanBatang(M,induk,{x:1.45,arah:'selatan'})],papanG=buatPapan(adegan),papanK=buatPapan(kilat)
@@ -128,21 +130,21 @@ export default function bangun(M,{selesai}){
     ...sifatAwan,pasca:{...sifatAwan.pasca,pajanan:.98,vinyet:.34},teduh:{pusat:new Vector3(-1,0,-6),jari:15},
     titik:{
       teleskop:{di:[-3.2,0,1.2],hadap:28,nama:'papan rekaman',tera:[3.2,0,1.2,-28],kamera:{putar:-6,angkat:8,dekat:8,titik:[[0,7.6,-9]]}},
-      antena:{di:K(-3.2,0,1.2),hadap:-62,nama:'papan kilatan',tera:[...K(3.2,0,1.2),-118],kamera:{putar:-90,angkat:9,dekat:8,titik:[[0,7.6,-9]],jelajah:{tegak:{putar:-28,angkat:32},rebah:{putar:-24,angkat:28}}},ikut:{putar:-50,angkat:26,jarak:10}},
+      antena:{di:K(-3.6,0,1.4),hadap:-62,nama:'papan kilatan',tera:[...K(3.6,0,1.4),-118],kamera:{putar:-90,angkat:9,dekat:8,titik:[[0,7.6,-9]],jelajah:{tegak:{putar:-28,angkat:32},rebah:{putar:-24,angkat:28}}},ikut:{putar:-50,angkat:26,jarak:10}},
       menara:{di:atas(.3,.5).slice(0,3),hadap:20,nama:'puncak menara',tera:atas(1.6,-.3,6),lipat:[MN[0]-3.9,TM-.1,MN[1]+1.2,30],kamera:{putar:30,angkat:15,dekat:7,titik:[[MN[0]+1.5,TM+2.4,MN[1]-1.5]],jelajah:{tegak:{putar:-78,angkat:48},rebah:{putar:-70,angkat:42}}},ikut:{putar:-20,angkat:24,jarak:10},
         tanda:{titik:[[-10.9,-5,-30.6],[-2.1,-5,-35.6],[-6.5,9,-33.1]],putar:30,angkat:17}}
     },
     jalan:[['teleskop','antena',[[-4.4,0,.2],[-5.4,0,-5.4],[-7.4,0,-8.4],[-9.4,0,-6.2],[-10.4,0,-11]]],['antena','menara',[[-8.2,0,-14],[-1.6,0,-15.4],...sudutTangga,atas(1.5,-.9).slice(0,3)]]],
     babak:{
       'E30/grafik':()=>({
-        kamera:{putar:0,angkat:27,wadah:['rak','antena','skala'],titik:[[-3.4,0,1.2],[3.4,0,1.2],[-2.7,HB+1.4,-2.6],[2.7,HB+1.4,-2.6]],rebah:{angkat:22}},
+        kamera:{putar:0,angkat:27,wadah:['rak','antena','skala'],titik:[[-3.4,0,1.2],[3.4,0,1.2],[-2.7,HB+1.4,-2.6],[2.7,HB+1.4,-2.6],...pendek()?[[0,0,6]]:[]],rebah:{angkat:22}},
         wadah:{utaraPagi:{slot:[[-1.45,.29,.4]]},utaraSore:{slot:[[-1.45,.29,-.9]]},selatanPagi:{slot:[[1.45,.29,.4]]},selatanSore:{slot:[[1.45,.29,-.9]]},rak:{slot:[-2.1,-.7,.7,2.1].map(x=>[x,.26,2.1])}},
-        alat:{antena:{di:[-1.9,0,3.5]},skala:{di:[1.5,0,4.5],panjang:1.6}},
+        alat:{antena:{di:[-1.9,0,3.5]},skala:{di:pendek()?[1.7,0,4.8]:[1.5,0,4.5],panjang:1.6}},
         pasang:P=>({tampil(r,{awal,s,baca:b}){papanG[0].atur(b.utara,awal?0:.7);papanG[1].atur(b.selatan,awal?0:.7);const t=aturAntena(b.antena==='selatan'?1:0,awal);aturMenara(arahBenar(P,s)?1:0,true);return awal?0:max(.7,t)}})
       }),
       'E30/kilatan':()=>({
-        kamera:{putar:-90,angkat:32,wadah:['utara','selatan','antena'],titik:[K(-3.4,0,1.2),K(3.4,0,1.2),K(-2.7,HB+1.4,-2.6),K(2.7,HB+1.4,-2.6)],rebah:{angkat:23}},
-        wadah:Object.fromEntries(['utara','selatan'].map((w,i)=>[w,{...letakK,slot:n=>[(i?1:-1)*1.45+(n%4-1.5)*.7+(n<4?-.17:.17),.32,-.8+Math.floor(n/4)*1.25],kolom:8}])),
+        kamera:{putar:-90,angkat:35,wadah:['utara','selatan','antena'],titik:[K(-3.4,0,1.2),K(3.4,0,1.2),K(-2.7,HB+1.4,-2.6),K(2.7,HB+1.4,-2.6)],rebah:{angkat:31}},
+        wadah:Object.fromEntries(['utara','selatan'].map((w,i)=>[w,{...letakK,slot:n=>[(i?1:-1)*1.66+(n%4-1.5)*.84+(n<4?-.14:.14),.32,-.95+Math.floor(n/4)*1.45],kolom:8}])),
         alat:{antena:{di:K(0,0,2.5),ry:-90}},
         pasang:P=>({tampil(r,{awal,baca:b}){papanK[0].atur(b.utara,awal?0:.6);papanK[1].atur(b.selatan,awal?0:.6);const t=aturAntena(b.antena==='selatan'?1:0,awal);if(awal)aturMenara(1,true);return awal?0:max(.6,t)}})
       })

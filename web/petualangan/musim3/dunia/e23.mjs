@@ -135,7 +135,7 @@ export default function bangun(M,{selesai}){
       'E23/uji':()=>{
         aturLebar(lebar())
         return {
-          kamera:{putar:4,angkat:14,titik:[[-LB-1.1,.2,2.9],[LB+1.1,.2,2.9],[0,LAYAR[1]+JARI+.3,LAYAR[2]]],rebah:{putar:6,angkat:12}},
+          kamera:{putar:4,angkat:14,titik:[[-LB-1.1,.2,2.9],[LB+1.1,.2,2.9],[0,LAYAR[1]+JARI+.3,LAYAR[2]],...pendek()?[[0,0,6.1]]:[]],rebah:{putar:6,angkat:12}},
           wadah:{utama:{di:[-LB,CY,1.35],alas:false,soket:false},pembanding:{di:[LB,CY,1.35],alas:false,soket:false}},
           alat:{pintu_utama:{di:[-LB,.58,2.95],panjang:1,skala:.64},pintu_pembanding:{di:[LB,.58,2.95],panjang:1,skala:.64},meja:{di:[0,0,5.5]}},
           pasang(){return {tampil(r,{awal,baca:b}){

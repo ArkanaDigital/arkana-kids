@@ -39,7 +39,7 @@ const grafik=({skala,...data})=>{
       if(k?.ke==='rak')return {nada:'maju',kata:'Tabungnya kembali ke rak. Batangnya kosong lagi.'}
       const p=petak.find(p=>p.id===k?.ke)
       if(p&&r.pada(p.id,0)!==p.tabung)return {nada:'kurang',kata:'Label tabungnya berbeda dengan label petaknya.'}
-      return rapi(r)?{nada:'maju',kata:'Tabelnya lengkap dan semua batang terisi. Menaranya masih gelap.'}:{nada:'maju',kata:'Angkanya muncul di tabel, batangnya ikut tumbuh.'}
+      return rapi(r)?{nada:'maju',kata:'Tabelnya lengkap dan semua batang terisi. Menaranya masih gelap.'}:{nada:'maju',kata:'Angka dan batangnya ikut berubah.'}
     },
     petunjuk(r){
       const a=langkah(r)
@@ -102,7 +102,7 @@ export default {
       {oleh:'tera',rasa:'semangat',kata:'Arah utara lebih terang tadi pagi. Pasti dari sanalah sinyalnya!'},
       {oleh:'kila',rasa:'tenang',kata:'Bismillah. Itu baru pagi, Tera. Rekaman sorenya belum kita baca.'}
     ]},
-    {jenis:'coba',id:'grafik',tempat:'teleskop',tugas:'Susun tabung di papan, lalu putar antena ke arah yang paling banyak mengirim kilatan.',
+    {jenis:'coba',id:'grafik',tempat:'teleskop',tugas:'Susun tabung di papan, lalu putar antena ke arah yang paling ramai.',
       buka:[
         {oleh:'tera',kata:'Setiap petak punya tabungnya sendiri. Baca arah dan waktunya supaya tidak tertukar.'},
         {oleh:'kila',rasa:'heran',kata:'Garis di kedua papan tidak bersambung. Batang mana yang bisa kita percaya?'}

@@ -120,6 +120,9 @@ export function buatSentuh(M,lapisan){
   canvas.addEventListener('pointercancel',batalkan)
   canvas.addEventListener('lostpointercapture',batalkan)
   canvas.addEventListener('wheel',roda,{passive:false})
+  // Chrome menganggap seretan cepat sebagai lemparan dan menelan ketukan berikutnya, kecuali geraknya ditahan di sini.
+  const tahan=e=>{if(e.cancelable)e.preventDefault()}
+  canvas.addEventListener('touchmove',tahan,{passive:false})
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
   // Peramban memberikan sentuhan di dekat tombol HTML ke tombol itu, walau jarinya beberapa piksel di luarnya.
   // Kalau di bawah jari itu ada benda, sentuhannya milik benda, dan klik tombolnya dibatalkan.
@@ -128,8 +131,9 @@ export function buatSentuh(M,lapisan){
     luput=null
     const b=e.pointerType==='touch'&&e.target.closest?.('.pt-gelembung')
     if(!b)return
-    const r=b.getBoundingClientRect(),p=titik(e)
-    if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom||!S.cari(p.x,p.y))return
+    // elementFromPoint mengikuti sudut tombol yang membulat, kotak pembatasnya tidak.
+    const p=titik(e)
+    if(b.contains(document.elementFromPoint(e.clientX,e.clientY))||!S.cari(p.x,p.y))return
     luput=b;e.stopPropagation();turun(e)
   }
   const bukan=e=>{if(luput?.contains(e.target)){luput=null;e.stopPropagation();e.preventDefault()}}
@@ -152,7 +156,7 @@ export function buatSentuh(M,lapisan){
   M.simpanBuang(M.tiapTokoh(()=>{if(++hitung%8===0||kotor){kotor=false;tata()}}))
   M.simpanBuang(()=>{
     M.lapisan.removeEventListener('pointerdown',luar,true);M.lapisan.removeEventListener('click',bukan,true)
-    for(const [n,f] of [['pointerdown',turun],['pointermove',gerak],['pointerup',turunkan],['pointercancel',batalkan],['lostpointercapture',batalkan],['wheel',roda]])canvas.removeEventListener(n,f)
+    for(const [n,f] of [['pointerdown',turun],['pointermove',gerak],['pointerup',turunkan],['pointercancel',batalkan],['lostpointercapture',batalkan],['wheel',roda],['touchmove',tahan]])canvas.removeEventListener(n,f)
     S.bersihkan()
   })
   return S

@@ -15,6 +15,8 @@ const YD=.6,TZ=-2,Y0=1.2,TT=4.5,B=sumbu(10,-.8),Y1=1.5
 const KU=DATA.map(d=>(TT-.1)/d.pita[1]),KS=DATA.map(d=>3/d.penuh)
 const urut=(n,f)=>Array.from({length:max(0,n)},(_,i)=>f(i))
 
+// Layar tegak yang pendek: benda dan tombolnya direnggangkan supaya tetap bisa disentuh satu per satu.
+const pendek=()=>window.innerHeight>window.innerWidth&&window.innerHeight<660
 export default function bangun(M,{selesai,episode}){
   const R=perakit(M),bidik=pembidik(M)
   let v=0,kini=0,tokoh=null
@@ -117,7 +119,7 @@ export default function bangun(M,{selesai,episode}){
     'E40/tangki':({varian})=>{
       v=varian
       return {
-        kamera:{tegak:{angkat:14},rebah:{angkat:10},titik:[[-2.4,.1,2.4],[2.4,.1,2.4],[-2.3,Y0+TT+.5,TZ],[2.3,Y0+TT+.5,TZ]]},
+        kamera:{tegak:{angkat:14},rebah:{angkat:10},titik:[[-2.4,.1,2.4],[2.4,.1,2.4],...pendek()?[[0,0,3.5]]:[],[-2.3,Y0+TT+.5,TZ],[2.3,Y0+TT+.5,TZ]]},
         wadah:{rak:{slot:urut(DATA[v].kapsul.length,i=>[(i-(DATA[v].kapsul.length-1)/2)*.74,YD+.51,1.25]),jarak:[.7,.6],soket:false},tangki:{slot:i=>[-.62+.25*i,Y0+.02,TZ+1.12],skala:.4,jarak:[1.4,1.4],soket:false}},
         alat:{puncak:{di:[0,.22,2.6],panjang:2.2}},
         pasang(){
