@@ -1,0 +1,29 @@
+.bobot-toy { width:100%; height:100%; display:block; overflow:visible; pointer-events:none }
+.bobot-toy .bob-joy,.bobot-toy .bob-wow,[data-faces=off] .bobot-toy .bob-person { display:none }
+[data-faces=off] .bobot-toy .bob-sway { translate:0 14% }
+.bobot-toy .bob-eye { transform-origin:37.5px 0; animation:bob-blink 5.6s infinite }
+.bobot-toy .bob-sway { transform-origin:50px 80px }
+.bobot-toy .bob-arm { transform-origin:21px 55px; transition:transform .2s }
+.bobot-toy .bob-leg { transform-origin:39px 77px; transition:transform .18s }
+[data-toy=apel] .bob-eye { animation-delay:-2.1s }
+[data-toy=lonceng] .bob-eye { animation-delay:-3.3s }
+[data-toy=susu] .bob-eye { animation-delay:-1.2s }
+[data-toy=kado] .bob-eye { animation-delay:-4.55s }
+.bob-piece:is([data-mood=drag],[data-mood=heavy]) .bob-smile,
+.bob-piece:is([data-mood=win],[data-mood=land]) .bob-eye { display:none }
+.bob-piece:is([data-mood=drag],[data-mood=heavy]) .bob-wow,
+.bob-piece:is([data-mood=win],[data-mood=land]) .bob-joy { display:inline }
+.bob-piece[data-mood=heavy] .bob-arm { transform:rotate(30deg) }
+.bob-piece[data-mood=drag] .bob-arm { transform:rotate(75deg) }
+.bob-piece[data-mood=drag] .bob-leg { transform:rotate(28deg) }
+.bob-piece[data-mood=drag] .bob-sway { animation:bob-wiggle .54s alternate infinite ease-in-out }
+.bob-piece[data-mood=win] .bob-arm { transform:rotate(83deg) }
+.bob-piece[data-mood=win] .bob-sway { animation:bob-pop .4s ease-out 3 }
+.bob-piece[data-mood=land] .bob-sway { animation:bob-pop .34s ease-out }
+.bob-piece[data-mood=wave] .bob-wave { animation:bob-hello .4s ease-in-out alternate 6 }
+.bob-piece[data-mood=wave] .bob-sway { animation:bob-wiggle .4s ease-in-out alternate 6 }
+@keyframes bob-blink { 0%,72%,75%,100% {transform:scaleY(1)} 73.5% {transform:scaleY(.08)} }
+@keyframes bob-pop { 0%,100% {transform:none} 30% {transform:scale(1.08,.87)} 63% {transform:scale(.97,1.07)} }
+@keyframes bob-hello { from {transform:rotate(49deg)} to {transform:rotate(96deg)} }
+@keyframes bob-wiggle { from {transform:rotate(-5deg)} to {transform:rotate(5deg)} }
+@media(prefers-reduced-motion:reduce) { .bob-piece .bobot-toy * {animation:none!important;transition:none!important} }

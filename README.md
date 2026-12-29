@@ -1,6 +1,6 @@
 # Arkana Kids · Jejak Angka
 
-Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap jenjang memiliki enam bab, masing-masing berisi 10 lembar. Ada 420 lembar, 1.838 soal atau rangkaian, dan 22 model latihan. Ilustrasi terbatas pada benda, geometri, dan pemandangan tanpa manusia, hewan, wajah, atau personifikasi.
+Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap jenjang memiliki enam bab, masing-masing berisi 10 lembar. Ada 420 lembar, 1.838 soal atau rangkaian, dan 22 model latihan. Buku dan seluruh misi reguler menggunakan benda, geometri, serta pemandangan tanpa manusia, hewan, wajah, atau personifikasi. Satu eksperimen opsional menyediakan karakter benda yang dapat diubah menjadi benda polos.
 
 [PDF A4 lengkap](book/release/Jejak-Angka-TK-SD.pdf) · [Paket produksi](book/release/Jejak-Angka-Produksi.zip) · [Panduan cetak](book/BACA-DULU.txt) · [Indeks halaman](content/indeks.csv)
 
@@ -32,6 +32,14 @@ Coba langsung di server lokal.
 | Kelas 1 | [83](http://127.0.0.1:3000/#/latihan/JA1-S1-02-01) | Menjumlahkan dua kelompok titik |
 | Kelas 2 | [186](http://127.0.0.1:3000/#/latihan/JA1-S2-06-02) | Membaca jam dan menghitung waktu selesai |
 | Kelas 3 | [241](http://127.0.0.1:3000/#/latihan/JA1-S3-05-05) | Mengurutkan pecahan dengan pita berarsir |
+
+## Timbang Tepat · Eksperimen
+
+[Mainkan satu level di Teluk](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/neraca) lewat menu atau pintasan di Arena 3D. Berat peti di kiri adalah 5. Ketuk atau seret benda ke piring kanan. Jika terlalu berat, lihat sisi kanan turun, lalu ketuk lagi atau seret benda ke meja. Bulatan di atas timbangan mewakili satuan berat. Warna merah menunjukkan kelebihan. Tombol **Petunjuk** membantu bertahap, mulai dari demonstrasi gerakan sampai saran satu langkah. Suara memakai pengaturan Mode guru.
+
+Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan bebas. Dua bintang eksperimen disimpan lokal dan terpisah dari 45 bintang per jenjang. Tombol wajah di atas mengubah semua benda menjadi benda polos dan menyimpan pilihan itu di perangkat. Hanya eksperimen ini yang menampilkan wajah, tangan, dan kaki secara default.
+
+[Timbangan](web/neraca.mjs) menggunakan SVG, kontrol tombol, dan simulasi pegas teredam. Gunakan Tab dan Enter untuk bermain dengan keyboard. Animasi mengikuti pengaturan reduced motion. Setelah cache siap, level dapat dimainkan offline tanpa WebGL.
 
 ## Arena 3D
 
@@ -130,6 +138,7 @@ npm run test:browser
 node qa/illustrations.cjs
 npm run test:3d
 npm run test:arena
+npm run test:neraca
 npm run bench:3d
 ```
 
@@ -138,6 +147,8 @@ Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browse
 Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Tes [Mode guru](qa/guru.mjs) memeriksa hasil penilaian dari server, urutan efek dan rekaman, pembatalan audio, serta pengaturan. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
 
 Tes [Arena 3D](qa/arena.mjs) memeriksa delapan game baru pada misi pertama TK B dan misi terakhir kelas 6 di empat ukuran layar. Tes meliputi navigasi, sasaran ketuk, narasi, bintang, pemulihan offline, pergantian 2D dan kehilangan konteks WebGL. Gunakan `ARENA_SCREENSHOTS=1 npm run test:arena` untuk menyimpan tangkapan layar di `test-results/arena/`. Tes unit memeriksa penyelesaian semua 280 misi baru, 36 model, tekstur dan color grading.
+
+Tes [eksperimen timbangan](qa/neraca.mjs) mencakup enam ukuran layar, kedua solusi, kelebihan beban, keyboard, sentuhan, drag, petunjuk, bintang, mode polos dan pemulihan offline. Gunakan `NERACA_SCREENSHOTS=1 npm run test:neraca` untuk melihat hasil di `test-results/neraca/`.
 
 Tes Pulau Kubus meliputi 35 misi tanpa WebGL pada dua ukuran layar serta pengujian WebGL2 melalui Chromium dengan SwiftShader. Pemeriksaan mencakup gesture, susunan bertingkat, cache, batas bundle terkompresi 140 KiB, draw call saat diam, batas resolusi, dan kehilangan konteks. Untuk pengukuran lokal, [benchmark](qa/performance.mjs) membuka susunan 48 kubus di viewport 375 × 880 dengan rasio piksel 3. Skrip mengambil sampel putaran lalu 20 ketukan setelah pemanasan. Waktu dihitung dari event pointerup hingga pemanggilan draw WebGL selesai di CPU. Tahap penyelesaian GPU dan penayangan frame di layar berada di luar pengukuran. Bandingkan hasil pada lingkungan yang sama saat mesin tidak menjalankan beban lain. Sebelum rilis publik, uji sentuhan dan kelancaran pada perangkat Android dan iOS sasaran.
 

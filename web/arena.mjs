@@ -49,6 +49,7 @@ export function lobby(g,{book,cubes,page,icon,pager,paginate,sound}){
       <span class="star-total">${icon('star',21)} ${starCount(g,cubes)}/45</span>
       <label class="arc-grade"><select aria-label="Pilih jenjang">${gradeOptions(book.levels,g)}</select>${icon('right',16)}</label>
     </div>
+    <a class="bob-launch" href="#/neraca">${illustration(6)} <strong>Timbang Tepat</strong><span>Eksperimen</span> ${icon('right',16)}</a>
     <div class="worlds tiles">${tiles}</div>
     ${pager()}
   </section>`)
@@ -109,7 +110,7 @@ export function playGame(game,g,n,{page,icon,listen,sound,showDialog,toast,cubes
         <div class="eyebrow">${label(g)} · Misi ${n} dari 5</div><h1>${name}</h1></div>
       </div>
       <p id="objective"></p>
-      <div class="arc-help">${listen('')}<button class="arc-hint" aria-haspopup="dialog">${icon('help',18)} Petunjuk</button></div>
+      <div class="arc-help">${listen('')}<button class="arc-hint" aria-haspopup="dialog">${icon('help',18)} Petunjuk</button>${game==='timbang'?'<a class="bob-link" href="#/neraca">Coba bebas</a>':''}</div>
     </div>
     <section class="theatre" aria-label="Papan permainan">
       <div class="scenery" aria-hidden="true"></div>
