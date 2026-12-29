@@ -135,7 +135,7 @@ const kembali=({kait:n,pesanan,rakKedua:m,bayangan})=>{
   })
 }
 
-const angka=[
+export const angka=[
   {kait:17,pesanan:6,rakKedua:8,bayangan:[5,6,2,3]},
   {kait:15,pesanan:7,rakKedua:6,bayangan:[7,4,2,6]},
   {kait:14,pesanan:5,rakKedua:5,bayangan:[3,4,7,5]}

@@ -1,0 +1,4 @@
+/* Kereta Angka di dunia 3D. Panah pembanding naik ke atas celah gerbong supaya koplingnya terlihat di bawahnya. */
+#arcade[data-dunia=siap][data-game=kereta] .trail-signal{margin-top:calc(-.5*var(--u));transition:opacity .4s;box-shadow:0 2px 8px #06182a59}
+/* Selama keretanya berkeliling, angkanya tetap di gelagar dan panahnya ikut beristirahat. */
+#arcade[data-dunia=siap][data-game=kereta][data-jalan] .trail-signal{opacity:0}

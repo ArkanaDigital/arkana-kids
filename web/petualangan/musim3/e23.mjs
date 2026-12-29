@@ -75,7 +75,7 @@ const uji=({sedikit,banyak,putaran,mula})=>{
 const utuh=120
 const lengkapi=({potong,kiri,kanan,lain})=>{
   const satu=utuh/potong,lensa=['kiri','kanan']
-  const kaca=q=>({rupa:'potongan',bahan:'kaca',nama:'potongan kaca 1/'+q,nilai:utuh/q,label:'1/'+q,bagian:{p:1,q}})
+  const kaca=q=>({rupa:'potongan',corak:'n'+q,bahan:'kaca',nama:'potongan kaca 1/'+q,nilai:utuh/q,label:'1/'+q,bagian:{p:1,q}})
   const biasa=Array.from({length:kiri+kanan},(_,i)=>'kaca'+(i+1)),sisa=lain.map((_,i)=>'sisa'+(i+1))
   const menyala=r=>lensa[r.alat('cermin')],isi=r=>r.jumlah(menyala(r))
   const sebut=n=>n%satu?pecahan(n,utuh):{p:n/satu,q:potong}

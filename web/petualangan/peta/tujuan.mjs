@@ -17,7 +17,7 @@ const dek=(X,{r=2.4,sisi=8,warna='#5a54a8'}={})=>{
 const cerah=(warna,pancar,terang=.4)=>({warna,bahan:{kasar:.14,pancar,terang}})
 const perahu=(X,letak)=>X.di(letak,r=>{
   r.pasang('kertas',pahat([[-.62,0],[.62,0],[1.02,.5],[-1.02,.5]],.66,{r:.03}),{warna:'#fff8e8'})
-  r.pasang('kertas',pahat([[-.5,0],[.5,0],[0,1.05]],.07,{r:.01}),{y:.42,warna:'#ffe6bb'})
+  r.pasang('polos',pahat([[-.5,0],[.5,0],[0,1.05]],.14,{r:.01}),{y:.42,...cerah('#fff3d6','#ffdca0',.38)})
   r.pasang('mainan',balok(1.86,.09,.7),{y:.36,warna:merah})
 })
 const guci=(X,letak)=>X.di(letak,r=>{
@@ -147,13 +147,13 @@ export const tujuan=[
   {nama:'Sabuk Kristal',tinggi:5,isi(X){
     tanah(X,{atas:'batu',warna:'#7080cc',warnaTebing:'#454f9c',lapuk:bersih,biji:15})
     // Polanya berulang tiga-tiga, dan tingginya ikut berulang supaya terbaca tanpa warna.
-    const w=['#ff6f9f','#4fb0ff','#ffc53d'],pancar=['#ff3f7f','#2f7fff','#ff9a1f'],h=[1.3,.72,1]
-    for(let i=0;i<9;i++){
-      const a=(205-28.75*i)*PI/180,x=1.85*cos(a),z=.35-1.4*sin(a),k=h[i%3]
-      X.pasang('polos',kristal(.34*k,1.65*k,{biji:i+2}),{x,z,y:-.06,rz:-x*.05,...cerah(w[i%3],pancar[i%3],.5)});X.pasang('marmer',tabung(.27,.24,.09,{sisi:9}),{x:x*.6,z:.5+(z-.35)*.55,y:-.02,ry:i})
+    const w=['#ee6f9b','#58aef5','#f6c04a'],pancar=['#b8326a','#2a66d8','#cf8420'],h=[1.3,.8,1.05]
+    for(let i=0;i<7;i++){
+      const x=-1.98+.66*i,z=-.95+.32*x*x,k=h[i%3]
+      X.pasang('polos',kristal(.27*k,1.75*k,{biji:i+2}),{x,z,y:-.06,rz:-x*.05,...cerah(w[i%3],pancar[i%3],.4)});X.pasang('marmer',tabung(.25,.22,.09,{sisi:9}),{x:x*.72,z:z*.6+.62,y:-.02,ry:i})
     }
     X.di({z:.95},r=>{r.pasang('marmer',tabung(.56,.5,.24,{sisi:18}));r.pasang('lampu',cincin(.36,.05,{sisi:22,ruas:6}),{y:.24})})
-    X.gerak(r=>r.pasang('polos',kristal(.3,1,{biji:21}),{y:-.5,...cerah(w[0],pancar[0],.5)}),(g,t)=>{g.position.set(0,1.05+.07*sin(t*1.2),.95);g.rotation.y=t*.6})
+    X.gerak(r=>r.pasang('polos',kristal(.24,.9,{biji:21}),{y:-.45,...cerah(w[1],pancar[1],.4)}),(g,t)=>{g.position.set(0,.95+.07*sin(t*1.2),.95);g.rotation.y=t*.6})
   }},
   {nama:'Galangan Modul',tinggi:5.9,isi(X){
     dek(X,{r:2.95,sisi:4,warna:'#4a6a9a'})

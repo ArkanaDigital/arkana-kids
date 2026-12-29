@@ -62,7 +62,7 @@ const tali=({tali,lebar})=>{
   const beres=r=>muat(r)&&luas(r.alat('lebar'))===ubin
   const langkah=r=>luas(r.alat('lebar'))!==ubin?{jenis:'putar',alat:'lebar',nilai:tali/4}:muat(r)?null:{jenis:'pindah',benda:'tumpukan',ke:'landasan'}
   return wadah({
-    benda:{tumpukan:{rupa:'ubin',nilai:ubin,nama:'tumpukan ubin'}},
+    benda:{tumpukan:{rupa:'tumpukanUbin',nilai:ubin,nama:'tumpukan ubin'}},
     wadah:{troli:{nama:'troli',muat:1},landasan:{nama:'bagian dalam tali',muat:1}},
     letak:{troli:['tumpukan']},
     alat:{lebar:{rupa:'geser',nama:'patok tali',min:1,max:separuh-1,awal:lebar,mentok:'Talinya sudah tertarik lurus.'}},

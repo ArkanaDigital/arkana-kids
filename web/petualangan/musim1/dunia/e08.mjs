@@ -21,7 +21,7 @@ export default function bangun(M,{selesai}){
   langitCincin(M,{zenit:'#2a62bd',tengah:'#8cbcf0',ufuk:'#ffe6c6',bawah:'#c3d6ea',lebarUfuk:.2,bintang:.25,awan:.6,
     matahari:{putar:128,angkat:33,warna:'#ffe0ae',kuat:5},cahayaLangit:1.05,pantulTanah:'#d8dfe6',
     kabut:{jauh:.004,rendah:.004,surut:.5,mulai:24,warna:'#dfe4ee',cahaya:'#fff0d4'},planet:{putar:12,angkat:12,jari:31,condong:.3}})
-  busurCincin(M,{putar:12,rebah:24,guling:-14,jari:[205,268],kuat:.6})
+  busurCincin(M,{putar:12,rebah:24,guling:-14,jari:[205,268],kuat:1})
   const lantai=M.aturAir({jenis:'lantai',y:.004,pusat:[0,-.7],petak:30,luas:8.8,kilap:.17})
   lantai.muka.scale.x=17/8.8
   const R=perakitBeku(M),dalam=(x,z)=>abs(x)<8.7&&z>ZB&&z<3.8
@@ -100,7 +100,7 @@ export default function bangun(M,{selesai}){
   })
   const pita=[0,1].map(()=>{const q=buatPita(M,{lebar:.42,ruas:26,kibar:.02});q.tampil(false);return q})
   const jalur=i=>new CatmullRomCurve3([[1.3,-2.95],[1.24,-2.6],[.9,-1.9],[.86,-1.3],[1.03,-.72]].map(([y,z])=>new Vector3(K[i][0],y,z)),false,'centripetal')
-  function letakGulungan(di,lipat){gulungan.forEach((g,i)=>{const kapal=di==='lipat'&&lipat;(kapal?lipat.badan:M.adegan).add(g);g.visible=di!=='lipat'||!!lipat;g.position.set(...kapal?[.75+i*.78,.74,0]:kelosDi(i));g.rotation.set(0,kapal?PI/2:0,0);g.scale.setScalar(kapal?.78:1)})}
+  function letakGulungan(di,lipat){gulungan.forEach((g,i)=>{const kapal=di==='lipat'&&lipat;(kapal?lipat.badan:M.adegan).add(g);g.visible=di!=='lipat'||!!lipat;g.position.set(...kapal?[.75+i*.78,.74,0]:kelosDi(i));g.rotation.set(0,kapal?PI/2:.8,0);g.scale.setScalar(kapal?.78:1)})}
 
   // Keadaan dunia --------------------------------------------------------------------------------------------------------
   let data=angka[0],busurDunia=[],penuh=[false,false],tokohIni={}
@@ -128,12 +128,12 @@ export default function bangun(M,{selesai}){
     tanah:(x,z)=>dalam(x,z)?.005:.006,teduh:{pusat:new Vector3(0,1.5,-1.5),jari:15},
     titik:{
       bengkel:{di:[MX+2.5,0,.1],hadap:-16,nama:'bengkel pita',lantai:'batu',tera:[MX+3.25,0,-.5,-12],lipat:BALAI.lipat,lipatJauh:true,kamera:{putar:6,angkat:11,rebah:{angkat:9}},
-        tanda:{titik:[kerangka(-13)(-3.4,50,1),kerangka(-13)(5.8,50,13)],putar:-13,angkat:4}},
+        tanda:{titik:[kerangka(-13)(-4.6,50,8),kerangka(-13)(4.6,50,20)],putar:-13,angkat:-6}},
       penggulung:{di:[CX+1.35,0,-.75],hadap:-12,nama:'roda penggulung',lantai:'batu',tera:[CX+2.25,0,-.95,-14],lipat:BALAI.lipat,lipatJauh:true,kamera:{putar:-8,angkat:11,rebah:{angkat:9}}},
       gudang:{di:GUDANG.kila.slice(0,3),hadap:GUDANG.kila[3],nama:'gudang kait',tera:GUDANG.tera,lipat:GUDANG.lipat,lipatJauh:true,kamera:{putar:PG+4,angkat:12,rebah:{angkat:9}}}
     },
     jalan:[['bengkel','penggulung',[[1.4,0,1.5],[3.8,0,.8]]],['penggulung','bengkel',[[3.6,0,1],[.4,0,1.7]]]],
-    peran:{'E08/buka':BALAI},
+    peran:{'E08/buka':BALAI,'E08/tutup':GUDANG},
     siap({tokoh}){tokohIni=tokoh;pasangPeluncur(M,tokoh.lipat)},
     tata({varian=0,langkah=0}){
       data=angka[((varian%3)+3)%3]
@@ -161,6 +161,8 @@ export default function bangun(M,{selesai}){
             selAwal.visible=false
             for(const w of ['tetap','roda1'])P.ikut(w,RD[0])
             P.ikut('roda2',RD[1]);tegakkanSoket(P)
+            // Tempat di luar roda tidak diberi lingkaran, supaya tidak dikira lubang.
+            P.grup.traverse(c=>{if(c.geometry===M.cincinTanah&&C.every(q=>hypot(c.position.x-q[0],c.position.y-q[1])>1.6))c.geometry=new PlaneGeometry(0,0)})
             P.rakit(r=>{r.pasang('kayu',papan(m*.58+.5,.52,.09,{biji:6}),{x:CX,y:.41,z:1.7});for(const s of [-1,1]){r.pasang('kayuGelap',kotak(.12,.42,.42,{r:.03}),{x:CX+s*(m*.29+.05),z:1.7});r.pasang('kuningan',kotak(m*.58+.5,.05,.04,{r:.01}),{x:CX,y:.5,z:1.7+s*.25})}})
             gandeng(M,P,{wadah:['baki','roda1','roda2'],tinggi:.17,jauh:.95})
             return {tampil(r,{awal,baca}){
@@ -208,7 +210,8 @@ export default function bangun(M,{selesai}){
         for(let i=0;i<3;i++){M.bunyi?.('seret',{bahan:'kayu',kuat:.7});M.gerak.dari(.42,k=>{RD[0].rotation.z=-.14*sin(PI*k);RD[1].rotation.z=.14*sin(PI*k);selAwal.rotation.z=0},{ease:'halus',atas:RD[0],saat:'putar'});await M.gerak.jeda(.5)}
       },
       async 'E08/buka:1'({cerita}){cerita.bingkaiCerita();await M.gerak.jeda(.2)},
-      async 'E08/penuhi:beres'(){
+      async 'E08/penuhi:beres'({babak}){
+        babak.grup.traverse(c=>{c.castShadow=false})
         // Putaran rodanya menyalakan lampu gantung satu demi satu, menuju mesin pita di seberang.
         M.kam.bingkai([[CX-3,.1,ZR],[CX+2.8,5.7,ZR]],{putar:-3,angkat:11,longgar:1.05})
         M.bunyi?.('mesin');putarPenuh(M,RD[0],{kali:2,detik:3});putarPenuh(M,RD[1],{arah:1,kali:2,detik:3})

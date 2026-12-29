@@ -110,7 +110,7 @@ export default {
         {oleh:'guru',kata:'Wuuush! Sepuluh kait terbuka bersama-sama.'},
         {oleh:'lipat',rasa:'senang',kata:'Alhamdulillah, layarku bebas! Terima kasih, teman-teman.'}
       ]},
-    {jenis:'jelajah',ke:'geladak',kata:'Ayo naik ke atas kapal Lipat.'},
+    {jenis:'jelajah',ke:'geladak',kata:'Lipat sudah mengapung. Ayo kita muat baterainya.'},
     {jenis:'coba',id:'muatan',tempat:'geladak',tugas:'Muat semua baterai kecil ke kapal Lipat.',
       buka:[
         {oleh:'lipat',kata:'Mesinku memakai satu tabung penuh.'},

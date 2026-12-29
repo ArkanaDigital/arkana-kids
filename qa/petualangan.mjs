@@ -32,6 +32,12 @@ const asal=`http://127.0.0.1:${app.address().port}/`
 const peramban=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
 let gagal=0
 
+/** Pengganti waitForFunction. Cara bawaan Playwright memakai eval, yang dilarang CSP aplikasi. */
+async function tunggu(p,uji,bekal,{timeout=150000}={}){
+  for(const batas=Date.now()+timeout;Date.now()<batas;await new Promise(r=>setTimeout(r,80)))if(await p.evaluate(uji,bekal))return
+  throw new Error('Terlalu lama menunggu '+uji)
+}
+
 /** Buka satu episode sampai dunianya siap, lalu hentikan putaran gambar supaya waktunya dipegang uji. */
 async function buka(id,{tanpa=o.tanpa||'',tirai}={}){
   const {musim,bab}=letakEpisode(id)
@@ -47,7 +53,7 @@ async function buka(id,{tanpa=o.tanpa||'',tirai}={}){
   await p.waitForSelector('.pt-tirai .pt-utama')
   if(tirai)await p.screenshot({path:tirai})
   await p.click('.pt-tirai .pt-utama')
-  await p.waitForFunction('globalThis.petualangan?.cerita')
+  await tunggu(p,'!!globalThis.petualangan?.cerita')
   await p.evaluate(()=>{
     petualangan.M.berhenti()
     globalThis.uji={
@@ -247,7 +253,7 @@ async function pulih(id,u,alur){
     const awal=await potongan()
     if(n===0){
       await u.p.evaluate(()=>{location.hash='#/arena/'+location.hash.split('/')[2]})
-      await u.p.waitForFunction(()=>!document.querySelector('#petualangan'))
+      await tunggu(u.p,()=>!document.querySelector('#petualangan'))
       await u.p.evaluate(h=>{location.hash=h},`#/petualangan/${musim}/${bab}`)
       await u.p.waitForSelector('.pt-tirai [data-aksi=lanjut]')
       await u.p.click('.pt-tirai [data-aksi=lanjut]')
@@ -257,7 +263,7 @@ async function pulih(id,u,alur){
       await u.p.evaluate(()=>{globalThis.petualanganLama=petualangan.cerita})
       await u.p.click('.pt-tirai [data-aksi=pulih]')
     }
-    await u.p.waitForFunction(()=>globalThis.petualangan?.cerita&&petualangan.cerita!==globalThis.petualanganLama&&document.querySelector('.pt-tirai').hidden)
+    await tunggu(u.p,()=>!!globalThis.petualangan?.cerita&&petualangan.cerita!==globalThis.petualanganLama&&document.querySelector('.pt-tirai').hidden)
     await u.p.evaluate(()=>petualangan.M.berhenti())
     for(let k=0;k<12;k++){await u.diam(.5);const s=await u.keadaan();if(s.coba&&s.mode==='coba')break;await u.p.evaluate(()=>petualangan.cerita.maju())}
     const akhir=await potongan(),kanvas=await u.p.evaluate(()=>document.querySelectorAll('#petualangan canvas').length)

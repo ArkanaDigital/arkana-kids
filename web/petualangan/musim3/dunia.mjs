@@ -1,10 +1,10 @@
 // Musim 3 · Bengkel Prisma. Bengkel kaca di atas asteroid safir yang melayang di antara nebula jingga dan toska.
 // Tiap episode memakai jam, warna dan bentuk ruangnya sendiri. Di sini hanya yang dipakai bersama: langit, batu
 // safir berurat terang, kristal, tulisan berderet, dan siluet kawasan lain yang menyala sesudah episodenya selesai.
-import {AdditiveBlending,BackSide,BufferGeometry,Color,Euler,Float32BufferAttribute,Group,InstancedMesh,Matrix4,Mesh,Quaternion,ShaderMaterial,SphereGeometry,Vector3,mergeGeometries} from '../mesin/tiga.mjs'
+import {AdditiveBlending,BackSide,BufferGeometry,Color,Euler,Float32BufferAttribute,Group,InstancedMesh,Matrix4,Mesh,Quaternion,ShaderMaterial,SphereGeometry,Vector3,mergeGeometries,PlaneGeometry} from '../mesin/tiga.mjs'
 import {TAU,batu,bola,bubut,cincin,kotak,kristal,kubah,pahat,perakit,pulau,tabung,tali} from '../mesin/bentuk.mjs'
 import {kabutGLSL} from '../mesin/bahan.mjs'
-import {tabur} from '../mesin/hias.mjs'
+import {tabur,kerikil} from '../mesin/hias.mjs'
 import {pengacak} from '../logika.mjs'
 
 const {PI,sin,cos,sqrt,hypot,atan2,min,floor}=Math
@@ -88,12 +88,37 @@ export function daftarRupa(M){
     for(const x of [-.2,.2])R.di({x,y:.5,s:.42},r=>kaca.kubus(r))
     return [0,.27,.25,0,0,.2,.72]
   })
+  // Alat pemoles E22 dengan label harga di depan: bantalan bulat, kain lipat, sikat.
+  M.benda.daftarkan('bantalan',R=>{
+    R.pasang('kain',tabung(.28,.28,.15,{sisi:26,r:.05}).rotateX(PI/2),{y:.3,z:-.075,warna:'#fff0cf'});R.pasang('kuninganTempa',tabung(.1,.1,.21,{sisi:18}).rotateX(PI/2),{y:.36,z:-.1})
+    return [0,.1,.17,0,0,.21,.86]
+  })
+  M.benda.daftarkan('kain',R=>{for(let i=0;i<4;i++)R.pasang('kain',kotak(.56-.02*i,.1,.36,{r:.045}),{y:i*.095,warna:i%2?'#8fd8e6':'#5fb4d6'});return [0,.14,.21,0,0,.21,.86]})
+  M.benda.daftarkan('sikat',R=>{R.pasang('kayu',kotak(.58,.12,.24,{r:.05}),{y:.24,warna:'#b06a3c'});for(let i=0;i<7;i++)R.pasang('kain',kotak(.062,.25,.19,{r:.02}),{x:(i-3)*.074,warna:i%2?'#f3d9a0':'#e6c27c'});return [0,.14,.15,0,0,.21,.86]})
+  // Cakram berpintu E23. Pintunya digambar dunia di atas muka cakram, karena jumlah yang terbuka berubah-ubah.
+  M.benda.daftarkan('cakram',R=>{
+    R.pasang('kuninganTempa',cincin(.8,.075,{sisi:52,ruas:10}).rotateX(PI/2),{y:.84});R.pasang('polos',tabung(.78,.78,.05,{sisi:44}).rotateX(PI/2),{y:.84,z:-.06,warna:'#1b2550'});R.pasang('kuningan',tabung(.13,.13,.14,{sisi:18}).rotateX(PI/2),{y:.84,z:.03})
+    return [0,.02,.2,0,0,.23,.86]
+  })
+  // Potongan lensa: juring dengan titik berat di pusat bendanya, sudut tengahnya menghadap ke belakang.
+  M.benda.daftarkan('potongan',(R,b)=>{
+    const a=b.nilai/120*TAU,c=.667*sin(a/2)/(a/2),n=Math.max(3,Math.ceil(a/.12)),t=a<6.2?[[0,.02-c]]:[]
+    for(let i=0;i<=n;i++){const q=PI/2-a/2+a*i/n;t.push([.97*cos(q),.97*sin(q)-c])}
+    R.pasang('es',pahat(t,.09,{rebah:true,r:.02}),{warna:['#a9e6ff','#ffd9a0','#c9b8ff','#a8f0c8','#ffb9b0'][b.nilai%7%5],bahan:{...BENING,lapuk:[0,0,0,0]}})
+    return [0,.105,0,0,-PI/2,.3,Math.min(.62,1.15*sin(Math.min(a,PI)/2))]
+  })
+  // Pita bingkai E24 berdiri di sisi panjangnya, jadi panjangnya terbaca dari depan. Satu satuan dunia berarti satu meter.
+  M.benda.daftarkan('pita',(R,b)=>{
+    const l=(b.panjang??b.nilai/50)*.5
+    R.pasang('mainan',kotak(l-.012,.22,.08,{r:.012}),{warna:{merah:'#d9534a',biru:'#3f86d8',kuning:'#f0b63c',hijau:'#3fae78',jingga:'#ee8a3a',ungu:'#8d6bd0'}[b.warna]||'#2fa7b8'});for(const s of [-1,1])R.pasang('kuninganTempa',kotak(.026,.24,.095,{r:.006}),{x:s*(l/2-.014)})
+    return [0,.11,.046,0,0,.14,l-.08]
+  })
 }
 /** Tiga bentuk kaca yang nilainya sepuluh kali lipat dari yang sebelumnya. Semuanya berdiri di y=0. */
 const BENING={kasar:.24,pancar:'#2a9fd0',terang:.2,tembus:'#58c8e6',lapuk:[0,0,0,0]}
 const kaca={
   sel(R){R.pasang('es',bubut([[0,0],[.17,0],[.19,.03],[.19,.1],[.17,.13],[0,.13]],{sisi:12}),{warna:'#c9f6f2',bahan:BENING})},
-  batang(R){R.pasang('es',bubut([[0,0],...Array.from({length:10},(_,i)=>[[.125,i*.1],[.152,i*.1+.022],[.152,i*.1+.078],[.125,i*.1+.1]]).flat(),[0,1]],{sisi:10}),{warna:'#86dcef',bahan:BENING})},
+  batang(R){R.pasang('es',bubut([[0,0],...Array.from({length:10},(_,i)=>[[.12,i*.088],[.148,i*.088+.02],[.148,i*.088+.068],[.12,i*.088+.088]]).flat(),[0,.88]],{sisi:10}),{warna:'#86dcef',bahan:BENING})},
   kubus(R){
     R.pasang('es',kotak(.66,.66,.66,{r:.03}),{warna:'#4fa9e6',bahan:BENING})
     for(let i=1;i<10;i++)for(const [ry,rx] of [[0,0],[PI/2,0],[-PI/2,0],[0,-PI/2]])R.di({y:.33,ry,rx},r=>{
@@ -226,6 +251,48 @@ export function kejauhan(M,{selesai,letak}){
   return S.jadi(M.adegan,{nama:'kejauhan',bayang:false})
 }
 export {TAU}
+
+/** Alam di sekeliling satu kawasan: langit, jurang bintang, asteroid, kristal liar, sabuk batu, dan siluet kawasan lain. */
+export function alam(M,R,{selesai,langit,nebula,pulau,gugus=[],luas=[-16,-18,22,14],boleh=()=>true,kristal=120,warnaKristal,kerikilan=['#5a72b4','#6f86c8','#4d62a2'],sabuk={},jauh={}}){
+  langitSafir(M,langit);jurang(M,nebula)
+  const I=asteroid(M,R,pulau)
+  for(const [x,z,s,b] of gugus)gugusKristal(R,{x,z,y:I.di(x,z)-.05,tinggi:s,biji:b})
+  M.adegan.add(kristalan(M,{jumlah:kristal,luas,tinggi:I.di,boleh,...warnaKristal&&{warna:warnaKristal}}),kerikil(M,{jumlah:140,luas,tinggi:I.di,boleh:(x,z)=>I.di(x,z)>-8&&boleh(x,z),warna:kerikilan}))
+  const batu=sabukBatu(M,sabuk);if(batu?.isObject3D&&!batu.parent)M.adegan.add(batu)
+  kejauhan(M,{selesai,letak:jauh})
+  return I
+}
+
+/** Pelataran bundar bertepi marmer dengan permukaan tepat di y. */
+export function pelataran(R,x,z,r,{y=0,bahan='ubin',warna,opsi={},tebal=.7,tepi='#d3dcf2',alas='#4a63a6',sisi=48}={}){
+  R.pasang('batu',tabung(r+.3,r+.12,tebal,{sisi,r:.04}),{x,z,y:y-tebal-.07,warna:alas,bahan:{lapuk:[0,.15,0,.7]}})
+  R.pasang('marmer',cincin(r+.02,.1,{sisi:sisi+8,ruas:6}),{x,z,y:y-.07,warna:tepi})
+  R.pasang(bahan,tabung(r,r,.07,{sisi,r:0}),{x,z,y:y-.07,...warna&&{warna},bahan:opsi})
+}
+
+/** Papan tulisan marmer berbingkai kuningan, terbaca juga di tempat gelap. `di` titik tengahnya. */
+export function papanAngka(M,teks,{di,ry=0,rx=0,l=1.2,t=.42,tinggi=.26,induk=M.adegan}){
+  const g=new Group(),R=perakit(M,{ao:false})
+  R.pasang('marmer',kotak(l,t,.05,{r:.018}),{y:-t/2,...PLAT});R.pasang('kuningan',kotak(l+.1,t+.1,.035,{r:.018}),{y:-t/2-.05,z:-.025})
+  R.jadi(g,{nama:'papan angka',diam:false})
+  const h=M.angka.tulisan(String(teks),{tinggi,warna:'#23303f',maks:l-.12});h.position.z=.04;g.add(h)
+  g.position.set(...di);g.rotation.set(rx,ry,0,'YXZ');induk.add(g)
+  return {g,ganti:x=>h.ganti(String(x)),warna:w=>h.aturWarna?.(w)}
+}
+
+/** Angka di poros roda putar. Ditempel pada babak, jadi hilang bersama alatnya. */
+export function angkaRoda(M,P,di,ry=0){
+  const g=new Group(),h=M.angka.tulisan('0',{tinggi:.34,warna:'#23303f',maks:.44})
+  h.position.z=.07;g.add(new Mesh(...cetak(M,r=>r.pasang('marmer',tabung(.27,.27,.05,{sisi:28}).rotateX(PI/2),PLAT))),h);g.position.set(...di);g.rotation.y=ry;P.grup.add(g);return h
+}
+
+/** Berkas matahari yang masuk lewat bukaan: [x,y,z,panjang,lebar]. */
+export function berkasMatahari(M,{putar,angkat},daftar,{warna='#ffc37a',kuat=.2}={}){
+  const a=putar*PI/180,b=angkat*PI/180,arah=new Vector3(-sin(a)*cos(b),-sin(b),cos(a)*cos(b))
+  const q=new Quaternion().setFromUnitVectors(new Vector3(0,1,0),arah),geo=mergeGeometries([new PlaneGeometry(1,1),new PlaneGeometry(1,1).rotateY(PI/2)]),bahan=M.pendar({warna,kuat,pola:'sinar'})
+  for(const [x,y,z,panjang,lebar] of daftar){const m=new Mesh(geo,bahan);m.quaternion.copy(q);m.scale.set(lebar,panjang,lebar);m.position.set(x,y,z).addScaledVector(arah,panjang/2);m.renderOrder=6;m.userData.tanpaPeta=true;m.layers.set(1);M.adegan.add(m)}
+  return arah
+}
 
 export default async function bangun(M,ctx){
   const nomor=ctx.episode.slice(1)

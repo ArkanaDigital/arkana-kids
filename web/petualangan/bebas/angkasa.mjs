@@ -225,7 +225,7 @@ export default function bangun(M,P){
   const siap=(geo,b,n,induk=jalur)=>{const m=new InstancedMesh(geo,b,n);m.count=0;m.frustumCulled=false;m.userData.tanpaPeta=true;induk.add(m);return m}
   const sel=kembar(M,R=>{R.pasang('kuningan',tabung(.13,.13,.04,{sisi:16,r:.012}),{x:-.02,rz:-PI/2});R.pasang('kuningan',kotak(.028,.13,.03,{r:.008}),{y:.1})},24,{induk:jalur,bayang:false})
   // Kaki batu bersalju di muka es, satu untuk tiap tiang.
-  const kaki=kembar(M,R=>{R.pasang('batuKarang',batu(.3,{biji:5,rincian:2,pipih:.5}),{y:-.1,warna:'#76839f',bahan:salju});R.pasang('pasir',batu(.46,{biji:8,rincian:2,pipih:.3,kasar:.3}),{x:.08,y:-.09,z:.06,warna:'#eef4fc',bahan:{lapuk:[0,0,0,0]}})},TIANG*2)
+  const kaki=kembar(M,R=>{R.pasang('batuKarang',batu(.3,{biji:5,rincian:2,pipih:.5}),{y:-.1,warna:'#76839f',bahan:salju});R.pasang('pasir',batu(.46,{biji:8,rincian:2,pipih:.3,kasar:.3}),{x:.08,y:-.09,z:.06,warna:'#eef4fc',bahan:{lapuk:[0,0,0,0]}})},TIANG*2,{bayang:false})
 
   // Bendera tujuan: kainnya direntang kawat, karena di bulan tidak ada angin. Kerahnya melingkari tabung cahaya tepat di angkanya.
   const penanda=new Group(),kibar=new Group(),kerah=new Group(),B=perakit(M,{ao:false}),K=perakit(M,{ao:false}),H=perakit(M,{ao:false}),ayun=pegas(0,{kaku:7,redam:.16})
@@ -246,7 +246,7 @@ export default function bangun(M,P){
   kerah.add(kilauTujuan);kerah.position.set(0,TY,TZ)
   jalur.add(penanda,kerah)
   // Pos yang sudah dicapai: tiang pendek dengan lentera yang tetap menyala.
-  const pos=kembar(M,R=>{R.pasang('kayuMuda',tabung(.03,.024,1.18,{sisi:8}),{y:-.4,warna:'#fbf1dc'});R.pasang('kain',pahat([[0,0],[.34,-.11],[0,-.22]],.012,{r:0}),{y:.74,warna:'#38b48b'});p.lentera(R,{y:.76,s:.36})},5,{induk:jalur})
+  const pos=kembar(M,R=>{R.pasang('kayuMuda',tabung(.03,.024,1.18,{sisi:8}),{y:-.4,warna:'#fbf1dc'});R.pasang('kain',pahat([[0,0],[.34,-.11],[0,-.22]],.012,{r:0}),{y:.74,warna:'#38b48b'});p.lentera(R,{y:.76,s:.36})},5,{induk:jalur,bayang:false})
   const sinarPos=siap(new PlaneGeometry(1.3,1.3),M.pendar({warna:'#ffc067',kuat:.55}),5)
 
   // Lintasan perkiraan selama tabung dipegang.
@@ -279,7 +279,7 @@ export default function bangun(M,P){
     R.pasang('pasir',batu(1.32,{biji:12,rincian:3,pipih:.12,kasar:.3,datar:.4}),{y:-.09,warna:'#eef4fc',bahan:{lapuk:[0,0,0,0]}})
     R.pasang('batu',tabung(1.02,.98,TB,{sisi:30,r:.03}),{warna:'#8f9bb4',bahan:{lapuk:[0,.55,0,.4],debu:'#f3f8ff'}})
     R.pasang('kuningan',cincin(.86,.022,{sisi:36,ruas:6}),{y:TB-.022})
-  },4)
+  },4,{bayang:false})
   const depan=[new Group(),new Group()]
   depan.forEach((g,i)=>{
     const R=perakit(M),s=i?-1:1

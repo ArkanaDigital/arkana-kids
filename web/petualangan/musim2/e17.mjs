@@ -64,7 +64,7 @@ const drone=({titipan:n,isi})=>{
   const sendiri=()=>'Kapsulnya melompat sendiri ke kotak yang terbuka.',buka=r=>r.banyak('landasan')
   const beres=r=>buka(r)===butuh
   return antrean({
-    benda:{...muatan,...Object.fromEntries(kotak.map(k=>[k,{rupa:'kotak',nilai:0,nama:'kotak drone',muat:isi}]))},
+    benda:{...muatan,...Object.fromEntries(kotak.map(k=>[k,{rupa:'kotak',nilai:0,nama:'kotak drone',muat:isi,corak:String(isi)}]))},
     wadah:{
       landasan:{nama:'landasan drone',muat:10,terima:hanyaKotak},
       rakKiri:{nama:'rak kiri',muat:10,terima:hanyaKotak},rakKanan:{nama:'rak kanan',muat:10,terima:hanyaKotak},

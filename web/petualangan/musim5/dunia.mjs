@@ -495,6 +495,25 @@ export const sela=(M,o={})=>gumpalAwan(M,{warna:'#eef1f4',teduh:'#8093ad',laju:.
 
 // Rupa benda khusus musim ini ------------------------------------------------------------------------------------
 const catBenda=(b,baku)=>warnaBenda[b.warna]||b.warna||baku
+/** Jari-jari bilah kincir, dan jarak titik berat juring selebar w lingkaran dari porosnya. */
+export const RJ=1.75,titikJuring=w=>RJ*2/3*sin(PI*w)/(PI*w)
+const warnaPecahan={3:'#ef9a52',4:'#f0c04a',5:'#8cc065',6:'#57b3ab',8:'#6aa0e0',10:'#9a8fe0',12:'#d58fd0',20:'#e58fa0',24:'#c3cad2'}
+/** Bejana kaca E34. Satu liter selalu 0,9 satuan isi, jadi tinggi cairannya tepat di setiap bentuk. */
+export const BEJANA={jeriken:[1.05,.75],gayung:[.66,.6],mesin:[1,1]},DASAR_BEJANA=.05
+export const tinggiCair=(rupa,ml)=>ml*.0009/(rupa==='mesin'?PI/4:BEJANA[rupa][0]*BEJANA[rupa][1])
+/** Satu sentimeter tangki E35 dalam satuan dunia. */
+export const CM=.06
+const bejana=(R,b,rupa)=>{
+  const [l,d]=BEJANA[rupa],h=tinggiCair(rupa,b.besar)
+  R.pasang('kaca',kotak(l+.07,h+.1,d+.07,{r:.03}),{y:.03,bahan:{tanpaBayang:true}})
+  R.pasang('tembaga',kotak(l+.14,.07,d+.14,{r:.02}),{warna:'#c0744a',bahan:PATINA})
+  for(const x of [-1,1])for(const z of [-1,1])R.pasang('tembaga',kotak(.07,h+.14,.07,{r:.015}),{x:x*(l/2+.05),z:z*(d/2+.05),warna:'#c0744a',bahan:PATINA})
+  for(const s of [-1,1]){R.pasang('kuningan',kotak(l+.17,.06,.07,{r:.015}),{y:h+.1,z:s*(d/2+.05)});R.pasang('kuningan',kotak(.07,.06,d+.17,{r:.015}),{y:h+.1,x:s*(l/2+.05)})}
+  for(let ml=50;ml<b.besar;ml+=50){const u=ml%250===0;R.pasang('marmer',kotak(u?.3:.15,u?.022:.014,.012,{r:0}),{x:-l/2+(u?.2:.13),y:DASAR_BEJANA+tinggiCair(rupa,ml)-.008,z:d/2+.045,warna:'#fffaf0'})}
+  if(rupa==='gayung')R.pasang('kayuGelap',tali([[l/2+.05,h*.75,0],[l/2+.2,h+.1,0],[l/2+.26,h+.55,0]],{r:.045,sisi:8,ruas:8}))
+  else R.pasang('kuningan',tali([[-.28,h+.12,0],[-.24,h+.36,0],[.24,h+.36,0],[.28,h+.12,0]],{r:.04,sisi:8,ruas:12}))
+  return null
+}
 const rupa={
   // Pintu air: papan bercat dengan rusuk kuningan dan gelang pengangkat.
   pintu(R,b){
@@ -502,6 +521,40 @@ const rupa={
     for(const s of [-1,1])R.pasang('kuningan',kotak(.07,.62,.14,{r:.02}),{x:s*.46,y:-.005})
     R.pasang('kuningan',cincin(.11,.026,{sisi:20,ruas:7}).rotateX(PI/2),{y:.66})
     return [0,.31,.06,0,0,.33,.78]
+  },
+  // Juring terbaring, busurnya ke arah -z dan titik beratnya di titik asal. Labelnya di pegangan luar busur.
+  juring(R,b){
+    const w=b.panjang/b.besar,c=titikJuring(w)
+    R.pasang('mainan',juring(RJ,.3,-w/2,w/2,.1).rotateX(-PI/2).translate(0,.05,c),{warna:warnaPecahan[String(b.label).split('/')[1]]||'#ef9a52'})
+    R.pasang('marmer',kotak(.88,.44,.09,{r:.03}).translate(0,RJ-.03,0).rotateX(-PI/2).translate(0,.05,c),{warna:'#fff6e0'})
+    return [0,.104,c-RJ-.19,0,-PI/2,.36,.78]
+  },
+  jeriken:(R,b)=>bejana(R,b,'jeriken'),
+  gayung:(R,b)=>bejana(R,b,'gayung'),
+  mesin(R,b){
+    const h=tinggiCair('mesin',b.besar)
+    R.pasang('kaca',tabung(.53,.53,h+.08,{sisi:30,r:0}),{y:.03,bahan:{tanpaBayang:true}})
+    for(const [y,t] of [[0,.08],[h+.08,.1]])R.pasang('kuningan',tabung(.62,.6,t,{sisi:30}),{y})
+    for(let ml=100;ml<b.besar;ml+=100){const u=ml%500===0;R.pasang('marmer',kotak(u?.34:.17,u?.026:.016,.02,{r:0}),{x:-.3+(u?.08:0),y:DASAR_BEJANA+tinggiCair('mesin',ml)-.01,z:.47,warna:'#fffaf0'})}
+    return null
+  },
+  // Alas berpetak 5 cm. Ukurannya tertulis di keping yang menempel di tepi depan.
+  alas(R,b){
+    const p=b.panjang*CM,l=b.besar*CM
+    R.pasang('tembaga',kotak(p,.08,l,{r:.02}),{warna:'#4f9a96',bahan:{lapuk:[.1,.1,.2,.5]}})
+    for(let i=1;i<b.panjang/5;i++)R.pasang('marmer',kotak(.016,.008,l-.04,{r:0}),{x:-p/2+i*5*CM,y:.078,warna:'#e9fbf4'})
+    for(let i=1;i<b.besar/5;i++)R.pasang('marmer',kotak(p-.04,.008,.016,{r:0}),{z:-l/2+i*5*CM,y:.078,warna:'#e9fbf4'})
+    R.pasang('marmer',kotak(1.9,.46,.05,{r:.02}).rotateX(-PI/4),{y:-.19,z:l/2+.36,warna:'#fff6e0'})
+    return [0,-.004,l/2+.222,0,-PI/4,.34,1.74]
+  },
+  // Bak hujan: tinggi airnya sebanding dengan isinya, 3,5 per seratus satuan untuk tiap liter.
+  bak(R,b){
+    const h=b.besar*.035
+    R.pasang('polos',kotak(.6,h,.4,{r:0}),{y:.05,warna:'#2f8fe6'})
+    R.pasang('tembaga',kotak(.7,.06,.5,{r:.02}),{warna:'#c0744a',bahan:PATINA})
+    for(const s of [-1,1]){R.pasang('tembaga',kotak(.7,h+.12,.05,{r:.015}),{z:s*.225,warna:'#c0744a',bahan:PATINA});R.pasang('tembaga',kotak(.05,h+.12,.5,{r:.015}),{x:s*.325,warna:'#c0744a',bahan:PATINA})}
+    R.pasang('marmer',kotak(.7,.36,.03,{r:.012}),{y:.02,z:.265,warna:'#fff6e0'})
+    return [0,.2,.287,0,0,.29,.62]
   }
 }
 

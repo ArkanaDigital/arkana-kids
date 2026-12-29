@@ -17,7 +17,7 @@ const grafik=({skala,...data})=>{
     return !sejajar(r)?{jenis:'putar',alat:'skala',nilai:baku}:tepat(r)?null:{jenis:'putar',alat:'antena',nilai:terbanyak}
   }
   return wadah({
-    benda:Object.fromEntries(petak.map(p=>[p.tabung,{rupa:'kapsul',nilai:p.isi,arah:p.arah,waktu:p.waktu,nama:`tabung ${p.arah} ${p.waktu}`,label:String(p.isi)}])),
+    benda:Object.fromEntries(petak.map(p=>[p.tabung,{rupa:'tabungRekam',corak:p.id,nilai:p.isi,arah:p.arah,waktu:p.waktu,nama:`tabung ${p.arah} ${p.waktu}`,label:String(p.isi)}])),
     wadah:{...Object.fromEntries(petak.map(p=>[p.id,{nama:`petak ${p.arah} ${p.waktu}`,muat:1,tukar:true}])),rak:{nama:'rak rekaman',muat:4}},
     letak:{rak:['tabungSelatanSore','tabungUtaraPagi','tabungSelatanPagi','tabungUtaraSore']},
     alat:{skala:{rupa:'geser',nama:'jarak garis papan selatan',min:1,max:4,awal:skala,mentok:'Garisnya tidak bisa digeser lebih jauh.'},antena:antena(0)},
@@ -52,7 +52,7 @@ const grafik=({skala,...data})=>{
 
 // Kilatan yang masih melayang di mulut tabung sore. Ekornya menunjuk arah asalnya, papannya hanya tempat ia tercatat.
 const kilatan=({utara,selatan,salah,asli=2})=>{
-  const suar=(n,a,mulai)=>Array.from({length:n},(_,i)=>['suar'+(mulai+i),{rupa:'suar',nilai:1,ekor:a,nama:'kilatan berekor ke '+a}])
+  const suar=(n,a,mulai)=>Array.from({length:n},(_,i)=>['suar'+(mulai+i),{rupa:'suarEkor',corak:a,nilai:1,ekor:a,nama:'kilatan berekor ke '+a}])
   const titipan=suar(salah,'utara',1),asal=suar(asli,'selatan',salah+1),murni=suar(asli,'utara',salah+asli+1),id=d=>d.map(x=>x[0])
   const tetap={utara:[utara[0],utara[1]-asli],selatan:[selatan[0],selatan[1]-salah-asli]}
   const total=r=>arah.map(a=>jumlah(tetap[a])+r.banyak(a))

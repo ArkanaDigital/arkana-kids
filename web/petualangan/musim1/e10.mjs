@@ -98,7 +98,7 @@ const turun=({turun:{mula,beda,awal}})=>{
   })
 }
 
-const angka=[
+export const angka=[
   {naik:{ada:[2,4,6],lanjut:[8,10],papan:[9,10,7,8,12]},tiang:{garis:10,keping:[3,6,5,4,7]},turun:{mula:20,beda:3,awal:[10,16,5]}},
   {naik:{ada:[3,6,9],lanjut:[12,15],papan:[15,10,12,14,18]},tiang:{garis:15,keping:[8,6,5,9,7]},turun:{mula:20,beda:4,awal:[17,3,9]}},
   {naik:{ada:[4,8,12],lanjut:[16,20],papan:[14,20,18,16,13]},tiang:{garis:13,keping:[9,5,6,8,4]},turun:{mula:19,beda:2,awal:[9,17,4]}}

@@ -42,10 +42,18 @@ export function modeAwal(asal,ingat){
   return ingat==='bebas'?'bebas':'petualangan'
 }
 
-const muat3D=()=>{
-  if(navigator.connection?.saveData)return false
-  try{const k=document.createElement('canvas');return !!globalThis.WebGL2RenderingContext&&!!k.getContext}catch{return false}
+// Tanpa kartu grafis, satu planet butuh belasan detik dan halaman ikut tertahan. Di sana gambar datar lebih ramah.
+let kartuGrafis=null
+function adaKartuGrafis(){
+  if(kartuGrafis!==null)return kartuGrafis
+  try{
+    const gl=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}),x=gl?.getExtension('WEBGL_debug_renderer_info')
+    kartuGrafis=!!gl&&!/swiftshader|llvmpipe|softpipe|basic render/i.test(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER))
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  }catch{kartuGrafis=false}
+  return kartuGrafis
 }
+const muat3D=uji=>!navigator.connection?.saveData&&!!globalThis.WebGL2RenderingContext&&(!!uji||adaKartuGrafis())
 // Orang tua bisa mematikan wajah semua benda di menu. Pilihannya dipakai bersama oleh seluruh aplikasi.
 const polos=()=>{try{return localStorage.getItem('arkana.ja1.faces.v1')==='off'}catch{return false}}
 const diamKah=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -132,7 +140,7 @@ export function bukaPeta(g,api,{tujuan,bintang,pilihan,alamat}){
   }
   function tulisMode(){
     akar.dataset.mode=mode
-    $('.peta-judul p').textContent=mode==='bebas'?'Pilih pulau mana saja':info.judul
+    $('.peta-judul p').textContent=mode==='bebas'?'Pilih pulaumu':info.judul
     $('.peta-titik').hidden=mode==='bebas'
     $('.worlds').hidden=$('.pager').hidden=mode!=='bebas'
     for(const b of akar.querySelectorAll('.peta-mode button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
@@ -147,12 +155,12 @@ export function bukaPeta(g,api,{tujuan,bintang,pilihan,alamat}){
   const pandangan=()=>{const o={l:L,t:TT,aman:ruang()};return pilih?T.pandanganTempat(g,pilih-1,o):T.pandanganPlanet(g,o)}
   /** Pindahkan tombol ke titiknya. Dipanggil tiap kamera bergerak, juga oleh gambar datar. */
   function letakkan(proyeksi){
-    const k=T.ukuranKoin(L,TT),r=pilih?ruang():null
+    const k=T.ukuranKoin(L,TT),r=pilih?ruang():null,letak=titikan.map((_,i)=>proyeksi(i))
     titikan.forEach((b,i)=>{
-      const q=proyeksi(i)
+      const q=letak[i]
       b.style.transform=`translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`
-      // Saat mendekat, tombol yang keluar layar atau tertutup kartu tidak boleh ikut terfokus.
-      const luar=pilih&&pilih!==i+1&&(q.x<k/2||q.x>L-k/2||q.y<r.atas+k/2||q.y>TT-r.bawah-k/2||q.x>L-r.kanan-k/2)
+      // Saat mendekat, tombol yang keluar layar, tertutup kartu, atau menimpa titik lain tidak boleh ikut terfokus.
+      const luar=pilih&&pilih!==i+1&&(q.x<k/2||q.x>L-k/2||q.y<r.atas+k/2||q.y>TT-r.bawah-k/2||q.x>L-r.kanan-k/2||letak.some((o,j)=>j!==i&&(j===pilih-1||j<i)&&Math.hypot(o.x-q.x,o.y-q.y)<k+3))
       b.classList.toggle('luar',!!luar)
     })
   }
@@ -172,7 +180,7 @@ export function bukaPeta(g,api,{tujuan,bintang,pilihan,alamat}){
     akar.style.setProperty('--koin',T.ukuranKoin(L,TT)+'px')
     akar.classList.toggle('tanpa-nama',!T.adaNama(L,TT))
     const o={g,mode,halaman,langsung,keadaan:titik.map(t=>t.status),terakhir:titikKila()}
-    if(mode==='bebas')o.letak=letakPulau()
+    if(mode==='bebas'){o.letak=letakPulau();gambarDatar()}
     else{
       o.kam=kam=pandangan()
       if(!planet3D||!S?.tiba){letakkan(datar);gambarDatar()}
@@ -361,7 +369,7 @@ export function bukaPeta(g,api,{tujuan,bintang,pilihan,alamat}){
   pengukur.observe(akar)
   simpanan.aturPilihan('petaMode',mode)
   let tunda=0
-  if(muat3D()&&!(uji&&uji.saklar.dunia===0)){
+  if(muat3D(uji)&&!(uji&&uji.saklar.dunia===0)){
     if(titipan)pasang3D()
     // Kerangka digambar dulu supaya tombolnya bisa langsung diketuk, baru dunia 3D diunduh.
     else tunda=requestAnimationFrame(()=>{tunda=setTimeout(pasang3D,40)})

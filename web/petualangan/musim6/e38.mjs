@@ -21,7 +21,7 @@ const pisah=({panjang,utuh:[a,b],lipatan})=>{
   const kini=r=>keping[r.alat('lipat')]
   const ukur=(r,w,apa)=>r.isi(w).reduce((n,id)=>n+semua[id][apa],0)
   const dasar=wadah({
-    benda:Object.fromEntries(Object.values(semua).map(k=>[k.id,{rupa:'lembar',nilai:k.panjang,panjang:k.panjang,gosong:k.gosong,
+    benda:Object.fromEntries(Object.values(semua).map(k=>[k.id,{rupa:'lembar',nilai:k.panjang,panjang:k.panjang,gosong:k.gosong,corak:k.gosong+'/'+k.panjang*parseInt(k.id.slice(5)),
       nama:`lipatan ${k.ke+1}, ${meter(k.panjang)}, ${!k.gosong?'utuh':k.utuh?'sebagian gosong':'gosong'}`}])),
     wadah:{meja:{nama:'meja lipat',muat:Math.max(...lipatan)},daur:{nama:'kotak daur ulang'}},
     letak:{meja:keping[0].map(k=>k.id)},

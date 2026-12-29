@@ -1,6 +1,6 @@
 // Musim 6 · Cahaya yang Pulang Terakhir. Samudra gelap di dekat Kota Balok, dari sisa senja sampai matahari terbit.
 // Tiap episode punya jam sendiri. Yang selalu sama hanya enam mercusuar yang berbaris menuju rumah.
-import {CircleGeometry,Color,CustomBlending,CylinderGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,PlaneGeometry,PMREMGenerator,Scene,Vector3} from '../mesin/tiga.mjs'
+import {CircleGeometry,Color,CustomBlending,CylinderGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,PlaneGeometry,PMREMGenerator,Scene,Vector3,InstancedMesh,Matrix4,Quaternion} from '../mesin/tiga.mjs'
 import {perakit,kotak,tabung,bola,bubut,cincin,kristal,batu,bintang,gerigi,pahat,papan,tali,kubah,lengkungProfil} from '../mesin/bentuk.mjs'
 import * as p from '../mesin/perabot.mjs'
 import {buatLampu,buatPendar} from '../mesin/lampu.mjs'
@@ -290,4 +290,107 @@ export default async function bangun(M,ctx){
   M.benda.daftarkan('kila',R=>{kilaKecil(R,{s:.8});return null})
   const kawasan=await import(`./dunia/${ctx.episode.toLowerCase()}.mjs`)
   return kawasan.default(M,ctx)
+}
+
+/**
+ * Isi wadah yang bergoyang atau berayun tetap tepat di tempatnya. Tanpa ini ia bergeser sedikit selama melompat,
+ * lalu melompat sendiri ke tempat yang sudah ditinggalkan begitu keadaan berubah.
+ */
+export function menempel(P,ids){
+  const lalu={},lama={}
+  P.tiap(dt=>{
+    for(const id of ids){
+      const q=P.s.b[id],g=P.benda(id)
+      if(!q||!g)continue
+      const kini=q.join()
+      lama[id]=lalu[id]===kini?(lama[id]||0)+(dt||.016):0;lalu[id]=kini
+      if(lama[id]<.75)continue
+      const p=P.slot(q[0],q[1])
+      if(p&&g.position.distanceTo(p)<.22)g.position.copy(p)
+    }
+  })
+}
+
+/** Sumbu setempat: (a,y,b[,hadap]) dihitung dari (x0,z0) yang diputar sekian derajat. `balik` membawa titik dunia kembali ke sana. */
+export const sumbu=(x0,z0,putar=0)=>{
+  const s=sin(putar*rad),c=cos(putar*rad),f=(a,y,b,h)=>{const q=[x0+a*c+b*s,y,z0-a*s+b*c];if(h!==undefined)q.push(h+putar);return q}
+  f.balik=(x,z)=>[(x-x0)*c-(z-z0)*s,(x-x0)*s+(z-z0)*c]
+  f.letak={x:x0,z:z0,ry:putar*rad}
+  f.kelompok=M=>{const g=new Group();g.position.set(x0,0,z0);g.rotation.y=putar*rad;M.adegan.add(g);return g}
+  return f
+}
+
+/** Pelat krem bertulisan gelap, dengan atau tanpa tiang. Isi kosong berarti pelatnya disimpan. */
+export function pelat(M,{l=.9,t=.42,tinggi=.26,warna='#ffd27a',tiang=0,di,ry=0,rx=0,induk=M.adegan,isi=''}={}){
+  const g=new Group(),k=new Group(),a=new Mesh(kotak(l,t,.06,{r:.045,ruas:2}),M.bahan('marmer',{unik:true,warna:'#fff4de',lapuk:[0,0,0,0],pancar:warna,terang:.2})),n=M.angka.tulisan('',{tinggi,warna:'#1e2f42',maks:l*.88})
+  a.castShadow=true;n.position.set(0,t/2,.036);k.add(a,n);k.position.y=tiang;k.rotation.x=rx;g.add(k)
+  if(tiang)g.add(new Mesh(tabung(.035,.045,tiang+.05,{sisi:8}),M.bahan('kuninganTempa')))
+  if(di)g.position.set(di[0],di[1],di[2])
+  g.rotation.y=ry*rad;g.visible=false;induk.add(g)
+  let kini=''
+  const o={g,ganti(x){x=String(x);if(x!==kini){kini=x;if(x)n.ganti(x);g.visible=!!x;M.bangun(1)}return o},warnai(w){a.material.emissive.set(w);return o}}
+  return o.ganti(isi)
+}
+
+/** Potong kamera ke sudut baru, lalu biarkan ia bergeser sangat pelan. geser: [putar, angkat, longgar]. */
+export function pembidik(M){
+  const milikku={},pada=(x,g,k)=>({...x,...(x.putar===undefined?{}:{putar:x.putar+g[0]*k}),...(x.angkat===undefined?{}:{angkat:x.angkat+(g[1]||0)*k}),...(x.longgar===undefined?{}:{longgar:x.longgar+(g[2]||0)*k})})
+  function bidik(titik,o={},geser=null,waktu=9){
+    M.gerak.hentikan(milikku)
+    const dasar={longgar:1.1,dekat:3.6,putar:0,angkat:12,...o}
+    M.kam.setel(true);M.kam.bingkai(titik,dasar,true)
+    if(!geser||M.diam)return
+    let milik=M.kam.ulang
+    M.gerak.dari(waktu,k=>{if(M.kam.ulang!==milik)return;M.kam.bingkai(titik,{...pada(dasar,geser,k),tegak:pada(dasar.tegak||{},geser,k),rebah:pada(dasar.rebah||{},geser,k)},true);milik=M.kam.ulang},{ease:'sinus',atas:milikku})
+  }
+  bidik.berhenti=()=>M.gerak.hentikan(milikku)
+  bidik.pada=(o,l=.9,t=1.8,geser=[-6,0],lain={})=>{const q=o.akar.position;bidik([[q.x-l,q.y-.05,q.z],[q.x+l,q.y+t,q.z]],{angkat:7,...lain},geser)}
+  return bidik
+}
+
+/** Deretan benda kembar yang banyaknya berubah: bilah, pelampung, garis ukur. Isi: [x,y,z,ry derajat,besar atau [sx,sy,sz]]. */
+export function deret(M,geometri,bahan,maks,induk=M.adegan){
+  const m=new InstancedMesh(geometri,bahan,maks),A=new Matrix4(),Q=new Quaternion(),P=new Vector3(),S=new Vector3(),Y=new Vector3(0,1,0)
+  let lalu=0
+  m.count=0;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;induk.add(m)
+  const tulis=(isi,k)=>{
+    m.count=min(maks,isi.length)
+    for(let i=0;i<m.count;i++){const q=isi[i],n=max(.001,k?k(i):1),b=q[4]??1;S.set(b[0]??b,b[1]??b,b[2]??b).multiplyScalar(n);m.setMatrixAt(i,A.compose(P.set(q[0],q[1],q[2]),Q.setFromAxisAngle(Y,(q[3]||0)*rad),S))}
+    m.instanceMatrix.needsUpdate=true;M.bangun(1)
+  }
+  const o={m,atur(isi){M.gerak.hentikan(o);lalu=isi.length;tulis(isi)},
+    /** Yang baru tumbuh bergiliran. Kembalikan lamanya. */
+    ganti(isi,{detik=.5,langsung=false}={}){
+      const n=lalu,b=isi.length-n
+      if(langsung||M.diam||b<=0){o.atur(isi);return 0}
+      M.gerak.hentikan(o);lalu=isi.length
+      M.gerak.dari(detik,k=>tulis(isi,i=>i<n?1:min(1,max(0,k*(b+1.5)-(i-n))/1.5)),{ease:'rata',atas:o})
+      return detik
+    }}
+  return o
+}
+
+/** Tiang lentera yang menyala dan menerangi lantainya. */
+export function lampuTiang(M,R,{x,y,z,s=.74,ry=0,nyala=1}){
+  const q=p.tiangLentera(R,{x,y,z,s,ry,nyala:null})
+  return buatLampu(M,{di:q,s,pendar:1.15,nyala,tanah:[q.x,y,q.z,1.7]})
+}
+
+/** Stasiun daya: bola kaca raksasa di atas kaki tembaga, dan menara suar di sampingnya. Kembalikan titik lampu suarnya. */
+export function tandon(R,letak={}){
+  let suar
+  R.di(letak,r=>{
+    r.pasang('batuKarang',batu(6,{biji:401,rincian:3,pipih:.34}),{x:1.6,y:-2.6,warna:'#6f7f94'})
+    for(let i=0;i<6;i++){const a=i*PI/3;r.pasang('tembaga',tali([[4.1*cos(a),-.4,4.1*sin(a)],[3.6*cos(a),1.9,3.6*sin(a)],[2.4*cos(a),4.3,2.4*sin(a)]],{r:.2,sisi:9,ruas:14}))}
+    r.pasang('lampu',bubut([[0,0],[1.7,.4],[2.65,1.35],[3.05,2.6],[3.08,3.3],[0,3.3]],{sisi:36}),{y:3.55,bahan:{pancar:'#2fc9bd',warna:'#8ff3ea',terang:.8,tanpaBayang:true}})
+    r.pasang('kaca',bola(3.4,{sisi:36}),{y:3.4,warna:'#a9ece6'})
+    r.pasang('tembaga',cincin(3.44,.13,{sisi:56,ruas:8}),{y:6.8});for(const ry of [0,PI/2])r.pasang('tembaga',cincin(3.44,.1,{sisi:56,ruas:8}).rotateX(PI/2),{y:6.8,ry})
+    r.pasang('tembaga',bubut([[.9,0],[.9,.3],[.4,.7],[.14,1.5],[0,1.5]],{sisi:20}),{y:10})
+    r.di({x:5.8},q=>{
+      q.pasang('bata',bubut([[1,-.5],[.72,.4],[.55,7.4],[.8,7.8]],{sisi:18}),{warna:'#8fa3b0'});q.pasang('kuninganTempa',cincin(.86,.06,{sisi:26,ruas:6}),{y:8.2});for(let i=0;i<8;i++)q.pasang('kuninganTempa',tabung(.03,.03,.45,{sisi:6}),{x:.86*cos(i*PI/4),z:.86*sin(i*PI/4),y:7.78})
+      q.pasang('kaca',tabung(.44,.44,.95,{sisi:16}),{y:7.85});q.pasang('tembaga',bubut([[.66,0],[.12,.75],[0,.75]],{sisi:18}),{y:8.8});suar=q.titik(0,8.3,0)
+    })
+    r.pasang('tembaga',tali([[3.2,5.2,0],[4.4,5.0,0],[5.3,4.2,0]],{r:.16,sisi:9,ruas:16}))
+  })
+  return suar
 }

@@ -121,7 +121,7 @@ const belanja=({celah,pita,koin:k})=>{
   })
 }
 
-const angka=[
+export const angka=[
   {celah:[6,4],besar:2,pita:[[2,200],[3,300],[2,200],[4,400],[2,200]],koin:6},
   {celah:[6,9],besar:3,pita:[[3,300],[2,200],[6,500],[2,200],[3,300],[2,200]],koin:7},
   {celah:[10,8],besar:2,pita:[[4,300],[5,400],[3,200],[2,200],[4,300],[3,200]],koin:8}

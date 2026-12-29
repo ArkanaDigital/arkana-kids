@@ -291,7 +291,7 @@ export default function bangun(M,P){
 
   // Gerak neraca -----------------------------------------------------------------------------------------------
   const rig={B:new Vector3(),H:4,A:LENGAN,k:1,phi:pegas(0,{kaku:5.3,redam:.2})},data=new WeakMap(),udara=new Set()
-  let aktif=[],beban=1,seimbang=false,akar=null,petakPx={u:39,b:59},pesta=false,tenang=false,kosong=false,langsung=false,skalaMeja=1
+  let tertata=false,aktif=[],beban=1,seimbang=false,akar=null,petakPx={u:39,b:59},pesta=false,tenang=false,kosong=false,langsung=false,skalaMeja=1
   const hitungBerat=b=>parseInt(b.item.label,10)||0
   const isiKanan=()=>{let n=0;for(const b of aktif){const o=data.get(b);if(o.tempat==='kanan'&&o.duduk)n+=hitungBerat(b)}return n}
   /** Titik papan yang jatuh di bidang tegak z. */
@@ -448,12 +448,13 @@ export default function bangun(M,P){
 
   const L={
     kamera:{angkat:8.5,fov:52,angkatRebah:9,fovRebah:36},
-    rona:'malam',pasca:{pajanan:1.1},suasana:'malam',
+    rona:'malam',pasca:{pajanan:1.1},suasana:'orbit',
     teduh:{pusat:new Vector3(0,-1,-3),jari:11},
     sorot:()=>[0,.6,-.6,9.2],
     cincin:()=>null,
-    tata(){
-      akar=M.canvas.parentElement
+    // Geseran kecil saat bermain menunggu tampil() berikutnya, jadi neraca dan muatannya pindah bersama.
+    tata(){akar=M.canvas.parentElement;if(!tertata||!aktif.length){tertata=true;this.susun()}},
+    susun(){
       const s=akar.querySelector('.stage').getBoundingClientRect(),kartu=akar.querySelector('.arc-help').getBoundingClientRect(),tepi=M.canvas.getBoundingClientRect().right
       petakPx={u:s.width/10,b:s.height/7}
       balikPapan.copy(P.papan.quaternion).invert()
@@ -485,6 +486,7 @@ export default function bangun(M,P){
     },
     mulai(){aktif=[];udara.clear();rig.phi.loncat(0);tenang=false},
     tampil({items,view,awal,benda}){
+      if(awal)this.susun()
       langsung=!!awal||M.diam
       const pilih=items.filter(i=>i.state==='selected'),n=pilih.length,taruhan=items.filter(i=>/^pick/.test(i.id))
       beban=view.balance.left

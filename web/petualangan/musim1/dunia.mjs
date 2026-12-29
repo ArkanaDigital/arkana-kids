@@ -1,7 +1,6 @@
 // Musim 1 · Pasar di Atas Cincin. Pasar terapung di cincin es sebuah planet, disambung pita biru yang bercahaya.
 // Satu hari penuh: E07 fajar, E08 pagi, E09 menjelang siang, E10 tengah hari, E11 sore, E12 senja sampai malam.
-import {BufferGeometry,CatmullRomCurve3,DoubleSide,DynamicDrawUsage,Float32BufferAttribute,BufferAttribute,Group,InstancedMesh,Matrix4,Mesh,
-  PlaneGeometry,Quaternion,ShaderMaterial,Vector3} from '../mesin/tiga.mjs'
+import {BufferGeometry,CatmullRomCurve3,DoubleSide,DynamicDrawUsage,Float32BufferAttribute,BufferAttribute,Group,InstancedMesh,Matrix4,Mesh,PlaneGeometry,Quaternion,ShaderMaterial,Vector3,Euler,Color} from '../mesin/tiga.mjs'
 import {TAU,perakit,pulau,kotak,papan,tabung,bubut,bola,cincin,batu,bintang,gerigi,kristal,tali,kubah,pahat} from '../mesin/bentuk.mjs'
 import * as p from '../mesin/perabot.mjs'
 import {tabur} from '../mesin/hias.mjs'
@@ -167,7 +166,7 @@ export function buatPita(M,{lebar=1,ruas=84,warna=BIRU,tepi='#cfe6ff',pancar='#1
  * Puluhan lampu dengan tiga panggilan gambar. Tiap lampu punya letak, nyala 0..1 dan boleh berdenyut.
  * letak(i,x,y,z) memindahkan, atur(i,n,{langsung,denyut}) menyalakan.
  */
-export function deretLampu(M,{jumlah,bentuk=bola(.12,{sisi:12,pipih:1.15}),warna='#ffe0a6',pancar='#ffad4d',padam='#7d8ea2',terang=4.4,pendar=.5,kuat=.5,induk=M.adegan}={}){
+export function deretLampu(M,{jumlah,bentuk=bola(.12,{sisi:9,pipih:1.15}),warna='#ffe0a6',pancar='#ffad4d',padam='#7d8ea2',terang=4.4,pendar=.5,kuat=.5,induk=M.adegan}={}){
   const buat=(g,b)=>{const m=new InstancedMesh(g,b,jumlah);m.instanceMatrix.setUsage(DynamicDrawUsage);m.frustumCulled=false;m.userData.tanpaPeta=true;induk.add(m);return m}
   const A=buat(bentuk,M.bahan('lampu',{warna,pancar,terang})),B=buat(bentuk,M.bahan('lampuMati',{warna:padam,kasar:.25})),H=buat(new PlaneGeometry(2,2),M.pendar({warna:pancar,kuat}))
   A.name='lampu nyala';B.name='lampu padam';H.name='pendar lampu';B.castShadow=true;H.renderOrder=7
@@ -359,7 +358,7 @@ export function kejauhan(M,{selesai=()=>false,putar=0,jauh=1,pusat=[0,0],menara=
     bongkahan(S,rng.antara(2,2.8),{x,z,y:.45,biji:i+20,jauh:true})
     kios(S,{x,z,y:.42,ry:ry+rng.antara(-.5,.5),s:1.1,tingkat:2+i%2,lajur:4,isi:'kosong',biji:i+2,warna:[['#cf4a34','#f7ead0'],['#2b8f95','#f3e2b8'],['#e39a35','#f7ead0'],['#6f62c4','#f1e7f6']][i%4]})
   }
-  S.jadi(M.adegan,{nama:'kejauhan'})
+  S.jadi(M.adegan,{bayang:false,nama:'kejauhan'})
   // Butiran cincin: bongkahan es yang melayang makin rapat ke cakrawala.
   const sudut=[...pos],dekat=(x,z)=>sudut.some(([a,b])=>hypot(a-x,b-z)<4)
   const kelompokEs=[0,1].map(k=>{
@@ -457,7 +456,7 @@ export async function iringan(M,tokoh,jalur,{detik=4,dari=0,ke=dari,angkat=18,ja
   }))
 }
 /** Lingkaran cahaya soket diputar tegak menghadap kamera, untuk roda, dinding dan rak yang berdiri. */
-export const tegakkanSoket=(P,dy=.24,dz=.05)=>P.grup.traverse(c=>{if(c.geometry===P.M.cincinTanah){c.rotation.x=PI/2;c.position.y+=dy;c.position.z+=dz}})
+export const tegakkanSoket=(P,{dy=.24,dz=.05,ry=0}={})=>P.grup.traverse(c=>{if(c.geometry===P.M.cincinTanah){c.rotation.set(PI/2,ry*rad,0,'YXZ');c.position.x+=dz*sin(ry*rad);c.position.y+=dy;c.position.z+=dz*cos(ry*rad)}})
 /** Mata rantai di antara benda bergandengan. Putus sendiri kalau jaraknya melebihi `jauh`. */
 export function gandeng(M,P,{wadah,tinggi=.2,jauh=1,tebal=.026,warna='#ffd98a',maks=48}){
   const m=new InstancedMesh(tabung(1,1,1,{sisi:6,r:0}),M.bahan('kuningan',{warna}),maks),x=new Matrix4(),q=new Quaternion(),a=new Vector3(),b=new Vector3(),u=new Vector3(),s=new Vector3(),atas=new Vector3(0,1,0)
@@ -498,7 +497,7 @@ export function papanAngka(M,teks,{di,ry=0,rx=0,l=1,t=.5,tinggi=.3,warna='#fff6d
 }
 /** Kait gantung sederhana untuk hiasan rak. */
 export function kaitHias(r,{x=0,y=0,z=0,s=1,bahan='besi',warna}={}){
-  r.di({x,y,z,s},q=>{q.pasang(bahan,cincin(.09,.026,{sisi:14,ruas:5}).rotateX(PI/2),{y:.4,warna});q.pasang(bahan,tali([[0,.36,0],[0,.24,0],[.11,.15,0],[.07,.04,0],[-.05,.03,0],[-.11,.11,0]],{r:.03,sisi:6,ruas:14}),{warna})})
+  r.di({x,y,z,s},q=>{q.pasang(bahan,cincin(.09,.026,{sisi:11,ruas:4}).rotateX(PI/2),{y:.4,warna});q.pasang(bahan,tali([[0,.36,0],[0,.24,0],[.11,.15,0],[.07,.04,0],[-.05,.03,0],[-.11,.11,0]],{r:.031,sisi:5,ruas:11}),{warna})})
 }
 
 // Potongan cincin sepuluh lampu. Asalnya di bawah lengkungnya, poros rodanya di (0,yc).
@@ -516,7 +515,40 @@ export function siapkanBusur(M,g,n){
   no.position.set(0,yc+.44-h/2,.05);d.add(no);g.add(d)
   return a=>{d.rotation.z=-a;no.rotation.z=a}
 }
+/** Geometri satu kait lengkap dengan pasaknya. `pipih` menjadikannya bayangan datar. */
+export function bentukKait(M,{pipih=0}={}){
+  const g=new Group(),r=perakit(M,{ao:false})
+  kaitHias(r,{})
+  if(!pipih)r.pasang('besi',tabung(.028,.028,.5,{sisi:7}).rotateX(PI/2),{y:.41,z:-.44})
+  r.jadi(g,{diam:false})
+  const b=g.children[0].geometry.clone()
+  return pipih?b.scale(1,1,pipih):b
+}
+/** Sekumpulan benda sama bentuk dalam satu panggilan gambar. Letak dan warnanya bisa diubah satu per satu. */
+export function kumpulan(M,geom,bahan,jumlah,{induk=M.adegan,bayang=true,nama='kumpulan'}={}){
+  const m=new InstancedMesh(geom,bahan,jumlah),x=new Matrix4(),q=new Quaternion(),e=new Euler(),v=new Vector3(),s=new Vector3(),c=new Color('#ffffff')
+  m.instanceMatrix.setUsage(DynamicDrawUsage);m.frustumCulled=false;m.castShadow=bayang;m.receiveShadow=true;m.userData.tanpaPeta=true;m.name=nama
+  const taruh=(i,[a,b,d],{ry=0,rx=0,rz=0,s:k=1,sx=1,sy=1,sz=1,warna}={})=>{
+    m.setMatrixAt(i,x.compose(v.set(a,b,d),q.setFromEuler(e.set(rx*rad,ry*rad,rz*rad,'YXZ')),s.set(k*sx,k*sy,k*sz)));m.instanceMatrix.needsUpdate=true
+    if(warna){m.setColorAt(i,c.set(warna));m.instanceColor.needsUpdate=true}
+  }
+  const sembunyi=i=>taruh(i,[0,-60,0],{s:.001})
+  for(let i=0;i<jumlah;i++){m.setColorAt(i,c);sembunyi(i)}
+  induk.add(m)
+  return {m,taruh,sembunyi}
+}
+/** Banyaknya satuan sebelum benda `id` pada wadah itu. Benda yang belum di sana dihitung sesudah semuanya. */
+export const mulaiDi=(r,w,id)=>{let m=0;for(const x of r.isi(w)){if(x===id)break;const b=r.benda(x);m+=b.panjang||b.nilai||1}return m}
+/** Urutan benda di antara yang serupa pada wadah itu. */
+export const urutJenis=(r,w,id)=>{const j=r.benda(id)?.rupa,isi=r.isi(w).filter(x=>r.benda(x).rupa===j),i=isi.indexOf(id);return i<0?isi.length:i}
+export const warnaBayang=n=>['#2b9a9b','#d9503a','#4f9a57','#8560c9','#dd8418','#2f7fe0'][(n+4)%6]
 function daftarkanLagi(M){
+  M.benda.daftarkan('bayang',(R,b)=>{
+    const n=b.panjang
+    R.pasang('kayuGelap',kotak(1.04,1,.06,{r:.04}),{z:-.02});R.pasang('marmer',kotak(.94,.9,.03,{r:.012}),{y:.05,z:.025,warna:'#efdcb2',bahan:{lapuk:[0,0,0,0]}})
+    for(let i=0;i<n;i++){const k=i<4?0:1,m=min(4,n-k*4);kaitHias(R,{x:(i%4-(m-1)/2)*.21,y:.35-k*.25,z:.06,s:.46,bahan:'polos',warna:warnaBayang(n)})}
+    return [0,.77,.06,0,0,.3,.6]
+  })
   M.benda.daftarkan('busur',(R,b)=>{
     const n=b.panjang,{yc}=ukurBusur(n),a=n*18*rad-.03,m=max(6,n*4),t=[]
     for(let i=0;i<=m;i++){const u=-a+2*a*i/m;t.push([J1*sin(u),yc+J1*cos(u)])}
@@ -526,6 +558,46 @@ function daftarkanLagi(M){
       const u=(i-(n-1)/2)*36*rad,x=JL*sin(u),y=yc+JL*cos(u)
       R.pasang('lampu',bola(.095,{sisi:12}).translate(0,-.095,0),{x,y,z:.09,bahan:{warna:'#fff3cf',pancar:'#ffc45e',terang:2}});R.pasang('kuningan',cincin(.105,.02,{sisi:18,ruas:6}).rotateX(PI/2),{x,y,z:.06})
     }
+    return null
+  })
+}
+// Rupa khusus tiap dunia. Ukurannya mengikuti bilangan di naskah.
+const POLOS={lapuk:[0,0,0,0]}
+export function rupaTangga(M,u){
+  M.benda.daftarkan('papan',(R,b)=>{R.pasang('mainan',kotak(.9,.56,.1,{r:.05}),{warna:W(b)});R.pasang('marmer',kotak(.76,.42,.03,{r:.012}),{y:.07,z:.05,warna:'#fff6df',bahan:POLOS});return [0,.28,.08,0,0,.34,.64]})
+  M.benda.daftarkan('balok',(R,b)=>{
+    const h=b.panjang*u
+    R.pasang('mainan',kotak(.78,h-.01,.62,{r:.03}),{warna:W(b)})
+    for(let j=1;j<b.panjang;j++)R.pasang('kayuGelap',kotak(.79,.014,.63,{r:0}),{y:j*u-.007})
+    return [0,h/2,.33,0,0,.32,.6]
+  })
+}
+export function rupaPelabuhan(M){
+  M.benda.daftarkan('peti',(R,b)=>{
+    R.pasang('kayu',kotak(1,.62,.68,{r:.04}),{warna:'#b98350'});for(const y of [.02,.5])R.pasang('mainan',kotak(1.04,.11,.72,{r:.02}),{y,warna:W(b)})
+    for(let i=0;i<6;i++)R.pasang('kain',tabung(.13,.13,.2,{sisi:12,r:.01}),{x:(i%3-1)*.29,y:.58,z:i<3?-.16:.15,warna:i%2?'#2f86f0':'#57b4e8'})
+    return [0,.31,.37,0,0,.36,.72]
+  })
+  M.benda.daftarkan('bal',(R,b)=>{
+    for(let i=0;i<10;i++)R.pasang('kain',tabung(.155,.155,1.24,{sisi:14,r:.02}).rotateZ(PI/2).translate(.62,0,0),{y:.17+(i%3)*.29,z:floor(i/3)*.29-.36,warna:i%2?'#2f86f0':'#57b4e8'})
+    for(const x of [-.4,.4])R.pasang('kuningan',kotak(.09,.92,1.02,{r:.02}),{x,z:.06})
+    R.pasang('marmer',kotak(.66,.5,.04,{r:.02}),{y:.21,z:.59,warna:'#fff6df',bahan:POLOS})
+    return [0,.46,.63,0,0,.34,.6]
+  })
+}
+export function rupaBazar(M){
+  M.benda.daftarkan('rantai',(R,b)=>{
+    const besar=b.warna==='jingga',s=besar?.33:.165
+    R.pasang('kayu',kotak(.8,.06,.44,{r:.02}),{warna:'#c99560'})
+    for(let i=0;i<(besar?2:8);i++)R.pasang('mainan',kotak(s-.012,s-.012,.3,{r:.02}),{x:besar?(i-.5)*s:(i%4-1.5)*s,y:.06+(besar?0:floor(i/4)*s),warna:W(b)})
+    R.pasang('kuningan',cincin(.09,.022,{sisi:14,ruas:6}).rotateX(PI/2),{y:.47});return null
+  })
+  // Pita bersekat: satu sekat satu petak. Label dan harganya ditulis dunia E12.
+  M.benda.daftarkan('pita',(R,b)=>{
+    const l=b.panjang*.5
+    R.pasang('cat',kotak(l-.02,.36,.08,{r:.02}),{y:.32,warna:'#2a6fdc',bahan:{pancar:'#1a5fff',terang:.25,...POLOS}})
+    for(let i=1;i<b.panjang;i++)for(const y of [.32,.63])R.pasang('polos',kotak(.02,.05,.09,{r:0}),{x:i*.5-l/2,y,warna:'#e9f4ff'})
+    R.pasang('marmer',kotak(.92,.28,.04,{r:.02}),{warna:'#fff6df',bahan:POLOS});for(const x of [-.36,.36])R.pasang('kain',kotak(.02,.06,.02,{r:0}),{x,y:.27,warna:'#f2e2bd'})
     return null
   })
 }

@@ -225,7 +225,7 @@ export default function bangun(M,{selesai}){
   const hijau=taman(M,{T,luas:[-20,-8,10,10.4],tanah:karang,boleh:(x,z)=>!balai(x,z),urut:(x,z)=>min(1,(abs(x)+abs(z-5))/26),jumlah:420,biji:4})
   const Lk=perakit(M),lampu=[p.tiangLentera(Lk,{x:K-3.4,z:1.6,ry:.2,nyala:null}),p.tiangLentera(Lk,{x:-5.2,z:-2.9,ry:0,nyala:null})].map(di=>buatLampu(M,{di,s:.78,pendar:1,nyala:1}))
   Lk.jadi(M.adegan,{nama:'lentera'})
-  const kendali=SISI.map(s=>alatTetap(M,'roda',{di:[s*1.02,.12,1.95],warna:s<0?'#e8a04a':'#6fb6e6'}))
+  const kendali=SISI.map(s=>alatTetap(M,'roda',{di:[s*1.36,.12,1.95],skala:.8,warna:s<0?'#e8a04a':'#6fb6e6'}))
 
   function mula(varian){
     const a=akhirBabak(naskah,'kotak',varian),b=akhirBabak(naskah,'irama',varian)
@@ -245,7 +245,7 @@ export default function bangun(M,{selesai}){
     rona:RONA,pasca:{pajanan:1.06},suasana:'hujan',lantai:'batu',tanah,teduh:{pusat:new Vector3(-5.6,1,0),jari:13},
     titik:{
       bengkel:{di:[K-1.5,0,3.4],hadap:28,nama:'bengkel servis',tera:[K-.2,0,3.9,10],lipat:[K+5.3,1.0,-1.1,194],lipatJauh:true,kamera:{putar:16,angkat:15,titik:[[K+2.2,1,-1]]}},
-      galeri:{di:[-2.15,0,1.95],hadap:22,nama:'galeri pompa',tera:[2.15,0,1.95,-22],lipat:[-5.6,1.3,-1.0,-12],lipatJauh:true,kamera:{putar:0,angkat:11,titik:[[0,4.7,-.6]],rebah:{putar:12},jelajah:{tegak:{putar:-60,angkat:17},rebah:{putar:-34,angkat:17}}},
+      galeri:{di:[-2.5,0,1.35],hadap:22,nama:'galeri pompa',tera:[2.5,0,1.35,-22],lipat:[-5.6,1.3,-1.0,-12],lipatJauh:true,kamera:{putar:0,angkat:11,titik:[[0,4.7,-.6]],rebah:{putar:12},jelajah:{tegak:{putar:-60,angkat:17},rebah:{putar:-34,angkat:17}}},
         tanda:{titik:[[-3.2,0,1.6],[3.2,0,1.6],[0,5.6,-1]],putar:-6,angkat:7,longgar:1.04,rebah:{putar:10}}}
     },
     jalan:[['bengkel','galeri',[[-6,0,3.6]]]],
@@ -253,7 +253,7 @@ export default function bangun(M,{selesai}){
     tata({varian,langkah}){langkahKini=langkah;mula(varian)},
     babak:{
       'E32/kotak':{
-        kamera:{putar:0,angkat:47,wadah:['rak','meja'],titik:[[K-2.3,.6,-2.6],[K+2.3,.6,-2.6],[K,1.05,-2.6],[K-2,0,4.4]],tegak:{titik:[[K-2.3,.6,-2.6],[K+2.3,.6,-2.6],[K,1.45,-3.1],[K,0,4.4]],longgar:1.03},rebah:{putar:9,angkat:46,longgar:1.02}},
+        kamera:{putar:0,angkat:47,wadah:['rak','meja'],titik:[[K-2.3,.6,-2.6],[K+2.3,.6,-2.6],[K,1.05,-2.6],[K-2,0,4.4]],tegak:{titik:[[K-2.5,.6,-2.6],[K+2.5,.6,-2.6],[K,1.45,-3.1],[K,0,4.4],[K+2.75,.2,3.6],[K-2.75,.2,3.6]],longgar:1.02},rebah:{putar:9,angkat:46,longgar:1.02}},
         wadah:{meja:{slot:[-1.2,0,1.2].map(x=>[K+x,ATAS+.13,2.56,0,.7])},rak:{slot:(i=>[K+(i%3-1)*1.2,i<3?.6:.22,i<3?3.42:4.1,0,.7])}},
         pasang:()=>({tampil:(r,{awal,baca})=>belah(baca,awal),
           beres(){kini.kotak.forEach((k,i)=>M.percik(new Vector3(k.x,ATAS+.3,k.z),{jumlah:5,jenis:'bintang',warna:['#ffe08a','#fff6dc'],sebar:.5,naik:.7,umur:.8,tunda:.06*i}));M.bunyi?.('berhasil',{kuat:.4});return gerak.jeda(.9)}})

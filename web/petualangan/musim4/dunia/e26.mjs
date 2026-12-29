@@ -156,8 +156,8 @@ export default function bangun(M,{selesai}){
   M.ambien((t,dt)=>{if(!laju)return;motor.rotation.z-=dt*(laju<1?laju*1.1:laju>1?laju*6:2.4);motor.position.x=OX+(laju>1?.025*sin(t*37):0)})
   const gerbang=(P,b)=>{for(const id of ['gerbang1','gerbang2']){const g=P.benda(id);if(g&&P.r.di(id)!=='rak')M.percik(g.position.clone().add(new Vector3(0,.5,0)),{jumlah:6,sebar:.7,naik:.8})}}
 
-  const babakUtama=(akibat)=>()=>({
-    tinggal:true,ganti:true,
+  const babakUtama=(akibat,ganti)=>()=>({
+    tinggal:true,ganti,
     kamera:{putar:0,angkat:29,wadah:['jalurAtas','jalurBawah','rak'],titik:[[-2.2,4.35,-2.8],[2.2,4.35,-2.8],[-3.05,0,1],[3.05,0,1]],rebah:{angkat:24}},
     wadah:{jalurAtas:{slot:[[-1.35,T,1.2]]},jalurBawah:{slot:[[1.35,T,1.2]]},atas:{slot:[[-1.35,T,-.1]]},bawah:{slot:[[1.35,T,-.1]]},akhir:{slot:[[0,T,-1.62]]},rak:{slot:[-1.95,-.65,.65,1.95].map(x=>[x,.46,2.42])}},
     pasang:P=>({tampil(r,{awal,baca}){if(!awal)gerbang(P);return tampilUtama(baca,akibat,awal)}})
@@ -170,13 +170,13 @@ export default function bangun(M,{selesai}){
       teras:{di:[-4.4,0,3],hadap:30,nama:'teras kubah',tera:[-3,0,3.6,16],kamera:{putar:-12,angkat:8,dekat:7,titik:[[-1,6.6,-9]]}},
       mesin:{di:diMesin.kila.slice(0,3),hadap:24,nama:'mesin pembuka kubah',tera:diMesin.tera,kamera:{putar:0,angkat:13,titik:[[0,5,-3]],jelajah:{tegak:{putar:-6,angkat:24},rebah:{putar:-4,angkat:20}}},ikut:{putar:-8,angkat:22,jarak:9}},
       motor:{di:K(-3.1,0,1.2),hadap:66,nama:'mesin kembar',tera:[...K(3.15,0,1),114],kamera:{putar:90,angkat:12,titik:[K(0,5.4,-3)],jelajah:{tegak:{putar:34,angkat:34},rebah:{putar:30,angkat:30}}},ikut:{putar:42,angkat:24,jarak:10},
-        tanda:{titik:[[24,-9,-3],[24,-9,7],[24,3.4,2]],putar:-78,angkat:7,rebah:{angkat:9}}},
+        tanda:{titik:[[24,-5,-3],[24,-5,7],[24,8,2]],putar:-78,angkat:13}},
       kubah:{di:[-4.7,0,-4.3],hadap:-30,nama:'pintu kubah',tera:[-3.3,0,-3.7,-10],kamera:{putar:-24,angkat:7,dekat:7,titik:[[-2.6,6.6,-7.4]]}}
     },
     jalan:[['teras','mesin',[[-3.8,0,2.4]]],['mesin','motor',[[-2,0,3.7],[3.4,0,3.9],[8,0,.6],[12.6,0,-4]]],['mesin','kubah',[[-4.4,0,-1.2]]]],
     babak:{
       'E26/kubah':babakUtama(buka),
-      'E26/putar':babakUtama(putarKubah),
+      'E26/putar':babakUtama(putarKubah,['kubah']),
       'E26/motor':()=>({
         tinggal:true,
         kamera:{putar:90,angkat:25,wadah:['rak'],titik:[K(-3,5.5,-2.75),K(3,5.5,-2.75),K(-3.2,0,1),K(3.2,0,1)],rebah:{angkat:20}},

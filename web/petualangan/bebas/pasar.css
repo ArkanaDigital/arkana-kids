@@ -1,0 +1,9 @@
+/* Pasar Ceria di dunia 3D. Isi petinya digambar di kanvas. Bilah ukur HTML menjadi pita kuningan di tepi rak,
+   jadi hitungan paket, kelebihan dan pratinjaunya tetap sama persis dengan tampilan 2D. */
+#arcade[data-dunia=siap][data-game=pasar] .order-meter{background:#3b1512d9;border-color:#e6b354;box-shadow:0 2px 8px #06182a66}
+#arcade[data-dunia=siap][data-game=pasar] .goods i{background:#ffc052;box-shadow:inset -1px 0 #3b151266}
+#arcade[data-dunia=siap][data-game=pasar] .goods i.pack-1{background:#f58a4b}
+#arcade[data-dunia=siap][data-game=pasar] .goods:after{background:repeating-linear-gradient(90deg,transparent 0 calc(var(--cell) - 1px),#ffe9bd59 calc(var(--cell) - 1px) var(--cell))}
+/* Undangan "Lihat tanda" menyingkir dari angka paket. */
+@media(orientation:landscape){#arcade[data-dunia=siap][data-game=pasar] .arc-sign{left:auto;right:4px;translate:none;bottom:-58px}}
+@media(orientation:landscape) and (max-height:500px){#arcade[data-dunia=siap][data-game=pasar] .arc-sign{right:auto;left:-300px;bottom:88px}}

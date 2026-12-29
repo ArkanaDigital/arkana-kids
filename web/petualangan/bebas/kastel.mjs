@@ -1,12 +1,13 @@
 // Kastel Ajaib · Benteng Awan. Halaman benteng di puncak batu apung yang danaunya membeku. Tiap menara adalah mesin
 // angkat: lantai batunya keluar satu per satu dari lantai di bawahnya, seperti teropong, dan mahkotanya ikut naik.
 // Tiang ukur di sampingnya punya satu keping enamel untuk tiap lantai. Garpu kuningan menandai tinggi sasarannya.
-import {Color,Euler,Group,InstancedMesh,Matrix4,Quaternion,Vector3} from '../mesin/tiga.mjs'
+import {Color,Euler,Group,Matrix4,Quaternion,Vector3} from '../mesin/tiga.mjs'
 import {TAU,batu,bola,bubut,campur,cincin,gerigi,gunung,jepit,kotak,kristal,lembut,lengkungProfil,lengkungan,pahat,perakit,pulau,tabung,tali,titikBintang} from '../mesin/bentuk.mjs'
 import * as p from '../mesin/perabot.mjs'
 import {tabur} from '../mesin/hias.mjs'
 import {gumpalAwan,lautAwan,serbukBintang} from '../mesin/cuaca.mjs'
 import {pengacak} from '../logika.mjs'
+import {barisan} from './barisan.mjs'
 export const gaya=true
 
 const {PI,sin,cos,min,max,abs,floor,ceil,round,hypot,exp,atan2}=Math
@@ -22,30 +23,6 @@ const w=c=>new Color(c)
 const ATAP=['#2f8f97','#cf5f42','#5468b5','#dba03c'].map(w)
 const KEPING={isi:w('#2b9fc6'),kurang:w('#fff1cf'),kosong:w('#4a372d'),lebih:w('#ee6a38'),akan:w('#ffcf3a').multiplyScalar(1.5)}
 const LANTAI=[w('#ffffff'),w('#e3dccf')],LANTAI_LEBIH=[w('#ff9a70'),w('#f08a62')]
-
-/** Satu rakitan yang digambar berkali-kali: satu panggilan untuk tiap bahannya. */
-function barisan(M,isi,n,{bayang=true,peta=false,cermin=true}={}){
-  const R=perakit(M,{ao:false}),putih=w('#ffffff')
-  isi(R)
-  // Semua bahan satu baris memakai letak yang sama, jadi datanya cukup dikirim sekali.
-  let letak,warna
-  const daftar=R.jadi(null,{diam:false}).map(a=>{
-    const x=new InstancedMesh(a.geometry,a.material,n)
-    x.setColorAt(0,putih)
-    if(letak){x.instanceMatrix=letak;x.instanceColor=warna}else{letak=x.instanceMatrix;warna=x.instanceColor}
-    x.count=0;x.frustumCulled=false;x.castShadow=bayang&&a.castShadow;x.receiveShadow=true;x.userData.tanpaPeta=!peta
-    if(!cermin)x.layers.set(1)
-    M.adegan.add(x)
-    return x
-  })
-  let i=0
-  return {daftar,mulai(){i=0},
-    taruh(m,c=putih){if(i<n){m.toArray(letak.array,i*16);c.toArray(warna.array,i*3);i++}},
-    usai(){
-      for(const x of daftar){x.count=i;x.visible=i>0}
-      for(const [a,k] of [[letak,16],[warna,3]]){a.clearUpdateRanges();a.addUpdateRange(0,i*k);a.needsUpdate=true}
-    }}
-}
 
 /** Batu dengan topi salju: salinan yang sedikit terangkat hanya terlihat di sisi atasnya. */
 function batuSalju(R,r,{x=0,y=0,z=0,biji=1,ry=0,pipih=.8,rincian=3}={}){
@@ -208,7 +185,7 @@ export default function bangun(M,P){
       {putar:-23,angkat:21,jari:7,jenis:'es',warna:['#f0c9a8','#fff0dc','#c98f7c'],biji:3}],
     kabut:{jauh:.0042,rendah:.0026,surut:.2,mulai:30,warna:'#e9a79c',cahaya:'#ffdfb0'}})
   M.aturAir({jenis:'es',y:G,pusat:[0,ZC],bundar:RE,petak:21,dangkal:'#6cc3d8',dalam:'#125089',buih:'#eaf6ff',jernih:.7,kilap:.36,ombak:.05})
-  lautAwan(M,{y:-6.4,tinggi:4.6,terang:'#ffe0bd',teduh:'#5d5cb4',laju:.45,skala:.0135,lubang:[0,ZC,11]})
+  lautAwan(M,{y:-6.4,tinggi:4.6,terang:'#ffe0bd',teduh:'#5d5cb4',laju:.45,skala:.0135,lubang:[0,ZC,11]}).mesh.layers.set(1)
   // Awan dan benteng jauh tidak pernah tampak di pantulan es: dari tempat ini tembok selalu menutupinya.
   gumpalAwan(M,{warna:'#fff0dc',teduh:'#7672c4',biji:4,rebah:.6,pekat:.94,letak:[[-15,-4,-24,5],[13,-4.4,-27,5.5],[1,-5,-33,5],[-29,-3.6,-38,8],[30,-3.4,-42,8.5],[-7,-3.8,-50,8],[17,-3.2,-58,9],[-46,-2.4,-60,12],[52,-2.4,-64,13],
     [-5.4,-3.7,13.2,1.9],[-1.8,-4.3,13.8,1.8],[1.9,-4.2,13.6,1.8],[5.6,-3.6,13,2],[10.6,-4.4,11.4,2.6],[-10.8,-4.4,11.2,2.6]]}).layers.set(1)
@@ -225,7 +202,7 @@ export default function bangun(M,P){
     R.pasang('kuningan',bubut([[.43,0],[.475,.03],[.475,.12],[.45,.16],[.37,.16],[.365,.02]],{sisi:32}),{y:.84})
     R.pasang('kuningan',pahat([[-.2,0],[.2,0],[.235,.12],[.2,.42],[-.2,.42],[-.235,.12]],.05,{r:.012}),{y:.36,z:.425})
   },N,{peta:true})
-  const gir=barisan(M,R=>{R.pasang('kuningan',gerigi(12,.17,.05,{gigi:.03}));R.pasang('besi',tabung(.035,.035,.16,{sisi:9}),{z:-.13,rx:PI/2})},N*2)
+  const gir=barisan(M,R=>{R.pasang('kuningan',gerigi(12,.17,.05,{gigi:.03,r:0}));R.pasang('besi',tabung(.035,.035,.16,{sisi:9}),{z:-.13,rx:PI/2})},N*2)
   // Lantai besar berjendela untuk menara pendek, lapis batu tipis untuk menara puluhan lantai.
   const lantai=barisan(M,R=>{
     R.pasang('bata',bubut([[1,0],[1,.84]],{sisi:30}),{warna:'#f1e3c9',bahan:{...BERSIH,skala:.55}})
@@ -233,8 +210,8 @@ export default function bangun(M,P){
     R.pasang('marmer',bubut([[1,0],[1.03,.02],[1.03,.07],[1,.09]],{sisi:30}),{y:0,warna:'#f6eedd'})
     for(let i=0;i<8;i++){const a=TAU*i/8;R.pasang('marmer',lengkungan(.24,.4,.06,{bingkai:.05,r:0}),{x:.985*sin(a),z:.985*cos(a),y:.22,ry:a,warna:'#f6eedd'})}
   },40)
-  const lapis=barisan(M,R=>R.pasang('bata',bubut([[.94,0],[1,.1],[1,.86],[.94,1],[.3,1]],{sisi:26}),{warna:'#f1e3c9',bahan:{...BERSIH,skala:.35}}),N*B)
-  const gelang=barisan(M,R=>R.pasang('kuningan',bubut([[1,0],[1.06,.12],[1.06,.88],[1,1],[.7,1]],{sisi:28})),N*13)
+  const lapis=barisan(M,R=>R.pasang('bata',bubut([[.95,0],[1,.14],[1,1],[.3,1]],{sisi:20}),{warna:'#f1e3c9',bahan:{...BERSIH,skala:.35}}),N*B)
+  const gelang=barisan(M,R=>R.pasang('kuningan',bubut([[1,0],[1.06,.15],[1.06,.85],[.8,1]],{sisi:22})),N*13,{bayang:false})
   const bukaan=(R,bahan,o)=>{for(let i=0;i<8;i++){const a=TAU*i/8;R.pasang(bahan,lengkungan(.23,.39,.03,{isi:true,r:0}),{x:.985*sin(a),z:.985*cos(a),y:.225,ry:a,...o})}}
   const terang=barisan(M,R=>bukaan(R,'lampu',{bahan:{terang:2.4,tanpaBayang:true}}),52,{bayang:false})
   const gelap=barisan(M,R=>bukaan(R,'polos',{warna:'#33456e',bahan:{kasar:.18}}),52,{bayang:false})
@@ -316,8 +293,8 @@ export default function bangun(M,P){
       const minus=items[n+i],t={x:kaki.x,z:kaki.z,k,W,Y0,dH,maks:castle.highest,goal:castle.goal[i],n:h,level:h,isi:h,cahaya:0,goyang:0,tekan:0,mati:minus.disabled,putar:lama.putar||0}
       // Kepingnya berdiri di depan rumah mesin, tepat di bawah tombol kurang.
       const tanah=P.lantai(minus.x,minus.y,G).z
-      t.tuas=pada(minus.x,minus.y+.12,max(kaki.z+.68*W,tanah+1.3*k),new Vector3())
-      t.lebarTuas=minus.size*satuan*P.skala(t.tuas)*.92
+      t.tuas=pada(minus.x,minus.y+(P.tegak?.12:.24),max(kaki.z+.68*W,tanah+1.3*k),new Vector3())
+      t.lebarTuas=minus.size*satuan*P.skala(t.tuas)*(P.tegak?.92:.8)
       t.balon=pada(x+(x-5)*.12+(i%2?.55:-.55),P.tegak?[-.5,.15,-.35,.3][i]:[1.5,2.1,1.2,1.9][i],-40,new Vector3())
       return t
     })
@@ -495,8 +472,8 @@ export default function bangun(M,P){
       const o=M.kamera.view,lebar=o?.fullWidth||1,satu=lebar/P.lebar,tengah=lebar/2-(o?.offsetX||0),kiri=5-tengah/satu,kanan=5+(lebar-tengah)/satu
       for(const [i,g] of depan.entries()){
         const x=i?kanan-(P.tegak?.5:.35):kiri+(P.tegak?.36:1.15)
-        P.lantai(x,P.tegak?8.25:i?7.3:6.2,G-.1,0,g.position)
-        g.scale.setScalar((P.tegak?1.15:.8)*P.skala(g.position))
+        P.lantai(x,P.tegak?8.5:i?7.3:6.2,G-.1,0,g.position)
+        g.scale.setScalar((P.tegak?1.05:.8)*P.skala(g.position))
       }
     },
     mulai(){bubarkan();T=[];tarik=null},

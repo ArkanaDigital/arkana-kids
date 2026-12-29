@@ -104,7 +104,9 @@ async function dunia(){
     await p.evaluate(()=>{globalThis.lama=document.querySelector('.peta-kanvas');location.hash='#/'})
     await p.waitForFunction(()=>!document.querySelector('.peta')&&!document.querySelector('.peta-kanvas')&&lama.getContext('webgl2').isContextLost())
     // Konteks yang hilang di tengah jalan menampilkan gambar datar yang tetap bisa dipakai.
+    await p.emulateMedia({reducedMotion:'reduce'})
     await p.evaluate(()=>{location.hash='#/arena/1'});await p.waitForSelector('.peta-mode');await p.tap('.peta-mode [data-mode=petualangan]');await siap(1)
+    await p.tap('.titik[data-bab="1"]');assert.equal(await p.evaluate(()=>peta.S.terbang),false,'gerak yang dikurangi tidak meluncur');await p.tap('.peta-tutup')
     await p.evaluate(()=>peta.S.M.renderer.getContext().getExtension('WEBGL_lose_context').loseContext())
     await p.waitForSelector('.peta-datar',{state:'attached'});await periksa(p,'konteks hilang')
     assert.equal(await p.locator('.peta-kanvas').count(),0)
@@ -136,6 +138,10 @@ async function datar(){
     // Mode dan halaman diingat sesudah dibuka ulang.
     await p.reload();await p.waitForSelector('.world:visible')
     assert.equal((await p.textContent('.pager>span')).trim(),'2 / 3')
+    // Hemat data: mesin 3D tidak diunduh sama sekali.
+    const q=await halamanBaru(b);let unduh=0
+    await q.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}));q.on('request',r=>{if(/papan-3d|panggung/.test(r.url()))unduh++})
+    await q.goto(asal+'/#/arena/0');await q.waitForSelector('.peta-datar',{state:'attached'});await q.waitForTimeout(900);assert.equal(unduh,0)
   }finally{await b.close()}
 }
 

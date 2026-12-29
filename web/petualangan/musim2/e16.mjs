@@ -112,7 +112,7 @@ const sambung=({deretan:[n,K],kabel})=>{
 const daftar=[
   {baris:4,kolom:6,lubang:[[3,8],[5,5],[6,4]],deretan:[6,4],kabel:3},
   {baris:5,kolom:3,lubang:[[3,5],[4,4],[6,3]],deretan:[5,3],kabel:3},
-  {baris:3,kolom:6,lubang:[[6,3],[4,4],[2,9]],deretan:[6,3],kabel:2}
+  {baris:3,kolom:6,lubang:[[6,3],[4,4],[2,9]],deretan:[6,3],kabel:3}
 ]
 
 export default {

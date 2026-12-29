@@ -21,7 +21,7 @@ const terang=({contoh:[n,d],sektor})=>{
     return banding(r)?{jenis:'putar',alat:pelat(id),nilai:r.benda(id).sektor*n/d}:null
   }
   return wadah({
-    benda:Object.fromEntries(cakram.map(({id,...c})=>[id,{rupa:'cakram',...c,nama:`cakram${c.kecil?' kecil':''} ${c.sektor} bagian`}])),
+    benda:Object.fromEntries(cakram.map(({id,...c})=>[id,{rupa:'cakram',corak:c.sektor+(c.kecil?'k':''),...c,nama:`cakram${c.kecil?' kecil':''} ${c.sektor} bagian`}])),
     wadah:{bingkai:{nama:'bingkai jendela kanan',muat:1,tukar:true},rak:{nama:'rak cakram',muat:cakram.length}},
     letak:{bingkai:[cakram[0].id],rak:cakram.slice(1).map(c=>c.id)},
     alat:{
@@ -72,7 +72,7 @@ const garis=({baris,kolom,arsir})=>{
     if(hilang===undefined)return {jenis:'pindah',benda:lebih,ke:'baki'}
     return {jenis:'pindah',benda:lebih||r.isi('baki').find(id=>r.benda(id).arah==='datar'),ke:'datar',slot:hilang}
   }
-  const bilah=(id,arah)=>[id,{rupa:'bilah',arah,nama:'bilah '+arah}]
+  const bilah=(id,arah)=>[id,{rupa:'bilahKaca',corak:arah,arah,nama:'bilah '+arah}]
   const soal=wadah({
     benda:Object.fromEntries([...tegak.map(id=>bilah(id,'tegak')),...datar.map(id=>bilah(id,'datar'))]),
     wadah:{

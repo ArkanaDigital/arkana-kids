@@ -135,7 +135,7 @@ const angkat=({seratus:{ikat:p,gulung:q,kereta:k}})=>{
   }),tempat)
 }
 
-const angka=[
+export const angka=[
   {ikat:3,gulung:17,peti:[74,47,70],seratus:{ikat:9,gulung:0,kereta:10}},
   {ikat:1,gulung:23,peti:[39,36,63],seratus:{ikat:8,gulung:14,kereta:6}},
   {ikat:5,gulung:14,peti:[90,98,89],seratus:{ikat:9,gulung:6,kereta:4}}

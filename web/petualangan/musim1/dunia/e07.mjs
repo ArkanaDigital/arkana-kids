@@ -243,7 +243,7 @@ export default function bangun(M,{selesai}){
   const lapang=(x,z)=>T.every(q=>hypot(x-q[0],z-q[2])>1.75)&&hypot(x-S[0],z-S[2])>1.3&&hypot(x-E[0],z-E[2])>1.7
   const diPasar=(x,z)=>P0.di(x,z)>.3
   M.adegan.add(
-    rumput(M,{jumlah:300,luas:[pasar[0]-6,pasar[2]-6,pasar[0]+6,pasar[2]+6],tinggi:tanah,boleh:(x,z)=>diPasar(x,z)&&hypot(x-pasar[0],z-pasar[2])>3.2,warna:['#eef6f6','#cfe3e4','#dcecee'],besar:.62}),
+    rumput(M,{jumlah:200,luas:[pasar[0]-6,pasar[2]-6,pasar[0]+6,pasar[2]+6],tinggi:tanah,boleh:(x,z)=>diPasar(x,z)&&hypot(x-pasar[0],z-pasar[2])>3.2,warna:['#eef6f6','#cfe3e4','#dcecee'],besar:.62}),
     tabur(M,{geometri:bola(.09,{sisi:6,pipih:.6}),bahan:M.bahan('es',{warna:'#ffffff'}),jumlah:260,biji:11,letak(r){const x=r.antara(-15,15),z=r.antara(-15,18);return lapang(x,z)&&tanah(x,z)<.02?{x,y:.0,z,s:r.antara(.35,1.3),ry:r()*6,warna:r.pilih(['#e9f6fd','#c9e3f3','#ffffff'])}:null}}))
   serbukBintang(M,{jumlah:150,luas:[-9,.2,-9,9,5,9],warna:['#f4f9ff','#dcebff'],besar:.5,kuat:.55})
 

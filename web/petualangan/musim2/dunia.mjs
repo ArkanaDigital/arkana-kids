@@ -506,9 +506,35 @@ export function gambarGerbong(R,{isi:[a,b,c]=[0,0,0],nilai=0}={},g,M){
 }
 
 /** Rupa khusus musim ini. */
+export const METER=2.4
 export function daftarkanMuatan(M){
   const {daftarkan}=M.benda
   for(const [n,f] of Object.entries(gambarMuatan))daftarkan(n,f)
+  // Panel surya: bingkai kuningan dan sel biru bergaris.
+  daftarkan('panel',R=>{
+    R.pasang('kuningan',kotak(.92,.06,.92,{r:.02}));R.pasang('cat',kotak(.82,.02,.82,{r:0}),{y:.055,warna:'#1f4c94',bahan:{lapuk:[.02,.05,.1,.3]}})
+    for(const k of [-1,1])R.pasang('cat',kotak(.02,.012,.82,{r:0}),{x:k*.137,y:.072,warna:'#9fc4ee'}).pasang('cat',kotak(.82,.012,.02,{r:0}),{z:k*.137,y:.072,warna:'#9fc4ee'})
+    return null
+  })
+  // Kotak drone terbuka. Banyak isinya tertulis di tutup yang berdiri di belakang.
+  daftarkan('kotak',(R,b,g)=>{
+    for(const k of [-1,1]){R.pasang('cat',kotak(.05,.36,.6,{r:.012}),{x:k*.46,warna:cat.krem});R.pasang('cat',kotak(.96,.36,.05,{r:.012}),{z:k*.3,warna:cat.krem})}
+    R.pasang('cat',kotak(.92,.05,.6,{r:0}),{warna:cat.gelap});R.pasang('cat',kotak(.94,.56,.05,{r:.02}),{y:.36,z:-.32,warna:'#e9f1ee'})
+    for(const x of [-1,1])for(const z of [-1,1]){R.pasang('cat',kotak(.16,.05,.05,{r:0}),{x:x*.53,y:.3,z:z*.24,warna:cat.gelap});R.pasang('kuningan',tabung(.13,.13,.025,{sisi:14}),{x:x*.62,y:.36,z:z*.24})}
+    R.pasang('kuningan',kotak(1,.05,.05,{r:.015}),{y:.34,z:.3})
+    const h=M.angka.tulisan(String(b.muat||''),{tinggi:.38,warna:'#23424c'});h.position.set(0,.65,-.288);g.add(h)
+    return null
+  })
+  // Potongan kabel sepanjang ukurannya: satu meter = 2,4 satuan dunia.
+  daftarkan('kabel',(R,b,g)=>{
+    const l=(b.panjang||1)*METER
+    R.pasang('karet',tabung(.1,.1,l-.16,{sisi:12}).rotateZ(PI/2),{x:l/2-.08,y:.1,warna:'#2f6f78'})
+    for(const k of [-1,1]){R.pasang('kuningan',tabung(.14,.14,.16,{sisi:14}).rotateZ(PI/2),{x:k*(l/2-.08)+.08,y:.1});R.pasang('kuningan',tabung(.17,.17,.05,{sisi:14}).rotateZ(PI/2),{x:k*(l/2-.2)+.025,y:.1})}
+    const t=.34,p=Math.max(.62,String(b.label||'').length*.19)
+    R.pasang('marmer',kotak(p,.05,.4,{r:.02}),{y:.19,sz:1.15,warna:'#fdf4dd'})
+    const h=M.angka.tulisan(b.label||'',{tinggi:t,warna:'#23424c'});h.rotation.x=-PI/2;h.position.set(0,.25,0);g.add(h)
+    return null
+  })
   daftarkan('gerbong',(R,b,g)=>{gambarGerbong(R,b,g,M);const h=M.angka.tulisan(b.label,{tinggi:.44,warna:'#23424c'});h.position.set(0,.8,.545);g.add(h);return null})
 }
 
@@ -612,12 +638,28 @@ export function mesa(R,{x=0,y=0,z=0,jari=5,biji=1,dalam=18,rinci=true,rumput='#8
  */
 export function tumpukan(M,daftar,induk=M.adegan){
   const g=new Group(),R=perakit(M,{ao:false})
-  for(const {rupa,di:[x,y,z,ry=0,rx=0],skala=1} of daftar)R.di({x,y,z,ry:ry*rad,rx:rx*rad,s:skala},r=>{gambarMuatan[rupa](r)})
-  if(daftar.length)R.jadi(g,{nama:'tumpukan',diam:false})
-  induk.add(g);M.bangun(1)
-  return {g,lepas(){g.removeFromParent();g.traverse(m=>m.geometry?.dispose())}}
+  for(const {rupa,di:[x,y,z,ry=0,rx=0],skala=1} of daftar)R.di({x,y,z,ry:ry*rad,rx:rx*rad,s:skala},r=>gambarMuatan[rupa](r,{}))
+  if(daftar.length)R.jadi(g,{nama:'muatan',diam:false})
+  tanpaCermin(g);induk.add(g)
+  return {g,lepas(){g.removeFromParent();g.traverse(o=>o.geometry?.dispose())}}
 }
-/** Baca keadaan akhir babak: rupa tiap benda di satu wadah menurut urutan petaknya. */
+/** Benda utuh yang ditinggalkan di dunia setelah babaknya selesai: [[benda,[x,y,z,ry,rx],skala],…]. */
+export function gelar(M,daftar,induk=M.adegan){
+  const g=new Group()
+  for(const [b,[x,y,z,ry=0,rx=0],k=1] of daftar){const o=M.benda.benda(b);o.position.set(x,y,z);o.rotation.set(rx*rad,ry*rad,0,'YXZ');o.scale.setScalar(k);g.add(o)}
+  tanpaCermin(g);induk.add(g)
+  return {g,lepas(){g.removeFromParent()}}
+}
+/** Benda babak tidak ikut di cermin, dan cukup bagian terbesarnya yang menjatuhkan bayangan. */
+export function ringkas(P){
+  const besar=o=>{o.geometry.boundingSphere||o.geometry.computeBoundingSphere();return o.geometry.boundingSphere.radius}
+  for(const g of P.grup.children){
+    const m=[];g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)m.push(o)})
+    if(g.userData.ringkas===m.length)continue
+    g.userData.ringkas=m.length
+    m.sort((a,b)=>besar(b)-besar(a)).forEach((o,i)=>{o.layers.set(1);if(i)o.castShadow=false})
+  }
+}
 export function isiAkhir(keadaan,wadah){
   return Object.entries(keadaan?.b||{}).filter(([,[w]])=>w===wadah).sort((a,b)=>a[1][1]-b[1][1])
     .map(([id])=>keadaan.k?.[id]?.rupa||id.replace(/^.*-/,'').replace(/\d+$/,''))

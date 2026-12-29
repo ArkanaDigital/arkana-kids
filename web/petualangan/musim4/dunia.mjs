@@ -38,6 +38,29 @@ export function terasLayang(M,R,{x=0,z=0,r=11,sabuk=null,pagar=[[0,360]],jenis='
   })
   if(taman)tamanGantung(M,{jumlah:taman,biji,besar:1.9,titik:g=>{const [a,,b]=diBusur(r+.08,g.antara(0,360));return [x+a,-.06,z+b]}})
 }
+/** Daratan jauh di bawah awan: petak ladang, bukit, dan satu alur yang berkelok sampai ke kaki langit. */
+export function daratan(M,{y=-32,dasar='#8ba664',ladang=['#9db562','#cdbb69','#7f9f5a','#b7c47a','#d8c684'],bukit=['#7c9a68','#8aa877'],alur='#ead2a4',lebar=3,putar=0,biji=4}={}){
+  const g=new Group(),r=perakit(M,{ao:false}),kelok=z=>13*sin(z*.043)+5*sin(z*.11+1),acak=n=>{const v=sin(n*127.1+biji*11.7)*43758.5;return v-Math.floor(v)}
+  g.position.y=y;g.rotation.y=putar*rad;M.adegan.add(g)
+  r.pasang('polos',pelat(0,330,.3,{sisi:48}),{y:-.3,warna:dasar})
+  r.pasang('polos',tali(Array.from({length:36},(_,i)=>[kelok(30-i*9.6),0,30-i*9.6]),{r:lebar,sisi:6,ruas:150}),{sy:.18,y:.3,warna:alur})
+  for(let i=0;i<36;i++){const t=acak(i+.3)*6.283,j=70+acak(i+7.7)*210,q=12+acak(i+3.1)*24,h=q*(.26+.3*acak(i+5.9)),x=j*sin(t),z=-j*cos(t);if(Math.abs(x-kelok(z))>q+7)r.pasang('polos',bubut([[q,-.2],[q*.78,h*.28],[q*.42,h*.78],[0,h]],{sisi:13}),{x,z,warna:bukit[i%bukit.length]})}
+  r.jadi(g,{nama:'daratan',bayang:false,terima:false})
+  g.add(tabur(M,{geometri:kotak(12.4,.5,8.8,{r:0}),bahan:M.bahan('polos',{warna:'#ffffff'}),jumlah:620,biji,nama:'ladang',bayang:false,terima:false,letak(q,i){const x=(i%26-12.5)*13.2+q.antara(-1,1),z=40-Math.floor(i/26)*9.6;return Math.abs(x-kelok(z))<9.4?null:{x,y:q.antara(-.3,.1),z,warna:q.pilih(ladang)}}}))
+  return g
+}
+/** Teleskop kuningan berkaki tiga, moncongnya mendongak ke arah +z. */
+export function teleskopTegak(R,letak={}){
+  R.di(letak,r=>{
+    for(const a of [0,120,240]){const [x,,z]=diBusur(.44,a);r.pasang('kayu',tali([[0,.92,0],[x,.03,z]],{r:.048,sisi:7,ruas:2}));r.pasang('kuningan',tabung(.07,.05,.06,{sisi:9}),{x,z})}
+    r.pasang('kuningan',bubut([[0,.84],[.14,.86],[.16,.98],[.08,1.06],[0,1.08]],{sisi:16}))
+    r.di({y:1.2,rx:-.6},q=>{
+      q.pasang('kuninganTempa',bubut([[.09,-.66],[.13,-.64],[.13,-.2],[.17,-.17],[.17,.32],[.23,.36],[.23,.74],[.2,.74]],{sisi:20}),{rx:Math.PI/2})
+      for(const z of [-.2,.32])q.pasang('kuningan',cincin(.18,.03,{sisi:20,ruas:6}),{rx:Math.PI/2,z})
+      q.pasang('es',tabung(.2,.2,.03,{sisi:20}),{rx:Math.PI/2,z:.7})
+    })
+  })
+}
 /** Keadaan awal satu percobaan pada satu varian, dibaca dari naskahnya sendiri. */
 export const awalBabak=(naskah,id,v)=>{const soal=naskah.alur.find(l=>l.id===id).soal,s=soal.awal(v);return {soal,s,b:soal.baca(s)}}
 export const sifatAwan={rona:ronaAwan,pasca:pascaAwan,suasana:'awan',lantai:'batu',tanah:()=>0}

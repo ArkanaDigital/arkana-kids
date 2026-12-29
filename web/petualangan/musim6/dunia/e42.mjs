@@ -6,7 +6,7 @@ import * as p from '../../mesin/perabot.mjs'
 import {rumput,kerikil,bunga} from '../../mesin/hias.mjs'
 import {buatLampu,buatPendar,buatSuluh} from '../../mesin/lampu.mjs'
 import {serbukBintang} from '../../mesin/cuaca.mjs'
-import {warnaCahaya,langitFajar,enamCahaya,kapalPengangkut,lipatKecil,ruasCahaya,sayapLipat,pelaut,samarkan,pembawaCahaya} from '../dunia.mjs'
+import {warnaCahaya,langitFajar,enamCahaya,kapalPengangkut,lipatKecil,ruasCahaya,sayapLipat,pelaut,samarkan,pembawaCahaya,menempel} from '../dunia.mjs'
 import naskah,{surat} from '../e42.mjs'
 
 const {PI,sin,cos,hypot,atan2,max,min,sqrt,abs,floor,round}=Math,rad=PI/180
@@ -157,16 +157,16 @@ export default function bangun(M,{selesai,episode}){
   const pendarSurat=buatPendar(M,{jari:1.5,warna:'#ffb27a',kuat:.9});pendarSurat.position.set(SR[0],SR[1]+.8,SR[2]+.3);gKota.add(pendarSurat)
   // Lembar yang terbuka: tulisan, enam segel lilin sewarna para pembawa cahaya, dan satu bintang yang bercahaya.
   const lembar=new Group(),L=perakit(M,{ao:false}),bagi=(t,n)=>t.split(' ').reduce((b,k)=>{if((b.at(-1)+' '+k).length>n)b.push(k);else b[b.length-1]=(b.at(-1)+' '+k).trim();return b},['']).join('\n')
-  L.pasang('kertas',papan(1.78,1.5,.02,{r:0}),{rx:PI/2,warna:'#fff3da',bahan:{pancar:'#ffe0a6',terang:.3}});for(const x of [-.91,.91]){L.pasang('kayuGelap',tabung(.035,.035,1.62,{sisi:10}),{x,y:-.81});for(const y of [-.84,.8])L.pasang('kuningan',bola(.05,{sisi:10}),{x,y})}
+  L.pasang('kertas',papan(1.78,1.5,.02,{r:0}),{rx:PI/2,warna:'#efdcb4',bahan:{pancar:'#ffe0a6',terang:.04}});for(const x of [-.91,.91]){L.pasang('kayuGelap',tabung(.035,.035,1.62,{sisi:10}),{x,y:-.81});for(const y of [-.84,.8])L.pasang('kuningan',bola(.05,{sisi:10}),{x,y})}
   L.pasang('kain',tali([[-.66,-.56,.025],[-.3,-.47,.025],[.1,-.6,.025],[.5,-.48,.025],[.72,-.5,.025]],{r:.007,sisi:5,ruas:30}),{warna:'#2f6f92'})
   warnaCahaya.forEach((w,i)=>L.pasang('mainan',pahat(titikBintang(.07,8),.03,{r:.008}),{x:-.68+i*.225,y:-.52+.04*sin(i*2),z:.03,warna:w}))
   L.pasang('lampu',pahat(titikBintang(.1,8),.03,{r:.006}),{x:.7,y:-.5,z:.035,bahan:{terang:3,pancar:'#ffb65c',warna:'#fff0cf',tanpaBayang:true}})
   L.jadi(lembar,{nama:'surat',diam:false})
-  const baris=[[bagi(surat[0],26),.42,.125],[surat[1],.1,.19],[bagi(surat[2],32),-.21,.105]].map(([t,y,tinggi])=>{const m=M.angka.tulisan(t,{tinggi,warna:'#4a2f1c',maks:1.62});m.position.set(0,y,.03);lembar.add(m);return m})
+  const baris=[[bagi(surat[0],26),.42,.125],[surat[1],.1,.19],[bagi(surat[2],32),-.21,.105]].map(([t,y,tinggi])=>{const m=M.angka.tulisan(t,{tinggi,warna:'#2b170c',maks:1.62});m.position.set(0,y,.03);lembar.add(m);return m})
   lembar.position.set(-.45,3.35,-91.4);gKota.add(lembar)
   let bukaan=0
   function aturSurat(n,detik=0){
-    const a=bukaan,pasang=k=>{bukaan=k;lembar.visible=k>.02;lembar.scale.set(max(.001,k)*1.35,max(.001,.25+.75*k)*1.35,1.35);amplop.visible=k<.4;pendarSurat.material.uniforms.uKuat.value=.9-.35*k}
+    const a=bukaan,pasang=k=>{bukaan=k;lembar.visible=k>.02;lembar.scale.set(max(.001,k)*1.35,max(.001,.25+.75*k)*1.35,1.35);amplop.visible=k<.4;pendarSurat.material.uniforms.uKuat.value=.8-.68*k}
     lilin.forEach((m,i)=>{const s=i?1:-1;m.position.x=s*.1*n;m.rotation.z=-s*.5*n;m.position.y=.26-.05*n})
     if(!detik){M.gerak.hentikan(lembar);pasang(n);return Promise.resolve(true)}
     return M.gerak.dari(detik,k=>pasang(a+(n-a)*k),{ease:'lenting',tunda:.35,atas:lembar})
@@ -190,8 +190,8 @@ export default function bangun(M,{selesai,episode}){
   }
   gHias.add(rumput(M,{jumlah:1500,luas:[-14,-106,14,-84],tinggi:tanah,boleh}),kerikil(M,{jumlah:200,luas:[-14,-106,14,-84],tinggi:tanah,boleh}),bunga(M,{jumlah:140,luas:[-14,-106,14,-84],tinggi:tanah,boleh}))
   // Buih ombak datang ke tepian, surut, lalu datang lagi.
-  const ombak=[0,1,2].map(i=>{const m=new Mesh(new PlaneGeometry(9,.5,1,1).rotateX(-PI/2),M.pendar({warna:'#eaf3ff',kuat:.5}));m.userData.tanpaPeta=true;m.renderOrder=3;gKota.add(m);return m})
-  M.ambien(t=>ombak.forEach((m,i)=>{const f=(t*.1+i/3)%1,maju=.5-.5*cos(f*2*PI);m.position.set(-1.4+2.6*(i-1),.05,-73.5-13*maju);m.material.uniforms.uKuat.value=.12+.5*abs(sin(f*2*PI));m.scale.set(.8+.5*maju,1,1+1.2*abs(sin(f*2*PI)))}))
+  const ombak=[0,1,2].map(i=>{const m=new Mesh(new PlaneGeometry(11,.9,1,1).rotateX(-PI/2),M.pendar({warna:'#eaf3ff',kuat:.5}));m.userData.tanpaPeta=true;m.renderOrder=3;gKota.add(m);return m})
+  M.ambien(t=>ombak.forEach((m,i)=>{const f=(t*.1+i/3)%1,maju=.5-.5*cos(f*2*PI);m.position.set(-1.4+2.6*(i-1),.05,-73.5-13*maju);m.material.uniforms.uKuat.value=.55+.75*abs(sin(f*2*PI));m.scale.set(.7+.6*maju,1,.8+1.3*abs(sin(f*2*PI)))}))
 
   // Mulut teluk ----------------------------------------------------------------------------------------------
   // Batu besar di kiri dan kanan tetap di tempatnya. Batu kecil hanyut di jalurnya, dan menepi begitu jalurnya terang.
@@ -366,7 +366,10 @@ export default function bangun(M,{selesai,episode}){
   })
   const gHaluan=new Group(),gSuluh=new Group(),papanLipat=pelat('#8affb4',.95,.52)
   M.adegan.add(gHaluan,gSuluh,papanLipat.g);papanLipat.g.rotation.x=-.4
-  const suluhHaluan=buatSuluh(M,{induk:gHaluan,warna:'#ffc07a',kuat:26,jarak:16,nyala:0});buatSuluh(M,{induk:gSuluh,warna:'#ffbe7e',kuat:16,jarak:11})
+  const suluhHaluan=buatSuluh(M,{induk:gHaluan,warna:'#ffc07a',kuat:26,jarak:16,nyala:0}),suluhKota=buatSuluh(M,{induk:gSuluh,warna:'#ffbe7e',kuat:13,jarak:11})
+  // Makin terang fajarnya, makin redup suluhnya, supaya wajah dan tulisan tidak silau.
+  let fajarLalu=-1,haluanNyala=0
+  M.ambien(()=>{if(abs(fajar.n-fajarLalu)<.012)return;fajarLalu=fajar.n;suluhKota.pasang(1-.82*fajar.n);if(haluanNyala)suluhHaluan.pasang(1-.8*fajar.n)})
   const tumpang={kila:null,tera:null},taruhDi=(o,q)=>o.taruh(q[0],q[1],(q[2]||0)*rad),keDi=(o,q)=>o.ke(q[0],q[1],(q[2]||0)*rad),lama=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])/12.5+.7
   let laut=null,sayap=null,ikutHaluan=false,panggung='',jalurPulang='B',langkahKini=0
   const mulut=()=>POSE['laut'+jalurPulang+'3'],poseCelah=w=>w==='sandar'?SANDAR:[-2.3,G[+w[5]-1],0]
@@ -387,7 +390,7 @@ export default function bangun(M,{selesai,episode}){
   function tampilkan(t){
     panggung=t
     gRute.visible=t==='rute';gTeluk.visible=gKota.visible=t!=='kabin';gHias.visible=t==='teluk'||t==='kota';gKabin.visible=t==='kabin'
-    gSuluh.position.set(...({rute:[-.3,3.7,1.4],teluk:[-.4,3.4,-90.6],kota:[-.4,3.4,-90.6],kabin:[KB[0]+.7,KB[1]+3.1,KB[2]+.5]}[t]))
+    gSuluh.position.set(...({rute:[-.3,3.7,1.4],teluk:[-.3,2.5,-89.1],kota:[-.3,2.5,-89.1],kabin:[KB[0]+.7,KB[1]+3.1,KB[2]+.5]}[t]))
     patokke({rute:-14,teluk:-64,kota:-82,kabin:-30}[t])
     M.bangun(1)
   }
@@ -436,7 +439,7 @@ export default function bangun(M,{selesai,episode}){
   const kendali=(P,pose)=>{const g=P.benda('lipat'),q=pose(P.s.b.lipat[0]),m=mukaDi(q);laut.ke(g.position.x-m[0]+q[0],g.position.z-m[2]+q[1],q[2]*rad)}
   const kRute={putar:0,longgar:1.05},kPulang={putar:0,longgar:1.06}
   function bingkaiRute(n,L,langsung){
-    if(!n)Object.assign(kRute,{tegak:{angkat:27},rebah:{angkat:24},wadah:['rak','meja','jalurA','jalurB'],titik:[[-2.5,.2,2.3],[2.5,.2,2.3],[-2.4,2.3,-1.8],[2.4,2.3,-1.8],[-2.0,0,-7.8],[2.6,2.4,-7.8],[0,3.4,-30]]})
+    if(!n)Object.assign(kRute,{tegak:{angkat:27},rebah:{angkat:24},wadah:['rak','meja','jalurA','jalurB'],titik:[[0,0,5.4],[-2.5,.2,2.3],[2.5,.2,2.3],[-2.4,2.3,-1.8],[2.4,2.3,-1.8],[-2.0,0,-7.8],[2.6,2.4,-7.8],[0,3.4,-30]]})
     else{
       const t=[],f=ikutan(n,L)
       for(const i of new Set([n,min(3,n+1)])){const q=POSE['laut'+L+i];t.push([q[0]-2.5,0,q[1]+1.4],[q[0]+2.6,0,q[1]+1.4],[q[0],3.4,q[1]])}
@@ -517,6 +520,7 @@ export default function bangun(M,{selesai,episode}){
       for(const id of ['kila','lipat',...kapal.slice(0,nk).map((_,i)=>'kapal'+(i+1))])samarkan(M,P.benda(id))
       kapal.forEach((o,i)=>{o.g.visible=i<nk;if(i<nk){const [x,s]=keadaan.b['kapal'+(i+1)];taruhDi(o,poseKapal(x,s))}})
       for(const x of ['mesin','geladak','dudukan'])P.ikut(x,lipat.badan)
+      menempel(P,['kila'])
       tumpang.kila=null;tumpang.tera=NAIK.tera
       if(dariKabin){gelapkan(1,0);gelapkan(0,.8)}
       P.tiap(()=>{
@@ -531,14 +535,14 @@ export default function bangun(M,{selesai,episode}){
       })
       return {tampil(r,{awal,baca:b,kejadian}){
         const maju=b.tahapKapal.reduce((a,x)=>a+x,0)/(b.tahapKapal.length*b.celah),baru=P.s.b.lipat[0],pindah=kejadian.filter(e=>e.jenis==='pindah')
-        suluhHaluan.atur(b.terpasang?1:0,{detik:awal?0:.7});k.aturCahaya(b.terpasang?1.55:1)
+        haluanNyala=b.terpasang?1:0;suluhHaluan.atur(haluanNyala*(1-.8*fajar.n),{detik:awal?0:.7});k.aturCahaya(b.terpasang?1.55:1)
         for(let i=0;i<3;i++)terangCelah(i,b.terang===i+1?1:0,awal)
         const n=.05+.3*maju+(b.semuaPulang?.06:0)
         if(awal)fajar.pasang(n);else fajar.atur(n,{detik:2.6})
-        if(b.surat&&!awal){M.bunyi?.('surat');aturSurat(1,.9);teman.forEach((t,i)=>t.lonjak(.2+i*.08));return 1.5}
+        if(b.surat&&!awal){M.bunyi?.('surat');tulis(1);aturSurat(1,.9);teman.forEach((t,i)=>t.lonjak(.2+i*.08));return 1.5}
         bingkaiPulang(P,b,awal)
         let t=0
-        if(pindah.some(e=>e.benda==='kila')&&b.terpasang){M.bunyi?.('logam');M.percik(new Vector3().copy(k.akar.position).add(sementara.set(0,.5,0)),{jumlah:16,naik:1.4});t=.5}
+        if(pindah.some(e=>e.benda==='kila')&&b.terpasang){M.bunyi?.('letak');M.percik(new Vector3().copy(k.akar.position).add(sementara.set(0,.5,0)),{jumlah:16,naik:1.4});t=.5}
         if(baru!==lipatDi){t=lama(poseCelah(lipatDi),poseCelah(baru));lipatDi=baru}
         if(pindah.some(e=>e.benda.startsWith('kapal'))){t=max(t,1.9);if(b.tahapKapal.some(x=>x===b.celah))teman.forEach((t,i)=>t.lonjak(1.6+i*.07))}
         return awal?0:t
@@ -590,7 +594,7 @@ export default function bangun(M,{selesai,episode}){
     if(n<2)aturDaya(DAYA0[v])
     for(const x of ['A1','A2','B1','B2'])lampuTik[x].pasang(0)
     for(let i=0;i<3;i++)terangCelah(i,0,true)
-    suluhHaluan.pasang(0);tokoh.kila.aturCahaya(n>4?1.2:1)
+    haluanNyala=0;suluhHaluan.pasang(0);tokoh.kila.aturCahaya(n>4?1.2:1)
     taruhTeman(n<4||n>6&&n<10?null:n===10?KELUAR:DERET)
     aturSurat(n===5?1:0);tulis(n===5?0:3);aturPintu(n>=10?1:0)
     jejakSegar=n===11;aturJejak(n===11?JEJAK():[],true);tunjukJalan(n===11?1:0)
@@ -633,10 +637,10 @@ export default function bangun(M,{selesai,episode}){
       M.gerak.lompat(t.akar,new Vector3(...TERA),{tinggi:.7,detik:.6});t.aturHadap(14*rad)
       await M.gerak.jeda(.3)
       M.bunyi?.('loncat');await M.gerak.lompat(k.akar,new Vector3(...DEKAT),{tinggi:.6,detik:.6});k.aturHadap(-14*rad)
-      suluhHaluan.atur(0);sayap.buka(0)
+      haluanNyala=0;suluhHaluan.atur(0);sayap.buka(0)
     },
     'E42/surat'(){if(!bukaan)aturSurat(1);fajar.atur(.46);bidik(suratBuka,{angkat:9},[-5,0])},
-    'E42/surat:0'(){tulis(1);M.bunyi?.('kertas')},
+    'E42/surat:0'(){tulis(1);M.bunyi?.('surat')},
     'E42/surat:1'(){tulis(2);lembar.visible=false;teman.forEach((t,i)=>{t.lonjak(.3+i*.1);t.lampu.denyut(1)});bidik([[-4.7,.8,-92.2],[3.1,.8,-92.2],[-.6,3.6,-93]],{angkat:9},[6,-1])},
     'E42/surat:2'(){tulis(3);lembar.visible=true;bidik(suratBuka,{angkat:9},[5,0])},
     'E42/surat:3'(){bidik([[-1.75,2.3,-91.35],[.85,2.3,-91.35],[-.4,3.3,-91.35]],{angkat:5},[4,0])},
@@ -662,7 +666,7 @@ export default function bangun(M,{selesai,episode}){
     'E42/lengkap:3'(){fajar.atur(.9,{detik:4});bidik(pintuLebar(2.2,3.6),{putar:-24,angkat:10},[12,0],11)},
     'E42/tamat'(){
       tokoh.kila.taruh(DEKAT,0);tokoh.tera.taruh([-.75,1.12,-91.1],.1)
-      taruhTeman(DERET);aturPintu(1);gSuluh.position.set(-.4,3.4,-90.6);tokoh.kila.aturCahaya(1.4)
+      taruhTeman(DERET);aturPintu(1);gSuluh.position.set(-.3,2.5,-89.1);tokoh.kila.aturCahaya(1.4)
       jejakSegar=true;aturJejak(JEJAK());tunjukJalan(1,3.4);fajar.atur(1,{detik:7})
       bidik([[-9.5,0,-70],[9.5,0,-70],[0,9,-62]],{putar:187,angkat:15,jauh:60,rebah:{putar:184,angkat:12}},[-8,-1],12)
     },
@@ -670,9 +674,10 @@ export default function bangun(M,{selesai,episode}){
     'E42/tamat:2'(){tokoh.kila.lengan(2,2);bidik([[-1.9,.2,-89.4],[1.4,.2,-89.4],[-.2,2.9,-91]],{putar:14,angkat:9},[-9,0])},
     'E42/tamat:3'(){
       // Sudut yang sama dengan adegan pertama cerita ini, sekarang pada pagi hari dan tidak sendirian.
-      const [x,y,z]=K(-3.5,1.02,.55),[u,,w]=K(-4.6,1,.95);tokoh.kila.taruh([x,y,z],-62*rad);tokoh.tera.taruh([u,.98,w],-70*rad)
-      taruhTeman([[-6.1,-.9,-30],[-5.4,-1.9,-34],[-3.9,-1.5,-40],[-2.4,.95,-56],[-1.3,.5,-60],[-.4,.1,-64]].map(([a,b,h])=>{const q=K(a,0,b);return [q[0],q[2],h-40]}))
-      bidik([K(-4.9,1,.8),K(-1.8,1,.4),K(-3.4,3.1,-.8)],{putar:-78,angkat:11,tegak:{putar:-90,angkat:13},longgar:1.12},[5,3,.5],16)
+      const kering=(x,z)=>{for(let i=0;i<10;i++){const y=pijak(x+i*.2,z);if(y>.4)return [x+i*.2,y+.03,z]}return [x,1,z]}
+      tokoh.kila.taruh(kering(-.84,-93.83),-78*rad);tokoh.tera.taruh(kering(-.8,-95.05),-92*rad)
+      taruhTeman([[-.7,-96.6,-108],[.2,-95.9,-100],[.5,-94.4,-88],[-.1,-92.75,-76],[.3,-91.95,-68],[1.4,-92.3,-72]].map(([x,z,h])=>{const q=kering(x,z);return [q[0],q[2],h]}))
+      bidik([[-.8,.9,-96.9],[-.4,.9,-91.6],[-.7,3.3,-94.4]],{putar:-80,angkat:10,tegak:{putar:-86,angkat:11},longgar:1.02},[4,3,.4],16)
     }
   }
   const perjalanan={async 'E42>mesin'(){

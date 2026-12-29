@@ -8,6 +8,7 @@ import {buatSuluh,buatPendar} from '../../mesin/lampu.mjs'
 import {langitTeluk,kejauhan} from '../dunia.mjs'
 import {rad,balok,deretLampu,buatJalur,daftarkanRupa,buatPajangan,kacaLentera} from '../perabot.mjs'
 import {tendaBesar,gerbangTanda,tandaKayu,daunTerbang,jembatanGantungan,buatTali} from '../tenda.mjs'
+import {kapalKargo} from '../laut.mjs'
 
 const {PI,sin,cos,hypot,atan2,max,min,abs,floor}=Math
 const YB=2.2,YJ=1.05,PUSAT=[0,-3],TENDA=[0,-.4],H=3.3,UKUR=1.2
@@ -80,12 +81,7 @@ export default function bangun(M,{selesai}){
   kejauhan(M,{selesai,tanpa:['bukit'],letak:{mercusuar:[-25,-32],stasiun:[15,-38,2.2],harta:[-40,-6,1.5],kota:[40,4,1.8]},bayang:false})
   // Kapal kargo gelap menunggu di balik dermaga.
   const L=perakit(M,{ao:false}),[SX,SZ]=B(12,17)
-  L.di({x:SX,z:SZ,y:-.4,ry:PHI+.25},r=>{
-    r.pasang('cat',pahat([[-5.6,2.6],[-4.8,0],[4.6,0],[6.4,3.2],[4.9,2.7]],3.4,{r:.12}),{warna:'#7c3f3a'});r.pasang('cat',balok(9.6,.18,3.5),{y:2.5,x:-.3,warna:'#d8c9ac'})
-    r.pasang('cat',balok(2.4,1.7,2.4),{x:-3.6,y:2.6,warna:'#e6d8bd'});r.pasang('cat',balok(2.8,.2,2.8),{x:-3.6,y:4.3,warna:'#3b7f86'});r.pasang('cat',tabung(.5,.42,1.7,{sisi:14}),{x:-4.3,y:4.4,warna:'#c9593c'})
-    for(let i=0;i<3;i++)r.pasang('mainan',balok(1.3,1.0,1.9),{x:-1.0+i*1.5,y:2.65,warna:['#3f8f95','#d99a3a','#b9523c'][i]})
-    for(const x of [-.4,3.4])r.pasang('besi',tabung(.1,.07,4.2,{sisi:7,r:0}),{x,y:2.6})
-  })
+  kapalKargo(L,{x:SX,z:SZ,y:-.4,ry:PHI+.25})
   L.jadi(M.adegan,{nama:'kapal kargo',bayang:false})
 
   // Tenda besar, tali lentera, dan tenda kecil yang ikut bergoyang ---------------------------------------------------
