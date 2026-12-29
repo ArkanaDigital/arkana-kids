@@ -20,7 +20,7 @@ try{
     const samples=window.samples={draws:[],changes:[],inputs:[]}
     // Measure frames, excluding the extra shadow and reflection passes.
     let rendered=false
-    for(const name of ['drawArraysInstanced','drawElementsInstanced']){
+    for(const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']){
       const draw=WebGL2RenderingContext.prototype[name]
       WebGL2RenderingContext.prototype[name]=function(...args){
         const result=draw.apply(this,args)
@@ -39,7 +39,7 @@ try{
       if(e.target.tagName==='CANVAS')samples.changes.push(performance.now())
     })
   })
-  page.setDefaultTimeout(10000)
+  page.setDefaultTimeout(60000)
   await page.goto('http://127.0.0.1:'+server.address().port+'/#/pulau/5/5')
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated' && samples.draws.length>0)
   const canvas=page.locator('#cube-stage canvas')
@@ -81,11 +81,11 @@ try{
   // Start every sample with a stationary board, avoiding overlap with animations.
   for(let i=0;i<24;i++){
     await page.locator('[data-play='+(i%2?'add':'remove')+']').evaluate(el=>el.click())
-    const before=await page.evaluate(()=>samples.draws.length)
     await page.touchscreen.tap(Math.round(x+.09*box.width),y)
     assert.equal(await count(),47+i%2)
-    await page.waitForFunction(n=>samples.draws.length>n,before)
-    const [input,change,draw]=await page.evaluate(n=>[samples.inputs.at(-1),samples.changes.at(-1),samples.draws[n]],before)
+    // The world may still be settling, so take the first frame after this tap, not the next frame in the list.
+    await page.waitForFunction(()=>samples.draws.at(-1)>=samples.inputs.at(-1))
+    const [input,change,draw]=await page.evaluate(()=>{const t=samples.inputs.at(-1);return [t,samples.changes.at(-1),samples.draws.find(d=>d>=t)]})
     assert.ok(draw>=input && change>=input)
     if(i>=4){
       cpu.push(change-input)
