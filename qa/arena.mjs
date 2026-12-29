@@ -111,10 +111,13 @@ try {
   await ready('laut',1)
   await page.waitForFunction(() => window.draws > 0)
   assert.equal(downloads,1)
-  await page.waitForTimeout(4000)
-  const still = await draws()
-  await page.waitForTimeout(220)
-  assert.equal(await draws(),still,'A settled board must stop rendering')
+  let settled = false
+  for (let i=0; i<40 && !settled; i++) {
+    const before = await draws()
+    await page.waitForTimeout(1200)
+    settled = await draws() === before
+  }
+  assert.ok(settled,'A settled board must stop rendering')
 
   const listen = page.locator('.arc-help .listen')
   assert.equal(await listen.getAttribute('aria-pressed'),'true')

@@ -17,7 +17,7 @@ const angka=n=>[floor(n/100),floor(n/10)%10,n%10]
 export default function bangun(M,{selesai}){
   langitKargo(M,{zenit:'#31429c',tengah:'#9a86cf',ufuk:'#ffc79c',bawah:'#e6a59f',lebarUfuk:.24,bintang:1.8,nebula:['#ff6b80','#ffa069'],awan:.35,biji:47,
     matahari:{putar:-62,angkat:15,warna:'#ffc58c',kuat:4.7},cahayaLangit:1.22,pantulTanah:'#dcaeb4',
-    planet:[{putar:204,angkat:17,jari:8,jenis:'gas',warna:['#f2a57e','#c86f7c','#ffe0bf'],cincin:{dalam:1.35,luar:2.1,warna:'#ffd9b0',miring:.35,guling:.2},redup:.35}],
+    planet:[{putar:20,angkat:20,jari:12,jenis:'gas',warna:['#f2a57e','#c86f7c','#ffe0bf'],cincin:{dalam:1.35,luar:2.1,warna:'#ffd9b0',miring:.35,guling:.2},redup:.35}],
     kabut:{jauh:.003,rendah:.0006,surut:.2,mulai:38,warna:'#e7b9b9',cahaya:'#ffd9b0'}})
   lautAwan(M,{y:-10.5,tinggi:6.2,terang:'#ffdccb',teduh:'#8f78bd',laju:.25,skala:.026})
   gumpalAwan(M,{jumlah:7,biji:9,letak:r=>[r.antara(-30,52),r.antara(-7,-4),r.antara(-46,-14),r.antara(3,6)],warna:'#ffe6d8',teduh:'#b08fc6',pekat:.8})
@@ -31,15 +31,15 @@ export default function bangun(M,{selesai}){
 
   // Kerangka dermaga. Di gudang ada batang ukur dengan garis pesanan, di tepi ada dua rel lampu.
   for(const x of [0,XT]){
-    for(const s of [-1,1]){R.pasang('cat',kotak(.24,6.5,.24,{r:.04}),{x:x+s*3.62,z:-2.2,warna:cat.teal});R.pasang('cat',kotak(.2,3.9,.2,{r:.03}),{x:x+s*3.62,z:-.62,warna:cat.teal});R.pasang('besi',tali([[x+s*3.62,3.7,-.62],[x+s*3.62,5.4,-2.2]],{r:.05,sisi:6,ruas:1}));R.pasang('kuningan',kotak(.4,.16,.4,{r:.04}),{x:x+s*3.62,y:6.5,z:-2.2})}
-    R.pasang('kuningan',kotak(7.4,.18,.2,{r:.04}),{x,y:3.72,z:-.66});R.pasang('cat',kotak(7.4,.2,.2,{r:.04}),{x,y:5.45,z:-2.2,warna:cat.teal})
+    for(const s of [-1,1]){R.pasang('cat',kotak(.24,6.9,.24,{r:.04}),{x:x+s*3.62,z:-2.36,warna:cat.teal});R.pasang('cat',kotak(.2,4.3,.2,{r:.03}),{x:x+s*3.62,z:-.78,warna:cat.teal});R.pasang('besi',tali([[x+s*3.62,4.1,-.78],[x+s*3.62,5.8,-2.36]],{r:.05,sisi:6,ruas:1}));R.pasang('kuningan',kotak(.4,.16,.4,{r:.04}),{x:x+s*3.62,y:6.9,z:-2.36})}
+    R.pasang('kuningan',kotak(7.4,.18,.2,{r:.04}),{x,y:4.14,z:-.84});R.pasang('cat',kotak(7.4,.2,.2,{r:.04}),{x,y:5.88,z:-2.36,warna:cat.teal})
   }
-  const YM=5.98,XG=1.98
-  R.pasang('kayuGelap',kotak(6.9,.42,.14,{r:.04}),{y:YM-.11,z:-2.1});for(const s of [0,1])R.pasang('kuningan',kotak(6.96,.05,.2,{r:.01}),{y:YM-.14+s*.45,z:-2.08})
-  R.pasang('kuningan',kotak(.09,.72,.34,{r:.02}),{x:XG,y:YM-.24,z:-2})
-  const batangUkur=(x,warna,pancar)=>{const m=new Mesh(kotak(1,.2,.16,{r:0}).translate(.5,0,0),M.bahan('lampu',{unik:true,warna,pancar,terang:2.6}));m.position.set(x,YM,-1.98);M.adegan.add(m);return m}
+  const YM=6.42,XG=1.98
+  R.pasang('kayuGelap',kotak(6.9,.42,.14,{r:.04}),{y:YM-.11,z:-2.26});for(const s of [0,1])R.pasang('kuningan',kotak(6.96,.05,.2,{r:.01}),{y:YM-.14+s*.45,z:-2.24})
+  R.pasang('kuningan',kotak(.09,.72,.34,{r:.02}),{x:XG,y:YM-.24,z:-2.16})
+  const batangUkur=(x,warna,pancar)=>{const m=new Mesh(kotak(1,.2,.16,{r:0}).translate(.5,0,0),M.bahan('lampu',{unik:true,warna,pancar,terang:2.6}));m.position.set(x,YM,-2.14);M.adegan.add(m);return m}
   const isiUkur=batangUkur(-3.3,'#b9fff0','#35d6b4'),lebihUkur=batangUkur(XG,'#ffd0a8','#ff6a2a')
-  const pesanan=pelatAngka(M,{t:.62,l:1.2});pesanan.g.position.set(XG,YM+.86,-1.96);M.adegan.add(pesanan.g)
+  const pesanan=pelatAngka(M,{t:.62,l:1.2});pesanan.g.position.set(XG,YM+.86,-2.12);M.adegan.add(pesanan.g)
   let ukurKini=0
   const setUkur=n=>{ukurKini=n;const b=min(.25,n-1);isiUkur.scale.x=max(.004,min(1,n)*(XG+3.3));lebihUkur.visible=b>.002;lebihUkur.scale.x=max(.004,b*(XG+3.3))}
   const aturUkur=(n,detik)=>{M.gerak.hentikan(isiUkur);if(!detik)return setUkur(n);const a=ukurKini;return M.gerak.dari(detik,k=>setUkur(a+(n-a)*k),{ease:'keluar',atas:isiUkur})}
@@ -47,7 +47,7 @@ export default function bangun(M,{selesai}){
   // Stasiun yang redup dan kabelnya.
   const LS={x:-3.4,y:1.2,z:-25,s:1.4,ry:.12},stasiun=new Group();stasiun.position.set(LS.x,LS.y,LS.z);stasiun.scale.setScalar(LS.s);stasiun.rotation.y=LS.ry;M.adegan.add(stasiun);perhentian(R,{...LS,biji:4})
   const nyalaStasiun=induk=>[buatLampu(M,{induk,di:[0,4.36,1.36],bentuk:kotak(6.9,.2,.2,{r:0}),pendar:0,warna:'#fff0cc',padam:'#5a5672',pancar:'#ffc25a',terang:4}),...[-2.2,0,2.2].map(x=>buatLampu(M,{induk,di:[x,2.9,1],s:1.2,pendar:1.2}))]
-  const lampuStasiun=nyalaStasiun(stasiun),jalurKabel=[[3.4,YM+.1,-2.1],[4.1,6.4,-4.5],[2.6,4.8,-12],[-.6,4.9,-19],[-3,6.8,-24.2]]
+  const lampuStasiun=nyalaStasiun(stasiun),jalurKabel=[[3.4,YM+.1,-2.26],[4.1,6.8,-4.5],[2.6,4.8,-12],[-.6,4.9,-19],[-3,6.8,-24.2]]
   const kabel=buatLampu(M,{di:[0,0,0],bentuk:tali(jalurKabel,{r:.09,sisi:6,ruas:44}),pendar:0,warna:'#d6fff5',padam:'#4c4766',pancar:'#35d6b4',terang:4}),panas=buatLampu(M,{di:[0,0,0],bentuk:tali(jalurKabel,{r:.13,sisi:6,ruas:44}),pendar:0,warna:'#ffcfa6',pancar:'#ff5a22',terang:3.4,nyala:1})
 
   // Rel berkelok. Lewat dari ujungnya (u>1) tidak ada tiang lagi, jadi lampu yang berlebih menggantung di luar rel.
@@ -70,20 +70,22 @@ export default function bangun(M,{selesai}){
 
   // Gerbong terbuka: tiga baki miring, satu untuk tiap nilai tempat.
   const gerbong=new Group(),W=perakit(M,{ao:false})
-  W.pasang('cat',kotak(7.2,.34,2.7,{r:.09}),{y:.14,z:1.2,warna:cat.karat});W.pasang('kuningan',kotak(7.26,.08,2.76,{r:.03}),{y:.42,z:1.2})
+  W.pasang('cat',kotak(7.2,.34,2.2,{r:.09}),{y:.14,z:.95,warna:cat.karat});W.pasang('kuningan',kotak(7.26,.08,2.26,{r:.03}),{y:.42,z:.95})
   for(const s of [-1,1]){W.pasang('lampu',kotak(6.8,.05,.24,{r:0}),{y:.1,z:1.2+s*.4,warna:cat.magnet,bahan:magnet});W.pasang('cat',pahat([[2.36,.46],[2.36,.62],[0,3.4],[0,.46]],.1,{r:.01}).rotateY(-PI/2),{x:s*3.56,warna:cat.teal})}
   W.pasang('tembaga',kotak(7,.12,.12,{r:.03}),{y:3.3,z:-.04});W.jadi(gerbong,{nama:'gerbong tenaga',diam:false});M.adegan.add(gerbong)
   const stok=LAJUR.map(([x,l,kolom,px])=>buatBaki(M,{di:[x,.58,2.3],miring:50,l,kolom,baris:4,px,pz:.92,lapis:.42,batas:99,induk:gerbong}))
-  const dok=LAJUR.map(([x,l,kolom,px],i)=>buatBaki(M,{di:[x,3.98,-.56],miring:50,l,kolom,baris:i?4:2,px,pz:i?.52:1.04,lapis:.3,warna:cat.teal,batas:99}))
-  const rel=[[-2.42,2,2,3,.93,.7],[1.12,4.7,5,4,.91,.53]].map(([x,l,kolom,baris,px,pz])=>buatBaki(M,{di:[XT+x,3.98,-.56],miring:50,l,kolom,baris,px,pz,lapis:.3,warna:cat.biru,batas:99}))
+  const dok=LAJUR.map(([x,l,kolom,px],i)=>buatBaki(M,{di:[x,4.42,-.72],miring:50,l,kolom,baris:i?4:2,px,pz:i?.52:1.04,lapis:.3,warna:cat.teal,batas:99}))
+  const relDi=(x,l,kolom,baris,px,pz)=>buatBaki(M,{di:[XT+x,4.42,-.72],miring:50,l,kolom,baris,px,pz,lapis:.3,warna:cat.biru,batas:99})
+  const relPanjang=[[2,2,1.05],[2,3,.7],[1,3,.7]].map(([k,b,pz])=>relDi(-2.42,2,k,b,.93,pz)),relKecil=relDi(1.12,4.7,5,4,.91,.53)
   const ajakan=[-2.31,.66].map(x=>buatLampu(M,{induk:gerbong,di:[x,3.4,-.02],s:.6,pendar:.7,pancar:'#ffb02e',terang:4}))
   R.jadi(M.adegan,{nama:'tepi nebula'})
 
   // Keadaan --------------------------------------------------------------------------------------------------------------
-  let v=0,GX=0,langkahAwal=0,berulang=false,mulai=null,isiG=null,isiDok=null,isiRel=null
+  let v=0,rel=[relPanjang[0],relKecil],GX=0,langkahAwal=0,berulang=false,mulai=null,isiG=null,isiDok=null,isiRel=null
   const geser=x=>{GX=x;gerbong.position.x=x}
   const muat=(n,d=angka(n))=>{isiG?.lepas();isiG=tumpukan(M,d.flatMap((k,i)=>Array.from({length:k},(_,j)=>({rupa:RUPA[i],di:stok[i].slot(j),skala:SG[i]}))),gerbong);stok.forEach((b,i)=>b.atur(d[i],true))}
-  const slotG=i=>j=>{const [x,...q]=stok[i].slot(j);return [x+GX,...q]},wadahG=()=>Object.fromEntries(RUANG.map((w,i)=>[w,{slot:slotG(i),skala:SG[i],soket:false}]))
+  // Lapis kedua mulai dari baris depan, supaya tidak tertutup tombol Kemas.
+  const slotG=i=>j=>{const [x,...q]=stok[i].slot(i&&j>11?35-j:j);return [x+GX,...q]},wadahG=()=>Object.fromEntries(RUANG.map((w,i)=>[w,{slot:slotG(i),skala:SG[i],soket:false}]))
   const ajak=(a,detik)=>a.forEach((ya,i)=>ajakan[i].atur(ya?1:0,{detik}))
   // Setelah relnya jadi, lampunya padam berurutan lalu menyala lagi satu per satu.
   M.ambien(t=>{if(!berulang)return;if(mulai===null)mulai=t;const q=(t-mulai+9)%16;setNyala(DAFTAR[v][2]*(q<6.5?q/6.5:q<14.4?1:max(0,1-(q-14.4)/1.5)))})
@@ -102,13 +104,13 @@ export default function bangun(M,{selesai}){
       'E15/lampu':{kila:[XT-1.5,0,5.7,8],tera:[XT+1.6,0,5.7,-8],lipat:[XT-.6,9.2,-7,-8]}
     },
     tata({varian,langkah=0}){
-      v=varian%3;langkahAwal=langkah;berulang=false;mulai=null;M.gerak.hentikan(gerbong);geser(0);muat(DAFTAR[v][0])
+      v=varian%3;langkahAwal=langkah;rel=[relPanjang[v],relKecil];relPanjang.forEach((b,i)=>{b.g.visible=i===v});berulang=false;mulai=null;M.gerak.hentikan(gerbong);geser(0);muat(DAFTAR[v][0])
       isiDok?.lepas();isiRel?.lepas();isiDok=isiRel=null;for(const b of [...dok,...rel])b.atur(0,true)
       pesanan.ganti(DAFTAR[v][1]);aturUkur(0);panas.g.visible=false;ajak([0,0],0);for(const l of [kabel,...lampuStasiun,...lampuUjung,...lampu])l.atur(0,{detik:0});pasangDeret(DAFTAR[v][2]);nyalakan(0)
     },
     babak:{
       'E15/kirim':()=>({
-        kamera:{titik:[[-3.6,.4,2.7],[3.6,.4,2.7],[-3.6,YM+1,-2],[3.6,YM+1,-2]],putar:0,angkat:22,longgar:.96,rebah:{angkat:18,longgar:1}},
+        kamera:{titik:[[-3.6,.4,2.7],[3.6,.4,2.7],[-3.6,YM+1,-2.2],[3.6,YM+1,-2.2]],putar:0,angkat:22,longgar:.96,rebah:{angkat:18,longgar:1}},
         wadah:{...wadahG(),...Object.fromEntries(DOK.map((w,i)=>[w,{slot:dok[i].slot,skala:SD[i],soket:false}]))},
         pasang(P){
           M.gerak.hentikan(gerbong);geser(0);isiG.g.visible=false
@@ -127,8 +129,8 @@ export default function bangun(M,{selesai}){
         }
       }),
       'E15/lampu':()=>({
-        kamera:{titik:[[XT-3.6,.4,2.7],[XT+3.6,.4,2.7],[XT-3.4,4.6,-16],[XT+3.4,4.6,-16]],putar:0,angkat:22,longgar:.96,rebah:{angkat:18,longgar:1}},
-        wadah:{...(geser(XT),wadahG()),relPanjang:{slot:rel[0].slot,skala:.87},relKecil:{slot:rel[1].slot,skala:1.3,soket:false}},
+        kamera:{titik:[[XT-3.6,.4,2.7],[XT+3.6,.4,2.7],[XT-3.4,5,-16],[XT+3.4,5,-16]],putar:0,angkat:22,longgar:.96,rebah:{angkat:18,longgar:1}},
+        wadah:{...(geser(XT),wadahG()),relPanjang:{slot:rel[0].slot,skala:.87,soket:false},relKecil:{slot:rel[1].slot,skala:1.3,soket:false}},
         pasang(P){
           const n=DAFTAR[v][2];M.gerak.hentikan(gerbong);geser(XT);isiG.g.visible=false;berulang=false
           return {tampil(r,{awal,baca}){

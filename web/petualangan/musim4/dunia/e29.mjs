@@ -17,7 +17,7 @@ export default function bangun(M,{selesai}){
   latar(M,{selesai,awan:false,biji:11,gumpal:18,jarak:[22,64],warna:'#fbf3e6',teduh:'#9fb8cc',langit:{zenit:'#145a92',tengah:'#66b4c6',ufuk:'#ffdf9e',bawah:'#c3cfa6',nebula:['#6fb3d2','#e8c08e'],bintang:.2,lebarUfuk:.2,cahayaLangit:1.15,matahari:{putar:-98,angkat:32,warna:'#ffe3ac',kuat:3.9},
     planet:[{putar:12,angkat:13,jari:16,jenis:'gas',warna:['#f0c58c','#fff1d6','#c98d68'],cincin:{dalam:1.35,luar:2,warna:'#fff0d0',miring:.32,guling:-.3},biji:4},{putar:-58,angkat:12,jari:12,jenis:'batu',warna:['#d9c7b8','#a99aa8','#f4e8da'],biji:9}],
     kabut:{jauh:.0036,rendah:0,surut:.2,mulai:32,warna:'#c0d5cf',cahaya:'#fff2cc'}}})
-  daratan(M,{y:-32})
+  daratan(M,{y:-32,putar:-70})
   M.aturAir({jenis:'air',y:-.16,pusat:[0,0],bundar:9.25,petak:20,dangkal:'#74d6cf',dalam:'#1d7198',buih:'#f4fffb',ombak:.45,arus:[.5,.1]})
   const R=perakit(M),adegan=M.adegan,o=new Object3D(),RP=6.5
   // Teras utama dan kolamnya.
@@ -37,7 +37,7 @@ export default function bangun(M,{selesai}){
   const tiangL=[[-5.6,1.6],[5.7,-1.2]].map(([x,z],i)=>p.tiangLentera(R,{x,z,ry:i?PI:0,tinggi:2.3,nyala:null}))
   // Troli teleskop, gulungan pagar, dan layar rekaman.
   const troli=(r,x,z,l=1.1)=>{r.pasang('kayu',kotak(l,.14,.95,{r:.04}),{x,z,y:.24});for(const a of [-1,1])for(const b of [-1,1])r.pasang('kuninganTempa',tabung(.17,.17,.08,{sisi:16}).rotateX(PI/2),{x:x+a*(l/2-.16),z:z+b*.5,y:.17})}
-  troli(R,2.65,3.5);R.pasang('kuninganTempa',tabung(.62,.62,.08,{sisi:24}),{x:-2.75,z:2.55});R.pasang('kuningan',tabung(.07,.07,1,{sisi:9}),{x:-2.75,z:2.55})
+  troli(R,2.75,2);R.pasang('kuninganTempa',tabung(.62,.62,.08,{sisi:24}),{x:-2.8,z:1.9});R.pasang('kuningan',tabung(.07,.07,1,{sisi:9}),{x:-2.8,z:1.9})
   R.di({x:-4.5,z:-3.1,ry:42*rad},r=>{r.pasang('kayuGelap',kotak(2.9,1.9,.18,{r:.06}),{y:.7});r.pasang('cat',kotak(2.66,1.66,.06,{r:.04}),{y:.82,z:.1,warna:'#141b47'});for(const s of [-1,1])r.pasang('kuningan',tabung(.08,.07,2.7,{sisi:9}),{x:s*1.5});r.pasang('kuningan',kotak(3.2,.1,.3,{r:.03}),{y:2.62})})
   jembatanTipis(R,{dari:arahJ(6.2,0),ke:arahJ(12,0),naik:.35,lebar:1.8,tebal:.22,pagar:true})
   R.jadi(adegan,{nama:'teras angin'})
@@ -49,9 +49,10 @@ export default function bangun(M,{selesai}){
   // Lantai yang mengalir dan pagarnya ----------------------------------------------------------------------
   const buat=(geo,bahan,n,induk=adegan)=>{const m=new InstancedMesh(geo,bahan,n);m.count=0;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;induk.add(m);return m}
   const emas=M.bahan('mainan',{warna:'#f3bf6b'}),ubin=buat(kotak(1,.14,1,{r:.05}),emas,36),tiang=buat(tabung(.04,.035,.56,{sisi:8}),M.bahan('mainan',{warna:'#fff6ea'}),30),rel=buat(kotak(C,.04,.04,{r:0}).translate(C/2,0,0),M.bahan('kuningan',{}),60)
-  const gulung=new Mesh(tabung(.52,.52,.62,{sisi:26}),M.bahan('mainan',{warna:'#fff6ea'}));gulung.position.set(-2.75,.1,2.55);gulung.castShadow=true;adegan.add(gulung)
+  const gulung=new Mesh(tabung(.52,.52,.62,{sisi:26}),M.bahan('mainan',{warna:'#fff6ea'}));gulung.position.set(-2.8,.1,1.9);gulung.castShadow=true;adegan.add(gulung)
   const huruf=(t,w,i=adegan)=>{const h=M.angka.tulisan(t,{tinggi:.44,warna:w});h.rotation.x=-.8;i.add(h);return h},tulisL=huruf('8','#ffe9bd'),tulisB=huruf('3','#9fe0ff'),tulisG=huruf('20 m','#fff3d6')
-  tulisG.position.set(-2.75,1.35,2.55)
+  tulisG.position.set(-2.8,1.35,1.9)
+  const angka=n=>{for(const h of [tulisL,tulisB,tulisG])h.visible=n}
   let letak=[],ruas=[],pasangan=0,L=0,terbuka=1,goyang=0,tegak=null
   const X=(x,l)=>(x-l/2)*C,Z=(y,b)=>ZC+(b/2-y)*C
   const tulisUbin=a=>{a.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(0,0,0);o.scale.set(C*.94,1,C*.94);o.updateMatrix();ubin.setMatrixAt(i,o.matrix)});ubin.count=a.length;ubin.instanceMatrix.needsUpdate=true}
@@ -133,20 +134,20 @@ export default function bangun(M,{selesai}){
       fondasi:{di:[-2.6,0,-2.6],hadap:16,nama:'jejak fondasi',tera:[-1.1,0,-3.1,4],kamera:{putar:-12,angkat:8,dekat:7.4,titik:[[1,6.6,-7.9]]}},
       landasan:{di:K(2.5,0,-3.3),hadap:FI-24,nama:'landasan Lipat',tera:[...K(3.7,0,-2.2),FI-34],lipat:[...K(-1.2,1.5,-7.6),FI],kamera:{putar:FI,angkat:13,dekat:8,titik:[K(-1,4.6,-7)],jelajah:{tegak:{putar:FI-22,angkat:30},rebah:{putar:FI-14,angkat:26}}},ikut:{putar:FI-16,angkat:24,jarak:10},
         tanda:{titik:[[30.1,-4,-.6],[33.5,-4,8.8],[31.8,9,4.1]],putar:-70,angkat:15}},
-      teleskop:{di:[-2.9,0,-2.1],hadap:-34,nama:'layar teleskop',tera:[-3.6,0,-.9,-70],kamera:{putar:32,angkat:11,dekat:6.6,titik:[[-4.4,2.7,-3.2],[-.6,1.6,-1.6]],jelajah:{tegak:{putar:26,angkat:32},rebah:{putar:20,angkat:28}}},ikut:{putar:30,angkat:24,jarak:10}}
+      teleskop:{di:[-2.9,0,-2.1],hadap:8,nama:'layar teleskop',tera:[-3.7,0,-.8,26],kamera:{putar:32,angkat:11,dekat:6.6,titik:[[-4.4,2.7,-3.2],[-.6,1.6,-1.6]],jelajah:{tegak:{putar:26,angkat:32},rebah:{putar:20,angkat:28}}},ikut:{putar:30,angkat:24,jarak:10}}
     },
-    jalan:[['fondasi','landasan',[[-3.2,0,1.4],[1.6,0,4.7],arahJ(6.2,0),arahJ(7.8,.24),arahJ(9.2,.35),arahJ(10.6,.24),arahJ(12,0),K(3.6,0,2.2),K(3.9,0,-1)]],['landasan','teleskop',[K(3.9,0,-1),K(3.6,0,2.2),arahJ(12,0),arahJ(10.6,.24),arahJ(9.2,.35),arahJ(7.8,.24),arahJ(6.2,0),[1.6,0,4.7],[-3.4,0,1.6]]]],
+    jalan:[['fondasi','landasan',[[-3.7,0,.4],[-3.7,0,3],[1.6,0,4.9],arahJ(6.2,0),arahJ(7.8,.24),arahJ(9.2,.35),arahJ(10.6,.24),arahJ(12,0),K(3.6,0,2.2),K(3.9,0,-1)]],['landasan','teleskop',[K(3.9,0,-1),K(3.6,0,2.2),arahJ(12,0),arahJ(10.6,.24),arahJ(9.2,.35),arahJ(7.8,.24),arahJ(6.2,0),[1.6,0,4.9],[-3.7,0,3],[-3.7,0,.4]]]],
     peran:{'E29/pagar':{kila:[-2.7,0,-3.3,18],tera:[2.7,0,-3.3,-18]},'E29/4':{lipat:MENDARAT}},
     babak:{
       'E29/pagar':()=>({
         tinggal:true,
         kamera:{putar:0,angkat:44,wadah:['troli','lebar','pagar'],titik:[[-3.1,1.2,-3.4],[3.1,1.2,-3.4],[-3.2,0,3.9],[3.2,0,3.9]],rebah:{angkat:38}},
-        wadah:{troli:{slot:[[2.65,.38,3.5]]},tengah:{slot:[[0,.14,ZC]]}},
-        alat:{lebar:{di:[.35,0,3.7],panjang:2},pagar:{di:[-1.75,0,3.55],skala:.95}},
+        wadah:{troli:{slot:[[2.75,.38,2]]},tengah:{slot:[[0,.14,ZC]]}},
+        alat:{lebar:{di:[.95,0,3.6],panjang:2},pagar:{di:[-2.35,0,3.5],skala:.95}},
         pasang:P=>({tampil(r,{awal,baca:b}){
-          tegak=P.benda('teleskop');goyang=b.teleskop==='tengah'?!b.rapat?1:b.penuh?0:2:0
+          tegak=P.benda('teleskop');angka(true);goyang=b.teleskop==='tengah'?!b.rapat?1:b.penuh?0:2:0
           return aturLantai(b,awal)
-        },lepas(){tegak&&(tegak.rotation.z=0);tegak=null}})
+        },lepas(){tegak&&(tegak.rotation.z=0);tegak=null;angka(false)}})
       }),
       'E29/tali':()=>({
         kamera:{putar:FI,angkat:46,wadah:['troli','lebar'],titik:[K(X0-.2,.6,Z0-6.4),K(3.6,1.2,-3.4),K(X0-.2,0,4),K(3.5,0,4)],rebah:{angkat:40}},
@@ -155,7 +156,7 @@ export default function bangun(M,{selesai}){
         pasang:P=>({tampil(r,{awal,baca:b}){return aturLandas(b,awal)}})
       })
     },
-    tata({varian}){const {a,b}=dasar(varian);letak=[];L=0;aturLantai(a,true);tl=0;aturLandas(b,true);goyang=0;titik.count=0},
+    tata({varian}){const {a,b}=dasar(varian);letak=[];L=0;aturLantai(a,true);tl=0;aturLandas(b,true);goyang=0;titik.count=0;angka(false)},
     tuntas(k,{keadaan,varian}){
       const {soal}=awalBabak(naskah,k.split('/')[1],varian),b=soal.baca(keadaan)
       if(k==='E29/pagar')aturLantai(b,true)

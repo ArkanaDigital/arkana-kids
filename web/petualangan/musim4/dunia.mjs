@@ -45,8 +45,8 @@ export function daratan(M,{y=-32,dasar='#8ba664',ladang=['#9db562','#cdbb69','#7
   r.pasang('polos',pelat(0,330,.3,{sisi:48}),{y:-.3,warna:dasar})
   r.pasang('polos',tali(Array.from({length:36},(_,i)=>[kelok(30-i*9.6),0,30-i*9.6]),{r:lebar,sisi:6,ruas:150}),{sy:.18,y:.3,warna:alur})
   for(let i=0;i<36;i++){const t=acak(i+.3)*6.283,j=70+acak(i+7.7)*210,q=12+acak(i+3.1)*24,h=q*(.26+.3*acak(i+5.9)),x=j*sin(t),z=-j*cos(t);if(Math.abs(x-kelok(z))>q+7)r.pasang('polos',bubut([[q,-.2],[q*.78,h*.28],[q*.42,h*.78],[0,h]],{sisi:13}),{x,z,warna:bukit[i%bukit.length]})}
+  for(let i=0;i<780;i++){const x=(i%30-14.5)*11.4+acak(i+.9)*2,z=110-Math.floor(i/30)*11.6+acak(i+4.2)*2;if(Math.abs(x-kelok(z))>8.6&&x*x+z*z>500)r.pasang('polos',kotak(9.4+acak(i+2.2)*2.6,.4,8+acak(i+6.1)*3,{r:0}),{x,z,ry:(acak(i+8.8)-.5)*.16,warna:ladang[Math.floor(acak(i+5.5)*ladang.length)]})}
   r.jadi(g,{nama:'daratan',bayang:false,terima:false})
-  g.add(tabur(M,{geometri:kotak(12.4,.5,8.8,{r:0}),bahan:M.bahan('polos',{warna:'#ffffff'}),jumlah:620,biji,nama:'ladang',bayang:false,terima:false,letak(q,i){const x=(i%26-12.5)*13.2+q.antara(-1,1),z=40-Math.floor(i/26)*9.6;return Math.abs(x-kelok(z))<9.4?null:{x,y:q.antara(-.3,.1),z,warna:q.pilih(ladang)}}}))
   return g
 }
 /** Teleskop kuningan berkaki tiga, moncongnya mendongak ke arah +z. */

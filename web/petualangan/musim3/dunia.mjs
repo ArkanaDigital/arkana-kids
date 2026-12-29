@@ -79,22 +79,22 @@ export function daftarRupa(M){
     for(const x of [-1,1])R.pasang('kuningan',kotak(.05,.15,.58,{r:.015}),{x:x*.44})
     for(const z of [-1,1])R.pasang('kayu',kotak(.86,.12,.045,{r:.015}),{z:z*.265,warna:'#8b5230'})
     for(let i=0;i<n;i++)R.di({x:(i%k-(k-1)/2)*j,z:baris>1?(floor(i/k)-.5)*.24:0,y:.07,s},r=>kaca[isi](r))
-    return [0,.115,.31,0,0,.19,.84]
+    R.pasang('marmer',kotak(.86,.23,.02,{r:.008}),{z:.302,...PLAT});return [0,.115,.33,0,-.11,.19,.82]
   })
   // Peti kiriman di panel stok, dengan pelat angka yang lebar.
   M.benda.daftarkan('kiriman',R=>{
     R.pasang('cat',kotak(.8,.5,.46,{r:.05}),{warna:'#2f6a94'})
     for(const y of [.02,.42])R.pasang('kuninganTempa',kotak(.84,.06,.5,{r:.02}),{y})
     for(const x of [-.2,.2])R.di({x,y:.5,s:.42},r=>kaca.kubus(r))
-    return [0,.27,.25,0,0,.2,.72]
+    R.pasang('marmer',kotak(.76,.24,.02,{r:.008}),{y:.15,z:.244,...PLAT});return [0,.27,.272,0,-.11,.2,.72]
   })
   // Alat pemoles E22 dengan label harga di depan: bantalan bulat, kain lipat, sikat.
   M.benda.daftarkan('bantalan',R=>{
     R.pasang('kain',tabung(.28,.28,.15,{sisi:26,r:.05}).rotateX(PI/2),{y:.3,z:-.075,warna:'#fff0cf'});R.pasang('kuninganTempa',tabung(.1,.1,.21,{sisi:18}).rotateX(PI/2),{y:.36,z:-.1})
-    return [0,.1,.17,0,0,.25,1]
+    return [0,.1,.17,0,0,.21,.86]
   })
-  M.benda.daftarkan('kain',R=>{for(let i=0;i<4;i++)R.pasang('kain',kotak(.56-.02*i,.1,.36,{r:.045}),{y:i*.095,warna:i%2?'#8fd8e6':'#5fb4d6'});return [0,.14,.21,0,0,.25,1]})
-  M.benda.daftarkan('sikat',R=>{R.pasang('kayu',kotak(.58,.12,.24,{r:.05}),{y:.24,warna:'#b06a3c'});for(let i=0;i<7;i++)R.pasang('kain',kotak(.062,.25,.19,{r:.02}),{x:(i-3)*.074,warna:i%2?'#f3d9a0':'#e6c27c'});return [0,.14,.15,0,0,.25,1]})
+  M.benda.daftarkan('kain',R=>{for(let i=0;i<4;i++)R.pasang('kain',kotak(.56-.02*i,.1,.36,{r:.045}),{y:i*.095,warna:i%2?'#8fd8e6':'#5fb4d6'});return [0,.14,.21,0,0,.21,.86]})
+  M.benda.daftarkan('sikat',R=>{R.pasang('kayu',kotak(.58,.12,.24,{r:.05}),{y:.24,warna:'#b06a3c'});for(let i=0;i<7;i++)R.pasang('kain',kotak(.062,.25,.19,{r:.02}),{x:(i-3)*.074,warna:i%2?'#f3d9a0':'#e6c27c'});return [0,.14,.15,0,0,.21,.86]})
   // Cakram berpintu E23. Pintunya digambar dunia di atas muka cakram, karena jumlah yang terbuka berubah-ubah.
   M.benda.daftarkan('cakram',R=>{
     R.pasang('kuninganTempa',cincin(.8,.075,{sisi:52,ruas:10}).rotateX(PI/2),{y:.84});R.pasang('polos',tabung(.78,.78,.05,{sisi:44}).rotateX(PI/2),{y:.84,z:-.06,warna:'#1b2550'});R.pasang('kuningan',tabung(.13,.13,.14,{sisi:18}).rotateX(PI/2),{y:.84,z:.03})
@@ -111,7 +111,7 @@ export function daftarRupa(M){
   M.benda.daftarkan('pita',(R,b)=>{
     const l=(b.panjang??b.nilai/50)*.5
     R.pasang('mainan',kotak(l-.012,.22,.08,{r:.012}),{warna:{merah:'#d9534a',biru:'#3f86d8',kuning:'#f0b63c',hijau:'#3fae78',jingga:'#ee8a3a',ungu:'#8d6bd0'}[b.warna]||'#2fa7b8'});for(const s of [-1,1])R.pasang('kuninganTempa',kotak(.026,.24,.095,{r:.006}),{x:s*(l/2-.014)})
-    return [0,.11,.046,0,0,.14,l-.08]
+    return [0,.11,.046,0,0,.18,Math.max(l-.06,.42)]
   })
 }
 /** Tiga bentuk kaca yang nilainya sepuluh kali lipat dari yang sebelumnya. Semuanya berdiri di y=0. */

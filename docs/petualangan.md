@@ -145,3 +145,24 @@ pendamping. Tidak ada pesan yang disembunyikan atau dikilatkan.
 | Masuk pertama hanya dari akhir Lembar 10 | Kalau syarat terpenuhi, peta juga bisa membuka episodenya | Syaratnya nilai, bukan letak tombol |
 | — | Kunci pendamping membuka semua episode di perangkat itu | Orang tua, guru dan penguji perlu melihat isinya |
 | Hasil diingat sekali tamat | Tiap percobaan punya beberapa susunan angka | Main ulang tetap menantang |
+| Percobaan selesai begitu jumlahnya pas | Lima babak TK B ditutup dengan gerakan sengaja: tuas, pintu, bendera, kunci, memanggil Kila | Sentuhan yang kebetulan pas tidak menamatkan percobaan |
+| E03: kabel dan pintu | Tenda yang diangkat lentera, lalu pawai | Anak memilih sendiri kapan menambah dan kapan mengurangi |
+| E07 | Ada babak "di antara" | Letak bilangan terasa sebagai tinggi pita, bukan hanya urutan |
+| E08, E09, E11, E13 | Menarik satu benda ikut membawa yang di belakangnya, dan papan pintu menukar sepuluh sekaligus | Anak kelas 1 dan 2 tidak perlu menyeret belasan benda satu per satu |
+| E10: satu pasangan bilangan | Dua tiang memakai kedua pasangan | Anak melihat 10 punya lebih dari satu pasangan |
+| E11 | Tiga peti, dan kaitnya hanya memegang satu benda | Seratus hanya bisa diangkat kalau sudah diikat |
+| E12 | Dua celah diukur dengan balok yang sama | Banyak balok baru bisa dibandingkan kalau baloknya sama besar |
+| E16: 3 × 8 disusun dari awal | 3 × 8 didapat dengan mengelompokkan ulang 6 × 4 | Banyak panelnya tetap, yang berubah kelompoknya |
+| E18: menghitung kembalian | Kembalian ditimbang | Semua susunan koin yang benar diterima |
+| E20 | Lipat memakai satu kaca sebagai ganjal pintu dan lupa mencatat | Memeriksa hitungan jadi punya alasan |
+| E21 | Lengan pemantul bisa dilipat | Muncul cara membagi ketiga: 36 : 9 |
+| E22: dua matahari | Yang kedua pantulan, dan kiosnya tanpa penjaga | Mataharinya tetap satu, dan kejujuran punya tempat |
+| E24 | Ada babak mengerek lensa | Anak sendiri yang memulai akhir musim |
+| E25, E26, E29 | Terbang naik, kurung bersarang, tali yang panjangnya tetap | Bilangan besar, urutan operasi, dan keliling terasa sebagai gerak |
+| E31, E35 | Pipa bercabang; air yang sama di dua alas | Akibat pilihan terlihat di tempat lain, dan volume tetap walau bentuknya berubah |
+| E33 | Ada garis perdelapan dan celah kedua | Anak menemukan garis yang cocok untuk dua pecahan, bukan diberi tahu |
+| E38 | Meja lembarannya 5 m | Tarikan yang asal membuang bahan, jadi ada yang perlu diperkirakan |
+| E39 | Rute dua ruas dengan tiga skala peta | Skala dipakai, bukan hanya dibaca |
+| E41 | Pipa ketiga | Membuka semuanya justru meluap |
+| E42 | Lipat hanya berlayar di jalur yang sudah dibuktikan kapal bayangan | Tidak ada jalan buntu di akhir cerita |
+| 140 KiB untuk Three.js | 160 KiB | Satu unduhan sekarang melayani peta, 42 episode, dan 9 game |

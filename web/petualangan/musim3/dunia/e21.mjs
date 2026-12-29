@@ -12,7 +12,7 @@ import {PLAT,alam,angkaRoda,cetak,dari,deretTulisan,kembar,papanAngka,pelataran,
 
 const {PI,sin,cos,atan2,abs,min,floor,hypot}=Math,rad=PI/180
 // HY tinggi poros roda, R0 jari-jari piringan, garis(n) jari-jari lingkaran cahaya untuk n prisma di tiap lengan.
-const HY=4.75,R0=3.2,garis=n=>.62+.185*(n-1),depan=k=>k%2?.3:.17,H=[6,-1.4],RH=13.4
+const HY=5.1,R0=3.2,garis=n=>.62+.185*(n-1),depan=k=>k%2?.3:.17,H=[6,-1.4],RH=13.4
 const soal=id=>naskah.alur.find(l=>l.id===id).soal,baca=(id,v)=>soal(id).baca(soal(id).awal(v%soal(id).varian))
 const sudut=(i,n)=>-(i+.5)/n*TAU
 
@@ -65,7 +65,7 @@ export default function bangun(M,{selesai}){
     R.di({x,z,ry},r=>{
       r.pasang('batu',tabung(R0+.44,R0+.44,.5,{sisi:64,r:.08}).rotateX(PI/2),{y:HY,z:-.98,warna:'#3b4f93'});r.pasang('kuninganTempa',cincin(R0+.14,.17,{sisi:72,ruas:10}).rotateX(PI/2),{y:HY,z:-.44});r.pasang('kuningan',tabung(.32,.28,.52,{sisi:24}).rotateX(PI/2),{y:HY,z:-.4})
       for(const s of [-1,1])r.pasang('marmer',kotak(.7,HY-1.6,.8,{r:.08}),{x:s*1.9,z:-.9,warna:'#7f95d2'});r.pasang('marmer',kotak(6.2,.46,1.7,{r:.08}),{z:-.9,warna:'#5f78bf'});r.pasang('kuningan',bintang(.4,.12,{r:.03}),{y:HY+R0+.62,z:-.6})
-      r.pasang('kayuGelap',kotak(5.3,.1,1.24,{r:.03}),{y:1.3,z:1.4,warna:'#33316a'});for(const s of [-1,1]){r.pasang('kuningan',kotak(5.3,.14,.05,{r:.015}),{y:1.34,z:1.4+s*.62});r.pasang('kuninganTempa',kotak(.14,1.3,.9,{r:.03}),{x:s*2.3,z:1.4})}
+      r.pasang('kayuGelap',kotak(5.3,.1,1.24,{r:.03}),{y:1.3,z:1.4,warna:'#33316a'});for(const k of [1,2])r.pasang('kayuGelap',kotak(5.05,.26*k,.36,{r:.02}),{y:1.39,z:1.4+(1-k)*.36,warna:k>1?'#4a4890':'#403e80'});for(const s of [-1,1]){r.pasang('kuningan',kotak(5.3,.14,.05,{r:.015}),{y:1.34,z:1.4+s*.62});r.pasang('kuninganTempa',kotak(.14,1.3,.9,{r:.03}),{x:s*2.3,z:1.4})}
       r.pasang('kayuGelap',kotak(5.3,.58,1.1,{r:.05}),{z:2.95,warna:'#33316a'});r.pasang('kuningan',kotak(5.4,.05,1.2,{r:.02}),{z:2.95,y:.57})
       
     })
@@ -100,6 +100,7 @@ export default function bangun(M,{selesai}){
       let t=atan2(x,y)-PI;if(t>a-PI)t-=TAU
       M.bunyi?.('letak',{bahan:'logam',kuat:.8,tunda:1.1});gerak.dari(2.2,(k,w)=>{rotor.rotation.z=campur(a,t,k);u.uNyala.value=min(1,w*4)*(1-.45*w);tegak()},{ease:'lenting',atas:rotor});return 2.3
     }
+    S.sisa=papanAngka(M,'0\nprisma',{di:K(-3.2,1.98,1.45),ry,l:.96,t:.7,tinggi:.24});S.sisa.g.visible=false
     S.hiasi([]);S.susun(6,true);return S
   }
   const S1=stasiun(0,-1.6,0),S2=stasiun(12.6,-2.6,-38),sasaran=papanAngka(M,'9',{di:S2.K(0,HY+garis(9),-.36),ry:S2.ry,l:.4,t:.34,tinggi:.27})
@@ -110,7 +111,7 @@ export default function bangun(M,{selesai}){
 
   function susun(v){
     const a=baca('bagi',v),b=baca('cincin',v)
-    for(const [S,n] of [[S1,a.terbuka],[S2,b.terbuka]]){S.lurus();S.susun(n,true);S.hitung([]);S.hiasi([]);S.hias.visible=false;S.cahaya([0],0);S.u.uTuntas.value=0}
+    for(const [S,n] of [[S1,a.terbuka],[S2,b.terbuka]]){S.lurus();S.susun(n,true);S.hitung([]);S.sisa.g.visible=false;S.hiasi([]);S.hias.visible=false;S.cahaya([0],0);S.u.uTuntas.value=0}
     S2.u.uSasaran.value=b.cincin;sasaran.ganti(b.cincin);sasaran.g.position.set(...S2.K(0,HY+garis(b.cincin),-.36));aturBalai(0)
   }
   susun(0)
@@ -118,15 +119,16 @@ export default function bangun(M,{selesai}){
   const babakRoda=(S,banyak,lebih)=>{
     const {K,sudut:arah}=S,A=(x,y,z)=>({di:K(x,y,z),ry:arah})
     return {
-      kamera:{putar:arah+5,angkat:15,wadah:['baki'],titik:[K(-R0-.2,HY,0),K(R0+.2,HY,0),K(0,HY+R0+.2,0),K(-2.1,0,5.2),K(2.3,0,5.2)],rebah:{putar:arah+12,angkat:12}},
-      wadah:Object.fromEntries([['baki',{skala:.5,soket:false,slot:i=>[...K((i%14-6.5)*.345,1.41,1.4+(floor(i/14)-1)*.34),arah]}],...Array.from({length:banyak},(_,i)=>['lengan'+(i+1),{skala:.5,soket:false,slot:k=>[...K(0,HY+garis(k+1)-.115,depan(k)),arah]}])]),
+      // Prisma di baki sengaja rapat: semuanya kembar, dan yang mengambilnya tombol bagi. Jadi baki dibingkai lewat titiknya saja.
+      kamera:{putar:arah+5,angkat:15,wadah:[],titik:[K(-3.75,1.7,1.45),K(-R0-.2,HY,0),K(R0+.2,HY,0),K(0,HY+R0+.2,0),K(-2.1,0,5.2),K(2.3,0,5.2)],rebah:{putar:arah+12,angkat:12}},
+      wadah:Object.fromEntries([['baki',{skala:.5,soket:false,slot:i=>[...K((i%14-6.5)*.345,1.41+(2-floor(i/14)%3)*.26,1.4+(floor(i/14)%3-1)*.36),arah]}],...Array.from({length:banyak},(_,i)=>['lengan'+(i+1),{skala:.5,soket:false,slot:k=>[...K(0,HY+garis(k+1)-.115,depan(k)),arah]}])]),
       alat:{genggam:A(-1,0,4.6),bagi:A(.95,0,4.6),kumpul:A(1.93,0,4.6),putar:A(1.5,.62,2.95),...lebih&&{lengan:A(-1.15,.62,2.95)}},
       pasang(P){
-        S.hias.visible=false;S.lurus();const segar=Array.from({length:banyak},(_,i)=>P.ikut('lengan'+(i+1),S.lengan[i].g))
+        S.hias.visible=false;S.sisa.g.visible=true;S.lurus();const segar=Array.from({length:banyak},(_,i)=>P.ikut('lengan'+(i+1),S.lengan[i].g))
         S.susun(P.soal.baca(P.s).terbuka,true);for(const f of segar)f()
         const g=angkaRoda(M,P,K(-1,.62,4.76),S.ry),l=lebih&&angkaRoda(M,P,K(-1.15,1.24,3.11),S.ry)
         return {tampil(r,{kejadian,awal,baca:b}){
-          g.ganti(String(b.genggam));l&&l.ganti(String(b.terbuka));if(awal||b.terbuka!==S.n)S.susun(b.terbuka,awal);S.hitung(b.isi)
+          g.ganti(String(b.genggam));S.sisa.ganti(`${r.isi('baki').length}\nprisma`);l&&l.ganti(String(b.terbuka));if(awal||b.terbuka!==S.n)S.susun(b.terbuka,awal);S.hitung(b.isi)
           const e=kejadian.find(k=>k.jenis==='berputar'),isi=b.isi.slice(0,b.terbuka)
           if(e&&!awal)return S.putar(e,isi)
           if(!b.berputar)S.diam(awal)

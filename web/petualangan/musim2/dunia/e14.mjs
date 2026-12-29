@@ -249,7 +249,7 @@ export default function bangun(M,{selesai}){
     },
     babak:{
       'E14/gabung':()=>({
-        kamera:{titik:[[-3.75,0,2.6],[3.75,0,2.6],[-4,6.1,-4.6],[4,6.1,-4.6]],putar:0,angkat:18,tegak:{angkat:20},rebah:{angkat:15}},
+        kamera:{wadah:[...RUANG,'timur','barat'],titik:[[-3.75,0,2.6],[3.75,0,2.6],[-4,6.1,-4.6],[4,6.1,-4.6]],putar:0,angkat:18,tegak:{angkat:20},rebah:{angkat:15}},
         wadah:{...Object.fromEntries(GUDANG.map((w,i)=>[w,{slot:slotGerobak(i),skala:.6,soket:false}])),...wadahBaki(baki)},
         alat:{timur:{di:[2.95,0,2.3],skala:1.5},barat:{di:[-2.95,0,2.3],skala:1.5}},
         pasang(P){

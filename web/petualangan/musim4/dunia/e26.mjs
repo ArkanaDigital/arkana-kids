@@ -21,17 +21,17 @@ function papanKotak(M,induk,{x=0,y=1,z=-2.75,s=1}){
   r.jadi(g,{nama:'papan kotak'})
   const buat=(geo,bahan,n)=>{const m=new InstancedMesh(geo,bahan,n);m.count=0;m.frustumCulled=false;g.add(m);return m}
   const kubus=WARNA.map(w=>buat(kotak(1,1,.7,{r:.12}),M.bahan('lampu',{warna:w,pancar:w,terang:.7,tanpaBayang:true}),96)),palang=buat(kotak(1,1,1,{r:0}),M.bahan('kuningan',{}),240)
-  const tulis=M.angka.tulisan('0',{tinggi:.52,warna:'#fff3d6',maks:4.3}),energi=M.angka.tulisan('',{tinggi:.38,warna:'#ffd98a',maks:4.3})
-  tulis.position.set(0,3.32,.02);energi.position.set(0,.38,.02);g.add(tulis,energi)
+  const tulis=M.angka.tulisan('0',{tinggi:.48,warna:'#fff3d6',maks:4.3}),energi=M.angka.tulisan('',{tinggi:.33,warna:'#ffd98a',maks:4.3})
+  tulis.position.set(0,3.34,.02);energi.position.set(0,2.84,.02);g.add(tulis,energi)
   return {g,atur({muatan,kali:[ka,kb,kc],tulisan,energi:e},ket='',detik=0){
     tulis.ganti(tulisan);energi.ganti('Energi '+e+ket)
     const grup=[[muatan[0],ka,0],[muatan[1],kb,1]].filter(q=>q[0]),kolom=grup.reduce((n,[a,k])=>n+ceil(a/2)*k,0),sela=grup.reduce((n,q)=>n+q[1],0)
-    const P=min(.38,4.1/(kolom+.5*sela+.4),2.1/(kc*2.9)),lebar=(kolom+.5*sela-.5)*P,isi=[0,0]
+    const P=min(.38,4.1/(kolom+.5*sela+.4),1.95/(kc*2.9)),lebar=(kolom+.5*sela-.5)*P,isi=[0,0]
     let b=0
     const taruh=(m,i,x,y,l,t)=>{o.position.set(x,y,.03);o.scale.set(l,t,P*.5);o.updateMatrix();m.setMatrixAt(i,o.matrix)}
     const bingkai=(x,y,l,t,d)=>{for(const [a,c,w,h] of [[x+l/2,y,l+d,d],[x+l/2,y+t,l+d,d],[x,y,d,t],[x+l,y,d,t]])taruh(palang,b++,a,c,w,h)}
     if(kolom)for(let i=0;i<kc;i++){
-      const y=1.95+(i-kc/2)*2.9*P+.45*P
+      const y=1.5+(i-kc/2)*2.9*P+.45*P
       let x=-lebar/2
       for(const [a,k,w] of grup)for(let j=0;j<k;j++){
         const l=ceil(a/2)*P
@@ -56,7 +56,7 @@ export default function bangun(M,{selesai}){
   gumpalAwan(M,{letak:[[34,-14,-9],[41,-2,-13],[30,8,-15],[46,-26,-10]].flatMap(([x,z,y],i)=>Array.from({length:7},(_,k)=>[x+2.2*sin(k*2.4+i),y+k*1.55,z+3.4*cos(k*2.1+i),5.4-k*.45])),biji:9,warna:'#fbeee4',teduh:'#8b90d2',pekat:1,laju:.16})
   M.aturAir({jenis:'lantai',y:.018,pusat:[4,-7],bundar:14.2,petak:30,kilap:.2})
   const R=perakit(M),adegan=M.adegan
-  terasLayang(M,R,{x:4,z:-7,r:15,sabuk:[8.2,11.6],taman:150,dalam:7})
+  terasLayang(M,R,{x:4,z:-7,r:15,sabuk:[8.2,11.6],pagar:[[42,318]],taman:150,dalam:7})
   bayangAwan(M,{di:[4,.03,-7],jari:14,kuat:.3})
 
   // Kubah besar di tengah teras. Dua roda kecil di dalamnya terlihat lewat celah.
@@ -67,7 +67,7 @@ export default function bangun(M,{selesai}){
   R.di({x:TU[0],z:TU[1],ry:at},r=>{r.pasang('marmer',tabung(.34,.28,.3,{sisi:18}));r.pasang('kuningan',tabung(.06,.05,2.5,{sisi:9}),{y:.3});r.pasang('mainan',bintang(.5,.12,{r:.02}),{y:3.1,warna:'#e4573f'});r.pasang('mainan',pahat([[-.42,0],[.42,0],[0,-.72]],.1,{r:.02}),{y:2.42,warna:'#e4573f'})})
   menaraPutih(R,{x:-7.6,z:-13.5,t:6.4,r:.85,nyala:true});menaraPutih(R,{x:8.4,z:-19.4,t:7.6,r:.95,nyala:true})
   for(const [x,z,s,b] of [[-7.2,-3.8,1.6,3],[-7.8,-8.2,1.3,6],[7.2,-3.6,1.5,4],[6.6,-18,1.7,8],[16.4,-3.4,1.4,2]]){R.pasang('marmer',bubut([[.42,0],[.52,.1],[.46,.5],[.58,.62],[.48,.62],[.42,.5]],{sisi:16}),{x,z});p.pohon(R,{x,z,y:.42,s,biji:b,jenis:b%2?'cemara':'bundar'})}
-  const tiang=[[-6.2,2.2],[5,2.4],[8.6,-6.6],[8.6,-15.4]].map(([x,z],i)=>p.tiangLentera(R,{x,z,ry:i%2?PI:0,tinggi:2.2,nyala:null}))
+  const tiang=[[-8.9,-6],[5,2.4],[8.6,-6.6],[8.6,-15.4]].map(([x,z],i)=>p.tiangLentera(R,{x,z,ry:i%2?PI:0,tinggi:2.2,nyala:null}))
 
   // Meja mesin utama ------------------------------------------------------------------------------------
   const meja=(r,l,d,z)=>{
@@ -168,7 +168,7 @@ export default function bangun(M,{selesai}){
     ...sifatAwan,teduh:{pusat:new Vector3(4,0,-7),jari:15},
     titik:{
       teras:{di:[-4.4,0,3],hadap:30,nama:'teras kubah',tera:[-3,0,3.6,16],kamera:{putar:-12,angkat:8,dekat:7,titik:[[-1,6.6,-9]]}},
-      mesin:{di:diMesin.kila.slice(0,3),hadap:24,nama:'mesin pembuka kubah',tera:diMesin.tera,kamera:{putar:0,angkat:13,titik:[[0,5,-3]],jelajah:{tegak:{putar:-6,angkat:24},rebah:{putar:-4,angkat:20}}},ikut:{putar:-8,angkat:22,jarak:9}},
+      mesin:{di:diMesin.kila.slice(0,3),hadap:24,nama:'mesin pembuka kubah',tera:diMesin.tera,kamera:{putar:0,angkat:13,titik:[[0,5,-3]],jelajah:{tegak:{putar:-6,angkat:26,dekat:10},rebah:{putar:-4,angkat:22,dekat:9}}},ikut:{putar:-8,angkat:22,jarak:9}},
       motor:{di:K(-3.1,0,1.2),hadap:66,nama:'mesin kembar',tera:[...K(3.15,0,1),114],kamera:{putar:90,angkat:12,titik:[K(0,5.4,-3)],jelajah:{tegak:{putar:34,angkat:34},rebah:{putar:30,angkat:30}}},ikut:{putar:42,angkat:24,jarak:10},
         tanda:{titik:[[24,-5,-3],[24,-5,7],[24,8,2]],putar:-78,angkat:13}},
       kubah:{di:[-4.7,0,-4.3],hadap:-30,nama:'pintu kubah',tera:[-3.3,0,-3.7,-10],kamera:{putar:-24,angkat:7,dekat:7,titik:[[-2.6,6.6,-7.4]]}}

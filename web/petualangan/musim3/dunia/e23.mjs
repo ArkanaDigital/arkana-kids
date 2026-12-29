@@ -44,6 +44,8 @@ function mukaCakram(M,jari,warna){
   m.userData.tanpaPeta=true;M.simpanBuang(()=>m.material.dispose());return {m,u}
 }
 
+// Layar tegak yang pendek: tiang direnggangkan supaya tombolnya tidak menutupi roda di tengah.
+const pendek=()=>window.innerHeight>window.innerWidth&&window.innerHeight<660
 export default function bangun(M,{selesai}){
   const {gerak,adegan}=M,rebah=()=>M.canvas.clientWidth>M.canvas.clientHeight*1.25,R=perakit(M)
   alam(M,R,{selesai,
@@ -60,7 +62,7 @@ export default function bangun(M,{selesai}){
   M.aturAir({jenis:'es',y:-.24,pusat:[5.8,-6],petak:16,bundar:4.2,dangkal:'#a9dcef',dalam:'#3a68a8'});p.batuan(R,{x:5.8,z:-1.9,y:-.4,jumlah:7,sebar:2.6,besar:.5,biji:3,bahan:'batu',warna:'#5a78bc'})
 
   // Bangku uji: dua tiang cakram dan dinding cahaya bundar ------------------------------------------------------------------
-  const lebar=()=>rebah()?2.15:1.32
+  const lebar=()=>rebah()?2.15:pendek()?1.95:1.32
   let LB=1.32
   const layar=layarBusur(M,JARI);layar.m.position.set(...LAYAR);adegan.add(layar.m)
   R.pasang('kuninganTempa',cincin(JARI+.06,.13,{sisi:64,ruas:10}).rotateX(PI/2),{x:0,y:LAYAR[1],z:LAYAR[2]});R.pasang('batu',tabung(JARI+.2,JARI+.2,.4,{sisi:48,r:.06}).rotateX(PI/2),{y:LAYAR[1],z:LAYAR[2]-.5,warna:'#4a67ae'})

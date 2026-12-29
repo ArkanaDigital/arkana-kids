@@ -1,5 +1,5 @@
 // E30 · Sinyal dari lembah. Senja di teras antena: batang cahaya, piringan besar, lalu menara kelima menyala.
-// Papan utara selalu di kiri. Utara dunia ini ke arah (-1,-1), jadi piringan membelakangi kedua papan saat ke utara.
+// Papan utara selalu di kiri. Utara dunia ini menjauh ke kiri, jadi piringan membelakangi kedua papan saat ke utara.
 import {Group,InstancedMesh,Mesh,Object3D,Vector3} from '../../mesin/tiga.mjs'
 import {TAU,perakit,kotak,tabung,bubut,bola,cincin,tali,pahat,gerigi} from '../../mesin/bentuk.mjs'
 import * as p from '../../mesin/perabot.mjs'
@@ -46,10 +46,10 @@ function papanBatang(M,induk,{x,arah}){
 }
 
 export default function bangun(M,{selesai}){
-  const {awan}=latar(M,{selesai,tanpa:['antena','galeri','landasan','roda'],biji:6,gumpal:9,warna:'#c998ac',teduh:'#48458a',langit:{zenit:'#060a2c',tengah:'#2b2a7c',ufuk:'#ff8f6b',bawah:'#3a2f6e',nebula:['#4b3fc0','#d0628f'],bintang:1.4,lebarUfuk:.17,cahayaLangit:1.2,matahari:{putar:-64,angkat:20,warna:'#ff9f7c',kuat:3.1},
+  const {awan}=latar(M,{selesai,tanpa:['antena','galeri','landasan','roda','kubah','sunyi','barat'],biji:6,gumpal:9,warna:'#c998ac',teduh:'#48458a',langit:{zenit:'#060a2c',tengah:'#2b2a7c',ufuk:'#ff8f6b',bawah:'#3a2f6e',nebula:['#4b3fc0','#d0628f'],bintang:1.4,lebarUfuk:.17,cahayaLangit:1.2,matahari:{putar:-64,angkat:20,warna:'#ff9f7c',kuat:3.1},
     planet:[{putar:-7,angkat:15,jari:15,jenis:'es',warna:['#8fd0e6','#e6fbff','#5f9fd0'],udara:'#c8f0ff',cincin:{dalam:1.4,luar:1.9,warna:'#d8f2ff',miring:.35,guling:.4},biji:5},{putar:84,angkat:15,jari:19,jenis:'gas',warna:['#d98a8f','#ffd9b8','#8a5fb0'],biji:7}],
     kabut:{jauh:.0044,rendah:0,surut:.2,mulai:26,warna:'#564c94',cahaya:'#ff9f7c'}},awan:{terang:'#dba0aa',teduh:'#3f3c88'}})
-  daratan(M,{y:-32,putar:45,dasar:'#5f7a6a',ladang:['#7f9a68','#b09a62','#6a8868','#94a874','#c0a876'],bukit:['#5c7470','#6b8478'],alur:'#f0cf9c',lebar:3.4})
+  daratan(M,{y:-32,putar:30,dasar:'#5f7a6a',ladang:['#7f9a68','#b09a62','#6a8868','#94a874','#c0a876'],bukit:['#5c7470','#6b8478'],alur:'#f0cf9c',lebar:3.4})
   M.aturAir({jenis:'lantai',y:.018,pusat:[-1,-6.5],bundar:13.6,petak:30,kilap:.34})
   const R=perakit(M),adegan=M.adegan
   terasLayang(M,R,{x:-1,z:-6.5,r:14.4,sabuk:[0,13.4],bahan:ubinMalam,taman:120,dalam:7})
@@ -94,13 +94,13 @@ export default function bangun(M,{selesai}){
   M.benda.daftarkan('suarEkor',(r,b)=>{
     const s=b.ekor==='utara'?1:-1
     r.pasang('lampu',bola(.17,{sisi:16}),{x:s*.14,y:.24,warna:'#fff0c0',bahan:{terang:1.7}})
-    r.pasang('lampu',bubut([[0,-.62],[.05,-.42],[.1,-.18],[.14,.02]],{sisi:14}).rotateZ(-PI/2*s),{x:s*.12,y:.24,warna:WARNA[b.ekor][1],bahan:{terang:1.2}})
+    r.pasang('lampu',bubut([[0,-.46],[.06,-.32],[.11,-.14],[.15,.02]],{sisi:14}).rotateZ(-PI/2*s),{x:s*.12,y:.24,warna:WARNA[b.ekor][1],bahan:{terang:.4}})
   })
 
   // Piringan, menara dan awan ------------------------------------------------------------------------------
   let kini=0,mode=0
   const menara=buatLampu(M,{di:LAMPU,s:1.9,nyala:0,pendar:1.6,warna:'#ffe0a0'}),kedip=buatPendar(M,{jari:1.7,warna:'#ffcf7a',kuat:0,pola:'bulat'});kedip.position.set(...LAMPU);adegan.add(kedip)
-  const lembah=tabur(M,{geometri:bola(.55,{sisi:7}),bahan:M.bahan('lampu',{warna:'#ffe0a0',pancar:'#ffb84a',terang:2.2,tanpaBayang:true}),jumlah:110,biji:3,nama:'lampu lembah',bayang:false,terima:false,letak(g){const z=-g.antara(16,190),x=13*sin(z*.043)+5*sin(z*.11+1)+g.pilih([-1,1])*g.antara(6,26),a=45*rad;return {x:x*cos(a)+z*sin(a),y:-31.2,z:-x*sin(a)+z*cos(a),s:g.antara(.6,1.3)}}})
+  const lembah=tabur(M,{geometri:bola(.55,{sisi:7}),bahan:M.bahan('lampu',{warna:'#ffe0a0',pancar:'#ffb84a',terang:2.2,tanpaBayang:true}),jumlah:110,biji:3,nama:'lampu lembah',bayang:false,terima:false,letak(g){const z=-g.antara(16,190),x=13*sin(z*.043)+5*sin(z*.11+1)+g.pilih([-1,1])*g.antara(6,26),a=30*rad;return {x:x*cos(a)+z*sin(a),y:-31.2,z:-x*sin(a)+z*cos(a),s:g.antara(.6,1.3)}}})
   adegan.add(lembah)
   function aturAntena(n,langsung){
     const a=piring.rotation.y,b=HADAP[n]*rad
@@ -113,11 +113,9 @@ export default function bangun(M,{selesai}){
     const a=mode;mode=n
     if(n!==1)kedip.material.uniforms.uKuat.value=n?.5:0
     menara.atur(n===2?1:0,{detik:langsung?0:.8});lembah.visible=n===2
-    const y0=awan.mesh.position.y,y1=dasarAwan-(n===2?34:0)
-    if(langsung||y0===y1)awan.mesh.position.y=y1
-    else if(a!==n)M.gerak.dari(2.6,k=>{awan.mesh.position.y=y0+(y1-y0)*k},{ease:'halus',atas:awan.mesh})
+    if(langsung||a===n)awan.mesh.visible=n!==2
+    else M.gerak.jeda(.9).then(()=>{awan.mesh.visible=mode!==2})
   }
-  const dasarAwan=awan.mesh.position.y
   M.ambien(t=>{if(mode===1)kedip.material.uniforms.uKuat.value=.15+.55*max(0,sin(t*2.2))})
 
   // Gambar kincir yang dicetak teleskop.
@@ -131,8 +129,8 @@ export default function bangun(M,{selesai}){
     titik:{
       teleskop:{di:[-3.2,0,1.2],hadap:28,nama:'papan rekaman',tera:[3.2,0,1.2,-28],kamera:{putar:-6,angkat:8,dekat:8,titik:[[0,7.6,-9]]}},
       antena:{di:K(-3.2,0,1.2),hadap:-62,nama:'papan kilatan',tera:[...K(3.2,0,1.2),-118],kamera:{putar:-90,angkat:9,dekat:8,titik:[[0,7.6,-9]],jelajah:{tegak:{putar:-28,angkat:32},rebah:{putar:-24,angkat:28}}},ikut:{putar:-50,angkat:26,jarak:10}},
-      menara:{di:atas(.3,.5).slice(0,3),hadap:20,nama:'puncak menara',tera:atas(1.6,-.3,6),lipat:[MN[0]-4,TM-.1,MN[1]+1.7,45],kamera:{putar:45,angkat:13,dekat:7.4,titik:[[MN[0]+1.5,TM+3.4,MN[1]-1.5]],jelajah:{tegak:{putar:-58,angkat:26},rebah:{putar:-52,angkat:22}}},ikut:{putar:-20,angkat:24,jarak:10},
-        tanda:{titik:[[-15.2,-5,-25.3],[-6.8,-5,-33.7],[-11,9,-29.5]],putar:45,angkat:17}}
+      menara:{di:atas(.3,.5).slice(0,3),hadap:20,nama:'puncak menara',tera:atas(1.6,-.3,6),lipat:[MN[0]-3.9,TM-.1,MN[1]+1.2,30],kamera:{putar:30,angkat:15,dekat:7,titik:[[MN[0]+1.5,TM+2.4,MN[1]-1.5]],jelajah:{tegak:{putar:-78,angkat:48},rebah:{putar:-70,angkat:42}}},ikut:{putar:-20,angkat:24,jarak:10},
+        tanda:{titik:[[-10.9,-5,-30.6],[-2.1,-5,-35.6],[-6.5,9,-33.1]],putar:30,angkat:17}}
     },
     jalan:[['teleskop','antena',[[-4.4,0,.2],[-5.4,0,-5.4],[-7.4,0,-8.4],[-9.4,0,-6.2],[-10.4,0,-11]]],['antena','menara',[[-8.2,0,-14],[-1.6,0,-15.4],...sudutTangga,atas(1.5,-.9).slice(0,3)]]],
     babak:{

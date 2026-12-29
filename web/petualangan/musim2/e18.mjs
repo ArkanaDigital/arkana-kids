@@ -62,7 +62,7 @@ const kabel=({celah,potong})=>{
 // Timbangan loket membandingkan uang yang dibayar dengan harga soket ditambah kembalian.
 const loket=({harga,kantong})=>{
   const laci=[2000,1000,1000,500,500,500,200,200,100,100],kertas=n=>n>=2000
-  const uang=(n,milik)=>({rupa:kertas(n)?'uang':'koin',nilai:n,label:rupiah(n),nama:(kertas(n)?'uang ':'koin ')+rupiah(n),milik,
+  const uang=(n,milik)=>({rupa:kertas(n)?'uang':'koin',nilai:n,label:rupiah(n).slice(2),nama:(kertas(n)?'uang ':'koin ')+rupiah(n),milik,
     ...(kertas(n)?{warna:{2000:'putih',5000:'jingga',10000:'ungu'}[n]}:{besar:{1000:1,500:.95,200:.85,100:.75}[n],logam:n<500?'perak':undefined})})
   const kita=kantong.map((_,i)=>'kita'+(i+1)),toko=laci.map((_,i)=>'loket'+(i+1))
   const milik=(siapa,kata)=>b=>b.milik===siapa||kata

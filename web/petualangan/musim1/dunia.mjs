@@ -579,7 +579,7 @@ export function rupaPelabuhan(M){
     return [0,.31,.37,0,0,.36,.72]
   })
   M.benda.daftarkan('bal',(R,b)=>{
-    for(let i=0;i<10;i++)R.pasang('kain',tabung(.155,.155,1.24,{sisi:14,r:.02}).rotateZ(PI/2).translate(.62,0,0),{y:.17+(i%3)*.29,z:floor(i/3)*.29-.36,warna:i%2?'#2f86f0':'#57b4e8'})
+    for(let i=0;i<10;i++)R.pasang('kain',tabung(.155,.155,1.24,{sisi:14,r:.02}).rotateZ(PI/2).translate(.62,0,0),{y:.17+(i%3)*.29,z:Math.floor(i/3)*.29-.36,warna:i%2?'#2f86f0':'#57b4e8'})
     for(const x of [-.4,.4])R.pasang('kuningan',kotak(.09,.92,1.02,{r:.02}),{x,z:.06})
     R.pasang('marmer',kotak(.66,.5,.04,{r:.02}),{y:.21,z:.59,warna:'#fff6df',bahan:POLOS})
     return [0,.46,.63,0,0,.34,.6]
@@ -589,7 +589,7 @@ export function rupaBazar(M){
   M.benda.daftarkan('rantai',(R,b)=>{
     const besar=b.warna==='jingga',s=besar?.33:.165
     R.pasang('kayu',kotak(.8,.06,.44,{r:.02}),{warna:'#c99560'})
-    for(let i=0;i<(besar?2:8);i++)R.pasang('mainan',kotak(s-.012,s-.012,.3,{r:.02}),{x:besar?(i-.5)*s:(i%4-1.5)*s,y:.06+(besar?0:floor(i/4)*s),warna:W(b)})
+    for(let i=0;i<(besar?2:8);i++)R.pasang('mainan',kotak(s-.012,s-.012,.3,{r:.02}),{x:besar?(i-.5)*s:(i%4-1.5)*s,y:.06+(besar?0:Math.floor(i/4)*s),warna:W(b)})
     R.pasang('kuningan',cincin(.09,.022,{sisi:14,ruas:6}).rotateX(PI/2),{y:.47});return null
   })
   // Pita bersekat: satu sekat satu petak. Label dan harganya ditulis dunia E12.

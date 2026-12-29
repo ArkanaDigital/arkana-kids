@@ -12,8 +12,8 @@ const {PI,ceil,floor,min,max,abs,sin,cos}=Math
 const X0=-3.9,Z0=4.2,X1=4.2,TM=.7,ZF=2.2,RU=11,PZ=-2,CELAH=158,JINGGA='#ff9a38',BIRU='#4aa6f2'
 
 export default function bangun(M,{selesai}){
-  latar(M,{selesai,tanpa:['kubah'],biji:8,gumpal:10,langit:{zenit:'#0c0a34',tengah:'#3d3795',ufuk:'#f2a27c',nebula:['#6b4fd0','#c56b9c'],bintang:1.3,lebarUfuk:.16,cahayaLangit:1.05,matahari:{putar:-142,angkat:33,warna:'#ffc98e',kuat:3.1},
-    planet:[{putar:-25,angkat:15,jari:15,jenis:'samudra',warna:['#2c5fa8','#79b58c','#eef4ff'],udara:'#bfe0ff',biji:4,laju:.002,bulan:[{jari:3.4,orbit:1.8,laju:.2,fase:.4,miring:.34,warna:'#f3e6cf'},{jari:2.3,orbit:2.7,laju:.11,fase:2.6,miring:.2,warna:'#d9b6e6'}]}],
+  latar(M,{selesai,tanpa:['kubah','sunyi','barat'],biji:8,gumpal:10,langit:{zenit:'#0c0a34',tengah:'#3d3795',ufuk:'#f2a27c',nebula:['#6b4fd0','#c56b9c'],bintang:1.3,lebarUfuk:.16,cahayaLangit:1.05,matahari:{putar:-142,angkat:33,warna:'#ffc98e',kuat:3.1},
+    planet:[{putar:1,angkat:10,jari:14,jenis:'samudra',warna:['#2c5fa8','#79b58c','#eef4ff'],udara:'#bfe0ff',biji:4,laju:.002,bulan:[{jari:3.4,orbit:1.8,laju:.2,fase:.4,miring:.34,warna:'#f3e6cf'},{jari:2.3,orbit:2.7,laju:.11,fase:2.6,miring:.2,warna:'#d9b6e6'}]}],
     kabut:{jauh:.0045,rendah:0,surut:.2,mulai:26,warna:'#6f5f9e',cahaya:'#ffb98c'}},awan:{terang:'#cfa9b8',teduh:'#4f4a96'},warna:'#d8b4bf',teduh:'#5d579f'})
   M.aturAir({jenis:'lantai',y:.018,pusat:[0,PZ],bundar:10.4,petak:22,kilap:.3})
   const adegan=M.adegan,R=perakit(M)
@@ -32,6 +32,7 @@ export default function bangun(M,{selesai}){
 
   // Lemari laci panjang di sisi pita ---------------------------------------------------------------------------
   R.pasang('kayuGelap',kotak(.95,.86,15.4,{r:.05,serat:'z'}),{x:X0+1.72,z:Z0-8.2});R.pasang('kuningan',kotak(1.05,.07,15.5,{r:.02,serat:'z'}),{x:X0+1.72,y:.84,z:Z0-8.2})
+  for(let i=0;i<17;i++){R.pasang('kayuMuda',kotak(.82,.03,.72,{r:.01}),{x:X0+1.72,y:.9,z:Z0-1-i*.9});R.pasang('kuningan',bola(.07,{sisi:9}),{x:X0+1.72,y:.94,z:Z0-1-i*.9})}
   // Meja bayangan, tangganya di kiri, papan bingkai di belakangnya.
   R.pasang('marmer',kotak(6.2,TM-.1,6.3,{r:.07}),{x:X1,z:-.55,warna:'#d9cfe0'});R.pasang('cat',kotak(6.3,.1,6.4,{r:.03}),{x:X1,y:TM-.1,z:-.55,warna:'#2c2968'})
   for(let i=0;i<3;i++)R.pasang('marmer',kotak(.4,.2+.2*i,1.3,{r:.03}),{x:X1-4.1+.38*i,z:-2.35})
@@ -127,7 +128,7 @@ export default function bangun(M,{selesai}){
   // Meja bayangan: keping mengalir, Kila mencetak bayangannya ---------------------------------------------------------
   const keping=new InstancedMesh(kotak(1,.42,1,{r:.1}),M.bahan('mainan',{warna:'#ffb23e'}),30),lubangPetak=new InstancedMesh(kotak(1,.06,1,{r:0}),M.bahan('polos',{warna:'#e4573f'}),30)
   for(const m of [keping,lubangPetak]){m.frustumCulled=false;m.castShadow=m.receiveShadow=true;adegan.add(m)}
-  const tulisL=M.angka.tulisan('5',{tinggi:.46,warna:'#ffe9bd'}),tulisB=M.angka.tulisan('5',{tinggi:.46,warna:'#9fd2ff'});adegan.add(tulisL,tulisB)
+  const tulisL=M.angka.tulisan('5',{tinggi:.46,warna:'#ffe9bd'}),tulisB=M.angka.tulisan('5',{tinggi:.46,warna:'#9fd2ff'});adegan.add(tulisL,tulisB);tulisL.rotation.x=tulisB.rotation.x=-.8
   const bingkai=[],terbang=new Mesh(new PlaneGeometry(1,1),M.bahan('lampu',{unik:true,warna:'#ffe2a0',pancar:'#ffcf7a',terang:1.1,sisi:2,tanpaBayang:true}));terbang.visible=false;adegan.add(terbang)
   const dinding=new Group();adegan.add(dinding)
   let N=24,q=.23,L=5,letak=[]
@@ -135,7 +136,7 @@ export default function bangun(M,{selesai}){
   const tulisPetak=(m,a)=>{a.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(0,0,0);o.scale.setScalar(q*.9);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.count=a.length;m.instanceMatrix.needsUpdate=true}
   function aturPetak(l,langsung){
     const ke=Array.from({length:N},(_,i)=>tujuan(i,l)),dari=letak.length===N?letak:ke,b=ceil(N/l),akhir=()=>{letak=ke;tulisPetak(keping,ke);tulisPetak(lubangPetak,Array.from({length:l*b-N},(_,i)=>tujuan(N+i,l)))}
-    L=l;tulisL.ganti(l);tulisB.ganti(b);tulisL.position.set(X1,TM+.3,ZF+q/2+.3);tulisB.position.set(X1+l*q/2+.4,TM+.3,ZF-(b-1)*q/2)
+    L=l;tulisL.ganti(l);tulisB.ganti(b);tulisL.position.set(X1,TM+.1,ZF+q/2+.36);tulisB.position.set(X1+l*q/2+.4,TM+.1,ZF-(b-1)*q/2)
     if(langsung){akhir();return 0}
     lubangPetak.count=0;M.bunyi?.('seret',{bahan:'batu',kuat:.5})
     M.gerak.dari(.55,(k,t)=>{letak=ke.map((p,i)=>{const e=min(1,max(0,t*1.5-.5*i/N)),s=e*e*(3-2*e),a=dari[i];return [a[0]+(p[0]-a[0])*s,TM+sin(e*PI)*.18,a[2]+(p[2]-a[2])*s]});tulisPetak(keping,letak)},{ease:'rata',atas:keping}).then(akhir)
@@ -172,10 +173,10 @@ export default function bangun(M,{selesai}){
   return {
     ...sifatAwan,pasca:{...sifatAwan.pasca,pajanan:1},teduh:{pusat:new Vector3(0,0,PZ),jari:11},
     titik:{
-      kubah:{di:[-.3,0,6.6],hadap:150,nama:'dalam kubah',tera:[1.1,0,6.9,170],kamera:{putar:6,angkat:9,dekat:8,titik:[[-3,.5,2],[3.5,6,-8]]}},
+      kubah:{di:[-.3,0,6.6],hadap:-22,nama:'dalam kubah',tera:[1.1,0,6.9,-42],kamera:{putar:6,angkat:9,dekat:8,titik:[[-3,.5,2],[3.5,6,-8]]}},
       roda:{di:[X0-2.1,0,Z0-.6],hadap:40,nama:'pita dua roda',tera:[X0-2.15,0,Z0-2.2,30],kamera:{putar:-6,angkat:14,dekat:7,titik:[[X0+1,1,Z0-2]],jelajah:{tegak:{putar:0,angkat:34},rebah:{putar:0,angkat:30}}},ikut:{putar:4,angkat:26,jarak:9}},
       laci:{di:[X1-2.2,TM,-2.35],hadap:12,nama:'meja bayangan',tera:[X1+2.2,TM,-2.35,-12],kamera:{putar:0,angkat:12,dekat:7,titik:[[X1-2.3,.3,3.6],[X1,3.4,-4]],jelajah:{tegak:{putar:4,angkat:32},rebah:{putar:0,angkat:28}}},ikut:{putar:2,angkat:26,jarak:9},
-        tanda:{titik:[[1.6,2.4,-12],[6.6,2.4,-12],[4.1,9.4,-10]],putar:25,angkat:5}}
+        tanda:{titik:[[1.9,1.5,-12.4],[6.3,1.5,-12.4],[4.1,9.4,-10]],putar:0,angkat:6}}
     },
     jalan:[['kubah','roda',[[-3.4,0,6.3],[X0-2,0,5.6]]],['roda','laci',[[X0-1.6,0,6],[-1,0,6.2],[.5,0,2],[.1,0,-2.3],[X1-3.2,TM,-2.35]]]],
     babak:{

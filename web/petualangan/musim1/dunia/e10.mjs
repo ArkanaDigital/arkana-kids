@@ -18,13 +18,13 @@ const WARNA=['#e2553d','#f3b83a','#58ab62']
 
 export default function bangun(M,{selesai}){
   langitCincin(M,{zenit:'#0f4fae',tengah:'#62b2ef',ufuk:'#f4f3e4',bawah:'#b9d8ea',lebarUfuk:.15,bintang:.06,awan:.6,
-    matahari:{putar:225,angkat:50,warna:'#fff5df',kuat:5.5},cahayaLangit:1.1,pantulTanah:'#e2e8ea',
-    kabut:{jauh:.003,rendah:.002,surut:.5,mulai:30,warna:'#dcecf6',cahaya:'#fffaf0'},planet:{putar:16,angkat:17,jari:30,condong:.3}})
+    matahari:{putar:225,angkat:50,warna:'#fff5df',kuat:4.3},cahayaLangit:.9,pantulTanah:'#e2e8ea',
+    kabut:{jauh:.002,rendah:.0008,surut:.5,mulai:30,warna:'#dcecf6',cahaya:'#fffaf0'},planet:{putar:16,angkat:17,jari:30,condong:.3}})
   busurCincin(M,{putar:16,rebah:26,guling:-10,jari:[205,268],kuat:.5})
   M.aturAir({jenis:'es',y:0,pusat:[0,0],petak:56,dangkal:'#cfeef5',dalam:'#2f8fc0'})
   rupaTangga(M,UT)
   const R=perakitBeku(M)
-  const tepi=[bongkahan(R,6.8,{x:-9.4,z:.2,y:YB,biji:5,dalam:2.2}),bongkahan(R,7,{x:-.4,z:-3,y:YB,biji:8,dalam:2.4}),bongkahan(R,6.8,{x:8,z:-1,y:YB,biji:12,dalam:2.2})]
+  const tepi=[bongkahan(R,7.4,{x:-9,z:.6,y:YB,biji:5,dalam:2.2}),bongkahan(R,7,{x:-.4,z:-3,y:YB,biji:8,dalam:2.4}),bongkahan(R,6.8,{x:8,z:-1,y:YB,biji:12,dalam:2.2})]
   const tanah=(x,z)=>{
     if(abs(x)<3.75&&z<-.15&&z>-6.7)return YA
     if(abs(z+1.6)<.62&&x<-3.6&&x>-12.1)return x>-7?YA:YB+.64*(round((x+9.54)/JR)+3)
@@ -37,16 +37,16 @@ export default function bangun(M,{selesai}){
   R.pasang('kayuGelap',kotak(7.5,.26,.2,{r:.04}),{y:YA-.4,z:-.3})
   kios(R,{x:-1.7,y:YB,z:-2.6,l:2.7,d:1.8,t:2,tingkat:1,warna:['#2b9a9b','#fbeed2'],isi:'buah',biji:2});kios(R,{x:1.7,y:YB,z:-2.6,l:2.7,d:1.8,t:2,tingkat:1,warna:['#f0a52e','#fbeed2'],isi:'kain',biji:4})
   kios(R,{x:0,y:YA,z:-5.2,l:6.2,d:2.3,t:2.5,tingkat:3,warna:['#e2553d','#fbeed2'],lajur:10,isi:'lampu',biji:9})
-  p.pagarTali(R,[[-3.4,YA,-.42],[-1.2,YA,-.42],[1.1,YA,-.42]],{tinggi:.7})
+  p.pagarTali(R,[[-3.4,YA,-.42],[-1.4,YA,-.42]],{tinggi:.7})
   // Rangka tiang dengan garis setinggi pijakan.
   for(const s of [-1,1]){const [x,,z]=S(s*1.82,.1);R.pasang('kayuGelap',kotak(.17,4.2,.17,{r:.03,serat:'y'}),{x,y:YB,z});R.pasang('kuningan',tabung(.07,.1,.14,{sisi:10}),{x,y:YB+4.2,z})}
   R.pasang('kain',tali([S(-1.82,-.44,YA-.16),S(1.82,-.44,YA-.16)],{r:.035,sisi:7,ruas:4}),{warna:'#e0402c'})
   for(let i=0;i<9;i++){const [x,y,z]=S(-1.6+i*.4,-.45,YA-.33);R.pasang('kain',kotak(.2,.16,.02,{r:0}),{x,y,z,warna:i%2?'#fbeed2':'#e0402c'})}
   // Pelabuhan di kejauhan, tempat gulung-gulung terang menunggu.
   bongkahan(R,5.6,{x:21,z:-19,y:.6,jauh:true,biji:21})
-  for(let i=0;i<36;i++){const a=i*2.4,r=.7+3.7*((i*.618)%1);R.pasang('lampu',tabung(.32,.32,.6,{sisi:9}),{x:21+r*Math.cos(a),y:.6,z:-19+r*Math.sin(a),bahan:i%3?{warna:'#9fd0ff',pancar:'#3f8dff',terang:1.6}:{warna:'#ffe2a6',pancar:'#ffb14d',terang:1.6}})}
-  for(const [x,z,s,b] of [[-14.6,-2.6,1.6,1],[-13.2,-4.2,1.2,2],[12.6,-4.4,1.6,3],[13.2,1.4,1.2,4]])p.pohon(R,{x,y:YB,z,s,jenis:'cemara',biji:b,warna:'#8fc0b6'})
-  gugusKristal(R,{x:-15.4,y:0,z:3.6,jumlah:7,besar:1.7,sebar:1,biji:4});gugusKristal(R,{x:2.6,y:0,z:4.4,jumlah:5,besar:1.2,sebar:.7,biji:7})
+  for(let i=0;i<36;i++){const a=i*2.4,r=.7+3.7*((i*.618)%1);R.pasang('lampu',tabung(.32,.32,.6,{sisi:9}),{x:21+r*Math.cos(a),y:.6,z:-19+r*Math.sin(a),bahan:i%3?{warna:'#3d8df2',pancar:'#1f6fff',terang:.75}:{warna:'#f2ab3c',pancar:'#ff9526',terang:.6}})}
+  for(const [x,z,s,b] of [[-14.6,-2.6,1.6,1],[-13.2,-4.2,1.2,2],[1.4,-9.1,1.5,3]])p.pohon(R,{x,y:YB,z,s,jenis:'cemara',biji:b,warna:'#8fc0b6'})
+  gugusKristal(R,{x:-15.4,y:0,z:3.6,jumlah:7,besar:1.7,sebar:1,biji:4});gugusKristal(R,{x:14.8,y:0,z:4.2,jumlah:5,besar:1.2,sebar:.7,biji:7})
   R.jadi(M.adegan,{nama:'tangga pasar'})
   kejauhan(M,{selesai,putar:-8,pusat:[0,-2],jauh:1.25,biji:5})
   M.adegan.add(rumput(M,{jumlah:180,luas:[-16,-8,14,7],tinggi:()=>YB,boleh:(x,z)=>tepi.some(t=>t.di(x,z)>.4)&&!(abs(x+7)<7&&z>-2.6&&z<3)&&!(abs(x)<4&&z<0)&&!(x>3&&x<12&&z<3.5&&z>-5),warna:['#f2f8f8','#d5e6e6','#e2efef'],besar:.6}))
@@ -119,7 +119,7 @@ export default function bangun(M,{selesai}){
   }
 
   return {
-    rona:{angkat:[-.014,-.005,.01],tengah:[1.01,1,.99],terang:[1.03,1.01,.98],jenuh:1.18,kontras:1.13},pasca:{pajanan:1},suasana:'cincin',lantai:'es',
+    rona:{angkat:[-.014,-.005,.01],tengah:[1.01,1,.99],terang:[1.03,1.01,.98],jenuh:1.18,kontras:1.13},pasca:{pajanan:.9},suasana:'cincin',lantai:'es',
     tanah,teduh:{pusat:new Vector3(-1,1.5,-1),jari:18},
     titik:{
       tangga:{di:KT.slice(0,3),hadap:KT[3],nama:'tangga pasar',tera:[...injak(2),14],lipat:LT,lipatJauh:true,kamera:{putar:0,angkat:12,rebah:{angkat:10}}},
@@ -127,7 +127,7 @@ export default function bangun(M,{selesai}){
         tanda:{titik:[Q(-2.6,.2,YB),Q(2.8,.2,YB),Q(-1.4,3.1,YB),Q(3.3,1.7,YB)],putar:115,angkat:36}}
     },
     jalan:[['tangga','atap',[[-7.5,YA,-1.6],[-3.2,YA,-1.7]]]],
-    peran:{'E10/buka':bertiga(T,0,.2,-4.4,YB),'E10/tiang':{kila:KT,tera:[...injak(4),12],lipat:LT}},
+    peran:{'E10/buka':bertiga(T,0,5.2,-4.2,YB),'E10/tiang':{kila:KT,tera:[...injak(4),12],lipat:LT}},
     siap({tokoh}){tokohIni=tokoh;pasangPeluncur(M,tokoh.lipat)},
     tata({varian=0,langkah=0}){
       data=angka[((varian%3)+3)%3];teraDi=langkah>1?4:2;yb=YA-.16-data.tiang.garis*UT
@@ -142,12 +142,11 @@ export default function bangun(M,{selesai}){
       'E10/naik':({def})=>{
         const u=3.2/data.naik.lanjut[1],di=k=>(i,r,id)=>{const x=id||r?.isi?.('anak'+(k+1))[0];return T(kolomDi(k),-.58,x?YB+def.benda[x].nilai*u-.62:YB+.02)}
         return {
-          tinggal:true,
-          kamera:{putar:0,angkat:13,titik:[T(-2.55,-2.4,.4),T(2.55,-2.4,.4),T(2,0,4.9)],rebah:{angkat:11}},
-          wadah:{rak:{slot:Array.from({length:5},(_,i)=>T((i-2)*1.02,-2.5,YB+.12)),soket:false},anak4:{slot:di(3)},anak5:{slot:di(4)}},
+          kamera:{putar:0,angkat:13,titik:[T(-2.55,-3,.4),T(2.55,-3,.4),T(2,0,4.9)],rebah:{angkat:11}},
+          wadah:{rak:{slot:Array.from({length:5},(_,i)=>T((i-2)*1.02,-3.1,YB+.12)),soket:false},anak4:{slot:di(3)},anak5:{slot:di(4)}},
           pasang(P){
             naik.nomor([1,1,1,0,0])
-            P.rakit(r=>{const [x,,z]=T(0,-2.5);r.pasang('kayu',kotak(5.2,.1,.46,{r:.03}),{x,y:YB,z});for(const s of [-1,1])r.pasang('kayuGelap',kotak(.12,.24,.52,{r:.02}),{x:x+s*2.55,y:YB-.02,z})})
+            P.rakit(r=>{const [x,,z]=T(0,-3.1);r.pasang('kayu',kotak(5.2,.1,.46,{r:.03}),{x,y:YB,z});for(const s of [-1,1])r.pasang('kayuGelap',kotak(.12,.24,.52,{r:.02}),{x:x+s*2.55,y:YB-.02,z})})
             return {tampil(r,{awal,baca}){
               const ke=baca.putus===null?4:max(2,baca.putus-1),janggal=baca.putus!==null&&baca.tinggi[baca.putus]!==null
               naik.atur(baca.tinggi,{langsung:awal,satuan:u,selisih:baca.beda,tunda:ke<teraDi?.35:.12})
@@ -179,13 +178,13 @@ export default function bangun(M,{selesai}){
         }
       },
       'E10/turun':()=>({
-        kamera:{putar:PQ,angkat:13,titik:[Q(-2.7,0,.4),Q(2.6,0,.4),Q(-2.7,0,4.5),Q(-1.9,-3.9,.5),Q(1.9,-3.9,.5)],rebah:{angkat:11}},
+        kamera:{putar:PQ,angkat:13,titik:[Q(-2.7,0,.4),Q(2.6,0,.4),Q(-2.7,0,4.5),Q(-1.8,-5.2,.8),Q(1.8,-5.2,.8)],rebah:{angkat:11}},
         wadah:{},
-        alat:Object.fromEntries(WARNA.map((_,j)=>['papan'+(j+3),{di:Q(0,-3.5-j*.24,YB+1.5-j*.58),ry:PQ,skala:1.1}])),
+        alat:Object.fromEntries(WARNA.map((_,j)=>['papan'+(j+3),{di:Q(0,-5.2,2.08-j*.56),ry:PQ,skala:1}])),
         pasang(P){
           P.rakit(r=>{
-            WARNA.forEach((warna,j)=>{const [x,y,z]=Q(0,-3.5-j*.24,YB+1.42-j*.58);r.pasang('mainan',kotak(2.75,.09,.42,{r:.03}),{x,y,z,ry:PQ*rad,warna})})
-            for(const s of [-1,1]){const [x,,z]=Q(s*1.12,-3.36);r.pasang('kayuGelap',kotak(.14,1.5,.16,{r:.03,serat:'y'}),{x,y:YB-.04,z,ry:PQ*rad})}
+            WARNA.forEach((warna,j)=>{const [x,y,z]=Q(0,-5.2,2-j*.56);r.pasang('mainan',kotak(2.5,.09,.42,{r:.03}),{x,y,z,ry:PQ*rad,warna})})
+            for(const s of [-1,1]){const [x,,z]=Q(s*1.02,-5.06);r.pasang('kayuGelap',kotak(.14,1.52,.16,{r:.03,serat:'y'}),{x,y:YB-.04,z,ry:PQ*rad})}
           })
           return {tampil(r,{awal,baca}){
             turun.atur(baca.tinggi,{langsung:awal,satuan:UQ,selisih:-baca.beda})
@@ -196,16 +195,16 @@ export default function bangun(M,{selesai}){
       })
     },
     tuntas(k,{langsung}){
-      if(k==='E10/naik'){teraDi=4;if(langsung){naik.nomor([1,1,1,1,1]);naik.atur(penuhNaik(),{langsung:true})}}
+      if(k==='E10/naik'){teraDi=4;naik.nomor([1,1,1,1,1]);if(langsung){naik.atur(penuhNaik(),{langsung:true})}}
       if(k==='E10/tiang'&&langsung){pj=[data.tiang.garis,data.tiang.garis];letakPijakan();letakAlas(true);for(let i=0;i<16;i++)rangkai.atur(i,1,{langsung:true})}
       if(k==='E10/turun'&&langsung){turun.atur(penuhTurun(),{langsung:true});gulung.position.copy(v3(Q(4,-.6,YB+.31)))}
     },
     adegan:{
       async 'E10/buka:2'({tokoh:{tera}}){
         // Tera mendahului sampai anak tangga ketiga, lalu berhenti karena di depannya bolong.
-        M.kam.bingkai([T(-3.2,-1.4,.4),T(2.4,0,4)],{putar:8,angkat:11,longgar:1.05})
+        M.kam.bingkai([T(-3.2,-1.4,.4),T(2.4,0,4)],{putar:-8,angkat:11,longgar:1.05})
         if(!tera)return
-        await M.gerak.lompat(tera.akar,v3(T(-3,-.3,YB)),{tinggi:1,detik:.7});tera.aturHadap(PI/2)
+        await M.gerak.lompat(tera.akar,v3(T(-3,-.3,YB)),{tinggi:1.5,detik:.9});tera.aturHadap(PI/2)
         for(let k=0;k<3;k++){M.bunyi?.('loncat',{nada:k});await M.gerak.lompat(tera.akar,v3(injak(k)),{tinggi:.42,detik:.4})}
         tera.aturHadap(14*rad)
       },
@@ -225,12 +224,12 @@ export default function bangun(M,{selesai}){
         // Duk, duk, duk! Gulungnya meluncur sampai ke tanah, lalu menggelinding ke arah pelabuhan.
         babak.grup.visible=false
         M.kam.bingkai([Q(-2.8,0,.4),Q(4.4,-1,.4),Q(-2.6,0,4.4)],{putar:PQ+4,angkat:14,longgar:1.03})
-        await gelinding(v3(Q(3.15,-.1,YB+.31)),{tinggi:.4,detik:.36});M.bunyi?.('letak',{bahan:'salju'})
+        await gelinding(v3(Q(3.15,-.1,YB+.31)),{tinggi:.4,detik:.36});M.bunyi?.('letak',{bahan:'kain'})
         const a=gulung.position.clone(),b=v3(Q(4.6,-.5,YB+.31)),z=gulung.rotation.z
         await M.gerak.dari(.9,k=>{gulung.position.lerpVectors(a,b,k);gulung.rotation.z=z-4.8*k},{ease:'keluar',atas:gulung,saat:'letak'})
         await M.gerak.jeda(.3)
       },
-      async 'E10/tutup:0'(){M.kam.bingkai([[16.4,.4,-17],[25,5,-21]],{putar:-47,angkat:12,longgar:1.05});await M.gerak.jeda(.4)},
+      async 'E10/tutup:0'(){M.kam.bingkai([[15.4,.4,-15],[27,3,-23]],{putar:-47,angkat:19,longgar:1.05});await M.gerak.jeda(.4)},
       async 'E10/tutup:1'({cerita}){cerita.bingkaiCerita();await M.gerak.jeda(.2)},
       async 'E10/tutup:2'({tokoh:{kila}}){
         const a=kila.akar.position.clone(),b=v3(Q(kolomDi(0),0,YA))

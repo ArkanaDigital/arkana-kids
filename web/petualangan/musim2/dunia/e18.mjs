@@ -29,7 +29,7 @@ function lintasan(titik){
 export default function bangun(M,{selesai}){
   langitKargo(M,{zenit:'#2c62bd',tengah:'#93b4e4',ufuk:'#ffd9a0',bawah:'#dccfa9',lebarUfuk:.2,bintang:1,nebula:['#ff9c80','#f5b3c6'],awan:.5,biji:52,
     matahari:{putar:-56,angkat:21,warna:'#ffd59c',kuat:4.7},cahayaLangit:1.22,pantulTanah:'#d8c69e',
-    planet:[{putar:166,angkat:12,jari:5,jenis:'samudra',warna:['#3c8fd2','#2b62ad','#eef6ff'],bulan:[{jari:.24,orbit:1.75,fase:0,laju:.25,warna:'#f4e8d0',miring:.15}],redup:.25}],
+    planet:[{putar:12,angkat:13,jari:9,jenis:'samudra',warna:['#3c8fd2','#2b62ad','#eef6ff'],bulan:[{jari:2.1,orbit:1.8,fase:0,laju:.25,warna:'#f4e8d0',miring:1}],redup:.25}],
     kabut:{jauh:.0026,rendah:.0005,surut:.2,mulai:42,warna:'#e6dcc4',cahaya:'#ffe4b4'}})
   M.aturAir({jenis:'lantai',y:.012,pusat:[0,2],petak:24,luas:18,kilap:.42})
   kejauhan(M,{selesai,tanpa:'E18',rel:{x0:-52,x1:52,z:-60,y:1,R:44},tiang:{dasar:-18,jarak:18},lembah:{y:-21,pusat:[0,-46]},perhentianDi:[.1,.2,.32,.64,.78,0]})
@@ -48,7 +48,7 @@ export default function bangun(M,{selesai}){
   // Jam ------------------------------------------------------------------------------------------------------------------
   const mukaJam=(j,x,y,z)=>{
     const g=new Group(),r=perakit(M,{ao:false}),c=q=>bubut(q,{sisi:44}).rotateX(PI/2)
-    r.pasang('kuningan',c([[0,-.12],[j+.14,-.12],[j+.18,0],[j+.1,.13],[j,.06],[0,.06]]));r.pasang('marmer',c([[0,.065],[j,.065]]),{warna:'#fff8e6'});r.jadi(g,{nama:'muka jam',diam:false})
+    r.pasang('kuningan',c([[0,-.12],[j+.14,-.12],[j+.18,0],[j+.1,.13],[j,.06],[0,.06]]));r.pasang('marmer',c([[j,.065],[0,.065]]),{warna:'#fff8e6'});r.jadi(g,{nama:'muka jam',diam:false})
     const a=cetakan(M,{l:2*j,t:2*j,piksel:110,warna:'#2b3a4c'},k=>{for(let i=1;i<61;i++){const s=sin(i*TAU/60)*j,q=cos(i*TAU/60)*j,d=i%5?.93:.87;k.garis(s*.97,q*.97,s*d,q*d,i%5?.014:.04);if(i%5===0)k.huruf(String(i/5),s*.71,q*.71,j*.26)}})
     a.position.z=.09;g.add(a)
     const jarum=(t,l,w,zz)=>{const n=new Group();n.add(new Mesh(pahat([[-l/2,-.1],[l/2,-.1],[l*.3,t],[-l*.3,t]],.03,{r:.004}),M.bahan('mainan',{warna:w})));n.position.z=zz;g.add(n);return n}
@@ -97,9 +97,10 @@ export default function bangun(M,{selesai}){
 
   // Loket karcis dengan timbangan uang -----------------------------------------------------------------------------------------
   R.pasang('cat',kotak(7.8,6.3,.9,{r:.06}),{x:XB,z:-3,warna:cat.krem});R.pasang('genteng',pahat([[-4.4,0],[4.4,0],[3.5,1.3],[-3.5,1.3]],2,{r:.04}),{x:XB,y:6.4,z:-3,warna:'#b1573f'});for(const s of [-1,1])R.pasang('cat',kotak(.3,6.4,.3,{r:.04}),{x:XB+s*3.85,z:-2.4,warna:cat.teal})
-  R.pasang('cat',kotak(3.2,.86,.12,{r:.05}),{x:XB,y:5.42,z:-2.48,warna:cat.teal});{const m=cetakan(M,{l:3,t:.8,piksel:90,warna:'#fff3d6'},k=>k.huruf('LOKET',0,0,.62));m.position.set(XB,5.85,-2.4);M.adegan.add(m)}
+  R.pasang('cat',kotak(3.3,.9,.12,{r:.05}),{x:XB,y:6.62,z:-1.94,warna:cat.teal});{const m=cetakan(M,{l:3.1,t:.84,piksel:90,warna:'#fff3d6'},k=>k.huruf('LOKET',0,0,.66));m.position.set(XB,7.07,-1.86);M.adegan.add(m)}
   const kaki=(x,z,t)=>R.pasang('cat',kotak(.16,t,.16,{r:.03}),{x,z,warna:cat.gelap});for(const s of [-1,1]){kaki(XB+s*2.9,3,1.4);kaki(XB+s*2.9,1.9,2.4);kaki(XB-1.4+s*1.6,3.7,.8)}
-  const kantong=buatBaki(M,{di:[XB-1.4,.4,4.5],miring:45,l:3.8,kolom:2,baris:1,px:1.8,pz:1.02,warna:cat.biru,batas:99,nomor:false}),laci=buatBaki(M,{di:[XB,1.36,3.4],miring:45,l:6.3,kolom:5,baris:2,px:1.2,pz:1.05,warna:'#8f6a45',batas:99,nomor:false}),papanL=diPapan(XB,1.36,3.4)
+  const kantong=buatBaki(M,{di:[XB-1.4,.4,4.5],miring:45,l:3.8,kolom:2,baris:1,px:1.8,pz:1.02,warna:cat.biru,batas:99,nomor:false}),papanL=diPapan(XB,1.36,3.4)
+  papan(XB,1.36,3.4,6.3,2.16,'#8f6a45')
   const slotLaci=i=>papanL(i<5?[-2.1,-.68,.34,1.36,2.38][i]:(i-7)*1.04,i<5?1.58:.54)
   const YT=3.6,panci=[[XB-2.5,2.1,1,1.9,cat.teal],[XB+1.2,4.6,4,1.1,cat.karat]].map(([x,l,kolom,px,warna])=>{const b=buatBaki(M,{di:[x,YT,1.05],miring:45,l,kolom,baris:2,px,pz:1.02,lapis:.12,warna,batas:99,nomor:false}),r=perakit(M,{ao:false});for(const s of [-1,1])r.pasang('besi',tali([[s*l*.42,0,-2.1],[s*l*.2,.45,-2.5],[0,.75,-2.75]],{r:.035,sisi:5,ruas:6}));r.jadi(b.g,{nama:'rantai',diam:false});return b})
   const balok=new Group();{const r=perakit(M,{ao:false});r.pasang('kuningan',kotak(4.3,.2,.24,{r:.06}),{y:-.1});r.pasang('kuningan',bola(.24,{sisi:18}),{y:-.24});r.pasang('mainan',pahat([[-.16,0],[.16,0],[0,.62]],.08,{r:.01}),{y:.1,warna:'#e2553d'});r.jadi(balok,{nama:'lengan timbangan',diam:false})}
@@ -120,9 +121,9 @@ export default function bangun(M,{selesai}){
     const g=cetakan(M,{l:1.8,t:1.3,piksel:120,warna:'#3a3f55'},k=>{const b=(...t)=>t.slice(1).forEach((q,i)=>k.garis(...t[i],...q,.04));b([.02,-.3],[.02,.12],[.36,.4],[.7,.12],[.7,-.3],[.02,-.3]);b([.24,-.3],[.24,0],[.48,0],[.48,-.3]);b([-.5,-.02],[-.2,-.02]);b([-.2,-.24],[0,.16]);for(const y of [.3,.14,-.02])k.garis(.7,.2,.86,y,.03);k.huruf('Bengkel Prisma',0,-.5,.17)});g.position.set(.5,.3,.05);isiPeti.add(g)}
   tutupPeti.position.set(0,.8,-.55);peti.add(tutupPeti);peti.position.set(6.4,0,-17.4);peti.add(isiPeti);M.adegan.add(peti)
   const aturPeti=k=>{tutupPeti.rotation.x=-1.8*k;isiPeti.visible=k>.05;isiPeti.position.set(0,.3+1.3*k,.05);isiPeti.scale.setScalar(.5+.5*k)}
-  const papanJam=pelatAngka(M,{t:.7,l:1.9}),papanMercu=pelatAngka(M,{t:.56,l:1.5});papanJam.g.position.set(2.4,2.35,1.5);papanMercu.g.position.set(-1.5,.34,4.85);papanMercu.g.rotation.x=-40*rad;for(const q of [papanJam,papanMercu])M.adegan.add(q.g)
+  const papanJam=pelatAngka(M,{t:.7,l:1.9}),papanMercu=pelatAngka(M,{t:.5,l:1.36});papanJam.g.position.set(2.4,2.35,1.5);papanMercu.g.position.set(-2.95,.3,4.75);papanMercu.g.rotation.x=-40*rad;for(const q of [papanJam,papanMercu])M.adegan.add(q.g)
   R.pasang('kuningan',tabung(.08,.07,2.05,{sisi:8}),{x:2.4,z:1.42});R.pasang('besi',tabung(.4,.34,.12,{sisi:18}),{x:2.4,z:1.42})
-  for(const o of [antena,...jepit.map(j=>j.g),mistar,kantong.g,laci.g,...panci.map(b=>b.g),balok,karcis,peti,papanJam.g,papanMercu.g,...[...lampu,...lampuGerbang].map(l=>l.g)])tanpaCermin(o)
+  for(const o of [antena,...jepit.map(j=>j.g),mistar,kantong.g,...panci.map(b=>b.g),balok,karcis,peti,papanJam.g,papanMercu.g,...[...lampu,...lampuGerbang].map(l=>l.g)])tanpaCermin(o)
   R.jadi(M.adegan,{nama:'stasiun kota'})
 
   // Keadaan --------------------------------------------------------------------------------------------------------------------
@@ -138,8 +139,8 @@ export default function bangun(M,{selesai}){
       stasiun:{di:[-1.1,0,5.6],hadap:8,nama:'stasiun kota',tera:[1.1,0,5.7,-8],lipat:[-3,6.6,-11,-10],lipatJauh:true,kamera:{putar:-6,angkat:10,dekat:7,titik:[[-3.8,.4,3],[5,8.4,-2.7]],rebah:{putar:4,angkat:9},jelajah:{tegak:{putar:40,angkat:19},rebah:{putar:26,angkat:17}}}},
       gerbong:{di:[XK-1.1,0,5.6],hadap:8,nama:'gerbong radio',tera:[XK+1.1,0,5.7,-8],lipat:[XK-1.4,6.4,-7,-10],lipatJauh:true,kamera:{putar:-6,angkat:10,dekat:7,titik:[[XK-3.8,.4,3],[XK+3.8,7,-2.7]],rebah:{putar:4,angkat:9},jelajah:{tegak:{putar:40,angkat:19},rebah:{putar:26,angkat:17}}}},
       loket:{di:[XB-1.1,0,6],hadap:8,nama:'loket karcis',tera:[XB+1.1,0,6.1,-8],lipat:[XB-.6,8.4,-7,-10],lipatJauh:true,kamera:{putar:-6,angkat:10,dekat:7,titik:[[XB-3.8,.4,3],[XB+3.8,7.6,-2.7]],rebah:{putar:4,angkat:9},jelajah:{tegak:{putar:-52,angkat:19},rebah:{putar:-30,angkat:17}}}},
-      menara:{di:[5.2,0,-15],hadap:10,nama:'mercusuar ketiga',tera:[7.4,0,-15.1,-12],lipat:[9.4,3.4,-19.6,-24],lipatJauh:true,kamera:{putar:-12,angkat:8,dekat:7,titik:[[1.2,.4,-17],[9,7,-17]],rebah:{putar:-4,angkat:8}},
-        tanda:{titik:[[3,.2,-15],[9.4,.2,-15],[3,5,-17],[9.4,5,-17]],putar:-13,angkat:5}}
+      menara:{di:[5.2,0,-15],hadap:10,nama:'mercusuar ketiga',tera:[7.4,0,-15.1,-12],lipat:[5.7,3.5,-20.8,-6],lipatJauh:true,kamera:{putar:14,angkat:8,dekat:7,titik:[[1.2,.4,-17],[9,7,-17]],rebah:{putar:16,angkat:8}},
+        tanda:{titik:[[3,.2,-15],[9.4,.2,-15],[3,5,-17],[9.4,5,-17]],putar:13,angkat:5}}
     },
     jalan:[['stasiun','gerbong',[[-6,0,5.8]]],['gerbong','loket',[[-5,0,6.2],[6,0,6.2]],'E18/kabel'],['loket','stasiun',[[6,0,6]],'E18/loket'],['stasiun','menara',[[6.6,0,4.6],[8.2,0,-2],[8.2,0,-13.6]],'E18/jam']],
     peran:{
@@ -202,6 +203,7 @@ export default function bangun(M,{selesai}){
         alat:{mercu:{di:[-1.5,0,2.9],skala:2.6},kereta:{di:[2.45,0,4.1],skala:2.2}},
         pasang(P){
           papanMercu.g.visible=true
+          const muka=new Mesh(bubut([[.62,.048],[0,.048]],{sisi:44}).rotateX(PI/2),M.bahan('marmer',{warna:'#fff8e6'}));muka.position.y=.74;P.alat('mercu')?.add(muka)
           return {tampil(r,{awal,baca}){
             jamMercu.atur(baca.mercu);papanMercu.ganti(baca.tulis.mercu)
             const jauh=!!baca.kereta,ke=jauh?S1:S0,a=sK

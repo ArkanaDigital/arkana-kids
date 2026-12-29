@@ -11,9 +11,9 @@ import naskah from '../e38.mjs'
 const {PI,sin,cos,max,min,abs,sqrt,floor}=Math,rad=PI/180
 const soal=id=>naskah.alur.find(l=>l.id===id).soal,PERLU=[0,1,2].map(v=>soal('potong').baca(soal('potong').awal(v)).perlu)
 // Lima meter lembar terbentang sepanjang LM di meja. Haluan Lipat menghadap kamera, jadi kedua sayapnya terlihat seimbang.
-const YD=1,YT=1.42,YM=1.74,LM=4.1,PB=-8,B=sumbu(9.6,-1.4,PB)
+const YD=1,YA=.55,YT=1.42,YM=1.74,LM=4.1,PB=-8,B=sumbu(9.6,-1.4,PB)
 const LIPAT=[0,1.3,-2.6],diLipat=(a,y,b)=>[LIPAT[0]-b,LIPAT[1]+y,LIPAT[2]+a]
-const LS=1.6,TEPI=.86,GANTUNG=[[1.02,.5],[1.68,.5],[2.34,.5],[1.35,.05],[2.01,.05]]
+const LS=1.6,TEPI=.86,GANTUNG=[[1.3,.5],[1.96,.5],[2.62,.5],[1.63,.04],[2.29,.04]]
 const urut=(n,f)=>Array.from({length:max(0,n)},(_,i)=>f(i))
 const diRangka=(i,n)=>[(-.5+(i%(n/2)+.5)/(n/2))*4,i<n/2?3.43:2.73,-2.33]
 
@@ -41,7 +41,7 @@ export default function bangun(M,{selesai,episode}){
 
   // Geladak potong: meja berpenggaris, panggung kecil, rangka celah, dan kotak daur ulang -------------------------------
   R.di(B.letak,r=>{
-    for(let i=0;i<12;i++)r.pasang(i%4?'kayu':'kayuTua',papan(6.1+.2*sin(i*1.9),.46,.12,{biji:60+i}),{z:2.6-i*.475,y:YD-.12})
+    for(let i=0;i<11;i++)r.pasang(i%4?'kayu':'kayuTua',papan(6.1+.2*sin(i*1.9),.46,.12,{biji:60+i}),{z:2.1-i*.475,y:YD-.12});for(let i=0;i<3;i++)r.pasang('kayuTua',papan(6,.46,.12,{biji:90+i}),{z:2.6+i*.46,y:YA-.12})
     for(const x of [-2.8,2.8]){r.pasang('kayuGelap',kotak(.24,.3,5.6,{r:.03}),{x,y:YD-.42});for(const z of [-2.4,0,2.4])r.pasang('kayuGelap',tabung(.18,.16,2.6,{sisi:10}),{x,z,y:-1.62})}
     r.pasang('kayuGelap',kotak(5.4,YT-YD,1.2,{r:.03}),{z:-1.6,y:YD})
     r.pasang('kayuMuda',kotak(4.75,.1,1.36,{r:.03}),{y:YM-.1});r.pasang('kayuGelap',kotak(4.6,.26,.06,{r:.02}),{y:YM-.36,z:.63})
@@ -68,7 +68,7 @@ export default function bangun(M,{selesai,episode}){
   })
   M.benda.daftarkan('ikatbilah',r=>{
     r.pasang('kain',tabung(.16,.16,.6,{sisi:18,r:.02}).rotateZ(PI/2),{x:.3,y:.16,warna:'#bcd3ff',bahan:{pancar:'#6f9cff',terang:.25}});for(const x of [-.2,.2])r.pasang('kuningan',cincin(.165,.022,{sisi:18,ruas:6}).rotateZ(PI/2),{x,y:.16})
-    r.pasang('marmer',kotak(.74,.31,.04,{r:.03}),{y:.03,z:.2,rx:-.25,warna:'#fff4de'})
+    r.pasang('marmer',kotak(.74,.31,.04,{r:.03}),{y:.03,z:.2,rx:-.25,warna:'#fff4de',bahan:{pancar:'#ffe9bd',terang:.42}})
     return [0,.19,.2,0,-.25,.21,.68]
   })
   const gPotong=B.kelompok(M),gulung=new Mesh(tabung(1,1,.98,{sisi:28}).rotateX(PI/2).translate(0,0,-.49),film),lembaran=new Mesh(kotak(1,.03,.95,{r:0}),film),sisa=new Mesh(kotak(1,.02,.93,{r:0}),jingga)
@@ -76,7 +76,7 @@ export default function bangun(M,{selesai,episode}){
   const garis=deret(M,kotak(.024,.014,.97,{r:0}),M.bahan('lampu',{pancar:'#ff8f5a',warna:'#fff0dc',terang:2}),40,gPotong)
   const celahR=deret(M,kotak(.27,.62,.03,{r:0}),lubang,24,gPotong),bilahR=deret(M,kotak(.23,.6,.06,{r:.01}),film,24,gPotong),salahR=deret(M,kotak(.22,.05,.5,{r:.01}),jingga,24,gPotong)
   const papanB=(l,di,o)=>pelat(M,{l,di,ry:PB,...o})
-  const utuhP=papanB(1.4,B(-1.45,YM,-.63),{t:.44,tinggi:.27}),bagianP=papanB(1.3,B(-1.7,YD,2.1),{t:.38,tinggi:.24,warna:'#8fd0ff'}),pisauP=papanB(.95,B(-1.75,YD,2.1),{t:.38,tinggi:.25,warna:'#ff9a6a'}),ulurP=papanB(.72,B(0,YM,-.63),{t:.4,tinggi:.26,warna:'#8fd0ff'}),jadiP=papanB(1.6,B(0,4.14,-2.35),{t:.5,tinggi:.33}),gulungP=papanB(.66,B(-2.02,YM+.66,0),{t:.34,tinggi:.21})
+  const utuhP=papanB(1.4,B(-1.45,YM,-.63),{t:.44,tinggi:.27}),bagianP=papanB(1.3,B(-.45,YA,3),{t:.42,tinggi:.27,warna:'#8fd0ff'}),pisauP=papanB(.95,B(-1.55,4.14,-2.33),{t:.38,tinggi:.25,warna:'#ff9a6a'}),ulurP=papanB(.72,B(0,YM,-.63),{t:.4,tinggi:.26,warna:'#8fd0ff'}),jadiP=papanB(1.6,B(.5,4.14,-2.33),{t:.5,tinggi:.33}),gulungP=papanB(.66,B(-2.02,YM+.66,0),{t:.34,tinggi:.21})
   const sepi=()=>{for(const o of [utuhP,bagianP,pisauP,ulurP,jadiP,gulungP])o.ganti('')}
   const bentang=u=>{const w=max(.001,u*LM/5);ulurKini=u;lembaran.visible=u>.02;lembaran.scale.x=w;lembaran.position.set(-LM/2+w/2,YM+.01,0)}
 
@@ -88,6 +88,8 @@ export default function bangun(M,{selesai,episode}){
     Q.pasang('kuningan',tali([[-.1,1.1,s*.5],[-.2,1.02,s*1.4],[-.32,.98,s*(TEPI+LS)]],{r:.025,sisi:6,ruas:14}))
   }
   Q.jadi(gRangka,{nama:'rangka sayap',diam:false})
+  // Bagian belakangnya terangkat, jadi celahnya terbaca dari depan.
+  gRangka.rotation.z=-.5;gRangka.position.set(-.485,-.04,0)
   const celahS=deret(M,kotak(.98,.02,1,{r:0}),lubang,24,gRangka),bilahS=deret(M,kotak(.98,.06,1,{r:0}),film,24,gRangka),lebihS=deret(M,kotak(.98,.06,1,{r:0}),jingga,12,gRangka)
   const diSayap=(s,i,n,y=.95)=>[-.85,y,s*(TEPI+(i+.5)*LS/n),0,[1,1,LS/n*.86]],miring={}
   function miringkan(n,langsung){
@@ -98,10 +100,10 @@ export default function bangun(M,{selesai,episode}){
   }
 
   // Garis lintasan yang hilang, kilau enam menara di sayap baru, dan angin laut -------------------------------------------
-  const jalur=[[[0,-11.5],[1.8,-24]],[[1.8,-24],[-1.6,-42]],[[-1.6,-42],[3,-66]]].map(([a,b])=>{const r=ruasCahaya(M,{warna:'#ffe2a0',tebal:.12,lebar:1.8});r.letakkan(a,b);r.tumbuh(0);return r}),tumbuh={}
-  const kilau=warnaCahaya.map((w,i)=>{const h=buatPendar(M,{jari:.62,warna:w,kuat:0});h.position.set(-.3-.55*(i%3),1.14,(i<3?1:-1)*1.45);return h})
+  const jalur=[[0,-11.5],[1.1,-17],[1.3,-24],[.2,-32],[-1.2,-41],[-.7,-52],[2.6,-66]].slice(1).map((b,i,q)=>{const r=ruasCahaya(M,{warna:'#ffe2a0',tebal:.07,lebar:1.1});r.letakkan(i?q[i-1]:[0,-11.5],b);r.tumbuh(0);return r}),tumbuh={}
+  const kilau=warnaCahaya.map((w,i)=>{const h=buatPendar(M,{jari:.34,warna:w,kuat:0});h.position.set(-.75,1.06,(i<3?1:-1)*(1.05+.5*(i%3)));return h})
   let garisKini=0
-  const lintasan=n=>{garisKini=n;jalur.forEach((r,i)=>r.tumbuh(min(1,max(0,n*3-i))));kilau.forEach((h,i)=>{h.material.uniforms.uKuat.value=1.5*min(1,max(0,n*6-i))})}
+  const lintasan=n=>{garisKini=n;jalur.forEach((r,i)=>r.tumbuh(min(1,max(0,n*6-i))));kilau.forEach((h,i)=>{h.material.uniforms.uKuat.value=1.5*min(1,max(0,n*6-i))})}
   const desir=urut(5,i=>{const m=new Mesh(new PlaneGeometry(2.8,.06),M.pendar({warna:'#e4eeff',kuat:0}));m.userData.tanpaPeta=true;m.renderOrder=6;m.rotation.y=.5;M.adegan.add(m);return m})
   M.ambien(t=>{
     desir.forEach((m,i)=>{const f=(t*.16+i*.21)%1;m.position.set(-5.5+11*f,2+.55*i+.15*sin(t+i),-4.2+.55*i);m.material.uniforms.uKuat.value=angin*.8*sin(f*PI)})
@@ -123,9 +125,9 @@ export default function bangun(M,{selesai,episode}){
     'E38/pisah':({varian})=>{
       v=varian
       return {
-        kamera:{putar:PB,tegak:{angkat:27},rebah:{angkat:22},titik:[B(-2.4,YD,2.4),B(2.4,YD,2.4),B(0,3,-1.5)]},
-        wadah:{meja:{slot:(i,r,id)=>{const [n,k]=id?id.slice(5).split('-').map(Number):[bagian,i+1];return B(-LM/2+(k-.5)*LM/n,YM+.01,0,0)},jarak:[.5,.9],soket:false},daur:{slot:i=>B(1.95+.05*(i%2),YD+.3+.07*i,1.65,12*i),skala:.3,jarak:[.8,.7],soket:false}},
-        alat:{lipat:{di:B(-1.7,YD,1.5),ry:PB,skala:.95}},
+        kamera:{putar:PB,tegak:{angkat:27},rebah:{angkat:22},titik:[B(-2.4,YA,3.4),B(2.4,YA,3.4),B(0,3,-1.5)]},
+        wadah:{meja:{slot:(i,r,id)=>{const [n,k]=id?id.slice(5).split('-').map(Number):[bagian,min(bagian,i+1)];return B(-LM/2+(k-.5)*LM/n,YM+.01,0,0)},jarak:[.5,.9],soket:false},daur:{slot:i=>B(1.95+.05*(i%2),YD+.3+.07*i,1.65,12*i),skala:.3,jarak:[.8,.7],soket:false}},
+        alat:{lipat:{di:B(-1.7,YA,2.9),ry:PB,skala:.95}},
         pasang(){
           gPotong.visible=false
           return {tampil(r,{baca:b}){bagian=b.bagian;utuhP.ganti(b.utuh.join('/')+' utuh');bagianP.ganti(b.bagian+' bagian');return 0},lepas:sepi}
@@ -135,8 +137,8 @@ export default function bangun(M,{selesai,episode}){
     'E38/potong':({varian})=>{
       v=varian
       return {
-        kamera:{putar:PB,tegak:{angkat:25},rebah:{angkat:20},titik:[B(-2.4,YD,2.4),B(2.4,YD,2.4),B(-2,4.6,-2.35),B(2,4.6,-2.35)]},
-        alat:{pisau:{di:B(-1.75,YD,1.5),ry:PB,skala:.95},ulur:{di:B(-.5,YD+.16,1.6),ry:PB,panjang:1.2},potong:{di:B(.55,YD,1.65),ry:PB,warna:'#e2553d'},satukan:{di:B(1.2,YD,1.65),ry:PB,warna:'#3f83cf',skala:.82}},
+        kamera:{putar:PB,tegak:{angkat:25},rebah:{angkat:20},titik:[B(-2.4,YA,3.4),B(2.4,YA,3.4),B(-2,4.6,-2.35),B(2,4.6,-2.35)]},
+        alat:{pisau:{di:B(-1.75,YA,2.9),ry:PB,skala:.95},ulur:{di:B(-.42,YA+.1,3),ry:PB,panjang:1.2},potong:{di:B(.72,YA,3),ry:PB,warna:'#e2553d'},satukan:{di:B(1.42,YA,3),ry:PB,warna:'#3f83cf',skala:.82}},
         pasang(){
           gPotong.visible=true
           return {lepas:sepi,tampil(r,{awal,baca:b}){
@@ -156,7 +158,7 @@ export default function bangun(M,{selesai,episode}){
     },
     'E38/pasang':({varian})=>{
       v=varian
-      const gantung=s=>({slot:GANTUNG.map(([b,y])=>[...diLipat(-.06,y,s*b),0]),jarak:[.62,.42],soket:false})
+      const gantung=s=>({slot:GANTUNG.map(([b,y])=>[...diLipat(.15,y,s*b),0]),jarak:[.62,.42],soket:false})
       return {
         kamera:{tegak:{angkat:21},rebah:{angkat:16},titik:[[-2.6,YD,1.95],[2.6,YD,1.95],[-2.6,3.2,-3.4],[2.6,3.2,-3.4],[0,4.4,-2.8]]},
         wadah:{rak:{slot:urut(5,i=>[-1.76+.88*i,YD+.36,1.5]),jarak:[.8,.6],soket:false},kiri:gantung(1),kanan:gantung(-1)},
@@ -177,7 +179,7 @@ export default function bangun(M,{selesai,episode}){
   }
 
   const adegan={
-    'E38/buka:0'(){bidik([[.2,1.1,-2.6],[3,1.1,-2.6],[1.5,3.2,-3.4]],{putar:18,angkat:16},[-6,0])},
+    'E38/buka:0'(){bidik([[-3.1,YD,-1],[-.1,YD,-1],[-1.6,3.3,-3.6]],{putar:-12,angkat:19},[6,0])},
     'E38/buka:1'(){bidik([[-1.3,1.1,-1],[1.3,1.1,-1],[0,3.3,-1.8]],{putar:32,angkat:8},[-8,0])},
     'E38/buka:2'(){bidik([B(-2.4,YD,.6),B(2.4,YD,.6),B(0,4.2,-2)],{putar:PB,angkat:17},[6,0])},
     'E38/buka:3'(){bidik([[-2.4,YD,-.6],[2.4,YD,-.6],[0,5,-3]],{angkat:9},[0,3])},
@@ -199,12 +201,12 @@ export default function bangun(M,{selesai,episode}){
     tanah(x,z){
       if(abs(x)<4.15&&z<3.4&&z>-10)return YD
       const [a,b]=B.balik(x,z)
-      if(abs(a)<3.05&&b<2.85&&b>-2.75)return b<-1&&b>-2.2&&abs(a)<2.7?YT:YD
+      if(abs(a)<3.05&&b<3.75&&b>-2.9)return b>2.34?YA:b<-1&&b>-2.2&&abs(a)<2.7?YT:YD
       return x>4&&x<7&&abs(z-.2)<.9?YD:-9
     },
     titik:{
       sayap:{di:[-1.8,YD,-.7],hadap:28,tera:[1.8,YD,-.7,-28],lipat:lipatDi,lipatJauh:true,nama:'galangan',lantai:'kayu',kamera:{angkat:13,titik:[[-2.5,YD,-1],[2.5,YD,-1],[0,3.8,-2.6]],jelajah:{tegak:{putar:-24,angkat:20},rebah:{putar:-20,angkat:16}}},
-        tanda:{titik:[[-2.6,YD,-2.2],[2.3,YD,-2.2],[-.2,4.9,-2.8]],putar:36,angkat:7,rebah:{putar:32,angkat:6}}},
+        tanda:{titik:[[-2.8,YD,-2],[2.8,YD,-2],[0,5,-2.8]],putar:13,angkat:12,rebah:{putar:13,angkat:9}}},
       meja:{di:B(-1.3,YT,-1.55),hadap:PB+8,tera:B(1.3,YT,-1.55,-8),lipat:lipatDi,lipatJauh:true,nama:'meja potong',lantai:'kayu',kamera:{putar:PB,angkat:18,jelajah:{tegak:{putar:-24,angkat:20},rebah:{putar:-20,angkat:16}}}}
     },
     jalan:[['sayap','meja',[[-1.3,YD,.3],[1.4,YD,.45],[3.8,YD,.6],[ujung[0],YD,ujung[2]],B(-2.6,YD,-.5),B(-2.5,YT,-1.5)]]],

@@ -51,7 +51,7 @@ export default function bangun(M,{selesai,episode}){
   const patok=[0,-14]
   M.aturAir({y:0,pusat:patok,petak:48,dangkal:'#3d62a8',dalam:'#0c1a48',buih:'#dfe9ff',ombak:.85})
   const gRute=new Group(),gTeluk=new Group(),gKota=new Group(),gHias=new Group(),gKabin=new Group(),sementara=new Vector3()
-  gKota.add(gHias);M.adegan.add(gRute,gTeluk,gKota,gKabin)
+  gKota.add(gHias);M.adegan.add(gRute,gTeluk,gKota,gKabin);gRute.name='gRute';gTeluk.name='gTeluk';gKota.name='gKota';gHias.name='gHias';gKabin.name='gKabin'
   let v=0,celah=2,G=[-58,-71,-71],ZL=-50.5,lipat=null,tokoh=null
 
   // Kota Balok --------------------------------------------------------------------------------------------
@@ -366,7 +366,7 @@ export default function bangun(M,{selesai,episode}){
   })
   const gHaluan=new Group(),gSuluh=new Group(),papanLipat=pelat('#8affb4',.95,.52)
   M.adegan.add(gHaluan,gSuluh,papanLipat.g);papanLipat.g.rotation.x=-.4
-  const suluhHaluan=buatSuluh(M,{induk:gHaluan,warna:'#ffc07a',kuat:26,jarak:16,nyala:0}),suluhKota=buatSuluh(M,{induk:gSuluh,warna:'#ffbe7e',kuat:13,jarak:11})
+  const suluhHaluan=buatSuluh(M,{induk:gHaluan,warna:'#ffc07a',kuat:19,jarak:15,nyala:0}),suluhKota=buatSuluh(M,{induk:gSuluh,warna:'#ffbe7e',kuat:13,jarak:11})
   // Makin terang fajarnya, makin redup suluhnya, supaya wajah dan tulisan tidak silau.
   let fajarLalu=-1,haluanNyala=0
   M.ambien(()=>{if(abs(fajar.n-fajarLalu)<.012)return;fajarLalu=fajar.n;suluhKota.pasang(1-.82*fajar.n);if(haluanNyala)suluhHaluan.pasang(1-.8*fajar.n)})

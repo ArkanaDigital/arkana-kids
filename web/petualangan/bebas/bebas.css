@@ -21,7 +21,7 @@
 /* Petunjuk dan nilai: kartu krem yang tenang supaya dunianya tetap menjadi pusat perhatian. */
 #arcade[data-dunia=siap] .play-info .bob-piece{display:none}
 #arcade[data-dunia=siap] .play-info{min-height:0}
-#arcade[data-dunia=siap] .arc-help{background:var(--kaca);color:var(--isi);padding:10px 10px 10px 18px;border-radius:24px;box-shadow:0 6px 24px #06182a40}
+#arcade[data-dunia=siap] .arc-help{background:var(--kaca);color:var(--isi);padding:10px 10px 10px 18px;gap:10px;border-radius:24px;box-shadow:0 6px 24px #06182a40}
 #arcade[data-dunia=siap] .arc-help:before{display:none}
 #arcade[data-dunia=siap] #objective{font-weight:800}
 #arcade[data-dunia=siap][data-tone=hint] .arc-help{background:#fff4cbf5;color:#5b3a06}

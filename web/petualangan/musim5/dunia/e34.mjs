@@ -115,7 +115,7 @@ export default function bangun(M,{selesai}){
   Lk.jadi(M.adegan,{nama:'lentera'});buatSuluh(M,{di:[0,3.7,.6],warna:'#ffc98a',kuat:15,jarak:9})
   kejauhan(M,{selesai,tanpa:['kincir','mesin','karang2'],geser:[6,0,6]});tanpaCermin(sela(M,{letak:[[-8,-2.5,-9,4],[3,-1.6,-11,3.8],[13,-1.4,-10,4.2],[20,-2,-8,4.4],[24,-2.4,3,3.6]],warna:'#eef2f2',teduh:'#a9b8c0'}))
   const hijau=taman(M,{T,luas:[-9,-8,24,11],tanah:karang,boleh:(x,z)=>!ruang(x,z)&&karang(x,z)>-.13&&!(abs(x-X)<3.8&&abs(z)<1.6)&&hypot(x-TK[0],z-TK[2])>1.2,urut:(x,z)=>min(1,abs(lekuk(x,z)-1)*.3),rumput:560,lumut:120,paku:44,biji:9})
-  const alatT=alatTetap(M,'roda',{di:[0,0,5.3]}),alatR=alatTetap(M,'roda',{di:[X+.3,0,5.6]})
+  const alatT=alatTetap(M,'roda',{di:[0,0,5.3]}),alatR=alatTetap(M,'roda',{di:[X+.3,0,6.3]})
 
   // Tabung tertutup dengan keping tulisan yang bisa berganti satuan.
   M.benda.daftarkan('kapsul',R=>{
@@ -166,7 +166,7 @@ export default function bangun(M,{selesai}){
       },
       'E34/rel':{
         kamera:{putar:0,angkat:17,wadah:['meja','skala'],titik:[[X-2.9,3.5,-.1],[X+2.7,.5,-.1],[X,3.4,-.1]],tegak:{longgar:1.03},rebah:{putar:9,longgar:1.02}},
-        wadah:{rel:{slot:DUDUK.map(x=>[x,.29,.68])},meja:{di:[X,.36,2.75],kolom:5,jarak:[.95,.6],warna:'#8a6a4a'}},alat:{skala:{di:[X+.3,0,5.6]}},
+        wadah:{rel:{slot:DUDUK.map(x=>[x,.29,.68])},meja:{di:[X,.14,3.65],kolom:5,jarak:[.95,.6],warna:'#8a6a4a'}},alat:{skala:{di:[X+.3,0,6.3]}},
         pasang(P){
           const kembali=pinjam(alatR),tulisan={}
           for(let i=1;i<=5;i++){const t=tulisanTabung();P.benda('tabung'+i).add(t);tulisan['tabung'+i]=t}

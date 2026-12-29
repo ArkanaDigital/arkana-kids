@@ -32,7 +32,7 @@ export function kapalKargo(R,letak){
 export function lantaiMenara(R,{x,y,z,r=3.4,warna='#e9dfcf',celah=()=>false}={}){
   R.di({x,z},q=>{
     q.pasang('bata',bubut([[r*.72,-2],[r*.64,.4],[r*.58,y-1.5],[r*.86,y-.55],[r*.97,y-.26]],{sisi:30}),{warna})
-    q.pasang('batu',tabung(r,r,.26,{sisi:40}),{y:y-.26,warna:'#b3a89f'});q.pasang('kuningan',cincin(r-.02,.05,{sisi:44,ruas:6}),{y:y-.1})
+    q.pasang('batu',tabung(r,r,.26,{sisi:40}),{y:y-.26,warna:'#b3a89f',bahan:{lapuk:[.12,.2,1,.6]}});q.pasang('kuningan',cincin(r-.02,.05,{sisi:44,ruas:6}),{y:y-.1})
     for(let i=0;i<24;i++){const a=i/12*PI;if(!celah(a))q.pasang('kuningan',tabung(.04,.032,.66,{sisi:6,r:0}),{x:(r-.14)*cos(a),z:(r-.14)*sin(a),y})}
     q.pasang('kuningan',cincin(r-.14,.04,{sisi:44,ruas:5}),{y:y+.66})
   })

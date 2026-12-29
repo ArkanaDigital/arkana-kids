@@ -1,6 +1,6 @@
 // Musim 2 · Kereta Kargo Nebula. Rel magnet melingkar di atas lembah hijau, dan tiap episode adalah satu perhentian
 // di lingkar yang sama. Harinya bergeser dari subuh ke sore, mataharinya tetap satu.
-import {BufferGeometry,CanvasTexture,CatmullRomCurve3,ConeGeometry,Euler,Float32BufferAttribute,Group,LinearFilter,LinearMipmapLinearFilter,Mesh,Quaternion,Vector3} from '../mesin/tiga.mjs'
+import {BufferGeometry,CanvasTexture,CatmullRomCurve3,ConeGeometry,Euler,Float32BufferAttribute,Group,InstancedMesh,LinearFilter,LinearMipmapLinearFilter,Matrix4,Mesh,Quaternion,Vector3} from '../mesin/tiga.mjs'
 import {TAU,perakit,pulau,kotak,tabung,bola,bubut,cincin,pahat,bintang,tali,titikBintang,gunung,lembut} from '../mesin/bentuk.mjs'
 import * as p from '../mesin/perabot.mjs'
 import {tabur,gradasi} from '../mesin/hias.mjs'
@@ -447,7 +447,7 @@ export function pelatAngka(M,{t=.56,l=t*.86,warna='#fdf4dd',tinta='#23424c'}={})
   const g=new Group(),R=perakit(M,{ao:false})
   R.pasang('kuningan',kotak(l+.09,t+.09,.07,{r:.03}),{y:-t/2-.045});R.pasang('mainan',kotak(l,t,.08,{r:.03}),{y:-t/2,z:.012,warna})
   R.jadi(g,{nama:'pelat',diam:false})
-  const h=M.angka.tulisan('0',{tinggi:t*.86,warna:tinta,maks:l*1.1});h.position.z=.062;g.add(h)
+  const h=M.angka.tulisan('0',{tinggi:t*.86,warna:tinta,maks:l*1.1});h.position.z=.062;g.add(h);g.traverse(o=>{o.castShadow=false})
   return {g,tulisan:h,ganti(n){h.ganti(n)}}
 }
 
@@ -510,6 +510,13 @@ export const METER=2.4
 export function daftarkanMuatan(M){
   const {daftarkan}=M.benda
   for(const [n,f] of Object.entries(gambarMuatan))daftarkan(n,f)
+  // Kapsul dari satu bahan saja, karena satu babak memuat sampai tiga puluh dua.
+  daftarkan('kapsul',(R,b)=>{
+    R.pasang('mainan',bubut([[0,0],[.15,.01],[.21,.09],[.22,.2],[.22,.4],[.18,.52],[.09,.585],[0,.6]],{sisi:20}),{warna:b.warna==='biru'?'#3f83cf':b.warna||'#f3ecdd'})
+    for(const y of [.14,.42])R.pasang('mainan',cincin(.222,.018,{sisi:20,ruas:5}),{y,warna:'#e0a63a'})
+    R.pasang('mainan',tabung(.1,.1,.03,{sisi:16}).rotateX(PI/2),{y:.29,z:.2,warna:'#bff2ee'})
+    return null
+  })
   // Panel surya: bingkai kuningan dan sel biru bergaris.
   daftarkan('panel',R=>{
     R.pasang('kuningan',kotak(.92,.06,.92,{r:.02}));R.pasang('cat',kotak(.82,.02,.82,{r:0}),{y:.055,warna:'#1f4c94',bahan:{lapuk:[.02,.05,.1,.3]}})
@@ -552,7 +559,7 @@ export function buatBaki(M,{di=[0,0,0],miring=32,l=1.95,kolom=2,baris=5,px=.9,pz
   for(const s of [-1,1])R.pasang('kuningan',kotak(.08,.25,d+.12,{r:.025,serat:'z'}),{x:s*l/2,y:-.14,z:-d/2})
   for(const z of [0,-d])R.pasang('kuningan',kotak(l+.1,.25,.08,{r:.025}),{y:-.14,z})
   for(let i=0;i<satu;i++){const [x,,z]=petak(i);R.pasang('kuningan',cincin(min(px,pz)*.36,.014,{sisi:14,ruas:4}),{x,y:.004,z})}
-  R.jadi(g,{nama:'baki',diam:false})
+  R.jadi(g,{nama:'baki',diam:false});hematBayang(g)
   g.position.set(...di);g.rotation.x=miring*rad;induk.add(g);g.updateWorldMatrix(true,false);g.getWorldQuaternion(q0)
   const asal=g.matrixWorld.clone(),y0=di[1],acak=i=>((i*7919)%13)/12-.5
   const pelat=nomor?pelatAngka(M,{t:.46,l:.7}):null,lampu=batas<99?buatLampu(M,{di:[0,.16,-d-.02],s:.55,pendar:.62,warna:'#ffd0a0',pancar:'#ff6a1f',terang:5,induk:g}):null
@@ -643,21 +650,38 @@ export function tumpukan(M,daftar,induk=M.adegan){
   tanpaCermin(g);induk.add(g)
   return {g,lepas(){g.removeFromParent();g.traverse(o=>o.geometry?.dispose())}}
 }
-/** Benda utuh yang ditinggalkan di dunia setelah babaknya selesai: [[benda,[x,y,z,ry,rx],skala],…]. */
+const jariMesh=o=>{o.geometry.boundingSphere||o.geometry.computeBoundingSphere();return o.geometry.boundingSphere.radius}
+/** Cukup bagian terbesarnya yang menjatuhkan bayangan. */
+export function hematBayang(g){
+  const m=[];g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)m.push(o)})
+  m.sort((a,b)=>jariMesh(b)-jariMesh(a)).forEach((o,i)=>{if(i)o.castShadow=false})
+  return m
+}
+/** Benda utuh yang dipajang di dunia: [[benda,[x,y,z,ry,rx],skala],…]. Benda yang sama digambar sekaligus. */
 export function gelar(M,daftar,induk=M.adegan){
-  const g=new Group()
-  for(const [b,[x,y,z,ry=0,rx=0],k=1] of daftar){const o=M.benda.benda(b);o.position.set(x,y,z);o.rotation.set(rx*rad,ry*rad,0,'YXZ');o.scale.setScalar(k);g.add(o)}
+  const g=new Group(),jenis=new Map(),e=new Euler(),q=new Quaternion(),X=new Matrix4()
+  for(const [b,[x,y,z,ry=0,rx=0],k=1] of daftar){
+    const n=JSON.stringify(b);if(!jenis.has(n))jenis.set(n,[b,[]])
+    jenis.get(n)[1].push(new Matrix4().compose(new Vector3(x,y,z),q.setFromEuler(e.set(rx*rad,ry*rad,0,'YXZ')),new Vector3(k,k,k)))
+  }
+  for(const [b,letak] of jenis.values()){
+    const o=M.benda.benda(b);o.updateMatrixWorld(true)
+    const bagian=hematBayang(o)
+    for(const [i,a] of bagian.entries()){
+      if(a.material.isShaderMaterial||letak.length<2){for(const m of letak){const c=a.clone();c.matrixAutoUpdate=false;c.matrix.multiplyMatrices(m,a.matrixWorld);g.add(c)}continue}
+      const c=new InstancedMesh(a.geometry,a.material,letak.length);letak.forEach((m,n)=>c.setMatrixAt(n,X.multiplyMatrices(m,a.matrixWorld)))
+      c.castShadow=!i;c.receiveShadow=true;c.computeBoundingSphere();g.add(c)
+    }
+  }
   tanpaCermin(g);induk.add(g)
-  return {g,lepas(){g.removeFromParent()}}
+  return {g,lepas(){g.removeFromParent();for(const c of g.children)c.isInstancedMesh&&c.dispose()}}
 }
 /** Benda babak tidak ikut di cermin, dan cukup bagian terbesarnya yang menjatuhkan bayangan. */
 export function ringkas(P){
-  const besar=o=>{o.geometry.boundingSphere||o.geometry.computeBoundingSphere();return o.geometry.boundingSphere.radius}
   for(const g of P.grup.children){
-    const m=[];g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)m.push(o)})
-    if(g.userData.ringkas===m.length)continue
-    g.userData.ringkas=m.length
-    m.sort((a,b)=>besar(b)-besar(a)).forEach((o,i)=>{o.layers.set(1);if(i)o.castShadow=false})
+    let n=0;g.traverse(o=>{if(o.isMesh)n++})
+    if(g.userData.ringkas===n)continue
+    g.userData.ringkas=n;tanpaCermin(g);hematBayang(g)
   }
 }
 export function isiAkhir(keadaan,wadah){

@@ -135,7 +135,7 @@ export default function bangun(M,{selesai}){
     jalan:[['atap','derek',[[3,0,5.5],[XD/2,0,5]],'E16/susun'],['derek','gerbong',[[XD+3,0,5.7],[XD*1.5,0,5]],'E16/derek']],
     peran:{
       'E16/susun':{kila:[-2.4,0,5.6,10],tera:[2.4,0,5.6,-10],lipat:[2.6,3.9,-7.6,-16]},
-      'E16/derek':{kila:[XD-1.3,0,5.9,8],tera:[XD+4.4,0,3.4,-30],lipat:[XD+1.8,4.4,-9,-16]},
+      'E16/derek':{kila:[XD-1.3,0,5.9,8],tera:[XD+1.5,0,5.9,-10],lipat:[XD+1.8,4.4,-9,-16]},
       'E16/sambung':{kila:[XG-1.5,0,4.7,10],tera:[XG+1.4,0,4.7,-10],lipat:[XG+2.2,5.6,-9,-16]}
     },
     tata({varian}){

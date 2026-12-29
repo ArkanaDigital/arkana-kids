@@ -46,7 +46,7 @@ export default function bangun(M,{selesai}){
   const pad=PX.map((x,i)=>{
     const b=buatBaki(M,{di:[x,YP,2],miring:35,l:1.74,kolom:3,baris:4,px:.54,pz:.64,lapis:.5,warna:WARNA[i],batas:99}),r=perakit(M,{ao:false})
     r.di({z:-2.8,rx:-35*rad},q=>{q.pasang('marmer',kotak(1.86,.16,.42,{r:.02}),{warna:'#e9dfcd'});for(const s of [-1,1])q.pasang('lampu',kotak(1.86,.04,.07,{r:0}),{y:.15,z:s*.12,warna:cat.magnet,bahan:magnet})})
-    r.di({z:-1.35,rx:-35*rad},q=>q.pasang('tembaga',tabung(.55,.62,.22,{sisi:20}),{y:-.42}))
+    r.di({z:-1.35,rx:-35*rad},q=>q.pasang('tembaga',tabung(.55,.62,.22,{sisi:20}),{y:-1.02}))
     r.jadi(b.g,{nama:'rel peron',diam:false})
     const m=new Mesh(helai,M.bahan('besi',{warna:'#8f979e'}));m.castShadow=true;m.position.set(x,-.95,.9);M.adegan.add(m)
     R.pasang('batu',bubut([[.95,0],[.8,.5],[.62,.62],[0,.62]],{sisi:16}),{x,y:-1.5,z:.9})
