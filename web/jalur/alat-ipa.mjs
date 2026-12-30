@@ -606,7 +606,7 @@ export const urut={w:1.9,bangun(K,{kartu,pilih,siklus,acak=kartu.map((_,i)=>i)})
   const kecil=min(.62,3.7/n/lebar*.96),depan=isi=>{const i=acak.indexOf(isi);return {x:(i-(n-1)/2)*3.7/n,y:.02,z:dua?1.02:.82,s:kecil,rx:-.5}}
   if(K.coba)for(const isi of acak)if(!pilih.includes(isi)){
     const g=K.benda(lembar(isi),{...depan(isi),aksi:'choice-'+isi}),p=di(pilih.length);tulis(g,isi)
-    K.geser(g,[['choice-'+isi,p.x,p.y,p.z-.03]],{penuh:{s:1,q:tegakKartu}})
+    K.geser(g,[['choice-'+isi,p.x,p.y,p.z+.05]],{penuh:{s:1,q:tegakKartu}})
   }
   for(let i=0;i<n;i++){
     const p=di(i),isi=pilih[i]

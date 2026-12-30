@@ -1,4 +1,4 @@
-# Pemeriksaan Arkana Kids 3.2.0
+# Pemeriksaan Arkana Kids 3.3.0
 
 Diuji pada 30 Desember 2026 di Chrome desktop dengan profil sementara. Seluruh 628 tes otomatis lulus. Untuk mengulangi alur di browser, siapkan [lingkungan pengujian](../../README.md). `npm run test:jalur`, `npm run test:offline` dan `FINAL_GPU=metal npm run test:final` lulus. Bukti per bagian berikut membedakan hasil simulasi dari pengujian perangkat dan telaah manusia.
 
