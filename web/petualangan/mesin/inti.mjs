@@ -20,7 +20,7 @@ export const mutuMesin={
 /** Tebak kelas perangkat. Layar sentuh memulai dari tingkat sedang, lalu turun sendiri bila berat. */
 export function pilihMutu(env=globalThis){
   const n=env.navigator||{},m=n.deviceMemory??4,c=n.hardwareConcurrency??4
-  if(m<=2||c<=2)return 'hemat'
+  if(n.connection?.saveData||m<=2||c<=2)return 'hemat'
   const jari=env.matchMedia?.('(pointer:coarse)').matches
   return !jari&&m>=8&&c>=8?'tinggi':'sedang'
 }
@@ -58,7 +58,13 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
   const pabrik=pabrikBahan({lukis,U})
 
   const tiap=new Set(),tokoh=new Set(),latar=new Set(),sebelum=new Set(),buang=[]
-  let waktu=0,jam=0,raf=0,lalu=0,jalan=false,tampak=true,mati=false,bangunSampai=0,bingkai=0,lebar=0,tinggi=0,kerapatan=1,skala=1
+  let waktu=0,jam=0,raf=0,lalu=0,jalan=false,tampak=!document.hidden,mati=false,bangunSampai=0,bingkai=0,lebar=0,tinggi=0,kerapatan=1,skala=1
+  let tunggu
+  function hentikanBingkai(){
+    clearTimeout(tunggu)
+    cancelAnimationFrame(raf)
+    raf=0
+  }
   const catat=[]
 
   const M={canvas,renderer,adegan,kamera,U,mutu,lukis,saklar,diam,uji,
@@ -85,7 +91,7 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
       if(jalan&&!raf&&tampak&&!mati){lalu=0;raf=requestAnimationFrame(putar)}
     },
     mulai(){jalan=true;M.bangun(20)},
-    berhenti(){jalan=false;cancelAnimationFrame(raf);raf=0},
+    berhenti(){jalan=false;hentikanBingkai()},
     gambar,ukur,maju,detak,bongkar,hangatkan,
     statistik(){
       const s=[...catat].sort((a,b)=>a-b)
@@ -146,14 +152,16 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
     const sepi=jam-bangunSampai
     // Sepi terlalu lama: melambat dulu, lalu berhenti menggambar sampai anak menyentuh layar lagi.
     if(sepi>40&&!tiap.size){return}
-    if(sepi>(diam?.5:20)&&bingkai%1===0){
+    const lambat=sepi>(diam?.5:20)
+    if(lambat){
       if(diam&&sepi>1)return
-      setTimeout(()=>{if(!raf&&jalan&&tampak&&!mati)raf=requestAnimationFrame(putar)},110)
+      tunggu=setTimeout(()=>{if(!raf&&jalan&&tampak&&!mati)raf=requestAnimationFrame(putar)},110)
     }else raf=requestAnimationFrame(putar)
     for(let i=0;i<cepat;i++)detak(Math.min(jeda,1/15))
     if(!diam||tiap.size)M.bayangKotor=true
     gambar()
-    if(jeda>0&&jeda<.25){
+    // Jeda yang disengaja ketika diam tidak menunjukkan kinerja GPU.
+    if(!lambat&&jeda>0&&jeda<.25){
       catat.push(jeda*1000)
       if(catat.length>240)catat.shift()
       sesuaikan()
@@ -167,7 +175,13 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
     periksa=0
     const s=catat.slice(-80).sort((a,b)=>a-b),tengah=s[s.length>>1]
     if(tengah<30)return
-    if(skala>.72){skala*=.86;ukur(canvas.clientWidth,canvas.clientHeight,kerapatan)}
+    if(skala>.72){
+      skala*=.86
+      mutu.hiasan*=.8
+      mutu.tiapBayang=Math.min(4,mutu.tiapBayang+1)
+      mutu.tiapCermin=Math.min(4,mutu.tiapCermin+1)
+      ukur(canvas.clientWidth,canvas.clientHeight,kerapatan)
+    }
     else if(M.air&&mutu.cermin>0&&M.air.u.uPantul.value){mutu.cermin=0;M.air.aturPantulan(0)}
     else if(mutu.msaa){mutu.msaa=0;M.pasca.utama.samples=0;M.pasca.utama.dispose()}
     catat.length=0
@@ -202,9 +216,9 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
   const lihat=()=>{
     tampak=!document.hidden
     if(tampak)M.bangun(20)
-    else{cancelAnimationFrame(raf);raf=0}
+    else hentikanBingkai()
   }
-  const putus=e=>{e.preventDefault();mati=true;cancelAnimationFrame(raf);raf=0;hilang?.()}
+  const putus=e=>{e.preventDefault();mati=true;hentikanBingkai();hilang?.()}
   document.addEventListener('visibilitychange',lihat)
   canvas.addEventListener('webglcontextlost',putus)
 

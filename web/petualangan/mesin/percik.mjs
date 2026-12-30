@@ -30,6 +30,7 @@ export function buatPercik(M){
   /** percik(titik,{jumlah,jenis:'bintang'|'debu',warna,sebar,naik,umur,ukuran}) */
   return function percik(titik,{jumlah=14,jenis:n='bintang',warna=['#fff1c4','#ffd27a','#bff2ee'],sebar=1.6,naik=2.4,umur=.95,ukuran=1,berat=n==='debu'?.6:3.2,hambat=n==='debu'?3.5:.8,tunda=0}={}){
     if(M.diam)jumlah=Math.min(5,jumlah)
+    else jumlah=Math.ceil(jumlah*M.mutu.hiasan)
     const j=jenis[n]
     for(let i=0;i<jumlah;i++){
       const a=rng()*6.283,r=sebar*Math.sqrt(rng()),k=j.ke++%N
