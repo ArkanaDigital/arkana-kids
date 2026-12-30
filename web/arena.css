@@ -11,6 +11,17 @@
   background-position:calc(1% + var(--col)*49%) calc(1% + var(--row)*49%);
   aspect-ratio:1;flex:none;border-radius:14px;
 }
+/* Peta datar hanya memakai bagian benda dari atlas lama. */
+.world[data-game=pasar] .cover-art{background-size:486% 486%;background-position:92.5% 5%}
+.world[data-game=pulau] .cover-art{background-size:504% 504%;background-position:87% 89.1%}
+.world[data-game=timbang] .cover-art{background-size:344% 344%;background-position:2% 97%}
+.world[data-game=pola] .cover-art{background:url('/assets/mainan.webp') 80% 20%/600% 600%,linear-gradient(145deg,#fff7c5,#ffc058)}
+.world:is([data-game=kereta],[data-game=kastel],[data-game=laut]) .cover-art{
+ background:url('/assets/objek.webp') var(--sprite)/200% 300%,linear-gradient(145deg,#fffcdb,#acdeff);
+ background-blend-mode:multiply}
+.world[data-game=laut]{--sprite:right center}
+.world[data-game=kereta]{--sprite:right top}
+.world[data-game=kastel]{--sprite:left top}
 .arena-link{
  padding:5px 14px 5px 7px;gap:12px;border-radius:18px;color:white;
  background:linear-gradient(125deg,#173350,#225395 65%,#416bbf);position:relative;
@@ -39,7 +50,7 @@
 body[data-view=arena]{background:#0b1236}
 #arcade{min-height:0;flex:1}
 .mode{border:1px solid #b8d6cb;border-radius:14px;background:white;color:var(--teal);min-width:44px;min-height:44px;justify-content:center}
-/* A fixed play space. Each scene occupies a quadrant of the shared landscape. */
+/* Potongan langit dan meja dipakai di kedua orientasi, tanpa tanaman di tepi gambar. */
 body[data-view=game]{overflow:hidden;background:#93dcfb}
 body[data-view=game]>.top,body[data-view=game] #network.offline{display:none}
 body[data-view=game] #utama{width:100%;max-width:none;padding:0}
@@ -49,13 +60,20 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
  grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
  padding:clamp(9px,2dvh,26px) 0 clamp(16px,3dvh,36px);gap:clamp(9px,1.75dvh,26px);
  color:#144573;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
- background:#92d8fa url('/assets/taman.webp') 99.7% 99.7%/201% 201% no-repeat
+ --taman:url('/assets/taman.webp');
+ background:#92d8fa var(--taman) 99.7% 99.7%/274% 201% no-repeat
 }
-@media(orientation:portrait){#arcade{background-image:url('/assets/taman-tegak.webp')}}
+@media(orientation:portrait){#arcade{--taman:url('/assets/taman-tegak.webp')}}
 #arcade:is([data-game=laut],[data-game=timbang]){background:#80e0f5 url('/assets/teluk.webp') center/cover}
-#arcade[data-game=angkasa]{background-position:.3% .3%;background-color:#333891}
-#arcade[data-game=pasar]{background-position:99.7% .3%;--accent:#93401a}
-#arcade:is([data-game=kereta],[data-game=kastel]){background-position:.3% 99.7%}
+#arcade[data-game=angkasa]{background-position:.3% .3%;background-size:201% 201%;background-color:#333891}
+#arcade[data-game=pasar]{background-position:81.3% 11%;background-size:460% 430%;--accent:#93401a}
+#arcade[data-game=pasar]:not([data-dunia=siap])::before{
+ content:'';position:absolute;z-index:-1;inset:0 0 auto;height:11%;pointer-events:none;
+ background:linear-gradient(transparent 67%,#a2572926 68%,#7b431e33),repeating-linear-gradient(90deg,#fff5d3 0 5%,#ffad3c 5% 10%);
+ mask:linear-gradient(black,black) top/100% 76% no-repeat,radial-gradient(ellipse 50% 100% at top,black 97%,transparent 100%) bottom/5% 25% repeat-x
+}
+#arcade:is([data-game=kereta],[data-game=kastel]){background-position:.3% 67.1%;background-size:201% 400%}
+@media(orientation:portrait){#arcade:is([data-game=kereta],[data-game=kastel]){background-position:.3% 69.7%;background-size:201% 360%}}
 #arcade:is([data-game=pola],[data-game=ingatan]){--accent:#5c318d}
 #arcade .game-head{gap:clamp(6px,1.45vw,14px);padding:0 clamp(9px,2.6vw,38px);z-index:2}
 #arcade :is(.mode,.back){min-width:0;min-height:0;font-weight:900}

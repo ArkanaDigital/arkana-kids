@@ -1,7 +1,7 @@
 // Musim 2 · Kereta Kargo Nebula. Rel magnet melingkar di atas lembah hijau, dan tiap episode adalah satu perhentian
 // di lingkar yang sama. Harinya bergeser dari subuh ke sore, mataharinya tetap satu.
-import {BufferGeometry,CanvasTexture,CatmullRomCurve3,ConeGeometry,Euler,Float32BufferAttribute,Group,InstancedMesh,LinearFilter,LinearMipmapLinearFilter,Matrix4,Mesh,Quaternion,Vector3} from '../mesin/tiga.mjs'
-import {TAU,perakit,pulau,kotak,tabung,bola,bubut,cincin,pahat,bintang,tali,titikBintang,gunung,lembut} from '../mesin/bentuk.mjs'
+import {BufferGeometry,CanvasTexture,CatmullRomCurve3,Euler,Float32BufferAttribute,Group,InstancedMesh,LinearFilter,LinearMipmapLinearFilter,Matrix4,Mesh,Quaternion,Vector3} from '../mesin/tiga.mjs'
+import {TAU,kristal,perakit,pulau,kotak,tabung,bola,bubut,cincin,pahat,bintang,tali,titikBintang,gunung,lembut} from '../mesin/bentuk.mjs'
 import * as p from '../mesin/perabot.mjs'
 import {tabur,gradasi} from '../mesin/hias.mjs'
 import {pegas} from '../mesin/gerak.mjs'
@@ -256,7 +256,7 @@ export function pot(R,{biji=1,...letak}={}){
 }
 
 // Pemandangan jauh --------------------------------------------------------------------------------------------
-/** Lembah hijau jauh di bawah rel: bukit bergelombang, sungai, dan hutan kecil. */
+/** Lembah hijau jauh di bawah rel: bukit bergelombang, sungai, dan kristal. */
 export function lembah(M,{y=-19,biji=4,jari=150,warna='#86a953',sungai=true,hutan=340,pusat=[0,-50],tinggi=11,terang=['#5f8a4a','#7ba356','#8fb35c','#4f7a4c']}={}){
   const R=perakit(M,{ao:false}),[cx,cz]=pusat,bukit=(x,z)=>{const n=gunung(x*.02+biji,z*.02,biji*2.1,4);return tinggi*max(0,(n-.36)*2.1)**1.5+1.4*gunung(x*.07,z*.07,biji,2)}
   const alur=(x,z)=>z+10*sin(x*.045+biji)+5*sin(x*.11),tanah=(x,z)=>bukit(x,z)*lembut(3,24,abs(alur(x,z)+18))
@@ -267,8 +267,8 @@ export function lembah(M,{y=-19,biji=4,jari=150,warna='#86a953',sungai=true,huta
   R.pasang('rumput',bubut([[520,0],[jari*1.6,-.4],[jari*.9,-2.4]],{sisi:56}),{x:cx,y:y-.4,z:cz,warna,bahan:{skala:.045,timbul:.7,lapuk:[0,0,0,0]}})
   const L=new Group();R.jadi(L,{nama:'lembah',bayang:false});M.adegan.add(tanpaCermin(L))
   if(hutan){
-    const g=gradasi(new ConeGeometry(1,3.4,5,1).toNonIndexed().translate(0,1.6,0),'#6f7f5a','#ffffff',3)
-    M.adegan.add(tanpaCermin(tabur(M,{geometri:g,bahan:M.bahan('daun',{warna:'#ffffff',vertex:true}),jumlah:hutan,biji:biji+3,nama:'hutan',terima:false,letak(r){
+    const g=gradasi(kristal(1,2.6,{biji}),'#6f7f5a','#ffffff',3)
+    M.adegan.add(tanpaCermin(tabur(M,{geometri:g,bahan:M.bahan('polos',{warna:'#ffffff',vertex:true}),jumlah:hutan,biji:biji+3,nama:'kristal lembah',terima:false,letak(r){
       const x=r.antara(-96,96),z=r.antara(-90,62)
       if(abs(alur(x,z)+18)<8||gunung(x*.05+9,z*.05,biji,3)<.47)return null
       return {x:x+cx,y:y+tanah(x,z)-.2,z:z+cz,s:r.antara(.6,1.35),sy:r.antara(.8,1.35),warna:r.pilih(terang)}

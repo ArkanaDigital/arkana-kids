@@ -7,7 +7,7 @@ const themes = [
   ['tas', 'buku', 'pensil', 'bola', 'layang', 'kereta'],
   ['donat', 'kue', 'roti', 'susu', 'stroberi', 'jeruk'],
   ['mahkota', 'kunci', 'kristal', 'peti', 'menara', 'jembatan'],
-  ['pohon', 'layang', 'bola', 'payung', 'gerbong', 'apel']
+  ['pensil', 'layang', 'bola', 'payung', 'gerbong', 'apel']
 ]
 const names = {layang: 'layang-layang', peti: 'peti harta', susu: 'kotak susu'}
 const describe = id => names[id] || id

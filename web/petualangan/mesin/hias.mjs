@@ -1,4 +1,4 @@
-// Hiasan bertaburan. Ribuan rumput, kerikil dan bunga digambar dengan satu panggilan lewat InstancedMesh.
+// Hiasan bertaburan. Ribuan kristal, kerikil dan bintang digambar dengan satu panggilan lewat InstancedMesh.
 import {InstancedMesh,Matrix4,Quaternion,Euler,Vector3,Color,Float32BufferAttribute} from './tiga.mjs'
 import {pengacak} from '../logika.mjs'
 import {rumpun,batu,bola,bubut,pahat,titikBintang} from './bentuk.mjs'
@@ -22,7 +22,7 @@ export function tabur(M,{geometri,bahan,jumlah,letak,biji=1,bayang=false,terima=
   }
   m.count=jadi
   m.name=nama
-  // Lapisan 1 tidak ikut digambar di pantulan air. Rumput kecil di sana hampir tidak terlihat.
+  // Lapisan 1 tidak ikut digambar di pantulan air. Kristal kecil di sana hampir tidak terlihat.
   if(!cermin)m.layers.set(1)
   m.castShadow=bayang
   m.receiveShadow=terima
@@ -41,11 +41,11 @@ export function gradasi(g,bawah,atas,tinggi){
   return g
 }
 
-/** Rumput bergoyang di permukaan `tinggi(x,z)`. `boleh(x,z)` membatasi tempatnya. */
+/** Penanda hijau di permukaan `tinggi(x,z)`. `boleh(x,z)` membatasi tempatnya. */
 export function rumput(M,{jumlah=500,luas,tinggi,boleh=()=>true,warna=['#8fb04a','#b2c95c','#cfd06a','#9dbd58'],besar=1,biji=1}){
-  const g=gradasi(rumpun({helai:10,biji}),'#6f7f45','#ffffff',.3)
-  const b=M.bahan('daun',{warna:'#ffffff',vertex:true,angin:.55,tembus:'#b9cf5a'})
-  return tabur(M,{geometri:g,bahan:b,jumlah,biji,nama:'rumput',letak(r){
+  const g=gradasi(rumpun({biji}),'#6f7f45','#ffffff',.3)
+  const b=M.bahan('polos',{warna:'#ffffff',vertex:true})
+  return tabur(M,{geometri:g,bahan:b,jumlah,biji,nama:'penanda hijau',letak(r){
     const [x0,z0,x1,z1]=luas,x=r.antara(x0,x1),z=r.antara(z0,z1)
     return boleh(x,z)?{x,y:tinggi(x,z)-.02,z,s:besar*r.antara(.6,1.25),warna:r.pilih(warna)}:null
   }})
@@ -58,10 +58,10 @@ export function kerikil(M,{jumlah=160,luas,tinggi,boleh=()=>true,warna=['#8a8a92
   }})
 }
 
-/** Bunga delapan kelopak dari dua persegi, sama dengan bintang di ubin dan lentera. */
+/** Bintang delapan sudut, sama seperti pola di ubin dan lentera. */
 export function bunga(M,{jumlah=60,luas,tinggi,boleh=()=>true,warna=['#ffd66b','#ff9e7a','#e9f1ff','#c9a4ff'],besar=1,biji=3}){
   const g=pahat(titikBintang(.075,8,.045),.018,{r:.006,rebah:true}).rotateX(.35).translate(0,.24,0)
-  return tabur(M,{geometri:g,bahan:M.bahan('daun',{warna:'#ffffff',angin:.9,tembus:'#806040'}),jumlah,biji,nama:'bunga',letak(r){
+  return tabur(M,{geometri:g,bahan:M.bahan('polos',{warna:'#ffffff'}),jumlah,biji,nama:'bintang',letak(r){
     const [x0,z0,x1,z1]=luas,x=r.antara(x0,x1),z=r.antara(z0,z1)
     return boleh(x,z)?{x,y:tinggi(x,z)-.03,z,s:besar*r.antara(.8,1.4),warna:r.pilih(warna)}:null
   }})

@@ -1,7 +1,7 @@
 // Musim 4 · Observatorium di Atas Awan. Batu putih, kuningan dan langit violet di puncak lautan awan.
 // Berkas ini berisi langit musim, perabot observatorium yang dipakai bersama, dan rupa benda khususnya.
-import {BufferGeometry,CircleGeometry,Color,Float32BufferAttribute,Group,Mesh,ShaderMaterial,mergeGeometries} from '../mesin/tiga.mjs'
-import {TAU,perakit,pulau,kotak,tabung,bubut,bola,cincin,tali,pahat,bintang,kubah,lengkungProfil} from '../mesin/bentuk.mjs'
+import {BufferGeometry,CircleGeometry,Color,Float32BufferAttribute,Group,Mesh,ShaderMaterial} from '../mesin/tiga.mjs'
+import {TAU,kristal,perakit,pulau,kotak,tabung,bubut,bola,cincin,tali,pahat,bintang,kubah,lengkungProfil} from '../mesin/bentuk.mjs'
 import * as p from '../mesin/perabot.mjs'
 import {tabur} from '../mesin/hias.mjs'
 import {lautAwan,gumpalAwan,serbukBintang} from '../mesin/cuaca.mjs'
@@ -213,18 +213,9 @@ export function kubahTeleskop(M,{r=3.4,dinding=1.5,lebar=26,rusuk=9,buka=0,terop
   return K
 }
 
-/** Sulur berdaun yang menjuntai dari tepi batu. */
-const sulur=(biji=1)=>{
-  const b=[]
-  for(let i=0;i<13;i++){
-    const a=i*2.4+biji,y=-.09*i,s=.105*(1-.035*i)
-    b.push(pahat([[0,-.5*s],[s*.9,0],[0,.55*s],[-s*.2,0]],.006,{r:0}).rotateX(-.9).translate(.03,0,.05).rotateY(a).translate(.02*sin(i*.9),y,.02*cos(i*1.3)))
-  }
-  return mergeGeometries(b)
-}
-/** Taman gantung: daun menjuntai sepanjang `titik(rng)` -> [x,y,z]. */
+/** Kristal menjuntai di tepi batu sepanjang titik(rng) -> [x,y,z]. */
 export const tamanGantung=(M,{jumlah=60,titik,biji=1,warna=['#7fa95a','#97bd63','#6b9a5a','#b2c46a'],besar=1,induk=M.adegan})=>{
-  const m=tabur(M,{geometri:sulur(biji),bahan:M.bahan('daun',{warna:'#ffffff',tembus:'#b9cf5a'}),jumlah,biji,nama:'taman gantung',
+  const m=tabur(M,{geometri:kristal(.085,1.08,{biji}).rotateX(PI),bahan:M.bahan('polos',{warna:'#ffffff'}),jumlah,biji,nama:'kristal gantung',
     letak(r){const q=titik(r);return q&&{x:q[0],y:q[1],z:q[2],ry:r()*6.28,s:besar*r.antara(.7,1.25),sy:r.antara(.7,1.5),warna:r.pilih(warna)}}})
   induk.add(m)
   return m

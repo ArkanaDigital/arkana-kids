@@ -1,4 +1,4 @@
-// Perabot dunia: dermaga, rumah, lentera, pohon, pagar. Setiap fungsi menambah bagian ke sebuah perakit,
+// Perabot dunia: dermaga, rumah, lentera, kristal, pagar. Setiap fungsi menambah bagian ke sebuah perakit,
 // jadi puluhan benda akhirnya menjadi beberapa mesh saja. Semua berdiri di atas y=0 setempat.
 import {pengacak} from '../logika.mjs'
 import {TAU,kotak,papan,tabung,bubut,bola,cincin,batu,pahat,bintang,lengkungan,kubah,tali,gerigi,lengkungProfil,rumpun} from './bentuk.mjs'
@@ -168,41 +168,7 @@ export function gapura(R,{l=1.8,t=2.7,tebal=.55,...letak}={}){
   })
 }
 
-/** Pohon dari kayu dan daun. jenis: 'bundar', 'cemara', 'kurma'. */
-export function pohon(R,{s=1,jenis='bundar',biji=1,warna,...letak}={}){
-  const rng=pengacak(biji*53+1)
-  R.di({...letak,s},r=>{
-    if(jenis==='kurma'){
-      const m=rng.antara(.2,.55),pt=[[0,0,0],[m*.2,.9,0],[m*.6,1.8,0],[m,2.6,0]]
-      r.pasang('kayuTua',tali(pt,{r:.11,sisi:8,ruas:12}))
-      for(let i=1;i<9;i++){const f=i/9;r.pasang('kayuTua',cincin(.115,.022,{sisi:9,ruas:4}),{x:m*f*f,y:2.55*f,rz:-m*f*.5})}
-      for(let i=0;i<9;i++){
-        const a=TAU*i/9+rng.antara(-.2,.2),p=rng.antara(1,1.35),n=7
-        r.di({x:m,y:2.6,ry:a},q=>{
-          q.pasang('daun',tali([[0,0,0],[p*.4,.28,0],[p*.8,.1,0],[p,-.32,0]],{r:.018,sisi:4,ruas:7}),{warna:'#6f7a34'})
-          for(let j=1;j<=n;j++)for(const k of [-1,1]){
-            const f=j/n,x=p*f,y=.28*sin(f*PI)*1.1-.32*f*f,b=.34*sin(f*PI*.8+.35)
-            q.pasang('daun',pahat([[0,-.028],[b*.6,-.036],[b,0],[b*.6,.036],[0,.028]],.008,{r:0}),{x,y,ry:-k*1.05,rz:-.35,rx:PI/2,warna:rng.pilih(['#6d8f3b','#7fa143','#5d7f36'])})
-          }
-        })
-      }
-      for(let i=0;i<5;i++){const a=TAU*i/5;r.pasang('mainan',bola(.055,{sisi:8}),{x:m+.13*cos(a),y:2.38,z:.13*sin(a),warna:'#a5552d'})}
-    }else if(jenis==='cemara'){
-      r.pasang('kayuTua',tabung(.1,.05,2,{sisi:7}))
-      for(let i=0;i<5;i++){
-        const f=i/4,j=.78*(1-f*.72),n=9
-        r.pasang('daun',bubut([[.03,.5*(1-f*.4)],[j*.5,.16],[j,-.04],[j*.92,-.07],[.05,.05]],{sisi:n}),{y:.5+f*1.45,ry:i*1.1,warna:warna||['#3f6b46','#4a7a4c','#55884f','#5f9455','#6da05c'][i]})
-      }
-    }else{
-      const m=rng.antara(-.1,.1)
-      r.pasang('kayuTua',tali([[0,0,0],[m,.45,.03],[m*.3,.95,0]],{r:.075,sisi:7,ruas:7}))
-      for(let i=0;i<6;i++){
-        const a=TAU*i/5,j=i?.3:0,b=i?rng.antara(.28,.4):.46
-        r.pasang('rumput',batu(b,{biji:biji*7+i,rincian:2,pipih:.92,kasar:.3}),{x:j*cos(a)+m,y:i?.88+rng.antara(-.05,.18):1.08,z:j*sin(a),warna:warna||rng.pilih(['#6f9a45','#86ad4c','#5f8b42']),bahan:{lapuk:[0,0,0,0],skala:.8}})
-      }
-    }
-  })
-}
+export {gugusKristal as pohon} from './bentuk.mjs'
 
 /** Gugusan batu di tepi air. */
 export function batuan(R,{jumlah=5,sebar=1.2,besar=.5,biji=1,bahan='batu',warna,...letak}={}){

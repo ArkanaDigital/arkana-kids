@@ -1,5 +1,5 @@
 // Perabot Bukit Tenda: tenda kain yang rebah, tegak atau melayang, tali, gerbang bertanda, jembatan gantungan,
-// dan daun yang memperlihatkan angin.
+// dan potongan kertas yang memperlihatkan angin.
 import {BufferGeometry,Color,CylinderGeometry,DynamicDrawUsage,Float32BufferAttribute,Group,InstancedMesh,Matrix4,Mesh,Quaternion,Vector3} from '../mesin/tiga.mjs'
 import {TAU,bola,bubut,cincin,kotak,lembut,lengkungan,pahat,papan,perakit,tabung,tali,titikBintang} from '../mesin/bentuk.mjs'
 import {pengacak} from '../logika.mjs'
@@ -123,14 +123,14 @@ export function gerbangTanda(M,{x,y,z,ry=0,plus=true,s=1}){
   return {g,lonjak(){M.gerak.dari(.5,(_,t)=>{const q=sin(t*PI)*(1-t);g.scale.set(s*(1+.1*q),s*(1-.14*q+.1*sin(t*PI*2)*(1-t)),s*(1+.1*q))},{ease:'rata',atas:g})}}
 }
 
-/** Daun dan kelopak yang terbawa angin. kuat(n) mengubah banyak dan lajunya. */
+/** Potongan kertas warna-warni yang terbawa angin. kuat(n) mengubah banyak dan lajunya. */
 export function daunTerbang(M,{jumlah=26,luas=[-9,-10,9,8],tinggi=[2.3,6.5],arah=[1,.12],warna=['#d9a441','#c96a3f','#9db35a','#f0dcae'],biji=5}={}){
-  const g=new BufferGeometry().setFromPoints([[-.11,0,0],[0,.012,.05],[.13,0,0],[0,.012,-.05]].map(p=>new Vector3(...p)))
-  g.setIndex([0,1,2,0,2,3]);g.setAttribute('uv',new Float32BufferAttribute([0,0,.5,1,1,0,.5,0],2));g.computeVertexNormals()
+  const g=new BufferGeometry().setFromPoints([[-.09,0,-.04],[-.09,0,.04],[.09,0,.04],[.09,0,-.04]].map(p=>new Vector3(...p)))
+  g.setIndex([0,1,2,0,2,3]);g.setAttribute('uv',new Float32BufferAttribute([0,0,0,1,1,1,1,0],2));g.computeVertexNormals()
   const t=new InstancedMesh(g,M.bahan('kain',{warna:'#ffffff'}),jumlah),rng=pengacak(biji),m=new Matrix4(),q=new Quaternion(),e=new Vector3(),p=new Vector3(),s=new Vector3()
   const [x0,z0,x1,z1]=luas,D=Array.from({length:jumlah},()=>({x:rng(),z:z0+(z1-z0)*rng(),y:tinggi[0]+(tinggi[1]-tinggi[0])*rng()**1.6,f:rng()*6,l:.75+.6*rng(),s:.7+.7*rng()}))
   D.forEach((_,i)=>t.setColorAt(i,new Color(warna[i%warna.length])))
-  t.frustumCulled=false;t.name='daun terbang';t.castShadow=false
+  t.frustumCulled=false;t.name='kertas terbang';t.castShadow=false
   M.adegan.add(t)
   const A={laju:1,t,kuat(n){A.laju=n}}
   let j=0

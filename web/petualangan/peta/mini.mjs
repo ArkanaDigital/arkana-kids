@@ -3,7 +3,7 @@
 import {BufferGeometry,CatmullRomCurve3,Float32BufferAttribute,Vector3} from '../mesin/tiga.mjs'
 import {TAU,tabung,bubut,bola,cincin,pahat,bintang,lengkungan,kubah,tali,gerigi,batu,kristal,pulau,lingkaran,lengkungProfil} from '../mesin/bentuk.mjs'
 
-const {PI,sin,cos,hypot,atan2,min,max,round,abs}=Math
+const {PI,sin,cos,hypot,atan2,min,max,round}=Math
 
 // Susunan titik balok dihitung sekali. Tiap titik: [tanda x, tanda y, tanda z, sumbu mukanya], tiap segitiga punya sumbu UV.
 const susunan=(()=>{
@@ -146,30 +146,7 @@ export function balokMainan(R,{s=.5,warna='#5aa86a',...letak}={}){
   })
 }
 
-export function pohonMini(R,{s=1,jenis='bundar',warna,biji=1,...letak}={}){
-  R.di({...letak,s},r=>{
-    if(jenis==='cemara'){
-      r.pasang('kayuTua',tabung(.1,.07,.5,{sisi:6,r:0}))
-      for(const [y,j,h] of [[.32,.62,.8],[.82,.48,.7],[1.26,.33,.62]])r.pasang('daun',bubut([[j*.5,-.04],[j,0],[j*.52,h*.42],[0,h]],{sisi:8}),{y,ry:y*3,warna:warna||(y<.5?'#3d7a4a':y<1?'#4b8c52':'#63a35f')})
-    }else if(jenis==='kurma'){
-      const m=.28+.12*(biji%3)
-      r.pasang('kayuTua',tali([[0,0,0],[m*.2,.75,0],[m*.62,1.5,0],[m,2.15,0]],{r:.1,sisi:6,ruas:8}))
-      const helai=lengkung(pahat([[0,-.06],[.45,-.17],[.95,-.1],[1.18,0],[.95,.1],[.45,.17],[0,.06]],.03,{r:0,rebah:true}))
-      for(let i=0;i<8;i++)r.pasang('daun',helai,{x:m,y:2.12,ry:TAU*(i+.3*(i%2))/8,warna:i%2?'#6d9a3c':'#86b04a'})
-      for(let i=0;i<3;i++)r.pasang('mainan',bola(.09,{sisi:6}),{x:m+.12*cos(i*2.1),y:1.96,z:.12*sin(i*2.1),warna:'#a5552d'})
-    }else{
-      r.pasang('kayuTua',tabung(.1,.07,.7,{sisi:6,r:0}))
-      for(const [x,y,z,b] of [[0,.62,0,.5],[.32,.55,.1,.34],[-.26,.58,.2,.36],[-.06,.55,-.3,.34]])r.pasang('rumput',batu(b,{biji:biji*7+round(x*10),rincian:1,pipih:.95,kasar:.25}),{x,y,z,warna:warna||(x>0?'#86ad4c':'#6f9a45'),bahan:{lapuk:[0,0,0,0],skala:.7}})
-    }
-  })
-}
-// Daun palem melengkung turun ke ujungnya.
-function lengkung(g){
-  const a=g.attributes.position
-  for(let i=0;i<a.count;i++){const x=a.getX(i);a.setY(i,a.getY(i)+.34*x-.62*x*x-abs(a.getZ(i))*.35)}
-  g.computeVertexNormals()
-  return g
-}
+export {gugusKristal as pohonMini} from '../mesin/bentuk.mjs'
 
 /** Dermaga papan dari titik ke titik. Papannya lebar supaya tetap terhitung dari jauh. */
 export function dermagaMini(R,{dari,ke,y=.5,lebar=1,dasar=-.7,warna,tiang=true,bahan='kayuTua'}={}){

@@ -223,23 +223,19 @@ export function kristal(r,t,{sisi=6,biji=1}={}){
   return uvKotak(g,'y')
 }
 
-/** Serumpun rumput atau daun ramping. Digerakkan angin lewat bahan `daun`. */
-export function rumpun({helai=9,tinggi=.42,lebar=.045,sebar=.12,rebah=.45,biji=1}={}){
-  const rng=pengacak(biji*71+3),p=[],n=[],uv=[]
-  for(let i=0;i<helai;i++){
-    const a=rng()*TAU,b=rng()*sebar,t=tinggi*rng.antara(.6,1.1),k=rng.antara(.15,1)*rebah*t,x=cos(a)*b,z=sin(a)*b,l=lebar*rng.antara(.7,1.2)
-    const titik=s=>{const c=l*(1-s**1.6)*.5,j=k*s*s;return [[x+cos(a)*j-sin(a)*c,t*s*(1-.12*s),z+sin(a)*j+cos(a)*c],[x+cos(a)*j+sin(a)*c,t*s*(1-.12*s),z+sin(a)*j-cos(a)*c]]}
-    const S=[0,.4,.75,1]
-    for(let j=0;j<3;j++){
-      const [A,B]=titik(S[j]),[C,D]=titik(S[j+1])
-      for(const v of [A,B,C,B,D,C]){p.push(...v);n.push(cos(a)*-.35,.9,sin(a)*-.35);uv.push(v[0]+v[2],v[1])}
-    }
-  }
-  const g=new BufferGeometry()
-  g.setAttribute('position',new Float32BufferAttribute(p,3))
-  g.setAttribute('normal',new Float32BufferAttribute(n,3))
-  g.setAttribute('uv',new Float32BufferAttribute(uv,2))
-  return g
+/** Dekorasi kristal untuk peta dan dunia 3D. Pertahankan ukuran dan nama varian di tata letak lama. */
+export function gugusKristal(R,{s=1,jenis='bundar',biji=1,warna,...letak}={}){
+  const t=jenis==='kurma'?2.1:jenis==='cemara'?1.72:1.14
+  R.di({...letak,s},r=>{
+    r.pasang('mainan',kristal(.36,t,{biji}),{warna:warna||'#58a89d'})
+    r.pasang('mainan',kristal(.21,t*.62,{biji:biji+1}),{x:-.3,z:.12,rz:.24,warna:'#8fcdbd'})
+    r.pasang('mainan',kristal(.22,t*.45,{biji:biji+2}),{x:.32,z:.15,rz:-.27,warna:'#82afc6'})
+  })
+}
+
+/** Penanda abstrak. Di tepi kolam tingginya berubah sesuai pertumbuhan yang diamati. */
+export function rumpun({tinggi=.42,sebar=.12,biji=1}={}){
+  return kristal(sebar*.82,tinggi*.55,{sisi:5,biji})
 }
 
 /**

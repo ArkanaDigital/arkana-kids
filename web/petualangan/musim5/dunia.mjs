@@ -385,12 +385,12 @@ export function tanahHidup(M,{kering='#74684c',hijau='#4f8a41',lumutKering='#5d6
     ke(n,detik=2,opsi){const a=T.nilai;return M.gerak.dari(detik,k=>T.atur(a+(n-a)*k),{atas:T,...opsi})}}
   return T
 }
-/** Rumput yang tumbuh mengikuti air. urut(x,z) antara 0 dan 1 menentukan giliran, atur(0..1) jauhnya tumbuh. */
-export function rumputTumbuh(M,{jumlah,luas,tinggi,boleh=()=>true,urut=()=>0,warna:W=['#5f9c42','#7fb552','#4b8a3a','#9cc460'],besar=1,biji=5,awal=0,bentuk,bahan='daun',nama='rumput tumbuh',dalam=.02,opsi}){
-  const daun=bahan==='daun',b=M.bahan(bahan,{unik:true,warna:'#ffffff',vertex:!bentuk,...(daun?{angin:.5,tembus:'#a9cf55'}:{}),...opsi}),u={value:awal},lama=b.onBeforeCompile,U=[]
+/** Penanda pertumbuhan mengikuti air. urut(x,z) antara 0 dan 1 menentukan giliran, atur(0..1) jauhnya tumbuh. */
+export function rumputTumbuh(M,{jumlah,luas,tinggi,boleh=()=>true,urut=()=>0,warna:W=['#5f9c42','#7fb552','#4b8a3a','#9cc460'],besar=1,biji=5,awal=0,bentuk,bahan='polos',nama='penanda tumbuh',dalam=.02,opsi}){
+  const b=M.bahan(bahan,{unik:true,warna:'#ffffff',vertex:!bentuk,...opsi}),u={value:awal},lama=b.onBeforeCompile,U=[]
   b.onBeforeCompile=s=>{lama(s);s.uniforms.uTumbuh=u;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float urut;uniform float uTumbuh;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed*=smoothstep(0.,.16,uTumbuh*1.16-urut);')}
   const kunci=b.customProgramCacheKey?.()||'';b.customProgramCacheKey=()=>kunci+'-tumbuh'
-  const m=tabur(M,{geometri:bentuk||gradasi(rumpun({helai:9,biji,tinggi:.36,lebar:.05}),'#5d7436','#ffffff',.28),bahan:b,jumlah,biji,nama,letak(r){
+  const m=tabur(M,{geometri:bentuk||gradasi(rumpun({biji,tinggi:.36}),'#5d7436','#ffffff',.28),bahan:b,jumlah,biji,nama,letak(r){
     const x=r.antara(luas[0],luas[2]),z=r.antara(luas[1],luas[3])
     if(!boleh(x,z))return null
     U.push(urut(x,z)*(.86+.14*r()))
@@ -400,10 +400,10 @@ export function rumputTumbuh(M,{jumlah,luas,tinggi,boleh=()=>true,urut=()=>0,war
   return {mesh:m,get nilai(){return u.value},atur(n){u.value=n;M.bangun(1)},ke(n,detik=2,opsi){const a=u.value;return M.gerak.dari(detik,k=>{u.value=a+(n-a)*k},{atas:u,ease:'rata',...opsi})}}
 }
 
-/** Bantal lumut, daun teratai dan pakis untuk taman lumut. Semuanya bentuk untuk rumputTumbuh. */
+/** Penanda pertumbuhan di tepi kolam berupa batu, keping segi enam dan kristal. */
 export const bantalLumut=()=>mergeGeometries([[0,0,.21],[.17,.06,.14],[-.12,.12,.15]].map(([x,z,r],i)=>batu(r,{biji:i+3,rincian:1,pipih:.62}).translate(x,-r*.18,z)))
-export const teratai=()=>pahat([[0,0],...Array.from({length:19},(_,i)=>{const a=.24+(TAU-.48)*i/18;return [.24*cos(a),.24*sin(a)]})],.022,{r:.006,rebah:true})
-export const pakis=()=>gradasi(rumpun({helai:9,biji:12,tinggi:.62,lebar:.17,sebar:.06,rebah:.95}),'#4d6a33','#ffffff',.5)
+export const teratai=()=>tabung(.21,.21,.022,{sisi:6,r:0})
+export const pakis=()=>gradasi(rumpun({biji:12,tinggi:.62,sebar:.12}),'#4d6a33','#ffffff',.4)
 
 /** Pulau karang satu episode. L: [[pulau,x,y,z],…]. `isi(batu)` menambah batu lain. tanah(x,z) bernilai -9 di luar pulau. */
 export function daratan(M,T,L,{tebing='#6b707e',skala=.5,nama='daratan',isi}={}){
