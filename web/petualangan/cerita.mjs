@@ -1,7 +1,7 @@
 // Pelaksana episode. Menjalankan `alur` naskah di dunia 3D: cerita, jalan, percobaan, tanda, lalu selesai.
 import {pemain} from './logika.mjs'
 import {aman} from './hud.mjs'
-import {ayatHtml,asmaHtml,renunganHtml} from './kartu.mjs'
+import {ayatHtml,asmaHtml,renunganHtml,ucapanTanda} from './kartu.mjs'
 import {pajang} from './mesin/pajang.mjs'
 import {buatJalan} from './mesin/jalan.mjs'
 import {Mesh,PlaneGeometry,Vector3,CylinderGeometry} from './mesin/tiga.mjs'
@@ -334,15 +334,15 @@ export function buatCerita(ctx){
       b.dataset.ucap=utama
       b.dataset.oleh='guru'
       amati(b)
-      b.onclick=()=>sound.speak(b)
       sound.narrate(b)
       await tunggu()
       await jaga(sound.whenDone(b))
     }
     hud.sembunyi()
-    await jaga(kartu(`<p class="pt-tanda-label">Tanda kebesaran Allah</p><h2>${aman(t.judul)}</h2><p>${aman(t.amati)}</p>`,'Lalu?',`${t.judul}. ${t.amati}`))
-    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${renunganHtml(t)}`,'Baca ayatnya',[t.renungan,t.tanya].filter(Boolean).join(' ')))
-    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${ayatHtml(t.ayat)}${asmaHtml(t.asma)}`,'Simpan di jurnal',t.ayat.arti))
+    const [awal,renungan,arti]=ucapanTanda(t)
+    await jaga(kartu(`<p class="pt-tanda-label">Tanda kebesaran Allah</p><h2>${aman(t.judul)}</h2><p>${aman(t.amati)}</p>`,'Lalu?',awal))
+    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${renunganHtml(t)}`,'Baca ayatnya',renungan))
+    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${ayatHtml(t.ayat)}${asmaHtml(t.asma)}`,'Simpan di jurnal',arti))
     simpanan.temukan(id)
     bunyikan('jurnal')
     hud.tutupPanel()

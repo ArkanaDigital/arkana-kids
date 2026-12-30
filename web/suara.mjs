@@ -337,12 +337,17 @@ export function createSound(env, warn, resolveClips=voiceClips){
     // Game prompts can span several recorded phrases. Advance only after
     // the previous source ends, with one cancellation token for the whole line.
     const role=button?.dataset?.oleh
-    if(role||text==='Halo! Yuk, kita belajar bersama. Hitung baloknya satu per satu.'||button?.closest?.('#petualangan,#arcade,#island,#neraca,.jurnal')||(!button&&clip)){
+    const journal=!clip&&button?.closest?.('.jurnal')
+    if(role||journal||text==='Halo! Yuk, kita belajar bersama. Hitung baloknya satu per satu.'||button?.closest?.('#petualangan,#arcade,#island,#neraca')||(!button&&clip)){
       const missing=()=>{
         end()
         warn('Suara belum tersedia. Coba lagi atau ikuti petunjuk di layar.')
       }
-      const first=clip?['guru/'+clip]:resolveClips(role||'guru',text)
+      // The journal replays the three episode cards as one uninterrupted prompt.
+      // Free-play entries have no matching recordings. Read all of the text together.
+      const cards=journal?text.split('\n').map(line=>resolveClips('guru',line)):null
+      if(cards?.some(ids=>!ids.length))return read(text,unavailable)
+      const first=cards?cards.flat():clip?['guru/'+clip]:resolveClips(role||'guru',text)
       if(!first?.length)return missing()
       const extra=follow?resolveClips('guru',follow):[]
       const ids=[...first,...(extra||[])]

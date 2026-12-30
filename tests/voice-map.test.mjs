@@ -65,7 +65,7 @@ test('free play, level hints and pulau compound instructions',()=>{
   assert.deepEqual(voiceClips('guru','constructor'),[])
   assert.deepEqual(voiceClips('kila','Alhamdulillah, misimu berhasil!'),[])
 })
-if(process.env.REQUIRE_VOICE_ASSETS==='1')test('all imported files match the expected encoded length',()=>{
+test('all shipped voice clips match the expected encoded length',()=>{
   for(const p of packs)for(const [id,,ms] of p.clips){
     const n=statSync(new URL('../'+paths[id],import.meta.url)).size
     assert.ok(Math.abs(n-ms*8)<1800,id+': duration mismatch')

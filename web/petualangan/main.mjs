@@ -132,7 +132,8 @@ export function mainkan(id,api){
   }
 
   function pasangKendali(tokoh){
-    hud.dengar.onclick=()=>{bangunkanSuara();sound.speak(hud.dengar)}
+    // Tombol data-ucap ditangani sekali oleh pendengar klik di app.mjs.
+    hud.dengar.onclick=bangunkanSuara
     hud.tombolTengah.onclick=()=>{cerita?.pusatkan();hud.tombolTengah.hidden=true}
     M.simpanBuang(M.tiapTokoh(()=>{const g=!M.kam.tergeser;if(hud.tombolTengah.hidden!==g)hud.tombolTengah.hidden=g}))
     hud.saatUbah=()=>{M?.kam.aturAman(hud.aman());M?.kam.ulang()}

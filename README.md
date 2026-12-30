@@ -26,7 +26,9 @@ Di [Membuka kantong](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/latihan
 
 Di menu **Suara**, **Mode guru** dan **Efek suara** bisa diatur terpisah. Tombol baca manual tetap berfungsi saat mode otomatis dimatikan. Pilih kecepatan **Pelan** atau **Biasa**. Uji dengan **Coba suara** dan **Coba efek**. Pengaturan tersimpan di browser. Periksa volume media dan sambungan earphone bila belum terdengar.
 
-Service worker menyimpan 15 klip MP3 pendek suara guru sintetis dalam bahasa Indonesia dan satu WAV berisi efek ketukan dan gelembung tanpa musik. Klip dibuat dengan Sound, dipotong per respons, lalu disesuaikan volumenya. Soal yang berubah, cerita, dan petunjuk lanjutan memakai Web Speech API dengan prioritas suara lokal bahasa Indonesia. Sebagian perangkat memerlukan koneksi internet atau pemasangan suara bahasa Indonesia. Jika suara sistem tidak tersedia, aplikasi tetap bisa memutar rekaman pujian, koreksi, dan arahan singkat. Aplikasi tidak meneruskan nama, jawaban, atau catatan anak ke mesin suara. Pemeriksaan lembar buku memerlukan koneksi ke server.
+Paket [audio ElevenLabs](audio/README.md) berisi 3.342 MP3. Saat pemasangan, service worker menyimpan 15 respons guru dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Dialog Petualangan, kartu Tanda tiap episode dan petunjuk misi menggunakan rekaman sesuai tokoh.
+
+Soal dinamis, peta dan entri jurnal Main bebas tanpa rekaman memakai Web Speech API dengan prioritas suara lokal bahasa Indonesia. Sebagian perangkat memerlukan koneksi internet atau pemasangan suara bahasa Indonesia. Aplikasi tidak meneruskan nama, jawaban, atau catatan anak ke mesin suara. Pemeriksaan lembar buku memerlukan koneksi ke server.
 
 ## Edisi bergambar TK B sampai kelas 3
 

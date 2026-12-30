@@ -7,13 +7,15 @@ Sumber audio disimpan di [flow ElevenLabs Arkana Kids](https://elevenlabs.io/app
 - `web/voice-map.mjs` memetakan teks dan peran di game. Kalimat lengkap didahulukan, lalu rangkaian frasa dan bilangan untuk respons yang berubah sesuai kondisi permainan.
 - Sound effects, ambience, dan pembacaan dinamis lembar soal tetap terpisah.
 
-## Build
+## Memperbarui rekaman
 
-Siapkan 23 berkas `Arkana-Kids-VO-01.wav` sampai `Arkana-Kids-VO-23.wav` di luar direktori web. Untuk mengunduh melalui konektor ElevenLabs, baca `packs[].content_asset_id` dengan `creative_get_available_assets` lalu berikan JSON hasil `assets` ke stdin import dengan flag `--assets-stdin`. Jangan masukkan URL sementara atau kredensial ke repo. Import juga dapat memakai salinan master yang sudah diunduh. Diperlukan Python 3, FFmpeg dengan libmp3lame, dan Node.js 22.15 atau lebih baru.
+Semua MP3 siap putar sudah ada di `web/assets/voices/` dan `web/assets/guru/`. Impor hanya diperlukan saat memperbarui klip. Siapkan 23 berkas `Arkana-Kids-VO-01.wav` sampai `Arkana-Kids-VO-23.wav` di luar repo. Importer juga menerima berkas bernama sama dengan ekstensi `.mp3`. Paket saat ini memakai sumber MP3 128 kbps dari konektor ElevenLabs dan klip akhir mono 64 kbps.
+
+Untuk mengunduh melalui konektor, baca `packs[].content_asset_id` dengan `creative_get_available_assets` dalam kelompok maksimal 10 ID. Gabungkan hasilnya dan berikan JSON berisi `assets` ke stdin import dengan flag `--assets-stdin`. Jangan masukkan URL sementara atau kredensial ke repo. Diperlukan Python 3, FFmpeg dengan libmp3lame, dan Node.js 22.15 atau lebih baru.
 
 ```sh
 python3 audio/import_voices.py /path/to/masters
-REQUIRE_VOICE_ASSETS=1 node --test tests/voice-map.test.mjs
+node --test tests/voice-map.test.mjs
 node qa/voice-flow.mjs --real-map
 node qa/voice-flow.mjs
 npm test

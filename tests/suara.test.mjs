@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createSound} from '../web/suara.mjs'
+import {ucapanTanda} from '../web/petualangan/kartu.mjs'
+import {tanda,tandaMain} from '../web/petualangan/tanda.mjs'
+import {voiceClips} from '../web/voice-map.mjs'
 
 function button(ucap){
   return {dataset:{ucap},setAttribute(name,value){this[name]=value}}
@@ -318,7 +321,7 @@ test('game result, chained follow-up and replay stay in a single session',async 
   }
   t.after(()=>sound.pause())
   const b=button('Uji lanjut.')
-  b.closest=()=>true
+  b.closest=selector=>selector.includes('#arcade')
   sound.toggle()
   await sound.result(b,{clip:'misi',cue:'win',follow:'Uji lanjut.'})
   const done=sound.whenDone(b)
@@ -343,6 +346,49 @@ test('game result, chained follow-up and replay stay in a single session',async 
   late()
   assert.equal(clips.length,4)
   assert.equal(lines.length,0)
+  assert.deepEqual(warnings,[])
+})
+
+test('journal replays all three episode recordings in order and stops between cards',async t=>{
+  const {env,sound,lines,warnings}=phone()
+  t.after(()=>sound.pause())
+  const clips=[]
+  env.Audio=class {
+    constructor(url){this.url=url;clips.push(this)}
+    async play(){this.onplaying()}
+    pause(){}
+  }
+  for(const card of Object.values(tanda)){
+    const parts=ucapanTanda(card)
+    const b=button(parts.join('\n'))
+    b.closest=selector=>selector==='.jurnal'
+    sound.speak(b)
+    const done=sound.whenDone(b)
+    for(const line of parts){
+      const clip=clips.shift()
+      assert.equal(clip.url,'/assets/'+voiceClips('guru',line)[0]+'.mp3')
+      assert.equal(b['data-speaking'],'true')
+      clip.onended()
+    }
+    await done
+    assert.equal(b['data-speaking'],'false')
+    sound.speak(b)
+    const late=clips.shift().onended
+    sound.speak(b)
+    late()
+    assert.equal(clips.length,0)
+  }
+  assert.deepEqual(lines,[])
+  assert.deepEqual(warnings,[])
+})
+
+test('free-play journal entries use the device reader when no recording exists',()=>{
+  const {sound,lines,warnings}=phone()
+  const b=button(ucapanTanda(tandaMain.laut).join('\n'))
+  b.closest=selector=>selector==='.jurnal'
+  sound.speak(b)
+  assert.match(lines[0].text,/Petunjuk dari Bintang/i)
+  sound.stop()
   assert.deepEqual(warnings,[])
 })
 

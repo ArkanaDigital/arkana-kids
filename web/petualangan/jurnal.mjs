@@ -46,7 +46,7 @@ export async function bukaJurnal(api,g=0,{langsung}={}){
     const {tanda:t,asal}=halaman[nomor].isi.find(x=>x.id===buka)
     return `<button type="button" class="jurnal-kembali" data-kembali>‹ Semua tanda</button>
       <p class="pt-tanda-label">${aman(asal)}</p><h3>${aman(t.judul)}</h3><p>${aman(t.amati)}</p>${renunganHtml(t)}${ayatHtml(t.ayat)}${asmaHtml(t.asma)}
-      ${listen(ucapanTanda(t),'Dengarkan')}`
+      ${listen(ucapanTanda(t).join('\n'),'Dengarkan')}`
   }
   const lipatan=(judul,isi,buka='')=>`<details${buka}><summary>${judul}</summary>${isi}</details>`
   const butir=d=>`<dl>${d.map(x=>`<dt>${aman(x.judul)}</dt><dd>${aman(x.isi)}</dd>`).join('')}</dl>`

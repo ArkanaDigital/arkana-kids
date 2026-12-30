@@ -1,9 +1,11 @@
-// Exercise the balance through public gestures. Only OS speech is simulated.
+// Exercise the balance through public gestures and replay a recorded hint offline.
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
 import {resolve} from 'node:path'
 import {createAppServer} from '../server/index.mjs'
+import {guidance} from '../web/neraca.mjs'
+import {voiceClips} from '../web/voice-map.mjs'
 
 const {chromium} = createRequire(import.meta.url)('playwright')
 const server = createAppServer({publicOrigin:''})
@@ -24,25 +26,18 @@ try {
   const errors = []
   page.on('pageerror',error=>errors.push(error.message))
   page.setDefaultTimeout(8000)
-  await page.addInitScript(()=>{
-    window.spoken = []
-    window.SpeechSynthesisUtterance = class { constructor(text) { this.text=text } }
-    let end
-    Object.defineProperty(window,'speechSynthesis',{value:{
-      getVoices:()=>[{lang:'id-ID',localService:true}],
-      speak(line) {
-        this.speaking=true
-        window.spoken.push(line.text)
-        line.onstart?.()
-        end = setTimeout(()=>{ this.speaking=false; line.onend?.() },90)
-      },
-      cancel() { clearTimeout(end); this.speaking=false }
-    }})
-  })
 
   const root = page.locator('#neraca')
   const toy = id=>root.locator('.bob-piece[data-toy="'+id+'"]')
   const action = id=>root.locator('[data-action="'+id+'"]')
+  async function spokenHint() {
+    const [clip] = voiceClips('guru',guidance([],1))
+    const audio = page.waitForResponse(r=>r.url().endsWith('/assets/'+clip+'.mp3'))
+    await action('hint').tap()
+    const response = await audio
+    assert.ok(response.ok() && response.fromServiceWorker())
+    await root.locator('.bob-listen[data-speaking=true]').waitFor()
+  }
   const right = root.locator('[data-pan=right]')
   const tray = root.locator('[data-tray]')
   async function state(sum, won=false) {
@@ -104,7 +99,7 @@ try {
     assert.ok(await toy(id).isVisible() && await toy(id).isEnabled(),id)
   }
   for (const [w,h] of sizes) await resize(w,h,'start')
-  await action('hint').tap()
+  await spokenHint()
   await root.locator('.bob-guide').waitFor()
   await state(0)
   await capture('demo')
@@ -162,9 +157,7 @@ try {
   assert.equal(await root.locator('.bob-star.lit').count(),2)
   await action('again').tap()
   await state(0)
-  const spoken = await page.evaluate(()=>window.spoken.length)
-  await action('hint').tap()
-  await page.waitForFunction(n=>window.spoken.slice(n).some(line=>line.trim().length>0),spoken)
+  await spokenHint()
   await state(0)
   assert.equal(await root.locator('.bob-guide').count(),0)
   await root.getByRole('link',{name:'Kembali ke arena'}).tap()

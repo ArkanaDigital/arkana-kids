@@ -30,7 +30,7 @@ const app=createAppServer({publicOrigin:''})
 app.listen(0,'127.0.0.1')
 await once(app,'listening')
 const asal=`http://127.0.0.1:${app.address().port}/`
-const peramban=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
+const peramban=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
 let gagal=0
 
 /** Pengganti waitForFunction. Cara bawaan Playwright memakai eval, yang dilarang CSP aplikasi. */
@@ -87,11 +87,24 @@ const kata=a=>a?[a.jenis,a.benda||a.wadah||a.alat,a.ke,a.nilai].filter(x=>x!==un
 
 async function main(id,u){
   let macet=0,lalu=''
+  // Mode guru mati. Satu ketukan harus memutar rekaman, ketukan berikutnya menghentikannya.
+  const periksaSuara=new Set(id==='E01'?['.pt-dengar','.pt-panel-tanda [data-t=dengar]']:[])
   for(let i=0;i<400;i++){
     const s=await u.keadaan(),t=JSON.stringify([s.langkah,s.mode,s.kata,s.tugas,s.panel])
     macet=t===lalu?macet+1:0;lalu=t
     if(macet>14){await u.p.evaluate(()=>uji.lari(0));await u.potret(id+'-macet');throw new Error('Macet di '+t)}
-    if(s.akhir){cat(id,'tamat');return}
+    if(s.akhir){
+      if(periksaSuara.size)throw new Error('Tombol suara belum diuji: '+[...periksaSuara].join(', '))
+      cat(id,'tamat');return
+    }
+    const tombol=s.panel?'.pt-panel-tanda [data-t=dengar]':'.pt-dengar'
+    if((s.panel||s.mode==='cerita')&&periksaSuara.delete(tombol)){
+      const b=u.p.locator(tombol)
+      await b.tap({timeout:5000})
+      await u.p.waitForSelector(tombol+'[data-speaking=true]',{timeout:5000})
+      await b.tap({timeout:5000})
+      if(await b.getAttribute('aria-pressed')!=='false')throw new Error('Suara masih diputar: '+tombol)
+    }
     if(s.panel){await u.diam(.6);await u.tekan('.pt-panel [data-t=lanjut]');await u.diam(.2);continue}
     if(s.mode==='cerita'&&s.tombol.includes('lanjut')){cat(`[${s.langkah}] ${s.oleh}: ${s.kata}`);await u.diam(.6);await u.tekan('.pt-tombol [data-aksi=lanjut]');await u.diam(.5);continue}
     if(s.mode==='jelajah'){cat(`[${s.langkah}] jalan: ${s.tugas}`);await u.diam(.6);await u.tekan('.pt-tombol [data-aksi=jalan]');await u.diam(6);continue}

@@ -1,4 +1,4 @@
-// Browser test for the public game UI. Only the device speech engine is mocked.
+// Browser test for the public game UI and recorded narration.
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
@@ -9,7 +9,7 @@ const {chromium} = createRequire(import.meta.url)('playwright')
 const server = createAppServer({publicOrigin:''})
 const browser = await chromium.launch({
   executablePath:process.env.CHROMIUM_PATH ? resolve(process.env.CHROMIUM_PATH) : undefined,
-  args:['--enable-unsafe-swiftshader']
+  args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
 })
 const games = ['laut','angkasa','pasar','kereta','ingatan','kastel','timbang','pola']
 const sizes = [[320,568],[390,820],[568,320],[1366,768]]
@@ -37,12 +37,6 @@ try {
         return original.apply(this, args)
       }
     }
-    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }
-    Object.defineProperty(window,'speechSynthesis',{value:{
-      getVoices:() => [{lang:'id-ID',localService:true}],
-      speak(line) { this.speaking = true; line.onstart() },
-      cancel() { this.speaking = false }
-    }})
   })
   const draws = () => page.evaluate(() => window.draws)
   async function capture(name) {
@@ -110,7 +104,12 @@ try {
   while (await page.locator('.pager .turn-prev').isEnabled()) await page.tap('.pager .turn-prev')
   // The sea keeps moving for a while after a touch. With reduced motion it settles at once.
   await page.emulateMedia({reducedMotion:'reduce'})
+  const narration = page.waitForResponse(r => r.url().endsWith('/assets/voices/laut-0-1.mp3'))
   await page.tap('.world[data-game=laut]')
+  assert.ok((await narration).ok())
+  const listen = page.locator('.arc-help .listen')
+  const speaking = page.locator('.arc-help .listen[data-speaking=true]')
+  await speaking.waitFor()
   await ready('laut',1)
   await page.waitForFunction(() => window.draws > 0)
   assert.equal(downloads,1)
@@ -122,14 +121,16 @@ try {
   }
   assert.ok(settled,'A settled board must stop rendering')
 
-  const listen = page.locator('.arc-help .listen')
+  await speaking.waitFor({state:'hidden'})
+  await listen.tap()
+  await speaking.waitFor()
   assert.equal(await listen.getAttribute('aria-pressed'),'true')
   await listen.tap()
-  assert.equal(await page.evaluate(() => speechSynthesis.speaking),false)
+  assert.equal(await listen.getAttribute('data-speaking'),'false')
   await listen.tap()
-  assert.equal(await page.evaluate(() => speechSynthesis.speaking),true)
+  await speaking.waitFor()
   await piece('laut1')
-  assert.equal(await page.evaluate(() => speechSynthesis.speaking),false)
+  assert.equal(await listen.getAttribute('data-speaking'),'false')
   assert.equal(await boat(),'laut1')
   await page.tap('[data-do=undo]')
   assert.equal(await boat(),'laut0')
