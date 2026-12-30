@@ -425,10 +425,13 @@ G Kosong. Orang yang tidak punya uang pulang dengan kendi kosong.
 # Siapa yang mau membelinya?
 G Rasulullah ﷺ bertanya, siapa yang mau membeli sumur Rumah lalu membaginya dengan kaum muslimin? Balasannya lebih baik di surga.
 G Utsman mendengarnya. Ia mau!
-+ peti 1.7 .1
-+ koin:1 -1.7 .5
-+ koin:2 -1.2 .1
-+ koin:3 -.7 .6
+- kendi:1
+- kendi:2
+- kendi:3
++ peti 1.3 1.1
++ koin:1 -1.6 1
++ koin:2 -1 1.5
++ koin:3 -.4 1.1
 ? antar koin:1,koin:2,koin:3 peti | Bayar sumurnya dengan harta Utsman
 G Sumur itu sekarang milik Utsman. Ia bisa saja menjual airnya.
 ? pilih Menurutmu, apa yang Utsman lakukan?
@@ -438,6 +441,9 @@ x Mengunci sumurnya | G Kalau dikunci, orang tetap kehausan. Utsman memilih yang
 - peti
 # Timba untuk semua
 G Orang kaya boleh minum. Orang miskin boleh minum. Orang yang sedang bepergian juga boleh.
++ kendi:1 -1.4 1.2 .9
++ kendi:2 0 1.5 .9
++ kendi:3 1.4 1.2 .9
 + timba .95 -.1
 ? tuju timba kendi:1,kendi:2,kendi:3 | Geser timbanya, isi semua kendi
 G Tidak ada lagi yang pulang dengan kendi kosong.
@@ -449,7 +455,9 @@ G Allah memberi perumpamaan. Satu biji menumbuhkan tujuh tangkai, dan di setiap 
 - kendi:1
 - kendi:2
 - kendi:3
-+ gandum -.1 1.3
+- timba
+- sumurbatu
++ gandum 0 .9 1.2
 ! gandum 1 4
 ? ketuk gandum 1 | Ketuk tangkainya
 T Tujuh kali seratus. Tujuh ratus biji!
@@ -986,8 +994,8 @@ G Abdullah bin Abu Bakar bertugas membawa kabar setiap malam. Seorang penunjuk j
 G Pada malam hari, beliau dan Abu Bakar berjalan ke bukit Tsaur.
 ? jejak -1.9 1.7 -1 1.2 -.3 .9 .3 .4 0 -.4 | Ikuti jejak menuju gua
 G Mereka bersembunyi di dalam gua selama tiga malam.
-+ obor:1 -1.7 .5
-+ obor:2 1.7 .6
++ obor:1 -1.05 .9 .85
++ obor:2 1.05 .9 .85
 G Para pengejar naik ke bukit. Langkah mereka makin dekat, sampai di atas gua.
 # Dua orang di dalam gua
 G Dari dalam gua, Abu Bakar melihat kaki-kaki mereka.
@@ -1072,12 +1080,12 @@ G Pencarian yang bertahun-tahun itu, selesai.
 # Tiga ratus pohon kurma
 G Tetapi Salman masih budak. Untuk bebas, ia harus menanam tiga ratus pohon kurma dan membayar emas.
 G Rasulullah ﷺ berkata, “Bantulah saudara kalian.” Para sahabat mengumpulkan bibit, dan beliau menanamnya dengan tangan beliau sendiri.
-+ lubang:1 -1.3 .3
-+ lubang:2 0 .5
-+ lubang:3 1.3 .3
-+ bibit:1 -1.2 1.6
-+ bibit:2 0 1.9
-+ bibit:3 1.2 1.6
++ lubang:1 -1.3 -.1
++ lubang:2 0 .1
++ lubang:3 1.3 -.1
++ bibit:1 -.65 1.9
++ bibit:2 .65 1.9
++ bibit:3 1.65 1.5
 ? antar bibit:1,bibit:2,bibit:3 lubang:1,lubang:2,lubang:3 | Bantu menanam bibit kurmanya
 G Tidak satu pun bibit itu mati. Emasnya terbayar. Salman merdeka!
 & KT

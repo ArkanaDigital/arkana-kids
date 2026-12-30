@@ -25,13 +25,15 @@ const jari='<svg viewBox="0 0 48 56" width="48" height="56" aria-hidden="true"><
 export async function mount(alat,L,ctx){
   const {bunyi,sound,ikon,signal,escapeText}=alat,{id}=ctx,K=urai(id),{langkah,babak}=K,game=id[0]==='A'
   const tegak=()=>innerHeight>innerWidth*1.05,banjirAda=langkah.some(l=>l.apa==='banjir'),tempat=latar[K.latar]
-  const titik=()=>tegak()?[[-2,0,1.5],[2,0,1.5],[-2,1.7,-1.1],[2,1.7,-1.1]]:[[-3,0,1.9],[3,0,1.9],[-3,2.2,-1.3],[3,2.2,-1.3]]
+  const titik=()=>tegak()?[[-2,0,1.5],[2,0,1.5],[-2,1.7,-1.1],[2,1.7,-1.1]]:[[-3,0,2.2],[3,0,2.2],[-3,2.1,-1.3],[3,2.1,-1.3]]
+  // Saat ada benda langit, bingkainya lebih tinggi supaya langitnya luas dan tidak tertutup teks.
+  const adaLangit=()=>[...langit].some(k=>benda.has(k)),bidang=()=>adaLangit()?titik().map(([x,y,z])=>[x*(tegak()?.8:1),y&&(tegak()?4.6:4.4),z]):titik()
   // Kamera menunduk di halaman, mendatar di negeri kisah, dan mendongak saat ada benda langit.
-  const benda=new Map(),miring=()=>[...langit].some(k=>benda.has(k))?3:benda.has('belahan')?27:K.latar==='halaman'?(tegak()?25:17):tegak()?12:10
+  const benda=new Map(),tengadah=langkah.some(l=>l.jenis==='ketuk'&&langit.has(l.benda)),miring=()=>adaLangit()?tengadah?tegak()?-1:-6:3:benda.has('belahan')?27:K.latar==='halaman'?(tegak()?25:17):tegak()?12:10
   const D=await alat.dunia(L,{suasana:tempat?tempat.suasana:K.tetap?K.waktu:'pagi',latar:tempat?(M,S)=>{tempat.bangun(M,S,{kini:game});if(banjirAda)siapkanBanjir(M,S)}:true,
     angkat:miring(),longgar:1.01,
-    titik,
-    aman:(l,t)=>({atas:t<430?58:max(128,t*.19),bawah:t<430?64:max(90,t*.15)})})
+    titik:bidang,
+    aman:(l,t)=>({atas:t<430?58:max(128,t*.19),bawah:t<430?72:max(90,t*.15)})})
   if(!D)return
   const {M}=D,taruhan=new Set(),lebar=new Map()
   const hujan=langkah.some(l=>l.apa==='hujan')?buatHujan(M,{jumlah:1100,titik:r=>[r.antara(-4,4),.02,r.antara(-2,3)]}):null
@@ -89,13 +91,13 @@ export async function mount(alat,L,ctx){
   const dasarLaut=(x,z,nama='')=>K.latar==='laut'&&z<-1.15?(/^(kapal|perahu)/.test(nama)?-.4:nama==='belahan'?-.5:-.28):0
   const efek=(kode,kuat=.5)=>{if(kode!=='lonceng:kain')bunyi.main(bunyiUntuk(kode),{kuat:kode==='lonceng:besar'?1:kode==='lonceng:kecil'?.3:kuat,laju:kode==='lonceng:kecil'?1.5:1});else bunyi.main('bel',{kuat:.03})}
   const main=(kode,kuat)=>{const g=benda.get(kode);if(!g||taruhan.has(kode))return;M.bangun(3);efek(kode,kuat);return g.userData.aksi?.()}
-  const biasa=kode=>{const g=benda.get(kode);if(g)D.atur(g,hias.has(kode)||kode==='alas'?null:{jangkau:40,ketuk:()=>main(kode,.3)})}
+  const biasa=kode=>{const g=benda.get(kode);if(g)D.atur(g,hias.has(kode)||kode==='alas'?null:{jangkau:40,sambil:true,ketuk:()=>main(kode,.3)})}
   function taruh({benda:kode,x,z,besar},cepat){
     if(benda.has(kode))return
     // Benda langit ditaruh jauh di belakang bukit supaya terbit dan terbenamnya sungguhan.
     const atas=langit.has(kode),g=buatBenda(M,kode,besar*(atas?7:1.08))
-    D.tambah(g,atas?[x*7,0,-66]:[x,dasarLaut(x,z,kode),z]);benda.set(kode,g);biasa(kode)
-    if(atas||kode==='belahan')D.bingkai(titik,{angkat:miring()},cepat)
+    D.tambah(g,atas?[x*7,tengadah?!tegak()?kode==='matahari'?-4.5:-9:innerHeight<700&&kode!=='matahari'?-4:0:0,-66]:[x,dasarLaut(x,z,kode),z]);benda.set(kode,g);biasa(kode)
+    if(atas||kode==='belahan')D.bingkai(bidang,{angkat:miring()},cepat)
     const k=D.kotak(g);lebar.set(kode,min(1.3,max(.42,(k.max.x-k.min.x)/2)))
     if(!cepat&&!hias.has(kode)){D.muncul(g);bunyi.main('plup',{kuat:.25})}
     if(!hias.has(kode))for(const s of ['kila','tera']){const t=D.tokoh[s].akar;if(t.visible&&hypot(t.position.x-x,t.position.z-z)<.35+lebar.get(kode))pindahTokoh(s,cepat)}
@@ -104,7 +106,7 @@ export async function mount(alat,L,ctx){
     const g=benda.get(kode)
     if(!g)return
     benda.delete(kode);D.atur(g,null)
-    if(langit.has(kode)||kode==='belahan')D.bingkai(titik,{angkat:miring()},cepat)
+    if(langit.has(kode)||kode==='belahan')D.bingkai(bidang,{angkat:miring()},cepat)
     if(cepat)D.hapus(g);else D.pergi(g,{detik:.3}).then(()=>D.hapus(g))
   }
   const tahap=(kode,n,detik=0)=>{const g=benda.get(kode);if(!g?.userData.atur)return;const a=g.userData.tahap||0;g.userData.tahap=n;if(!detik)return void g.userData.atur(n);return M.gerak.dari(detik,k=>g.userData.atur(a+(n-a)*k),{ease:'sinus',atas:g,saat:'tahap'})}
@@ -148,9 +150,9 @@ export async function mount(alat,L,ctx){
 
   // Penunjuk bagi yang belum bisa membaca: gelang cahaya, tangan yang memberi contoh, dan ajakan di atas bendanya.
   const pos=g=>{const a=D.pusat(g);return a},layar=p=>{const [x,y]=D.diLayar(p),r=L.el.getBoundingClientRect();return [x-r.left,y-r.top]}
-  function ajakan(teks,di){
+  function ajakan(teks,di,turun=0){
     const e=document.createElement('div');e.className='bn-tolong';e.textContent=teks;L.el.append(e)
-    const letak=()=>{const p=di();if(!p)return;const [x,y]=layar(p),w=e.offsetWidth/2+8,atas=L.q('.bn-kata').hidden?70:L.q('.bn-kata').offsetTop+L.q('.bn-kata').offsetHeight+e.offsetHeight+18;e.style.translate=`${max(w,min(L.el.clientWidth-w,x))}px ${max(atas,y-max(40,L.el.clientHeight*.065))}px`}
+    const letak=()=>{const p=di();if(!p)return;const [x,y]=layar(p),w=e.offsetWidth/2+8,atas=L.q('.bn-kata').hidden?70:L.q('.bn-kata').offsetTop+L.q('.bn-kata').offsetHeight+e.offsetHeight+18;e.style.translate=`${max(w,min(L.el.clientWidth-w,x))}px ${max(atas,y+turun-max(40,L.el.clientHeight*.065))}px`}
     letak();const t=setInterval(letak,200)
     return {e,lepas(){clearInterval(t);e.remove()}}
   }
@@ -198,7 +200,7 @@ export async function mount(alat,L,ctx){
       const orang=D.tokoh[l.benda],g=orang?.akar||benda.get(l.benda)
       let n=0,kunci=0
       if(!g)return beres()
-      const r=orang?.8:lebar.get(l.benda)*1.7,di=()=>orang?g.position.clone().setY(1.5):pos(g),e=ajakan(l.ajakan.text,()=>orang?g.position.clone().setY(1.9):D.kotak(g).getCenter(new Vector3()).setY(D.kotak(g).max.y)),c=contoh(()=>orang?g.position.clone().setY(.8):di())
+      const r=orang?.8:lebar.get(l.benda)*1.7,di=()=>orang?g.position.clone().setY(1.5):pos(g),e=ajakan(l.ajakan.text,()=>orang?g.position.clone().setY(1.9):langit.has(l.benda)?di():D.kotak(g).getCenter(new Vector3()).setY(D.kotak(g).max.y),langit.has(l.benda)?150:0),c=contoh(()=>orang?g.position.clone().setY(.8):di())
       suara(l.ajakan);if(!hias.has(l.benda))sisa.push(gelang(g.position.x,g.position.z,r));sisa.push(e.lepas,c.lepas)
       const satu=async()=>{
         if(mati()||performance.now()-kunci<260)return

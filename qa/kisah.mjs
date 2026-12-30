@@ -32,7 +32,7 @@ async function mainkan(id){
     return {ke:g.ke,total:g.langkah.length,jenis:l?.jenis,tunggu:!!g.tunggu,dari:dari||null,tuju:ke||null,kena:di(dari),susun:l?.potong?.length,
       benar:l?.pilihan?.findIndex(x=>x.benar),keliru:l?.pilihan?.findIndex(x=>!x.benar)}
   })
-  const mulai=Date.now(),coba=new Map(),salah=new Set()
+  const mulai=Date.now(),coba=new Map(),salah=new Set(),diminta=new Set()
   let jari=0,s
   for(;Date.now()-mulai<100000;){
     s=await lihat()
@@ -62,9 +62,11 @@ async function mainkan(id){
     }else if(!s.dari||(s.jenis!=='ketuk'&&!s.tuju))await p.waitForTimeout(80)
     else{
       // Benda dan tujuannya harus terlihat, tidak tertutup teks atau tombol.
-      if(s.kena!=='CANVAS')galat.push(id+': langkah '+s.ke+' '+s.jenis+' tertutup '+s.kena+' di '+s.dari.map(Math.round))
+      if(!diminta.has(s.ke)&&s.kena!=='CANVAS')galat.push(id+': langkah '+s.ke+' '+s.jenis+' tertutup '+s.kena+' di '+s.dari.map(Math.round))
       const luar=q=>q[0]<4||q[1]<4||q[0]>lebar-4||q[1]>tinggi-4
-      if([s.dari,s.tuju].some(q=>q&&luar(q)))galat.push(id+': langkah '+s.ke+' '+s.jenis+' keluar layar')
+      // Hanya saat pertama diminta: obor N6 memang berjalan keluar layar sesudah diketuk.
+      if(!diminta.has(s.ke)&&[s.dari,s.tuju].some(q=>q&&luar(q)))galat.push(id+': langkah '+s.ke+' '+s.jenis+' keluar layar')
+      diminta.add(s.ke)
       jari++
       if(s.jenis==='ketuk')await ketuk(s.dari)
       else await tarik(s.dari,s.tuju)
@@ -75,7 +77,7 @@ async function mainkan(id){
   }
   const tamat=await p.waitForFunction(id=>location.hash==='#/tanda/'+id&&JSON.parse(localStorage.getItem('arkana.jalur.v1.'+id)).done,id,{timeout:15000}).then(()=>true,()=>false)
   if(!tamat)galat.push(id+': belum tamat, berhenti di langkah '+s?.ke+' '+s?.jenis)
-  else if(!await p.locator('.th-tanda .th-pesan').count())galat.push(id+': kartu Tanda tidak tampil')
+  else await p.locator('.th-tanda .th-pesan').waitFor({timeout:8000}).catch(()=>galat.push(id+': kartu Tanda tidak tampil'))
   console.log(tamat?'OK':'GAGAL',id,jari+' gerakan jari,',Math.round((Date.now()-mulai)/1000)+' detik')
   await p.close()
 }

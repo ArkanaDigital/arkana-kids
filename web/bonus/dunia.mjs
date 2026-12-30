@@ -122,11 +122,14 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
       const r=kotakLayar()
       bidik(e,r)
       const pilih=[...benda].filter(([g,o])=>tampak(g)&&boleh(o)&&saring(o)),kena=sinar.intersectObjects(pilih.map(([g])=>g),true)
+      // Benda yang sedang diminta didahulukan dari hiasan (sambil) yang kebetulan berdiri di depannya.
+      let hasil=null,dekat=36
+      for(const [g,o] of pilih)if(!o.sambil){const c=pusat(g),[x,y]=diLayar(c,r),d=hypot(x-e.clientX,y-e.clientY);if(d<dekat){dekat=d;hasil={g,o,titik:c}}}
       for(const h of kena){
         if(h.object.userData.tanpaPeta)continue
-        for(let x=h.object;x;x=x.parent){const o=benda.get(x);if(o&&saring(o))return {g:x,o,titik:h.point.clone()}}
+        for(let x=h.object;x;x=x.parent){const o=benda.get(x);if(o&&saring(o))return o.sambil&&hasil||{g:x,o,titik:h.point.clone()}}
       }
-      let hasil=null,dekat=36
+      if(hasil)return hasil
       for(const [g,o] of pilih){const c=pusat(g),[x,y]=diLayar(c,r),d=hypot(x-e.clientX,y-e.clientY);if(d<(o.jangkau||dekat)&&d<dekat*(o.jangkau?3:1)){dekat=min(dekat,d);hasil={g,o,titik:c}}}
       return hasil
     }

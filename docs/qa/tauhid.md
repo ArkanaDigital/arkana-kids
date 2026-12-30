@@ -17,7 +17,7 @@ Dari akar repo, gunakan Node.js dan [XML Uthmani 1.1 dari Tanzil](https://tanzil
 
 ```sh
 node qa/telaah.mjs /lokasi/tanzil.xml
-node --test tests/tanda*.test.mjs tests/tauhid*.test.mjs
+node --test tests/tanda*.test.mjs tests/kisah.test.mjs tests/bengkel.test.mjs
 node qa/telaah-browser.mjs
 node qa/bengkel.mjs
 node qa/bengkel-offline.mjs
@@ -27,8 +27,8 @@ Tanpa argumen XML, generator tetap membuat paket dengan penanda belum dicocokkan
 
 ## Hasil pemeriksaan teknis
 
-- Ada 97 entri. Kelompok Matematika mencakup 42 episode dan 9 Main bebas. Dua entri berikutnya memuat basmalah dan ayat tentang perjalanan. Jalur baru mencakup 7 Tauhid, 28 IPA dan 3 akhir kelas. Enam entri terakhir memuat [indeks hadis](../tauhid.md#rujukan-hadis).
-- Pada 51 Tanda lama, 64 ayat pokok diperiksa bersama rujukan 14 nama Allah di 15 kartu. Total lintas pelajaran dan doa mencapai 86 ayat rujukan. Seluruh 106 ayat termasuk pengiring cocok persis dengan XML.
-- Pemetaan 153 rekaman lama diperiksa. Sebanyak 102 narasi aktif masih berpasangan dengan teks, peran dan ID lama. Hanya metadata 51 klip arti yang ditarik yang disertakan. Bersama 58 klip jalur baru dan 70 potongan [tilawah MP3Quran](https://mp3quran.org/eng/yasser), tersedia 230 rekaman unik.
+- Ada 132 entri. Kelompok Matematika mencakup 42 episode dan 9 Main bebas. Dua entri berikutnya memuat basmalah dan ayat tentang perjalanan. Jalur lain mencakup 7 game Tauhid, 14 kisah, 7 Bengkel Kila, 28 IPA, 14 Bahasa dan 3 akhir kelas. Naskah kisah dibaca di [dokumen tersendiri](../kisah-tauhid.md) karena belum ada rekamannya. Enam entri terakhir memuat [indeks hadis](../tauhid.md#rujukan-hadis).
+- Pada 51 Tanda lama, 64 ayat pokok diperiksa bersama rujukan 14 nama Allah di 15 kartu. Total lintas pelajaran dan doa mencapai 106 ayat rujukan. Seluruh 131 ayat termasuk pengiring cocok persis dengan XML.
+- Pemetaan 153 rekaman lama diperiksa. Sebanyak 102 narasi aktif masih berpasangan dengan teks, peran dan ID lama. Hanya metadata 51 klip arti yang ditarik yang disertakan. Bersama 63 klip jalur baru dan 83 potongan [tilawah MP3Quran](https://mp3quran.org/eng/yasser), tersedia 248 rekaman unik.
 - Di Chrome luring, pengujian mencakup pembukaan daftar, RTL dan batas ayat, pergantian sampel narasi ke tilawah, penghentian saat berganti entri, filter, ekspor, impor, penolakan versi berubah dan lebar layar 375 serta 1180 piksel. Pengujian aplikasi mencakup T0–T6, pemulihan, profil lama, mode polos, pembukaan sumber E01 dan Doa, serta T0 luring.
 - Penelaah perlu menilai kembali setiap catatan dalam `qa/telaah-catatan.mjs`. Tes hanya memeriksa bahan dan perilaku aplikasi. Pemeriksaan langsung atas konteks agama, makna, izin tiap penggunaan serta kecocokan suara tetap diperlukan.

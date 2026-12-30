@@ -391,7 +391,8 @@ export function createSound(env, warn, resolveClips=voiceClips){
     const failed=content=>{
       if(!game)return read(content,()=>fallback?playClip('guru/'+fallback,end,unavailable):unavailable())
       end()
-      warn('Suara belum tersedia. Coba lagi atau ikuti petunjuk di layar.')
+      // Browser boleh menahan suara sebelum sentuhan pertama. Teksnya sudah tampil, jadi cukup diam.
+      if(!automatic||env.navigator?.userActivation?.hasBeenActive!==false)warn('Suara belum tersedia. Coba lagi atau ikuti petunjuk di layar.')
     }
     // Resolve every line before starting. An incomplete card must never skip a sentence.
     const parts=recording?[[recording]]:clip?[['guru/'+clip]]:text.split('\n').map(line=>resolveClips(role||'guru',line))

@@ -80,7 +80,7 @@ try{
     return document.fonts.check('24px Naskh')
   }),true)
   // Lihat Tanda lama pertama kali setelah masuk mode pesawat.
-  await p.locator('a[href="#/jurnal/tauhid"]').tap()
+  await p.locator('a[href="#/jurnal/ipa"]').tap()
   await p.locator('.jl-actions [data-action=journal]').tap()
   await p.locator('.jurnal [data-tanda=E01]').tap()
   await p.locator('.jurnal .pt-ayat [dir=rtl]').first().waitFor()

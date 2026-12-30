@@ -274,7 +274,6 @@ const model={
   mulutgua(T){
     for(const [x,y,z,s,b] of [[-1.05,0,0,.85,3],[1.1,0,0,.8,5],[-.7,.85,-.05,.72,7],[.72,.9,-.05,.7,9],[0,1.28,-.05,.78,11],[-1.5,0,.25,.5,4],[1.6,0,.2,.48,6]])T.p('batuKarang',batu(s,{biji:b,rincian:3,pipih:.9}),{x,y,z,warna:b%2?'#8f7c6c':'#9f8b79'})
     T.p('polos',pahat([[-.62,0],[.62,0],[.6,.7],[.36,1.1],[0,1.24],[-.36,1.1],[-.6,.7]],.12,{r:.02}),{z:.2,warna:'#0d1119'})
-    const c=T.pendar(0,.5,.4,.75,{kuat:.4,tegak:true,warna:'#ffcf8a'});T.tiap(w=>c.scale.setScalar(.7+.05*sin(w*2)))
     return ()=>T.t(.4)
   },
   lubang(T){T.d('pasir',bola(.36,{sisi:18,pipih:.24}),{warna:'#b98455'}).d('polos',tabung(.2,.2,.02,{sisi:20,r:0}),{y:.16,warna:'#5d3a22'});T.slot=[[0,.12,0,1]];return denyut(T)},
@@ -309,7 +308,7 @@ const model={
     const w={besar:'#e4b04e',kecil:'#dbe3ea',kain:'#c9a467'}[T.varian]||'#e4b04e',kain=T.varian==='kain'
     for(const s of [-1,1])T.p('kayuTua',tali([[s*.42,0,0],[s*.34,1.06,0]],{r:.045,sisi:8,ruas:2}))
     T.p('kayuTua',tabung(.045,.045,.86,{sisi:9}).rotateZ(PI/2),{x:.43,y:1.05})
-    const b=T.b(r=>{r.pasang(kain?'kain':'kuninganTempa',bubut(lengkungProfil([[.29,-.52],[.24,-.44],[.19,-.24],[.14,-.1],[0,-.05]],18),{sisi:26}),{warna:w});if(kain){r.pasang('kain',bubut(lengkungProfil([[.36,-.58],[.31,-.44],[.26,-.24],[.17,-.08],[.05,-.02],[.09,.05]],18),{sisi:14}),{warna:'#7f6aa0'}).pasang('kain',cincin(.07,.02,{sisi:16,ruas:6}),{y:-.04,warna:'#e4c98f'})}else r.pasang('kuningan',bola(.06,{sisi:10}),{y:-.62}).pasang('kuningan',cincin(.05,.014,{sisi:14,ruas:6}).rotateX(PI/2),{y:-.05})},{y:1.02})
+    const b=T.b(r=>{r.pasang(kain?'kain':'kuningan',bubut(lengkungProfil([[.29,-.52],[.24,-.44],[.19,-.24],[.14,-.1],[0,-.05]],18),{sisi:26}),{warna:w});if(kain){r.pasang('kain',bubut(lengkungProfil([[.36,-.58],[.31,-.44],[.26,-.24],[.17,-.08],[.05,-.02],[.09,.05]],18),{sisi:14}),{warna:'#7f6aa0'}).pasang('kain',cincin(.07,.02,{sisi:16,ruas:6}),{y:-.04,warna:'#e4c98f'})}else r.pasang('kuningan',bola(.06,{sisi:10}),{y:-.62}).pasang('kuningan',cincin(.05,.014,{sisi:14,ruas:6}).rotateX(PI/2),{y:-.05})},{y:1.02})
     const g=kain?[]:[0,1,2].map(()=>T.b(r=>r.pasang('lampu',cincin(.3,.012,{sisi:28,ruas:5}).rotateX(PI/2),{bahan:{terang:1.3,warna:'#ffe7a8',pancar:'#ffcf6a'}}),{y:.7,z:.12,s:.001}))
     const luas=T.varian==='besar'?5:1.6
     return ()=>T.m(kain?.9:1.9,k=>{b.rotation.z=(kain?.1:.42)*(1-k)*sin(k*TAU*3);g.forEach((q,i)=>{const u=jepit(k*1.6-i*.2);q.scale.setScalar(u<=0||u>=1?.001:.4+luas*u)})},{ease:'rata'})

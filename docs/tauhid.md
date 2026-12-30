@@ -94,10 +94,10 @@ Pertahankan nada dan tempo asli, tanpa TTS atau tiruan suara. Untuk hadis,
 periksa dahulu matan lengkap, harakat dan pembaca fusha bersama penelaah Arab. Gunakan Guru Lunetta untuk
 terjemahan Indonesia yang telah ditelaah. Beri jeda hening antarbahasa. Simpan bukti izin pribadi di luar Git.
 
-**Setiap revisi.** Buat [paket telaah lokal](qa/bengkel.md) untuk memeriksa naskah dan memutar rekaman per entri.
+**Setiap revisi.** Buat [paket telaah lokal](qa/tauhid.md) untuk memeriksa naskah dan memutar rekaman per entri.
 Catat penanda naskah, sumber, bahasa, pengisi suara, batas klip, hak pakai, tanggal telaah
 dan hasil perbaikan. Bila ada perubahan isi atau suara, buka kembali pemeriksaan terkait. Jalankan
-`node --test tests/tanda*.test.mjs tests/tauhid*.test.mjs tests/suara.test.mjs tests/voice-map.test.mjs`,
+`node --test tests/tanda*.test.mjs tests/kisah.test.mjs tests/bengkel.test.mjs tests/suara.test.mjs tests/voice-map.test.mjs`,
 `node qa/voice-flow.mjs --real-map`, `node qa/bengkel.mjs` dan `node qa/bengkel-offline.mjs`. Cocokkan kembali nas terhadap XML sebelum
 memperbarui sidik di tes, buat ulang paket luring dan naikkan versi cache.
 

@@ -19,7 +19,7 @@ try{
   const cek=p.locator('[data-check=sumber]')
   const buka=id=>p.click('[data-id="'+id+'"]')
   const ujiLebar=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0)
-  assert.equal(await daftar.count(),97)
+  assert.equal(await daftar.count(),132)
   assert.equal(await panel.locator('[lang=ar][dir=rtl]').count(),4)
   await ujiLebar()
   if(process.env.QA_TAUHID)await p.screenshot({path:process.env.QA_TAUHID+'/telaah.png'})
@@ -71,7 +71,7 @@ try{
   }
   await p.reload()
   assert.equal(await cek.inputValue(),'belum')
-  assert.match(await impor(rows),/97 versi cocok/)
+  assert.match(await impor(rows),/132 versi cocok/)
   assert.equal(await cek.inputValue(),'revisi')
   const rusak=structuredClone(rows)
   rusak.entri[0].cek.sumber='nilai liar'

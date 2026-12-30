@@ -76,7 +76,7 @@ await Promise.all([4,5,6].map(async k=>{
   writeFileSync(new URL(id+'.webp',tujuan),Buffer.from(url.split(',')[1],'base64'))
 }))
 // Game Tauhid dan kisah dipotret dari panggungnya sendiri. Angkanya nomor langkah naskah yang panggungnya paling bercerita.
-const saat={A0:47,N0:33,H0:8,A1:16,N1:26,H1:36,A2:14,N2:38,H2:28,A3:19,N3:8,H3:13,A4:9,N4:25,H4:18,A5:22,N5:29,H5:25,A6:22,N6:23,H6:41}
+const saat={A0:47,N0:33,H0:8,A1:16,N1:26,H1:36,A2:14,N2:38,H2:30,A3:19,N3:8,H3:13,A4:9,N4:25,H4:18,A5:22,N5:29,H5:25,A6:22,N6:23,H6:41}
 const kisah=Object.keys(saat).filter(id=>!pilih.length||pilih.includes(id))
 await Promise.all([0,1,2].map(async()=>{
   for(let id;(id=kisah.shift());){
@@ -84,17 +84,17 @@ await Promise.all([0,1,2].map(async()=>{
     page.on('pageerror',e=>{throw e})
     await page.goto('http://127.0.0.1:'+server.address().port+'/?uji&mutu=sedang#/jelajah/'+id)
     await page.waitForFunction(()=>document.querySelector('.bn canvas')?.bonus?.game&&!document.querySelector('.bn-tunggu'),null,{timeout:60000})
-    const url=await page.evaluate(async ke=>{
+    const url=await page.evaluate(async ([ke,tinggi])=>{
       const k=document.querySelector('.bn canvas'),{game,M,bingkai}=k.bonus
       game.jeda();game.susunSampai(ke)
-      bingkai([[-1.9,0,1.3],[1.9,0,1.3],[-1.9,1.5,-.8],[1.9,1.5,-.8]],{},true)
+      bingkai([[-1.9,0,1.3],[1.9,0,1.3],[-1.9,tinggi,-.8],[1.9,tinggi,-.8]],{},true)
       for(let i=0;i<8;i++){M.maju(.3,1/5);await new Promise(r=>setTimeout(r))}
       M.maju(0)
       const c=document.createElement('canvas')
       c.width=640;c.height=400
       c.getContext('2d').drawImage(k,0,0,640,400)
       return c.toDataURL('image/webp',.82)
-    },saat[id])
+    },[saat[id],{N0:2.6,A1:2.2,H1:2.2,N5:1.9}[id]||1.5])
     writeFileSync(new URL(id+'.webp',tujuan),Buffer.from(url.split(',')[1],'base64'))
     await page.close()
   }

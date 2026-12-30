@@ -24,6 +24,7 @@
     "potret:bonus": "node qa/potret-bonus.mjs && node qa/potret-pintu.mjs",
     "test:offline": "node qa/paket.mjs",
     "test:jalur": "node qa/jalur.mjs && node qa/lab.mjs && node qa/geser.mjs && node qa/lab-offline.mjs && node qa/bengkel.mjs && node qa/bengkel-offline.mjs && node qa/lab-lintas.mjs && node qa/lab-stik.mjs && node qa/tilawah.mjs",
+    "test:kisah": "node qa/kisah.mjs",
     "test:bonus": "node qa/bonus.mjs",
     "test:final": "node qa/final.mjs sentuh && node qa/final.mjs stik && node qa/final-pulih.mjs",
     "test:adventure": "node qa/peta.mjs && node qa/pintu.mjs && node qa/bunyi.mjs && node qa/petualangan.mjs semua main && node qa/petualangan.mjs semua jari && node qa/petualangan.mjs semua pulih",

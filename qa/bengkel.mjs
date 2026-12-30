@@ -110,7 +110,7 @@ try{
   await snapshot(p,'T5')
   await tap(p,'uji','lanjut','dugaan','depan','balik','simpan','lanjut','nilai','kembali','lanjut')
   await kartu('T5')
-  await p.locator('a[href="#/jurnal/tauhid"]').tap()
+  await p.locator('a[href="#/jurnal/ipa"]').tap()
   await p.locator('.jl-list a[href="#/tanda/T6"]').waitFor()
   assert.equal(await p.locator('.jl-list a').count(),7)
   const simpanan=await p.evaluate(()=>JSON.parse(localStorage.getItem('arkana.ja1.adventure.v1')))
