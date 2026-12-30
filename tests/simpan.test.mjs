@@ -47,6 +47,19 @@ test('perjalanan bertahan sesudah halaman ditutup dan dibuka lagi',()=>{
   assert.equal(b.data.versi,1)
 })
 
+test('dialog terakhir bertahan saat keluar, juga pada kalimat pembuka dan penutup',()=>{
+  const b=browser(),s=b.buka()
+  for(const bagian of ['','buka','tutup']){
+    const dialog={bagian,n:1}
+    s.catat('E07',titik(bagian?2:0,{dialog}))
+    dialog.n=3
+    tutup(s)
+    assert.deepEqual(b.buka().episode('E07').titik.dialog,{bagian,n:1})
+  }
+  s.catat('E07',titik(2,{dialog:{bagian:'hilang',n:1}}))
+  assert.equal(s.episode('E07').titik.dialog,undefined)
+})
+
 test('tamat menghitung sekali, ulang hanya menghapus titik simpan',()=>{
   const b=browser(),s=b.buka()
   s.buka('E03')

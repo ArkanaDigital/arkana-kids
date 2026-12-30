@@ -8,7 +8,7 @@ import { narasiSoal, comparisonContext } from './narasi.mjs'
 import { feedbackVoice,questionVoice } from './guru.mjs'
 import { paginate } from './halaman.mjs'
 import { episode,idEpisode } from './petualangan/naskah.mjs'
-import { nilaiLembar } from './petualangan/nilai.mjs'
+import { migrasiNilai,nilaiLembar } from './petualangan/nilai.mjs'
 import { aksesEpisode } from './petualangan/akses.mjs'
 import { bukaSimpanan } from './petualangan/simpan.mjs'
 
@@ -140,7 +140,7 @@ let storageOK=true
 const storeKey='arkana.ja1.progress.v1'
 const cubeKey='arkana.ja1.cubes.v1'
 let cubeRecords={}
-let state={grade:0,sheets:{}}
+let state={grade:0,sheets:{},versiNilai:1}
 try {
   const restored=JSON.parse(localStorage.getItem(storeKey))
   if (restored && Number.isInteger(restored.grade) && restored.grade>=0 && restored.grade<=6 &&
@@ -159,6 +159,22 @@ const simpanan=bukaSimpanan(journal,{gagal:()=>toast('Progres petualangan tersim
 const akses=(g,c,kunciPendamping)=>aksesEpisode({buku:book,catatan:state.sheets,simpanan,kunciPendamping},g,c)
 let refresh // Redraws an open door after the companion key or another tab changes the answer.
 simpanan.pantau(()=>refresh?.())
+// A check or retry in another tab also changes the open gate. Keep the live sheet
+// object while it is unchanged. Replacing a changed form retires its pending request.
+window.addEventListener('storage',e=>{
+  if(!book||e.key!==storeKey||!e.newValue)return
+  let incoming
+  try{incoming=JSON.parse(e.newValue)}catch{return}
+  if(incoming?.versiNilai!==1||!incoming.sheets||typeof incoming.sheets!=='object'||Array.isArray(incoming.sheets))return
+  const id=location.hash.match(/^#\/latihan\/(.+)$/)?.[1]
+  const changed=id&&JSON.stringify(state.sheets[id])!==JSON.stringify(incoming.sheets[id])
+  if(id&&!changed&&state.sheets[id])incoming.sheets[id]=state.sheets[id]
+  for(const key of Object.keys(state.sheets))if(!Object.hasOwn(incoming.sheets,key))delete state.sheets[key]
+  Object.assign(state.sheets,incoming.sheets)
+  if(changed)return route()
+  refresh?.()
+  arena?.refresh?.()
+})
 function saveCubes(){
   try{localStorage.setItem(cubeKey,JSON.stringify(cubeRecords))}
   catch{storageOK=false;connection()}
@@ -389,6 +405,7 @@ function exercises(s){
   const paired=s.kind==='match'
   const count=paired?1:s.questions.length
   let current=Number.isInteger(entry.current)&&entry.current>=0&&entry.current<count?entry.current:0
+  let step=0
   positions.set(chapterHref(g,s.chapter),num-1)
   positions.set('map'+g,s.chapter-1)
   page(s.title,`<section class="narrow task paged">
@@ -433,14 +450,15 @@ function exercises(s){
     sound.narrate(speaker,questionVoice(s))
   }
   const previousLink=num>1?back(sheetHref(ch.worksheets[num-2]),'Lembar sebelumnya'):back(chapterHref(g,s.chapter),'Daftar lembar')
-  // The way into the episode belongs to the result at the end of sheet 10.
+  // Show the same next step as the map at the end of sheet 10.
   function doorway(){
     if(num!==10||current!==count-1||entry.score===undefined)return null
     const way=akses(g,s.chapter)
     if(way.boleh)return way
     if(nilaiLembar(s,entry).final)return way.ke===sheetHref(s.id)?{alasan:way.alasan}:way
     const n=s.questions.findIndex(q=>entry.kosong?.includes(q.id))+1
-    return n?{alasan:count===1?'Masih ada kotak yang kosong. Ayo isi dulu.':`Soal ${n} masih kosong. Ayo isi dulu.`}:null
+    return {alasan:n?count===1?'Masih ada kotak yang kosong. Ayo isi dulu.':`Soal ${n} masih kosong. Ayo isi dulu.`:
+      'Ketuk Periksa untuk menyimpan nilai lembar ini.'}
   }
   // A chapter finished in another order still ends there. Offer the way back until the journey starts.
   function chapterEnds(){
@@ -475,6 +493,7 @@ function exercises(s){
   }
   function turn(index){
     if(index<0||index>=count)return
+    step++
     sound.stop()
     if(!sound.teacher)sound.play('tap')
     current=index
@@ -520,6 +539,8 @@ function exercises(s){
     sound.stop()
     const hadScore=entry.score!==undefined
     entry.answers[id]=value
+    entry.revisi=(entry.revisi??0)+1
+    delete entry.final
     if(entry.results)delete entry.results[id]
     delete entry.score
     entry.done=false
@@ -567,7 +588,7 @@ function exercises(s){
     if(!navigator.onLine){$('#outcome').textContent='Kamu sedang offline. Periksa lagi setelah tersambung ke internet.';return}
     const generation=sound.generation
     sound.prepare()
-    const checked=current
+    const checked=step,revision=entry.revisi??0
     const payload=request()
     btn.disabled=true;btn.textContent='Memeriksa…'
     const controller=new AbortController()
@@ -576,14 +597,21 @@ function exercises(s){
       const response=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:controller.signal})
       if(!response.ok)throw new Error('check failed')
       const data=await response.json()
-      if(!btn.isConnected||current!==checked)return
-      if(payload!==request()){toast('Jawaban berubah. Tekan Periksa jawaban sekali lagi.');return}
+      if(!btn.isConnected||step!==checked||controller.signal.aborted)return
+      if(revision!==(entry.revisi??0)||payload!==request()){toast('Jawaban berubah. Tekan Periksa jawaban sekali lagi.');return}
+      if(data.total!==s.questions.length||!s.questions.every(q=>typeof data.results?.[q.id]==='boolean')||
+        data.correct!==s.questions.filter(q=>data.results[q.id]).length)throw new Error('invalid worksheet result')
       // A check mid-worksheet must not mark the unseen questions wrong.
       entry.results=paired||current===count-1||data.correct===s.questions.length?data.results:
         {...entry.results,[s.questions[current].id]:data.results[s.questions[current].id]}
       entry.score=data.correct;entry.done=data.correct===s.questions.length
       entry.kosong=data.empty?.filter(id=>id in entry.results)
       if(!entry.kosong?.length)delete entry.kosong
+      if((paired||current===count-1)&&Array.isArray(data.empty)){
+        entry.revisi=revision
+        if(data.empty.length)delete entry.final
+        else entry.final={benar:data.correct,total:data.total,revisi:revision}
+      }
       entry.updated=Date.now()
       save();draw();feedback(s,entry)
       if(generation===sound.generation&&!panel.open){
@@ -742,8 +770,7 @@ async function adventure(g,c,turn){
     const {mainkan}=await import('./petualangan/main.mjs')
     if(turn!==navigation)return
     if(!akses(g,c).boleh)return door(g,c)
-    // Only an earned visit stays open after the companion key is switched off.
-    simpanan.buka(idEpisode(g,c),akses(g,c,false).boleh)
+    // Loading a deep link is not a start. The game records access when the child starts playing.
     const game=await mainkan(idEpisode(g,c),{buku:book,catatan:state.sheets,page,icon,sound,showDialog,toast,simpanan,akses})
     if(turn===navigation)arena=game
     else game?.destroy()
@@ -921,7 +948,8 @@ document.addEventListener('click',async event=>{
     <p><strong>Tanpa buku</strong><br>Pilih jenjang, bab, dan lembar di Peta belajar. Bab 4–6 untuk TK B adalah pengayaan bersama pendamping.</p>
     <p><strong>Arena 3D</strong><br>Pilih jenjang dan permainan. Ketuk benda untuk bermain atau geser untuk memutarnya. Pilih Petunjuk jika perlu bantuan. Setiap misi yang selesai mendapat satu bintang. Permainan dan bintang tersimpan di perangkat ini.</p>
     <p><strong>Pulau Kubus</strong><br>Susun kubus di papan. Tekan Atas untuk melihat papan dari atas. Untuk memakai keyboard, pilih 2D. Hasil misi dapat diperiksa saat offline.</p>
-    <p><strong>Menyimpan latihan</strong><br>Jawaban tersimpan otomatis di browser ini. Gunakan internet untuk memeriksa hasil. Selesaikan semua soal dengan benar untuk menuntaskan lembar.</p>
+    <p><strong>Menyimpan latihan</strong><br>Isi semua soal lalu ketuk Periksa di akhir lembar saat online. Jawaban benar semua mendapat bintang. Bab pertama langsung bisa dimainkan. Bab berikutnya perlu 10 lembar lengkap dengan rata-rata minimal 80 dan petualangan sebelumnya tamat.</p>
+    <p>Jawaban dan progres tersimpan di browser ini. Data lokal bisa diubah dan tidak tersinkron ke akun atau perangkat lain.</p>
     <button data-action="install" class="btn outline wide">${icon('download')} Pasang aplikasi</button>`)
   if(action==='reload')location.reload()
 })
@@ -939,6 +967,7 @@ async function start(){
     const [response,labs]=await Promise.all([fetch('/buku.json'),fetch('/percobaan.json').catch(()=>null)])
     if(!response.ok)throw new Error()
     book=await response.json()
+    if(migrasiNilai(book,state))save()
     if(labs?.ok)experiments=await labs.json().catch(()=>[])
     route()
   }catch{

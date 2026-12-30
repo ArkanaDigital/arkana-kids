@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {episode,musim,idEpisode,letakEpisode,muatEpisode} from '../web/petualangan/naskah.mjs'
+import {episode,musim,idEpisode,letakEpisode,muatEpisode,ceritaMusim,versi} from '../web/petualangan/naskah.mjs'
 import {periksaSoal,pemain,wadah} from '../web/petualangan/logika.mjs'
 
 const akar=fileURLToPath(new URL('../web/petualangan/',import.meta.url))
@@ -13,7 +13,7 @@ const rasa=new Set(['senang','semangat','heran','cemas','tenang','sedih','malu']
 const batas=[12,12,16,16,22,22,22]
 const kataTerlarang=/\b(ajaib|keajaiban|sakti|magis|sihir|penyihir|mantra|ramalan|jimat|dewa|dewi|beruntung|keberuntungan|hoki|neraka|azab|dosa|lagu|bernyanyi|musik)\b/i
 
-test('naskah berisi 7 musim, 42 episode berurutan dan sesuai buku',()=>{
+test('naskah berisi 7 musim, 42 episode berurutan dan sesuai buku',async()=>{
   const buku=JSON.parse(readFileSync(new URL('../web/buku.json',import.meta.url)))
   assert.equal(musim.length,7)
   assert.equal(Object.keys(episode).length,42)
@@ -27,6 +27,33 @@ test('naskah berisi 7 musim, 42 episode berurutan dan sesuai buku',()=>{
   assert.equal(letakEpisode('E43'),null)
   assert.equal(letakEpisode('E00'),null)
   assert.equal(letakEpisode('../x'),null)
+  const ids=Object.keys(episode)
+  for(const [n,id] of ids.entries()){
+    const e=await muatEpisode(id,buku)
+    assert.equal(e.versi,versi)
+    assert.equal(e.id,id)
+    assert.equal(e.sebelumnya,n%6?ids[n-1]:null)
+    assert.equal(e.berikut,ids[n+1]??null)
+    assert.deepEqual(e.lembar,buku.levels[e.musim].chapters[e.bab-1].worksheets)
+  }
+  const lembar=buku.levels[0].chapters[0].worksheets
+  lembar[0]=lembar[1]
+  await assert.rejects(muatEpisode('E01',buku),/Bab tidak cocok/)
+})
+
+test('rangkuman tiap musim bisa dibaca ulang tanpa memperoleh hadiah musim sebelumnya',()=>{
+  for(const [g,s] of musim.entries()){
+    const baca=tamat=>ceritaMusim(g,{episode:id=>{
+      assert.equal(id,idEpisode(g-1,6))
+      return tamat?{tamat:true}:null
+    }})
+    assert.equal(baca(true),s.rangkuman)
+    assert.equal(baca(false),baca(false))
+    if(g){
+      assert.match(baca(false),/meminjamkan/)
+      assert.ok(baca(false).includes(musim[g-1].cahaya.slice(1)))
+    }else assert.equal(baca(false),s.rangkuman)
+  }
 })
 
 for(const id of jadi)test(`${id} punya alur lengkap dan setiap percobaan bisa diselesaikan`,async()=>{

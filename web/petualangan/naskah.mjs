@@ -1,5 +1,7 @@
 // Daftar 7 musim dan 42 episode. Berkas kecil ini cukup untuk peta dan pintu masuk.
 // Isi episode baru diunduh ketika episodenya dibuka.
+import {lembarBab} from './nilai.mjs'
+
 export const versi=1
 
 const m=(judul,tempat,rangkuman,cahaya,episode)=>({judul,tempat,rangkuman,cahaya,episode})
@@ -75,12 +77,25 @@ export const letakEpisode=id=>{
   return n<0||n>41?null:{musim:Math.floor(n/6),bab:n%6+1}
 }
 export const musim=data.map((s,g)=>({...s,musim:g,
-  episode:s.episode.map(([judul,tujuan],i)=>({id:idEpisode(g,i+1),musim:g,bab:i+1,judul,tujuan}))}))
+  episode:s.episode.map(([judul,tujuan],i)=>({id:idEpisode(g,i+1),musim:g,bab:i+1,judul,tujuan,
+    sebelumnya:i?idEpisode(g,i):null,berikut:i<5?idEpisode(g,i+2):data[g+1]?idEpisode(g+1,1):null}))}))
 export const episode=Object.fromEntries(musim.flatMap(s=>s.episode).map(e=>[e.id,e]))
 
+/** Barang dari musim sebelumnya hanya bagian cerita. Meminjamnya tidak memberikan tanda atau bintang. */
+export function ceritaMusim(g,simpanan){
+  const {rangkuman}=musim[g]
+  if(!g||simpanan.episode(idEpisode(g-1,6))?.tamat)return rangkuman
+  const bekal=musim[g-1].cahaya
+  return rangkuman+' Kila meminjamkan '+bekal[0].toLowerCase()+bekal.slice(1)+' kepadamu.'
+}
+
 /** Muat naskah satu episode. Dunia 3D musimnya dimuat terpisah oleh main.mjs. */
-export const muatEpisode=async id=>{
-  const {musim:g}=letakEpisode(id)||{}
+export const muatEpisode=async (id,buku)=>{
+  const {musim:g,bab}=letakEpisode(id)||{}
   if(g===undefined)throw new Error('Episode tidak dikenal: '+id)
-  return {...episode[id],...(await import(`./musim${g}/${id.toLowerCase()}.mjs`)).default}
+  const lembar=buku&&lembarBab(buku,g,bab)?.map(l=>l.id)
+  if(buku&&!lembar)throw new Error('Bab tidak cocok dengan episode '+id)
+  const naskah=(await import(`./musim${g}/${id.toLowerCase()}.mjs`)).default
+  if(naskah.id!==id)throw new Error('Naskah tidak cocok dengan episode '+id)
+  return {...naskah,...episode[id],versi,lembar}
 }

@@ -99,7 +99,11 @@ export function buatCerita(ctx){
 
   /** Satu rangkaian balon ucapan. */
   async function katakan(daftar,l,i,bagian=''){
+    const baris=titik.dialog?.bagian===bagian?titik.dialog.n:0
     for(const [n,k] of (daftar||[]).entries()){
+      if(n<baris&&baris<daftar.length)continue
+      titik.dialog={bagian,n}
+      simpanan.catat(id,{...titik,tempat})
       const o=tokoh[k.oleh]
       for(const t of pusatTokoh())if(t!==o)t.lirik(o?.akar.visible?o.kepala:null)
       if(o){o.aturRasa(k.rasa||'tenang');o.lirik(null);if(k.rasa==='semangat'||k.rasa==='senang')o.lengan(1.5,1.5);else if(k.rasa==='heran')o.lengan(.5,.2,.5);else if(k.rasa==='cemas')o.lengan(1.1,1.1,-.35);else o.lengan(.15,.15)}
@@ -115,6 +119,7 @@ export function buatCerita(ctx){
       await jaga(Promise.all([khusus,sound.whenDone(hud.dengar)]))
       if(o)o.lengan(0,0)
     }
+    delete titik.dialog
     for(const t of pusatTokoh()){t.aturBicara(false);t.lirik(null)}
   }
 
@@ -351,11 +356,15 @@ export function buatCerita(ctx){
   // Alur utama -------------------------------------------------------------------------------------------
   async function jalankan(mulaiDari){
     titik={langkah:0,varian:0,keadaan:{},riwayat:[],...mulaiDari}
+    if(!alur[titik.langkah])throw new Error('Titik simpan di luar alur '+id)
     titik.keadaan={...titik.keadaan}
     // Tanpa catatan tempat, tokoh berada di tempat terakhir sebelum langkah ini.
     tempat=titik.tempat&&D.titik[titik.tempat]?titik.tempat:alur.slice(0,titik.langkah).reduce((t,l)=>l.ke||l.tempat||t,'')||alur.find(l=>l.tempat)?.tempat||Object.keys(D.titik)[0]
     D.tata?.({varian:titik.varian,langkah:titik.langkah})
-    alur.slice(0,titik.langkah).forEach((l,i)=>{
+    // Saat dialog penutup, percobaannya sudah selesai dan perubahannya harus tetap terlihat.
+    const kini=alur[titik.langkah],akhir=titik.akhir?.[kini.id]
+    const tutup=titik.dialog?.bagian==='tutup'&&kini.jenis==='coba'&&akhir&&kini.soal.beres(akhir)
+    alur.slice(0,titik.langkah+(tutup?1:0)).forEach((l,i)=>{
       if(l.jenis!=='coba')return
       const varian=titik.varian%l.soal.varian,simpanan=titik.akhir?.[l.id],keadaan=simpanan?.b||simpanan?.a?simpanan:rampung(l,varian)
       titik.akhir={...titik.akhir,[l.id]:keadaan}
@@ -384,6 +393,10 @@ export function buatCerita(ctx){
         }
         if(l.jenis==='cerita'){siapkanTokoh(l,bab);bingkaiCerita();await adegan(kunci(l,bab));await katakan(l.kata,l,bab)}
         else if(l.jenis==='jelajah')await jelajah(l,bab)
+        else if(l===kini&&tutup){
+          siapkanTokoh(l,bab,tempat,true,'tutup')
+          await katakan(l.tutup,l,bab,'tutup')
+        }
         else if(l.jenis==='coba')await coba(l,bab)
         else if(l.jenis==='tanda')await tanda(l,bab)
       }

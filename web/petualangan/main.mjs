@@ -1,7 +1,7 @@
 // Pintu masuk satu episode: memuat dunia, menjalankan cerita, dan memulihkannya bila gambar 3D terputus.
 import {buatHud,ikon,aman} from './hud.mjs'
-import {musim as daftarMusim,episode as daftar,letakEpisode,muatEpisode} from './naskah.mjs'
-import {aksesEpisode,tautanEpisode} from './akses.mjs'
+import {musim as daftarMusim,episode as daftar,letakEpisode,muatEpisode,ceritaMusim} from './naskah.mjs'
+import {tautanEpisode} from './akses.mjs'
 import {buatBunyi} from './bunyi.mjs'
 import {ingatLuring,modeUji} from './lingkungan.mjs'
 
@@ -18,14 +18,13 @@ export function muatGaya(){
 const suasana=['teluk','cincin','nebula','prisma','awan','hujan','malam']
 const kurangiGerak=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
 export function mainkan(id,api){
-  const {buku,catatan,page,sound,showDialog,simpanan}=api,info=daftar[id],{musim,bab}=letakEpisode(id),tentang=daftarMusim[musim],uji=modeUji()
+  const {buku,akses,page,sound,showDialog,simpanan}=api,info=daftar[id],{musim,bab}=letakEpisode(id),tentang=daftarMusim[musim],uji=modeUji()
   const peta='#/arena/'+musim
   let mati=false,M=null,cerita=null,hud=null,tiket=0,bunyi=null,lepasUkur=null,mulaiCerita=null
   page(info.judul,'<section id="petualangan" aria-label="Petualangan"></section>')
   const wadah=document.querySelector('#petualangan')
   const env=globalThis
   try{bunyi=buatBunyi(env,sound)}catch(e){console.warn('Bunyi petualangan tidak tersedia',e)}
-  const akses=(m,b)=>aksesEpisode({buku,catatan,simpanan},m,b)
   const bangunkanSuara=()=>{bunyi?.siap?.();sound.prepare?.()}
   wadah.addEventListener('pointerdown',bangunkanSuara,true)
   wadah.addEventListener('pointerup',bangunkanSuara,true)
@@ -50,7 +49,7 @@ export function mainkan(id,api){
     let naskah,dunia,mesin,isiTanda,Tokoh
     try{
       ;[naskah,dunia,mesin,Tokoh,isiTanda]=await Promise.all([
-        muatEpisode(id),import(`./musim${musim}/dunia.mjs`),import('./mesin/dunia.mjs'),import('./mesin/tokoh.mjs'),import('./tanda.mjs').catch(()=>({}))])
+        muatEpisode(id,buku),import(`./musim${musim}/dunia.mjs`),import('./mesin/dunia.mjs'),import('./mesin/tokoh.mjs'),import('./tanda.mjs').catch(()=>({}))])
     }catch(e){
       if(mati||kini!==tiket)return
       console.error(e)
@@ -105,11 +104,14 @@ export function mainkan(id,api){
     pasangKendali(tokoh)
     M.kam.aturAman(hud.aman())
     hud.tirai('Dunianya siap.',{persen:100})
-    const simpan=titik||simpanan.episode(id)?.titik,kali=simpanan.episode(id)?.kali||0
-    const berangkat=t=>{
+    const jejak=simpanan.episode(id),simpan=jejak?.titik,kali=jejak?.kali||0
+    const berangkat=(t,ulang=false)=>{
+      // Nilai atau kunci pendamping bisa berubah di tab lain saat tirai masih terbuka.
+      if(!akses(musim,bab).boleh)return muat(t)
+      if(ulang)simpanan.ulang(id)
       bangunkanSuara()
       hud.bukaTirai()
-      simpanan.buka(id)
+      simpanan.buka(id,akses(musim,bab,false).boleh)
       if(!uji?.henti)M.mulai()
       bunyi?.aturSuasana?.(simpanan.pilihan('suasana',true))
       bunyi?.suasana?.(D.suasana||suasana[musim])
@@ -117,10 +119,22 @@ export function mainkan(id,api){
       ingatLuring()
       cerita.jalankan(t).catch(e=>{console.error(e);pulihkan('Ada yang tersangkut. Perjalananmu tersimpan.')})
     }
-    const baru=()=>{simpanan.ulang(id);berangkat({langkah:0,varian:uji?.varian??kali})}
+    const baru=()=>berangkat({langkah:0,varian:uji?.varian??kali},true)
     if(titik)return berangkat(titik)
-    if(simpan&&simpan.langkah>0)hud.tirai('Perjalananmu masih menunggu.',{tombol:[{aksi:'lanjut',teks:'Lanjutkan',utama:true,klik:()=>berangkat(simpan)},{aksi:'baru',teks:'Dari awal',klik:baru}]})
-    else hud.tirai(info.tujuan||'Siap berangkat?',{tombol:[{aksi:'mulai',teks:'Bismillah, mulai',utama:true,klik:baru}]})
+    const lanjut=simpan?.langkah>0||simpan?.dialog?.n>0
+    const mulai=lanjut?{aksi:'lanjut',teks:'Lanjutkan',utama:true,klik:()=>berangkat(simpan)}:
+      {aksi:'mulai',teks:'Bismillah, mulai',utama:true,klik:baru}
+    const rangkuman=()=>hud.tirai(ceritaMusim(musim,simpanan),{tajuk:tentang.judul,tombol:[mulai,{aksi:'kembali',teks:'Kembali',klik:awal}]})
+    const tanya=()=>hud.tirai('Posisi terakhir di episode ini akan hilang. Bintang dan episode yang sudah kamu selesaikan tetap tersimpan.',{
+      tajuk:'Mulai lagi dari awal?',tombol:[{aksi:'batal',teks:'Batal',utama:true,klik:awal},{aksi:'ulangi',teks:'Ya, mulai lagi',klik:baru}]})
+    function awal(){
+      if(lanjut&&!naskah.alur[simpan.langkah])return hud.tirai('Posisi terakhir tidak dikenali. Kamu bisa mulai lagi atau kembali ke peta.',{
+        tombol:[{teks:'Kembali ke peta',ke:peta,utama:true},{aksi:'baru',teks:'Dari awal',klik:tanya}]})
+      const tombol=[mulai,{aksi:'rangkuman',teks:'Cerita musim ini',klik:rangkuman}]
+      if(lanjut)tombol.push({aksi:'baru',teks:'Dari awal',klik:tanya})
+      hud.tirai(lanjut?'Perjalananmu masih menunggu.':info.tujuan,{tombol})
+    }
+    awal()
   }
   const polos=()=>{try{return localStorage.getItem('arkana.ja1.faces.v1')==='off'}catch{return false}}
 
@@ -141,6 +155,7 @@ export function mainkan(id,api){
       const sw=(aksi,teks,ya)=>`<button type="button" role="switch" aria-checked="${ya}" data-pt="${aksi}">${teks} <span aria-hidden="true"></span></button>`
       const isi=()=>`${sw('guru','Suara guru',sound.teacher)}${sw('pelan','Bacakan pelan',sound.slow)}${sw('efek','Bunyi benda',sound.enabled)}${sw('suasana','Suasana angkasa',simpanan.pilihan('suasana',true))}${sw('wajah','Wajah dan anggota gerak',!polos())}
         <p class="sound-note">Kalau wajah dimatikan, Kila, Tera dan Lipat menjadi lentera, kompas dan kapal biasa.</p>
+        <details><summary>Cerita musim ini</summary><p>${aman(ceritaMusim(musim,simpanan))}</p></details>
         <div class="modal-actions"><a class="btn outline" href="${peta}">Keluar ke peta</a></div>`
       showDialog('Pengaturan',isi())
       const p=document.querySelector('#panel')
@@ -159,13 +174,13 @@ export function mainkan(id,api){
   }
 
   function penutup(){
-    const naik=bab<6?{musim,bab:bab+1}:null,b=naik&&akses(naik.musim,naik.bab),e=cerita,t=simpanan.daftarTanda().length
-    const pr=naik?`<p>${b.boleh?'Perjalanan berikutnya sudah terbuka.':aman(b.alasan)}</p>`:'<p>Satu musim selesai. Masih ada jenjang lain yang menunggu.</p>'
+    const naik=daftar[info.berikut],b=naik&&akses(naik.musim,naik.bab),e=cerita,t=simpanan.daftarTanda().length
+    const pr=!naik?'Alhamdulillah, semua kapal sudah pulang. Tamat.':bab===6?`Musim berikutnya menunggumu di ${daftarMusim[naik.musim].judul}.`:b.boleh?'Perjalanan berikutnya sudah terbuka.':b.alasan
     hud.sembunyi()
     bunyi?.main?.('berhasil')
     const p=hud.panel(`<p class="pt-tanda-label">${aman(info.judul)}</p><h2>Alhamdulillah, sampai!</h2>
-      <ul class="pt-hasil"><li>Kamu menolong sampai selesai.</li><li>${t} tanda tersimpan di jurnalmu.</li></ul>${pr}
-      <div class="pt-panel-tombol"><button type="button" class="pt-kecil" data-t="lagi">Main dengan angka lain</button><a class="pt-kecil" href="${peta}">Peta</a>${naik?`<a class="pt-utama" href="${b.ke}">${aman(b.boleh?'Lanjut ke episode berikutnya':b.tombol)}</a>`:`<a class="pt-utama" href="${peta}">Lihat peta</a>`}</div>`,{label:'Episode selesai',kelas:'pt-panel-akhir'})
+      <ul class="pt-hasil"><li>Kamu menolong sampai selesai.</li><li>${t} tanda tersimpan di jurnalmu.</li></ul><p>${aman(pr)}</p>
+      <div class="pt-panel-tombol"><button type="button" class="pt-kecil" data-t="lagi">Main dengan angka lain</button>${naik?`<a class="pt-kecil" href="${peta}">Peta</a><a class="pt-utama" href="${b.ke}">${aman(b.boleh?bab===6?'Lanjut ke musim berikutnya':'Lanjut ke episode berikutnya':b.tombol)}</a>`:`<a class="pt-utama" href="${peta}">Lihat peta</a>`}</div>`,{label:'Episode selesai',kelas:'pt-panel-akhir'})
     p.querySelector('[data-t=lagi]').onclick=()=>{e?.henti();const kali=simpanan.episode(id)?.kali||0;simpanan.ulang(id);muat({langkah:0,varian:kali})}
   }
 

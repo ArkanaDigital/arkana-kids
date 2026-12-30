@@ -19,6 +19,8 @@ const ringkas=r=>r.length>panjangRiwayat?[r[0],...r.slice(1-panjangRiwayat)]:[..
 function rapikanTitik(t){
   if(!objek(t)||!Number.isInteger(t.langkah)||t.langkah<0)return null
   const rapi={...t,varian:bulat(t.varian),keadaan:objek(t.keadaan)?{...t.keadaan}:{},tempat:typeof t.tempat==='string'?t.tempat:null}
+  if(t.dialog&&['','buka','tutup'].includes(t.dialog.bagian))rapi.dialog={bagian:t.dialog.bagian,n:bulat(t.dialog.n)}
+  else delete rapi.dialog
   if(Array.isArray(t.riwayat))rapi.riwayat=ringkas(t.riwayat)
   else delete rapi.riwayat
   return rapi
