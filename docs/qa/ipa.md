@@ -25,7 +25,7 @@ Diulang 30 Desember 2026 di kontainer Linux tanpa GPU, Node 22.24.0 dan Chromium
 
 ## Geser dengan jari, versi 3.3.0
 
-`node qa/geser.mjs` menyeret tiap benda di meja ke tiap tujuannya dengan sentuhan simulasi, lalu mencocokkan catatan tersimpan dengan aturan kegiatan. Geseran yang terlalu pendek harus mengembalikan benda tanpa mengubah catatan. Di 390 × 844 semua percobaan, kartu urutan dan tahap Tauhid lulus, termasuk saat guru masih berbicara. Di 320 × 568 (`LAYAR=320x568`) percobaan dijalankan per bagian sambil memperbaiki benda yang tertutup. Dua puluh delapan lab, tujuh cerita Tauhid, unduhan, stik sintetis serta F4, F5 dan F6 dijalankan lagi. **Geseran di HP fisik belum diuji.**
+`node qa/geser.mjs` menyeret tiap benda di meja ke tiap tujuannya dengan sentuhan simulasi, lalu mencocokkan catatan tersimpan dengan aturan kegiatan. Geseran yang terlalu pendek harus mengembalikan benda tanpa mengubah catatan. Di 390 × 844 semua percobaan, kartu urutan dan tahap Tauhid lulus, termasuk saat guru masih berbicara. Di 320 × 568 (`LAYAR=320x568`) semuanya juga lulus setelah gelas tetes S1-K direnggangkan. Di 844 × 390, S0-F, S1-B, S4-F, S6-F, T1 dan T6 lulus. Dua puluh delapan lab, tujuh cerita Tauhid, unduhan, stik sintetis serta F4, F5 dan F6 dijalankan lagi. **Geseran di HP fisik belum diuji.**
 
 ## Suara luring S0-F
 

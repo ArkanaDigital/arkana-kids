@@ -235,7 +235,7 @@ export const alat={
     const lembar=j=>q=>q.pasang(['kain','kertas','mainan'][j],kotak(1.7,[.05,.018,.045][j],.96,{r:j===1?.004:.02}),{warna:kain[(j+(recolor?1:0))%3],bahan:j===2?{kasar:.18}:{kasar:1}})
     ;[0,1,2].filter(j=>j!==a).forEach((j,i)=>K.cadang('set-0-'+j,lembar(j),[-1.12,.02+i*.0,i?.42:-.12],[0,.68,0],{s:.36,ry:.2}))
     if(K.coba)for(const j of [0,1]){
-      const c=gelas(K,{x:1.14,z:j?.42:-.12,r:j?.17:.13,t:j?.34:.24,isi:.8})
+      const c=gelas(K,{x:j?1.08:1.2,z:j?.46:-.42,r:j?.17:.13,t:j?.34:.24,isi:.8})
       K.tulis(j?6:3,{y:.06,z:j?.18:.14,tinggi:.15,warna:tua},c.g)
       K.geser(c.g,[[['set-1-'+j,'test'],0,1.2,.1]])
     }
