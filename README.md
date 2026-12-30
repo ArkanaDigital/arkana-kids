@@ -6,7 +6,7 @@ Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap 
 
 ## Coba di rumah
 
-Buka [bab pertama](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/bab/0/1) dan pilih **Coba di rumah**. Kegiatan juga tersedia di menu nomor halaman setiap lembar. Ketik 487 sampai 528 di **Kode buku** untuk membuka percobaan per bab. Anak membuat dugaan, mencoba dua cara dengan benda sehari-hari, lalu menceritakan perbedaannya. [Katalog bersama](web/percobaan.json) memasok instruksi yang sama ke PWA dan buku.
+Buka [bab pertama](https://kids.arkana.app/#/bab/0/1) dan pilih **Coba di rumah**. Kegiatan juga tersedia di menu nomor halaman setiap lembar. Ketik 487 sampai 528 di **Kode buku** untuk membuka percobaan per bab. Anak membuat dugaan, mencoba dua cara dengan benda sehari-hari, lalu menceritakan perbedaannya. [Katalog bersama](web/percobaan.json) memasok instruksi yang sama ke PWA dan buku.
 
 Di PDF pilih **COBA HLM.** pada setiap lembar untuk mencapai halaman percobaan. QR pada 42 halaman itu dapat dipindai dengan kamera HP atau pemindai PWA dan menuju misi pendamping. Misi ini memiliki contoh sendiri. QR pada 420 lembar latihan tetap memuat kode JA1 untuk pemindai di aplikasi. Halaman 529 dan 530 berisi bahan yang bisa disalin serta lembar percobaan bebas.
 
@@ -16,7 +16,7 @@ Gunakan **Sebelumnya** dan **Berikutnya** di peta, daftar lembar dan catatan kem
 
 **Periksa** memberi umpan balik untuk soal aktif. Pada halaman terakhir, **Periksa jawaban** menilai selembar penuh. Ketuk **Ke soal** untuk memperbaiki jawaban atau **Lembar berikutnya** setelah selesai. Menu nomor halaman di kanan atas juga membuka lembar lain dan pilihan untuk mengulang. **Contoh**, **Petunjuk**, dan **Ruang coret** terbuka di jendela terpisah.
 
-Di [Membuka kantong](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/latihan/JA1-TK-06-01) serta halaman 41 dan 64, setiap kantong bernilai 10 dan setiap keping lepas bernilai 1. Ketuk benda untuk menghitung atau ketuk kembali untuk membatalkan. Anak mengisi **Awal** sendiri, baru mengikuti panah. Setelah jawabannya benar, persamaan di bawah gambar menunjukkan asal jumlah awal.
+Di [Membuka kantong](https://kids.arkana.app/#/latihan/JA1-TK-06-01) serta halaman 41 dan 64, setiap kantong bernilai 10 dan setiap keping lepas bernilai 1. Ketuk benda untuk menghitung atau ketuk kembali untuk membatalkan. Anak mengisi **Awal** sendiri, baru mengikuti panah. Setelah jawabannya benar, persamaan di bawah gambar menunjukkan asal jumlah awal.
 
 ## Petunjuk lisan dan efek suara
 
@@ -27,6 +27,11 @@ Di [Membuka kantong](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/latihan
 Di menu **Suara**, **Mode guru** dan **Efek suara** bisa diatur terpisah. Tombol baca manual tetap berfungsi saat mode otomatis dimatikan. Pilih kecepatan **Pelan** atau **Biasa**. Uji dengan **Coba suara** dan **Coba efek**. Pengaturan tersimpan di browser. Periksa volume media dan sambungan earphone bila belum terdengar.
 
 Paket [audio ElevenLabs](audio/README.md) berisi 3.855 MP3. Saat pemasangan, service worker menyimpan 15 respons guru dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Dialog Petualangan, sapaan Kila, kartu Tanda tiap episode dan Main bebas dan petunjuk misi menggunakan rekaman sesuai tokoh.
+
+Di layar awal tiap episode, pilih **Simpan offline** untuk melihat ukuran paket sebelum mengunduh. Paket memuat dunia, dialog, jurnal serta rekaman untuk langkah awal dan rute solusi. Unduhan yang terputus bisa dilanjutkan tanpa mengambil ulang berkas yang sudah tersimpan. Klip untuk susunan permainan lain disimpan saat pertama kali diputar. Setelah pembaruan aplikasi, simpan kembali episode yang diinginkan. Pemeriksaan lembar tetap memerlukan internet.
+
+Jalankan `npm run build:offline` setelah mengubah modul, gaya atau rekaman Petualangan agar daftar berkas dan ukuran 42 paket tetap sesuai. Uji `npm run test:offline` menyimulasikan koneksi terputus dan membuka kembali E01 tanpa jaringan. Uji `node qa/lintas.mjs` memakai satu profil sementara, nilai sintetis dan varian kedua untuk menuntaskan seluruh musim serta memeriksa pelepasan WebGL setiap kali berpindah.
+
 
 Soal dinamis, peta dan entri jurnal Main bebas tanpa rekaman memakai Web Speech API dengan prioritas suara lokal bahasa Indonesia. Sebagian perangkat memerlukan koneksi internet atau pemasangan suara bahasa Indonesia. Aplikasi tidak meneruskan nama, jawaban, atau catatan anak ke mesin suara. Pemeriksaan lembar buku memerlukan koneksi ke server.
 
@@ -45,11 +50,11 @@ Coba langsung di server lokal.
 
 ## Timbang Tepat
 
-[Mainkan Timbang Tepat](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/main/timbang/0/1) di Arena. Dalam 35 misi, anak bisa memindahkan benda antara meja dan piring kanan, mengamati jarum serta kemiringan timbangan, lalu mengubah pilihannya. Ketika beberapa benda digabungkan, angka di bawah menunjukkan bagaimana jumlahnya dibandingkan dengan beban kiri.
+[Mainkan Timbang Tepat](https://kids.arkana.app/#/main/timbang/0/1) di Arena. Dalam 35 misi, anak bisa memindahkan benda antara meja dan piring kanan, mengamati jarum serta kemiringan timbangan, lalu mengubah pilihannya. Ketika beberapa benda digabungkan, angka di bawah menunjukkan bagaimana jumlahnya dibandingkan dengan beban kiri.
 
-**[Dua Piring](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/dua)** adalah level bonus untuk mencoba kedua sisi timbangan. Susun keenam benda sampai kedua piring sama berat. Seret benda atau ketuk benda lalu ketuk piring atau meja. Saat diangkat, beratnya langsung terlepas. Saat diarahkan ke piring, angka di tengah memperkirakan hasilnya. Lepaskan untuk melihat jarum bergerak. Anak bebas menukar benda dan membatalkan langkah. Dua susunan berbeda menghasilkan dua bintang tersendiri. Menukar sisi kiri dan kanan atau mengubah urutan benda dalam satu piring tetap dihitung sebagai satu cara.
+**[Dua Piring](https://kids.arkana.app/#/dua)** adalah level bonus untuk mencoba kedua sisi timbangan. Susun keenam benda sampai kedua piring sama berat. Seret benda atau ketuk benda lalu ketuk piring atau meja. Saat diangkat, beratnya langsung terlepas. Saat diarahkan ke piring, angka di tengah memperkirakan hasilnya. Lepaskan untuk melihat jarum bergerak. Anak bebas menukar benda dan membatalkan langkah. Dua susunan berbeda menghasilkan dua bintang tersendiri. Menukar sisi kiri dan kanan atau mengubah urutan benda dalam satu piring tetap dihitung sebagai satu cara.
 
-Pilih [Buat 5](https://arkana-kids.maple-eagle-2476.chatgpt.site/#/neraca) di samping nomor misi untuk mencoba dua kombinasi. Berat peti di kiri adalah 5. Ketuk atau seret benda ke piring kanan. Jika terlalu berat, lihat sisi kanan turun, lalu ketuk lagi atau seret benda ke meja. Bulatan di atas timbangan mewakili satuan berat. Warna merah menunjukkan kelebihan. Tombol **Petunjuk** membantu bertahap, mulai dari demonstrasi gerakan sampai saran satu langkah. Suara memakai pengaturan Mode guru.
+Pilih [Buat 5](https://kids.arkana.app/#/neraca) di samping nomor misi untuk mencoba dua kombinasi. Berat peti di kiri adalah 5. Ketuk atau seret benda ke piring kanan. Jika terlalu berat, lihat sisi kanan turun, lalu ketuk lagi atau seret benda ke meja. Bulatan di atas timbangan mewakili satuan berat. Warna merah menunjukkan kelebihan. Tombol **Petunjuk** membantu bertahap, mulai dari demonstrasi gerakan sampai saran satu langkah. Suara memakai pengaturan Mode guru.
 
 Anak bisa menemukan dua cara untuk membuat 5. Urutan benda dalam setiap pasangan bebas. Dua bintang Buat 5 disimpan lokal dan terpisah dari 45 bintang per jenjang. Pilihan tampilan wajah dari versi sebelumnya juga dipakai di Arena.
 
@@ -183,6 +188,8 @@ node qa/illustrations.cjs
 npm run test:3d
 npm run test:arena
 npm run test:adventure
+node qa/lintas.mjs
+npm run test:offline
 npm run test:places
 npm run test:neraca
 npm run bench:3d
