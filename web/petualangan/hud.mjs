@@ -86,9 +86,10 @@ export function buatHud(wadah,{judul,bab,langkah=1,keluar='#/arena'}){
       }
       return h
     },
-    tirai(pesan,{tombol,persen,gagal=false}={}){
+    tirai(pesan,{tombol,persen,gagal=false,tajuk=judul}={}){
       tirai.hidden=false;tirai.classList.remove('pt-buka')
       tirai.classList.toggle('pt-gagal',gagal)
+      $('.pt-muat h2').textContent=tajuk
       if(pesan!==undefined)$('.pt-pesan').textContent=pesan
       if(persen!==undefined)$('.pt-bilah i').style.width=persen+'%'
       $('.pt-bilah').hidden=!!tombol||gagal

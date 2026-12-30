@@ -1,6 +1,6 @@
 // Uji peramban peta orbit Arena 3D: tujuh planet, tiga halaman Main bebas, satu jari, papan ketik, jurnal, tanpa
 // WebGL, konteks hilang, dan pembersihan. Potretnya dikumpulkan di test-results/peta/lembar.jpg.
-// node qa/peta.mjs [dunia|datar]
+// node qa/peta.mjs [dunia|datar|cerita]
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {mkdir,readFile} from 'node:fs/promises'
@@ -140,10 +140,61 @@ async function datar(){
     // Mode dan halaman diingat sesudah dibuka ulang.
     await p.reload();await p.waitForSelector('.world:visible')
     assert.equal((await p.textContent('.pager>span')).trim(),'2 / 3')
+    // Kembali dari permainan membawa fokus ke pulau yang dibuka, juga di halaman ketiga.
+    for(const [game,n] of [['kereta',2],['pulau',3]]){
+      if(n===3)await p.click('.turn-next')
+      await p.locator(`.world[data-game=${game}]`).press('Enter')
+      await p.locator('#arcade .back,#island .cube-heading .back[aria-label="Arena 3D"]').first().press('Enter')
+      await p.waitForSelector('.world:visible')
+      assert.equal(await p.evaluate(()=>document.activeElement.dataset.game),game)
+      assert.equal((await p.textContent('.pager>span')).trim(),n+' / 3')
+      assert.equal(await p.inputValue('.arc-grade select'),'6')
+    }
     // Hemat data: mesin 3D tidak diunduh sama sekali.
     const q=await halamanBaru(b);let unduh=0
     await q.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}));q.on('request',r=>{if(/papan-3d|panggung/.test(r.url()))unduh++})
     await q.goto(asal+'/#/arena/0');await q.waitForSelector('.peta-datar',{state:'attached'});await q.waitForTimeout(900);assert.equal(unduh,0)
+  }finally{await b.close()}
+}
+
+async function cerita(){
+  const b=await buka('--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'),p=await halamanBaru(b)
+  try{
+    await p.addInitScript(()=>localStorage.setItem('arkana.ja1.sound.v1',JSON.stringify({effects:false,teacher:false})))
+    const simpan=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('arkana.ja1.adventure.v1')))
+    const pilih=aksi=>p.click(`.pt-tirai [data-aksi=${aksi}]`)
+    await p.goto(asal+'/?uji&mutu=kilat&arah=0&henti#/petualangan/1/1')
+    await p.waitForSelector('.pt-tirai [data-aksi=mulai]')
+    const awal=await simpan()
+    await pilih('rangkuman')
+    assert.match(await p.textContent('.pt-pesan'),/meminjamkan inti cahaya/)
+    for(const u of kecil){
+      await ukur(p,u)
+      assert.ok(await p.evaluate(()=>{const r=document.querySelector('.pt-muat').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),String(u))
+    }
+    await pilih('kembali');await pilih('rangkuman');await pilih('kembali')
+    assert.deepEqual(await simpan(),awal)
+    await pilih('mulai')
+    await p.waitForSelector('.pt-tirai',{state:'hidden'})
+    await p.click('.pt-tombol [data-aksi=lanjut]')
+    await p.waitForFunction(()=>document.querySelector('.pt-kata').textContent.includes('Cahaya pertama'))
+    await p.reload()
+    await pilih('baru')
+    assert.equal(await p.evaluate(()=>document.activeElement.dataset.aksi),'batal')
+    await pilih('batal')
+    assert.equal((await simpan()).episode.E07.titik.dialog.n,1)
+    await pilih('lanjut')
+    await p.waitForSelector('.pt-tirai',{state:'hidden'})
+    assert.match(await p.textContent('.pt-kata'),/Cahaya pertama/)
+    await p.reload()
+    await pilih('baru');await pilih('ulangi')
+    await p.waitForSelector('.pt-tirai',{state:'hidden'})
+    assert.match(await p.textContent('.pt-kata'),/Assalamu/)
+    const akhir=await simpan()
+    assert.equal(akhir.episode.E07.tamat,true)
+    assert.equal(akhir.episode.E07.kali,1)
+    assert.deepEqual(akhir.episode.E08,awal.episode.E08)
+    assert.deepEqual(akhir.tanda,awal.tanda)
   }finally{await b.close()}
 }
 
@@ -160,8 +211,9 @@ async function lembar(){
 }
 
 try{
-  if(bagian!=='datar')await dunia()
-  if(bagian!=='dunia')await datar()
+  if(bagian==='dunia'||bagian==='semua')await dunia()
+  if(bagian==='datar'||bagian==='semua')await datar()
+  if(bagian==='cerita'||bagian==='semua')await cerita()
 }catch(e){salah.push('berhenti: '+e.stack.slice(0,900))}
 finally{await lembar().catch(e=>salah.push('lembar '+e.message));server.close()}
 console.log(JSON.stringify(angka))

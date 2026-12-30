@@ -73,7 +73,11 @@ const buangTitipan=()=>{if(titipan){clearTimeout(titipan.jam);titipan.S.bongkar(
  */
 export function bukaPeta(g,api,{tujuan,bintang,pilihan,alamat}){
   const {simpanan,akses,page,icon,pager,sound,listen}=api,info=musim[g],uji=modeUji(),diam=diamKah()
-  let mode=modeAwal(document.querySelector('#utama'),simpanan.pilihan('petaMode','petualangan')),halaman=Math.min(2,Math.max(0,simpanan.pilihan('petaHalaman',0)|0))
+  const asal=document.querySelector('#utama'),lama=asal.querySelector('#arcade,#island,#neraca')
+  const game=lama?.id==='island'?'pulau':lama?.id==='neraca'?'timbang':lama?.dataset.game
+  const kembali=tujuan.findIndex(t=>t.game===game)
+  let mode=modeAwal(asal,simpanan.pilihan('petaMode','petualangan'))
+  let halaman=kembali>=0?Math.floor(kembali/3):Math.min(2,Math.max(0,simpanan.pilihan('petaHalaman',0)|0))
   // planet3D: planet jenjang ini sudah tampil di kanvas. Sebelum itu tombolnya memakai letak dari gambar datar.
   let titik=[],pilih=0,mati=false,S=null,kanvas=null,planet3D=false,tampak=false,L=0,TT=0,kam=null,rebah=false
   const lepas=[],dengar=(e,n,f,o)=>{e.addEventListener(n,f,o);lepas.push(()=>e.removeEventListener(n,f,o))}
@@ -325,7 +329,7 @@ export function bukaPeta(g,api,{tujuan,bintang,pilihan,alamat}){
   })
 
   // Satu jari: geser untuk memutar planet sedikit atau membalik halaman, ketuk bangunan untuk memilihnya.
-  let jari=null,barusGeser=0
+  let jari=null,barusGeser=-Infinity
   dengar(akar,'pointerdown',e=>{
     S?.M.bangun()
     if(e.button||jari||e.target.closest('.peta-atas,.peta-panel,.peta-mode,.pager'))return
@@ -365,13 +369,15 @@ export function bukaPeta(g,api,{tujuan,bintang,pilihan,alamat}){
   dengar(window,'pointerup',angkat)
   dengar(window,'pointercancel',angkat)
   // Klik yang lahir dari geseran bukan pilihan anak.
-  dengar(akar,'click',e=>{if(performance.now()-barusGeser<350&&e.target.closest('.world,.titik')){e.preventDefault();e.stopPropagation()}},true)
+  dengar(akar,'click',e=>{if(e.detail&&performance.now()-barusGeser<350&&e.target.closest('.world,.titik')){e.preventDefault();e.stopPropagation()}},true)
   dengar(akar,'dragstart',e=>e.preventDefault())
   // Kunci pendamping atau tab lain bisa mengubah keadaan titik saat peta sedang terbuka.
-  lepas.push(simpanan.pantau(()=>{if(!mati){bacaTitik();tulisTitik();tulisPanel();titikJurnal();tata()}}))
+  const refresh=()=>{if(!mati){bacaTitik();tulisTitik();tulisPanel();titikJurnal();tata()}}
+  lepas.push(simpanan.pantau(refresh))
   const pengukur=new ResizeObserver(()=>{if(!mati&&(akar.clientWidth!==L||akar.clientHeight!==TT)){S?.ukur(akar.clientWidth,akar.clientHeight);tata({langsung:true})}})
 
   tulisMode();tulisTitik();tulisHalaman();tulisPanel();titikJurnal();tata()
+  if(kembali>=0)dunia[kembali].focus({preventScroll:true})
   pengukur.observe(akar)
   simpanan.aturPilihan('petaMode',mode)
   let tunda=0
@@ -380,7 +386,7 @@ export function bukaPeta(g,api,{tujuan,bintang,pilihan,alamat}){
     // Kerangka digambar dulu supaya tombolnya bisa langsung diketuk, baru dunia 3D diunduh.
     else tunda=requestAnimationFrame(()=>{tunda=setTimeout(pasang3D,40)})
   }else buangTitipan()
-  return {destroy(){
+  return {refresh,destroy(){
     if(mati)return
     mati=true
     cancelAnimationFrame(tunda);clearTimeout(tunda)
