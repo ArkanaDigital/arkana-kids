@@ -12,6 +12,8 @@ import { episode,idEpisode } from './petualangan/naskah.mjs'
 import { migrasiNilai,nilaiLembar } from './petualangan/nilai.mjs'
 import { aksesEpisode } from './petualangan/akses.mjs'
 import { bukaSimpanan } from './petualangan/simpan.mjs'
+import { bukaHadiah } from './bonus/hadiah.mjs'
+import { ucap as ucapBonus } from './bonus/ucap.mjs'
 
 const $=s=>document.querySelector(s)
 const main=$('#utama'), panel=$('#panel')
@@ -35,6 +37,7 @@ const shapes={
  photo:'M3 4h18v16H3ZM3 17l6-6 5 5 3-3 4 4M15 8h1',
  help:'M9 9a3 3 0 1 1 4 2.8c-1 .5-1 1-1 2.2m0 3v.1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
  reset:'M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6',
+ gift:'M3 9h18v4H3Zm2 4h14v8H5Zm7-4v12M12 9C7 9 6 3 9 3s3 6 3 6 0-6 3-6 2 6-3 6',
  flag:'M5 21V4c5-4 10 4 15 0v10c-5 4-10-4-15 0'
 }
 function icon(name,size=20){
@@ -89,13 +92,13 @@ function menuPanel(){
     <button type="button" role="switch" class="companion" aria-checked="${simpanan.kunci}" aria-describedby="companion-note">
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
-    <p class="sound-note" id="companion-note" role="status">Buka semua episode di perangkat ini.</p>
-    <small class="note">Arkana Kids · 3.3.0</small>`)
+    <p class="sound-note" id="companion-note" role="status">Buka semua episode dan pintu bonus di perangkat ini.</p>
+    <small class="note">Arkana Kids · 3.4.0</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)
     key.setAttribute('aria-checked',simpanan.kunci)
-    note.textContent=simpanan.kunci?'Semua episode terbuka di perangkat ini.':'Episode terbuka lagi lewat latihan.'
+    note.textContent=simpanan.kunci?'Semua episode dan pintu bonus terbuka di perangkat ini.':'Episode terbuka lagi lewat latihan.'
     sound.play('place')
   },()=>{note.textContent='Untuk orang tua dan guru: tahan tombol ini 2 detik.'})
 }
@@ -158,8 +161,10 @@ try{journal=window.localStorage}catch{/* handled by bukaSimpanan */}
 const simpanan=bukaSimpanan(journal,{gagal:()=>toast('Progres petualangan tersimpan selama halaman ini terbuka.')})
 // Every way into an episode asks this one function. Pass false to ignore the companion key.
 const akses=(g,c,kunciPendamping)=>aksesEpisode({buku:book,catatan:state.sheets,simpanan,kunciPendamping},g,c)
+// Kado dan kunci dihitung dari progres di atas. Kunci pendamping juga membuka semua pintu bonus.
+const hadiah=bukaHadiah(journal,{semuaTerbuka:()=>simpanan.kunci})
 let refresh // Redraws an open door after the companion key or another tab changes the answer.
-simpanan.pantau(()=>refresh?.())
+simpanan.pantau(()=>{refresh?.();kabarKado()})
 // A check or retry in another tab also changes the open gate. Keep the live sheet
 // object while it is unchanged. Replacing a changed form retires its pending request.
 window.addEventListener('storage',e=>{
@@ -179,11 +184,30 @@ window.addEventListener('storage',e=>{
 function saveCubes(){
   try{localStorage.setItem(cubeKey,JSON.stringify(cubeRecords))}
   catch{storageOK=false;connection()}
+  kabarKado()
 }
 function save(){
   try{localStorage.setItem(storeKey,JSON.stringify(state));storageOK=true}
   catch{storageOK=false}
   connection()
+  kabarKado()
+}
+let tungguKado
+// Kado baru diumumkan sekali, setelah layar hasil sempat terbaca.
+function kabarKado(){
+  clearTimeout(tungguKado)
+  tungguKado=setTimeout(()=>{
+    const n=hadiah.siap,b=$('#gift-count')
+    b.hidden=!n;b.textContent=n
+    $('#gift-link').setAttribute('aria-label',n?`Halaman, ${n} kado menunggu`:'Halaman')
+    if(document.body.dataset.view==='bonus'||!hadiah.baru())return
+    const k=$('#gift')
+    k.innerHTML=`<img src="/bonus/potret/kado.webp" width="76" height="76" alt=""><p><strong>Kamu dapat kado!</strong><span>Ada mainan dan kunci di dalamnya.</span></p>
+      <a class="btn" href="#/halaman">Buka</a><button class="btn outline">Nanti</button><button class="listen" aria-label="Dengarkan" hidden></button>`
+    k.hidden=false
+    k.querySelector('.outline').onclick=()=>{k.hidden=true}
+    if(!sound.reciting&&!panel.open)sound.dialogue(k.querySelector('.listen'),ucapBonus['kado-datang'])
+  },900)
 }
 function connection(){
   const box=$('#network')
@@ -275,6 +299,8 @@ function home(){
         <a class="arena-link" href="#/arena/${g}"><span class="cover-art" aria-hidden="true" style="--col:1;--row:0"></span>
           <strong>Arena 3D</strong><span>9 game · 45 misi</span><b>Main ${icon('play',17)}</b></a>
         ${cubeLink(g)}
+        <a class="arena-link yard-link" href="#/halaman"><img src="/bonus/potret/kado.webp" width="44" height="44" alt="">
+          <strong>Halaman</strong><span>Kado dan mainan</span><b>Buka ${icon('right',17)}</b></a>
       </div>
       <div class="chapter-grid tiles">${level.chapters.map(ch=>{
         const n=countDone(ch.worksheets)
@@ -788,6 +814,7 @@ async function route(){
   arena=null
   refresh=null
   if(!play && island){island.destroy();island=null}
+  $('#gift').hidden=true
   $('#learn-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
   $('#progress-link').setAttribute('aria-current',path==='/kemajuan'?'page':'false')
   const chapterMatch=path.match(/^\/bab\/([0-6])\/([1-6])$/)
@@ -807,6 +834,17 @@ async function route(){
     }catch(error){
       console.error(error)
       if(turn===navigation)page('Arkana Kids','<p class="loading">Peta belum tersedia. Coba lagi saat online. <a class="back" href="#/">Kembali</a></p>')
+    }
+  }else if(/^\/(halaman|pintu|bonus|cerita)(\/|$)/.test(path)){
+    document.body.dataset.view='bonus'
+    page('Halaman','<p class="loading">Menyiapkan halaman…</p>')
+    try{
+      const {openBonus}=await import('./bonus/bonus.mjs')
+      if(turn!==navigation)return
+      arena=openBonus({path,main,sound,toast,hadiah,openLesson,escapeText,showDialog,hideDialog})
+    }catch(error){
+      console.error(error)
+      if(turn===navigation)page('Halaman','<p class="loading">Halaman belum bisa dibuka. Coba lagi saat online. <a class="back" href="#/">Kembali</a></p>')
     }
   }else if(buatLima||dual){
     try{
@@ -858,6 +896,7 @@ async function route(){
     home()
   }
   window.scrollTo(0,0)
+  kabarKado()
 }
 $('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();main.scrollIntoView()})
 panel.addEventListener('cancel', stopScan)
@@ -873,7 +912,7 @@ document.addEventListener('click',async event=>{
   if(btn?.hasAttribute('data-tilawah'))return sound.tilawah(btn)
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
-    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid)\//.test(link.hash))&&!event.defaultPrevented&&
+    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid|bonus|cerita)\//.test(link.hash)||link.hash==='#/halaman')&&!event.defaultPrevented&&
         !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){
       event.preventDefault()
       sound.prepare()

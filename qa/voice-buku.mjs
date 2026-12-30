@@ -148,7 +148,7 @@ export function daftarBuku({utuh=true}={}){
   }
   // Teks pendamping yang belum memiliki tombol dengar terpisah.
   const info=t=>add(t,'teks-saja pendamping')
-  for(const t of ['Buka semua episode di perangkat ini.','Semua episode terbuka di perangkat ini.','Episode terbuka lagi lewat latihan.',
+  for(const t of ['Buka semua episode dan pintu bonus di perangkat ini.','Semua episode dan pintu bonus terbuka di perangkat ini.','Episode terbuka lagi lewat latihan.',
     'Untuk orang tua dan guru: tahan tombol ini 2 detik.','Bacakan soal dan beri semangat saat jawaban diperiksa.',
     'Ketuk Dengarkan untuk mengulang. Cek volume media dan suara bahasa Indonesia di HP jika soal belum terbaca.'])info(t)
   const help=src.slice(src.indexOf("if(action==='help')"),src.indexOf("if(action==='reload')"))
