@@ -1,0 +1,57 @@
+// Satu slot per kegiatan. Matematika tetap memakai JA1 dan penyimpanan E01–E42.
+export const subjects=['ipa','tauhid']
+export const gradeName=g=>g?'Kelas '+g:'PAUD / TK'
+export const labIds=g=>['FBKE','FKBE','BFKE','BKEF','FKEB','KFBE','FKBE'][g].split('').map(k=>'S'+g+'-'+k)
+export const activityIds=(subject,g)=>subject==='tauhid'?['T'+g]:[...labIds(g),...(g>=4?['F'+g]:[])]
+export const ids=subjects.flatMap(s=>Array.from({length:7},(_,g)=>activityIds(s,g)).flat())
+export const subjectOf=id=>id.startsWith('T')?'tauhid':'ipa'
+export const mapOf=id=>'#/'+subjectOf(id)+'/'+id[1]
+export const canPlay=(id,done)=>ids.includes(id)&&(!id.startsWith('F')||labIds(+id[1]).every(done))
+
+export function codeId(input){
+  if(typeof input!=='string')return
+  const raw=input.trim().replace(/^https:\/\/kids\.arkana\.app\/#\/jelajah\//,'').toUpperCase()
+  if(ids.includes(raw))return raw
+}
+const prefix='arkana.jalur.v1.'
+const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x)
+export function openRecords(storage,warn=()=>{}){
+  const local=new Map()
+  function read(key){
+    if(local.has(key))return local.get(key)
+    try{return storage?.getItem(prefix+key)}catch{return null}
+  }
+  function write(key,value){
+    try{
+      if(!storage)throw Error()
+      storage.setItem(prefix+key,value)
+      local.delete(key)
+    }catch{local.set(key,value);warn()}
+  }
+  const last=subject=>{
+    const id=read('last.'+subject)
+    return ids.includes(id)&&subjectOf(id)===subject?id:null
+  }
+  function get(id){
+    if(!ids.includes(id))throw RangeError('Kode kegiatan')
+    const raw=read(id)
+    if(raw!=null){
+      try{
+        const p=JSON.parse(raw)
+        if(p?.v===1&&object(p.state)&&typeof p.done==='boolean'&&[0,1,2].includes(p.variant)&&
+          (!p.result||object(p.result)))return p
+      }catch{}
+    }
+    return {v:1,state:{},done:false,variant:0,damaged:raw!=null}
+  }
+  function save(id,state,finish=false,replay=false){
+    if(!object(state))throw TypeError('Keadaan kegiatan')
+    const prev=get(id)
+    const next={v:1,state,done:finish||prev.done,variant:replay?(prev.variant+1)%3:prev.variant,
+      result:finish?state:prev.result,complete:finish}
+    write(id,JSON.stringify(next))
+    write('last.'+subjectOf(id),id)
+    return next
+  }
+  return {get,save,last,done:id=>ids.includes(id)&&get(id).done,load:id=>{const p=get(id);return p.result||p.state}}
+}

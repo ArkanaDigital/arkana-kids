@@ -1,0 +1,117 @@
+/* Meja uji dan lembar pengamatan Tiga Ketukan di Teluk Pulang. */
+#ruang-jalur[data-kind=lab]{flex:none}
+.lab-wrap{
+  --lab-paper:#edf8f4;--lab-rule:#c5e3d9;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
+  max-width:900px;margin:8px auto 28px;background:white;
+  padding:clamp(14px,2.5vw,30px);border-radius:24px;
+  border:1px solid var(--line);box-shadow:0 4px #e0e9de
+}
+.lab-wrap[data-unit$="-E"]{--lab-paper:#edf6ff;--lab-rule:#cee1f1}
+.lab-wrap[data-unit$="-K"]{--lab-paper:#f5f0ff;--lab-rule:#e6ddf9}
+.lab-wrap[data-unit$="-F"]{--lab-paper:#fff6db;--lab-rule:#efe1b4}
+.lab-meta,.lab-tools,.lab-go,.lab-example,.lab-knobs>[role=group],.lab-choice span{
+  display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap
+}
+.lab-meta{justify-content:space-between;color:var(--teal);font-size:14px;font-weight:900}
+.lab-meta span+span{color:var(--muted)}
+.lab-wrap progress{width:100%;height:8px;accent-color:var(--teal);margin-top:-8px;border:0;border-radius:8px;background:var(--sea)}
+.lab-wrap progress::-webkit-progress-bar{background:var(--sea);border-radius:8px}
+.lab-wrap progress::-webkit-progress-value{background:var(--teal);border-radius:8px}
+.lab-wrap h2{font-size:clamp(1.1rem,2.6vw,1.55rem);line-height:1.33;text-align:center;max-width:680px;margin:0 auto}
+.lab-wrap h2:focus{outline:0}
+.lab-wrap :is(button,summary,a){min-height:48px}
+.lab-wrap button{min-width:48px;font-weight:900}
+.lab-choices,.lab-bench,.lab-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lab-choices:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.lab-choice,.lab-option,.lab-tools button{
+  border:1.5px solid #b4cdc6;box-shadow:0 3px #d8e8e2;
+  border-radius:15px;padding:12px;background:#fff;line-height:1.3;
+  color:var(--ink);overflow-wrap:anywhere
+}
+.lab-choice{min-height:70px!important;display:grid;place-items:center;align-content:center;gap:8px;font-size:1.1rem}
+.lab-choice b{display:inline-grid;place-items:center;border-radius:50%;min-width:28px;height:28px;background:var(--teal);color:white}
+.lab-choices .lab-choice[aria-pressed=true]{border-color:var(--teal);box-shadow:0 3px var(--teal);background:var(--sea)}
+.lab-option{padding:8px 12px;flex:1;border-radius:11px}
+.lab-option[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white;box-shadow:0 3px var(--deep)}
+.lab-tools{gap:8px}
+.lab-tools button{border-radius:14px;color:var(--teal);font-size:15px;box-shadow:none}
+.lab-tools button:first-child{background:#fff5d6;color:#704508;border-color:#eac778}
+.lab-bench{align-items:stretch;gap:20px}
+.lab-instrument,.lab-pictures .lab-choice,.lab-preview{
+  background-color:var(--lab-paper);
+  background-image:radial-gradient(var(--lab-rule) 1px,transparent 1.3px);
+  background-size:14px 14px
+}
+.lab-instrument,.lab-preview{border-radius:18px;display:grid;justify-items:center;align-content:center;padding:10px 12px;gap:6px}
+.lab-instrument :is(output,small){font-weight:900;background:white;box-shadow:0 2px #17355119;padding:6px 11px;border-radius:11px;text-align:center}
+.lab-art{width:100%;max-width:330px;display:block;filter:drop-shadow(0 3px 0 #17355112)}
+.lab-art text{font-family:var(--font)}
+.lab-preview .lab-art{max-width:245px}
+.lab-pictures .lab-choice span{background:#fff;border-radius:12px;padding:6px 16px;box-shadow:0 2px #163b5610}
+.lab-pictures:has(>:nth-child(3)) .lab-art{max-width:200px}
+.lab-knobs{display:grid;align-content:center;gap:12px}
+.lab-knobs>[role=group]{display:flex;gap:8px;flex-wrap:nowrap}
+.lab-knobs b{flex:0 0 25%;line-height:1.15;font-size:.94rem;overflow-wrap:anywhere}
+.lab-test{margin-top:4px}
+.lab-chain,.lab-affirm,.lab-notice p,.lab-tip,.lab-pair div{
+  padding:12px 16px;border-radius:14px;background:var(--sea);
+  text-align:center;color:var(--deep);font-weight:900
+}
+.lab-chain,.lab-pair div{background:#f3f7f6;color:var(--ink)}
+.lab-pair div{display:grid;gap:3px;align-content:center;line-height:1.25;overflow-wrap:anywhere}
+.lab-pair div:only-child{grid-column:1/-1}
+.lab-pair small{color:var(--muted)}
+.lab-notice{text-align:center;color:var(--muted)}
+.lab-notice:empty{display:none}
+.lab-tip,.lab-notice p{background:#fff1cc;color:#704619}
+.lab-go button{min-width:154px}
+.lab-example .lab-art{max-width:150px}
+.lab-book{padding:0 10px;border-top:1px dashed var(--line)}
+.lab-book summary{line-height:1.3;padding-block:14px;color:var(--teal);font-weight:900}
+.lab-book p{margin-block:9px}
+.lab-book a{display:flex;align-items:center;text-decoration:underline;color:var(--teal)}
+.lab-book table{font-size:15px;width:100%;border-collapse:collapse;text-align:left}
+.lab-book :is(td,th){padding:8px;border:1px solid var(--line);overflow-wrap:anywhere}
+.lab-book th{background:#edf6f3}
+@media(hover:hover){
+ .lab-wrap :is(button[aria-pressed=false],.lab-tools button):hover{background:#e2f6ed;border-color:var(--teal)}
+ .lab-wrap summary:hover{text-decoration:underline}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lab-choice,.lab-option{transition:transform .14s}
+ .lab-wrap button:active{transform:translateY(3px)}
+ .lab-run .lab-travel{animation:lab-advance var(--lab-t) ease-in both}
+ .lab-pulse{animation:lab-ripple .42s ease-in-out 2 alternate}
+ .lab-last .lab-art{animation:lab-set .3s ease-out}
+}
+.lab-run .lab-travel{transform:translate(var(--lab-x),var(--lab-y))}
+@keyframes lab-advance{from{transform:translate(0,0)}to{transform:translate(var(--lab-x),var(--lab-y))}}
+@keyframes lab-ripple{from{opacity:.2}to{opacity:1}}
+@keyframes lab-set{from{transform:translateY(-4px)}to{transform:translateY(0)}}
+@media(max-width:720px){
+ .lab-wrap{gap:10px;border-radius:18px;padding:14px 12px}
+ .lab-bench{grid-template-columns:1fr;gap:10px}
+ .lab-knobs{gap:9px}
+ .lab-option{padding:7px 6px;font-size:15px}
+ .lab-instrument{padding:5px}
+ .lab-instrument .lab-art{max-width:230px}
+ .lab-choices,.lab-pair{gap:9px}
+ .lab-choices:has(>:nth-child(3):last-child):not(.lab-pictures){grid-template-columns:1fr}
+ .lab-choices .lab-choice{padding:8px;font-size:16px;min-height:54px!important}
+ .lab-choices.lab-pictures .lab-choice{padding:5px}
+ .lab-pictures .lab-choice span{padding:6px;gap:4px;font-size:15px}
+ .lab-tools button{padding:5px 8px;font-size:14px}
+ .lab-pair div,.lab-affirm,.lab-chain,.lab-notice p,.lab-tip{font-size:15px;padding:10px}
+ .lab-book{padding:0 4px}
+ .lab-book :is(td,th){font-size:14px;padding:6px}
+ .lab-go .btn{min-width:122px;padding:8px}
+}
+@media(max-width:370px){
+ .lab-wrap{padding:10px 9px}
+ .lab-knobs>[role=group]{flex-wrap:wrap;gap:7px}
+ .lab-knobs b{flex-basis:100%}
+ .lab-tools{gap:5px}
+ .lab-tools button{padding:5px}
+ .lab-pictures .lab-choice span{font-size:14px;padding:5px}
+}
