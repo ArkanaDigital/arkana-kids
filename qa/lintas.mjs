@@ -1,5 +1,6 @@
 // node qa/lintas.mjs — E01 sampai E42 pada satu profil Chromium tanpa kunci pendamping.
-// Varian kedua, waktu simulasi dan penyelesai naskah. CHROMIUM_PATH boleh menunjuk Chrome lokal.
+// Tambahkan argumen "ulang" untuk memainkan kedua varian melalui tombol Main dengan angka lain.
+// Waktu simulasi dan penyelesai naskah. CHROMIUM_PATH boleh menunjuk Chrome lokal.
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
@@ -8,8 +9,9 @@ import buku from '../web/buku.json' with {type:'json'}
 
 const {chromium}=createRequire(import.meta.url)('playwright')
 const server=createAppServer({publicOrigin:''})
+const ulang=process.argv.includes('ulang')
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
-  args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
+  args:process.env.FINAL_GPU==='metal'?['--use-angle=metal','--enable-gpu']:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
 
 // Nilai sintetis untuk menguji urutan episode. Tidak perlu menyalin jawaban ke browser.
 const sheets={}
@@ -55,7 +57,7 @@ async function main(){
 try{
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
-  const asal='http://127.0.0.1:'+server.address().port+'/?uji&mutu=kilat&arah=0&varian=1&henti#/'
+  const asal='http://127.0.0.1:'+server.address().port+'/?uji&mutu=kilat&arah=0&varian='+(ulang?0:1)+'&henti#/'
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,locale:'id-ID',serviceWorkers:'block'})
   const galat=[]
   page.on('pageerror',e=>galat.push(e.message))
@@ -73,6 +75,13 @@ try{
   await page.locator('#gate a.open').tap()
   let id=await mulai(1)
   for(let n=1;n<=42;n++){
+    if(ulang){
+      assert.equal(await page.evaluate(()=>petualangan.cerita.titik.varian),0)
+      const awal=await page.evaluate(main)
+      assert.ok(awal.gerakan>0&&awal.tamat&&awal.dibuka,id)
+      await page.locator('.pt-panel-akhir [data-t=lagi]').tap()
+      await page.waitForFunction(id=>window.petualangan?.id===id&&petualangan.cerita?.titik.varian===1,id)
+    }
     const hasil=await page.evaluate(main)
     assert.ok(hasil.gerakan>0&&hasil.tamat&&hasil.dibuka,id)
     assert.equal(hasil.ke,n===42?'#/arena/6':'#/petualangan/'+Math.floor(n/6)+'/'+(n%6+1),id)
@@ -88,12 +97,12 @@ try{
       id=berikut
     }finally{await lama.dispose()}
   }
-  const selesai=await page.evaluate(()=>{
+  const selesai=await page.evaluate(kali=>{
     const data=JSON.parse(localStorage.getItem('arkana.ja1.adventure.v1'))
-    return Object.values(data.episode).filter(e=>e.tamat&&e.kali===1).length
-  })
+    return Object.values(data.episode).filter(e=>e.tamat&&e.kali===kali).length
+  },ulang?2:1)
   assert.equal(selesai,42)
-  console.log('42 episode tamat sekali dan tersimpan.')
+  console.log('42 episode tamat',ulang?'dua kali':'sekali','dan tersimpan.')
 }finally{
   await browser.close()
   server.close()

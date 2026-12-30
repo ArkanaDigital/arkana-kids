@@ -973,4 +973,6 @@ async function start(){
   }
 }
 menusWithGamepad()
-start()
+if(new URLSearchParams(location.search).get('ukur')==='1'){
+  import('./performa.mjs').then(m=>m.pasangUkur()).catch(()=>toast('Alat ukur belum tersedia.')).finally(start)
+}else start()

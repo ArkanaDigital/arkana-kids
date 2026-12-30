@@ -145,6 +145,7 @@ export const namaBahan=Object.keys(baku)
 
 export function pabrikBahan({lukis,U,rinci=()=>1}){
   const simpanan=new Map(),semua=new Set()
+  let dfg
   const warna=x=>x instanceof Color?x:Array.isArray(x)?new Color(...x):new Color(x)
   // Bahan tanpa pola memakai tekstur satu titik supaya programnya sama dengan bahan yang berpola.
   const titik=(...n)=>{const t=new DataTexture(new Uint8Array(n),1,1);t.needsUpdate=true;return t}
@@ -167,6 +168,8 @@ export function pabrikBahan({lukis,U,rinci=()=>1}){
       uLumut:{value:warna(o.lumut||'#5f7f35')},uDebu:{value:warna(o.debu||'#cdbb9c')},uLumutTinggi:{value:o.lumutTinggi??1.3},
       uAngin:{value:o.angin||0},uBawa:{value:new Vector2(o.vertex?1:0,o.ao?1:0)},uTembus:{value:warna(o.tembus||'#000')},uKaca:{value:new Vector2(...(o.kaca||[1,1]))}}
     m.onBeforeCompile=s=>{
+      // Three r182 mengisi tekstur pencahayaan bersama ini saat menggambar.
+      if(!dfg?.value)dfg=s.uniforms.dfgLUT
       Object.assign(s.uniforms,U,u)
       s.vertexShader=s.vertexShader
         .replace('#include <common>','#include <common>\n'+depanV)
@@ -251,5 +254,11 @@ export function pabrikBahan({lukis,U,rinci=()=>1}){
     return m
   }
 
-  return {bahan,pendar,warna,warnaBaku:n=>baku[n]?.warna||'#ffffff',jumlah:()=>semua.size,buang(){polosRona.dispose();polosRelief.dispose();for(const m of semua)m.dispose();semua.clear();simpanan.clear()}}
+  return {bahan,pendar,warna,warnaBaku:n=>baku[n]?.warna||'#ffffff',jumlah:()=>semua.size,buang(){
+    // Tanpa dispose, listener pada DFG_LUT tetap memegang WebGL dan kanvas lama.
+    dfg?.value?.dispose()
+    polosRona.dispose();polosRelief.dispose()
+    for(const m of semua)m.dispose()
+    semua.clear();simpanan.clear()
+  }}
 }

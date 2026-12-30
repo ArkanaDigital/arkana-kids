@@ -30,7 +30,8 @@ const app=createAppServer({publicOrigin:''})
 app.listen(0,'127.0.0.1')
 await once(app,'listening')
 const asal=`http://127.0.0.1:${app.address().port}/`
-const peramban=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
+const peramban=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+  args:process.env.FINAL_GPU==='metal'?['--use-angle=metal','--enable-gpu']:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
 let gagal=0
 
 /** Pengganti waitForFunction. Cara bawaan Playwright memakai eval, yang dilarang CSP aplikasi. */
@@ -298,6 +299,8 @@ async function sembilan(id,alur){
     if(n==='lembar')continue
     const u=await buka(id,{tanpa:n==='lengkap'?'':n})
     await lompat(u,i,alur[i]);await u.diam(2.4);await u.lari(0)
+    // Waktu simulasi tidak memajukan transisi CSS pada layar pembuka.
+    await u.p.locator('.pt-tirai').waitFor({state:'hidden'})
     await u.potret(`${id}-teknik-${n}`)
     cat(id,'tanpa',n,u.galat.join(' | '))
     if(u.galat.length)gagal++

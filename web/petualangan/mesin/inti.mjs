@@ -133,6 +133,7 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
     renderer.setRenderTarget(null)
     M.pasca.gambar(kamera)
     bingkai++
+    setelahGambar?.()
   }
 
   function detak(dt){
@@ -239,5 +240,6 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
     renderer.dispose()
     if(!renderer.getContext().isContextLost())renderer.forceContextLoss()
   }
+  const setelahGambar=globalThis.arkanaUkur?.(M)
   return M
 }
