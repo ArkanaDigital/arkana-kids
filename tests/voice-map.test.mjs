@@ -5,7 +5,7 @@ import {voiceClips} from '../web/voice-map.mjs'
 import {muatEpisode,episode} from '../web/petualangan/naskah.mjs'
 import {tanda,tandaMain} from '../web/petualangan/tanda.mjs'
 import {ucapanTanda} from '../web/petualangan/kartu.mjs'
-import {sapaan} from '../web/petualangan/peta.mjs'
+import {sapaan,ajakan} from '../web/petualangan/peta.mjs'
 import {pemain} from '../web/petualangan/logika.mjs'
 import {puzzle} from '../web/rute.mjs'
 import {target} from '../web/target.mjs'
@@ -40,6 +40,25 @@ test('each source has exactly one clip per line with contiguous master offsets',
   assert.deepEqual(new Set(list),seen)
   assert.equal(sources.length,new Set(sources.map(x=>x.generation_id)).size)
 })
+test('recorded phrases and reused excerpts have the same duration as their source cuts',()=>{
+  const lengths=new Map(packs.flatMap(p=>p.clips.map(([key,,ms])=>[key,ms])))
+  for(const {lines,cuts,excerpts} of sources){
+    if(cuts){
+      assert.equal(cuts.length,lines.length)
+      let previous=0
+      for(const [i,[start,end,gain]] of cuts.entries()){
+        assert.ok(start>=previous&&gain>0&&Number.isFinite(gain),lines[i])
+        assert.equal(end-start,lengths.get(lines[i]),lines[i])
+        previous=end
+      }
+    }
+    for(const [key,[origin,start,end]] of Object.entries(excerpts||{})){
+      assert.ok(lines.includes(origin)&&lines.includes(key))
+      assert.ok(start>=0&&end<=lengths.get(origin))
+      assert.equal(end-start,lengths.get(key),key)
+    }
+  }
+})
 test('42 episodes, all scripted roles and 126 Tanda cards',async()=>{
   assert.equal(Object.keys(episode).length,42)
   for(const id in episode){
@@ -54,6 +73,11 @@ test('42 episodes, all scripted roles and 126 Tanda cards',async()=>{
 })
 test('map greetings, free play journals and feedback after every possible first action',async()=>{
   for(const line of sapaan)check('kila',line)
+  check('kila',ajakan([]).kata)
+  for(let bab=1;bab<=6;bab++)for(const status of ['berjalan','siap','terkunci']){
+    if(bab===1&&status==='terkunci')continue
+    check('kila',ajakan([{bab,status}]).kata)
+  }
   for(const card of Object.values(tandaMain))for(const line of ucapanTanda(card))check('guru',line)
   for(const id in episode)for(const step of (await muatEpisode(id)).alur){
     if(step.jenis!=='coba')continue

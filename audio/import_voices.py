@@ -26,7 +26,7 @@ def resolve(directory,pack,urls):
     base=directory/name
     for path in [base,base.with_suffix('.mp3'),base.with_suffix('.wav.mp3')]:
         if path.is_file():return path
-    key=pack['content_asset_id']
+    key=pack.get('content_asset_id')
     if key not in urls:raise FileNotFoundError(name+' unavailable. Supply the matching ElevenLabs asset using --assets-stdin or a local master.')
     target=urls[key]
     u=urllib.parse.urlsplit(target)

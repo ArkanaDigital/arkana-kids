@@ -1,6 +1,6 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v2.6.0'
+const VERSION='arkana-kids-ja1-v2.7.0'
 const files = new Set([
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
@@ -17,7 +17,7 @@ const files = new Set([
   '/guru.mjs', '/narasi.mjs',
   ...['banding','coba','hitung','isi','kosong','kubus','lanjut','misi','panah','pasangan',
     'sebagian','semua','soal','teliti','ulang'].map(name=>'/assets/guru/'+name+'.mp3'),
-  '/suara.mjs', '/voice-map.mjs', '/ucapan.mjs', '/assets/ketuk.wav',
+  '/suara.mjs', '/voice-map.mjs', '/frasa.mjs', '/ucapan.mjs', '/assets/ketuk.wav',
   '/aset.js', ...self.ASSETS_JA1
 ])
 self.addEventListener('install', event=>{

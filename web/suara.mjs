@@ -334,49 +334,32 @@ export function createSound(env, warn, resolveClips=voiceClips){
     }
     const read=(content,fail)=>stage((_,error)=>native(session,content,error),end,fail)
     const playClip=(name,done,fail)=>stage((ok,error)=>recorded(session,name,ok,error),done,fail)
-    // Only the map greeting is recorded. The device reads the current destination.
-    if(text?.includes('\n')&&button?.closest?.('.peta-panel[data-isi=kila]')){
-      const [greeting,invitation]=text.split('\n')
-      const [name]=resolveClips('kila',greeting)
-      const full=()=>read(text,unavailable)
-      return name?playClip(name,()=>read(invitation,unavailable),full):full()
+    // Keep a single session for a question, its phrases and the teacher's response.
+    const map=button?.closest?.('.peta-panel[data-isi=kila]')
+    const role=map?'kila':button?.dataset?.oleh
+    const game=!map&&!button?.closest?.('.jurnal')&&(role||button?.closest?.('#petualangan,#arcade,#island,#neraca')||
+      (!button&&clip)||text==='Halo! Yuk, kita belajar bersama. Hitung baloknya satu per satu.')
+    const failed=content=>{
+      if(!game)return read(content,()=>fallback?playClip('guru/'+fallback,end,unavailable):unavailable())
+      end()
+      warn('Suara belum tersedia. Coba lagi atau ikuti petunjuk di layar.')
     }
-    // Game prompts can span several recorded phrases. Advance only after
-    // the previous source ends, with one cancellation token for the whole line.
-    const role=button?.dataset?.oleh
-    const journal=!clip&&button?.closest?.('.jurnal')
-    if(role||journal||text==='Halo! Yuk, kita belajar bersama. Hitung baloknya satu per satu.'||button?.closest?.('#petualangan,#arcade,#island,#neraca')||(!button&&clip)){
-      const missing=()=>{
-        end()
-        warn('Suara belum tersedia. Coba lagi atau ikuti petunjuk di layar.')
-      }
-      // The journal replays the three episode cards as one uninterrupted prompt.
-      // Free-play entries have no matching recordings. Read all of the text together.
-      const cards=journal?text.split('\n').map(line=>resolveClips('guru',line)):null
-      if(cards?.some(ids=>!ids.length))return read(text,unavailable)
-      const first=cards?cards.flat():clip?['guru/'+clip]:resolveClips(role||'guru',text)
-      if(!first?.length)return missing()
-      const extra=follow?resolveClips('guru',follow):[]
-      const ids=[...first,...(extra||[])]
-      let index=0
-      const next=()=>{
-        if(index<ids.length){
-          // Decode the next words while the current recording plays.
-          // The same bounded cache is used for playback, replay and cancellation.
-          for(let n=index+1;n<Math.min(index+4,ids.length);n++)prepare('/assets/'+ids[n]+'.mp3')
-          return playClip(ids[index++],next,missing)
-        }
-        if(follow&&!extra?.length)return missing()
-        end()
-      }
-      return next()
+    // Resolve every line before starting. An incomplete card must never skip a sentence.
+    const parts=clip?[['guru/'+clip]]:text.split('\n').map(line=>resolveClips(role||'guru',line))
+    const full=[text,follow].filter(Boolean).join(' ')
+    if(parts.some(ids=>!ids.length))return failed(full)
+    const ids=parts.flat()
+    const first=ids.length
+    if(follow)ids.push(...resolveClips('guru',follow))
+    let index=0
+    function next(){
+      if(index===ids.length)return follow&&index===first?failed(follow):end()
+      // Decode only the next few words. Playback, replay and cancellation share a bounded cache.
+      for(let n=index+1;n<Math.min(index+4,ids.length);n++)prepare('/assets/'+ids[n]+'.mp3')
+      const content=index<first?full:follow
+      playClip(ids[index++],next,()=>failed(content))
     }
-    if(clip){
-      playClip('guru/'+clip,()=>follow?read(follow,end):end(),
-        ()=>read([text,follow].filter(Boolean).join(' '),unavailable))
-    }else{
-      read(text,()=>fallback?playClip('guru/'+fallback,end,unavailable):unavailable())
-    }
+    next()
   }
   function speak(button){
     const same=reading?.button===button&&!reading.pending

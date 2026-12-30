@@ -25,6 +25,31 @@ export function comparisonContext(sheet) {
   const split = sheet.instruction.indexOf('Bandingkan dengan')
   return split > 0 ? sheet.instruction.slice(0, split).trimEnd() + ' ' : ''
 }
+// Keep the printed wording in buku.json, adapt paper actions for touch and keyboard.
+export function screenInstruction(s){
+  if(s.kind==='story'&&s.grade===0)return 'Ketuk Dengar soal. Dengarkan ceritanya, lalu ketik jawabanmu di kotak.'
+  if(s.kind==='draw')return 'Ketuk petak sebanyak angka yang diminta. Mulailah dari baris atas.'
+  if(s.kind==='count')return 'Hitung balok di tiap soal. Pilih angka yang cocok.'
+  if(s.kind==='dots')return 'Ketuk petak kosong untuk menambah titik. Ketuk titik untuk mencoretnya saat mengurangi.'
+  if(s.kind==='fork')return 'Hitung kedua jalur. Pilih jalur yang hasil akhirnya sama dengan tujuan.'
+  if(s.kind==='compare')return comparisonContext(s)+'Bandingkan kedua sisi. Pilih tanda <, >, atau =.'
+  if(s.page===289)return 'Kalikan pembilang dan penyebut dengan 2. Pilih pasangannya.'
+  if(s.kind==='gold')return 'Hitung 10 untuk tiap kantong dan 1 untuk tiap keping lepas. Isi lingkaran Awal, lalu ikuti panah.'
+  return s.instruction
+    .replaceAll('Lingkari','Pilih')
+    .replace('Tulis satu bilangan per kotak.', 'Ketuk satu per satu.')
+    .replace(/Tarik garis dari (.+?) ke /, 'Pasangkan $1 dengan ')
+    .replace('Tarik garis untuk menghubungkan ', 'Hubungkan ')
+    .replace('Tarik garis untuk memasangkan ', 'Pasangkan ')
+    .replace('Tarik garis antara ', 'Pasangkan ')
+    .replace('Tarik garis agar ', 'Buat pasangan agar ')
+    .replace('Tarik garis ke ', 'Pilih pasangan berupa ')
+    .replace('Pilih satu pilihan di atas setiap panah', 'Pilih tanda untuk setiap panah')
+}
+export function screenHint(s){
+  return s.hint.replace('gambar dua lingkaran. Hitung ulang gambarmu.', 'ketuk dua petak. Hitung ulang titiknya.')
+    .replace('dengan ujung pensil','dengan jarimu').replace('lingkari Salah','pilih Salah').replace('menarik garis','memilih pasangan')
+}
 export function stepContext(sheet, index) {
   if (sheet.page === 292) {
     const start = index - index % 2

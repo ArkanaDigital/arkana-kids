@@ -166,7 +166,7 @@ test('preview falls back to media and reports blocked playback only on request',
 
 test('a slow mobile recording keeps the scene active through its real end and follow-up',async t=>{
   t.mock.timers.enable({apis:['setTimeout']})
-  const {env,sound,lines,warnings}=phone()
+  const {env,sound,lines,warnings}=phone(()=>[])
   let audio
   env.Audio=class {
     constructor(){audio=this;this.currentTime=0}
@@ -350,11 +350,8 @@ test('game result, chained follow-up and replay stay in a single session',async 
   assert.deepEqual(warnings,[])
 })
 
-test('map plays Kila first, then reads the full invitation in the same session',async t=>{
-  const {env,sound,lines,warnings}=phone((role,text)=>{
-    assert.equal(role,'kila')
-    return ['voices/kila-'+sapaan.indexOf(text)]
-  })
+test('map plays both Kila recordings in the same session without device speech',async t=>{
+  const {env,sound,lines,warnings}=phone()
   t.after(()=>sound.pause())
   let clip
   env.Audio=class {
@@ -371,15 +368,17 @@ test('map plays Kila first, then reads the full invitation in the same session',
     assert.notEqual(b['aria-pressed'],'true')
     sound.speak(b)
     const done=sound.whenDone(b)
-    assert.equal(clip.url,'/assets/voices/kila-'+g+'.mp3')
-    assert.equal(clip.playbackRate,.9)
+    for(const line of b.dataset.ucap.split('\n')){
+      const ids=voiceClips('kila',line)
+      assert.ok(ids.length)
+      for(const id of ids){
+        assert.equal(clip.url,'/assets/'+id+'.mp3')
+        assert.equal(clip.playbackRate,.9)
+        assert.equal(b['aria-pressed'],'true')
+        clip.onended()
+      }
+    }
     assert.equal(lines.length,0)
-    clip.onended()
-    const line=lines.shift()
-    assert.equal(line.text,'Titik tiga masih terkunci. Ayo lihat caranya.')
-    assert.equal(line.rate,.74)
-    assert.equal(b['aria-pressed'],'true')
-    line.onend()
     await done
     assert.equal(b['aria-pressed'],'false')
     sound.speak(b)
@@ -466,4 +465,37 @@ test('missing or broken game clips warn once per line without switching to syste
   assert.equal(clips.length,1)
   assert.equal(lines.length,0)
   assert.equal(b['aria-pressed'],'false')
+})
+
+test('worksheet and correction use the complete recorded phrases before device speech',async t=>{
+  const {env,sound,lines,warnings}=phone()
+  t.after(()=>sound.pause())
+  const queue=[]
+  env.Audio=class {
+    constructor(url){this.url=url;queue.push(this)}
+    async play(){this.onplaying()}
+    pause(){}
+  }
+  const b=button('Hitung 3 lampu.')
+  const follow='Yuk, periksa lagi soal nomor 3.'
+  sound.toggle()
+  async function playAll(expected){
+    const done=sound.whenDone(b)
+    assert.ok(expected.length>1)
+    for(const name of expected){
+      const clip=queue.shift()
+      assert.equal(clip.url,'/assets/'+name+'.mp3')
+      assert.equal(b['data-speaking'],'true')
+      clip.onended()
+    }
+    await done
+    assert.equal(b['data-speaking'],'false')
+  }
+  sound.narrate(b,{fallback:'soal'})
+  await playAll(voiceClips('guru',b.dataset.ucap))
+  await sound.result(b,{clip:'sebagian',cue:'partial',follow})
+  await playAll(['guru/sebagian',...voiceClips('guru',follow)])
+  assert.deepEqual(queue,[])
+  assert.deepEqual(lines,[])
+  assert.deepEqual(warnings,[])
 })

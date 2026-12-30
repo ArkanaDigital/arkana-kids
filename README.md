@@ -26,14 +26,14 @@ Di [Membuka kantong](https://kids.arkana.app/#/latihan/JA1-TK-06-01) serta halam
 
 Di menu **Suara**, **Mode guru** dan **Efek suara** bisa diatur terpisah. Tombol baca manual tetap berfungsi saat mode otomatis dimatikan. Pilih kecepatan **Pelan** atau **Biasa**. Uji dengan **Coba suara** dan **Coba efek**. Pengaturan tersimpan di browser. Periksa volume media dan sambungan earphone bila belum terdengar.
 
-Paket [audio ElevenLabs](audio/README.md) berisi 3.855 MP3. Saat pemasangan, service worker menyimpan 15 respons guru dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Dialog Petualangan, sapaan Kila, kartu Tanda tiap episode dan Main bebas dan petunjuk misi menggunakan rekaman sesuai tokoh.
+Paket [audio ElevenLabs](audio/README.md) berisi 7.121 MP3. Saat pemasangan, service worker menyimpan 15 respons guru dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Rekaman mengikuti tokoh pada dialog, petunjuk misi, peta, dan kartu Tanda. Guru membacakan soal, petunjuk serta koreksi di 420 lembar. Frasa dan bilangan yang berulang memakai kembali rekaman yang sama.
 
 Di layar awal tiap episode, pilih **Simpan offline** untuk melihat ukuran paket sebelum mengunduh. Paket memuat dunia, dialog, jurnal serta rekaman untuk langkah awal dan rute solusi. Unduhan yang terputus bisa dilanjutkan tanpa mengambil ulang berkas yang sudah tersimpan. Klip untuk susunan permainan lain disimpan saat pertama kali diputar. Setelah pembaruan aplikasi, simpan kembali episode yang diinginkan. Pemeriksaan lembar tetap memerlukan internet.
 
 Jalankan `npm run build:offline` setelah mengubah modul, gaya atau rekaman Petualangan agar daftar berkas dan ukuran 42 paket tetap sesuai. Uji `npm run test:offline` menyimulasikan koneksi terputus dan membuka kembali E01 tanpa jaringan. Uji `node qa/lintas.mjs` memakai satu profil sementara, nilai sintetis dan varian kedua untuk menuntaskan seluruh musim serta memeriksa pelepasan WebGL setiap kali berpindah.
 
 
-Soal dinamis, peta dan entri jurnal Main bebas tanpa rekaman memakai Web Speech API dengan prioritas suara lokal bahasa Indonesia. Sebagian perangkat memerlukan koneksi internet atau pemasangan suara bahasa Indonesia. Aplikasi tidak meneruskan nama, jawaban, atau catatan anak ke mesin suara. Pemeriksaan lembar buku memerlukan koneksi ke server.
+Bila rekaman soal, peta, atau jurnal belum tersedia atau gagal diputar, aplikasi mencoba Web Speech API dengan prioritas suara lokal bahasa Indonesia. Beberapa HP memerlukan pemasangan suara bahasa Indonesia untuk cadangan ini. Aplikasi tidak meneruskan nama, jawaban, atau catatan anak ke mesin suara. Pemeriksaan lembar buku memerlukan koneksi ke server.
 
 ## Edisi bergambar TK B sampai kelas 3
 
@@ -199,7 +199,7 @@ Gunakan `CHROMIUM_PATH` jika ingin memakai executable Chromium lokal. Tes browse
 
 Jalankan `npm run test:layouts` untuk mengecek [semua tampilan lembar](qa/layouts.mjs) pada tiga ukuran layar. Setiap ukuran dimulai dengan profil kosong agar posisi soal yang tersimpan tidak memengaruhi hasil.
 
-Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Tes [Mode guru](qa/guru.mjs) memeriksa hasil penilaian dari server, urutan efek dan rekaman, pembatalan audio, serta pengaturan. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cache siap, ulangi dalam mode pesawat untuk mengetahui apakah perangkat memiliki suara lokal.
+Tes [halaman](qa/halaman.mjs) memeriksa navigasi, pemulihan posisi soal, dan tujuh ukuran layar. Tes [suara](qa/suara.mjs) memakai Web Audio yang sebenarnya dan simulasi suara sistem di layar 320 piksel. Tes [Mode guru](qa/guru.mjs) memeriksa hasil penilaian dari server, urutan efek dan rekaman, pembatalan audio, serta pengaturan. Untuk memeriksa pelafalan di HP, coba **Coba suara**, dengarkan satu cerita, lalu uji **Hentikan** dan pergantian lembar. Setelah cerita selesai diputar, ulangi dalam mode pesawat untuk memastikan rekaman tersimpan.
 
 [Tes petualangan](qa/petualangan.mjs) memainkan ke-42 episode sampai tamat, lalu menyelesaikan tiap percobaan dengan seret, ketuk, dan papan ketik. Perintah `rupa` memotret tiap langkah, `beban` menghitung panggilan gambar, `pulih` memutus konteks WebGL di tengah percobaan, dan `sembilan` mematikan satu teknik rendering per gambar. Contohnya `node qa/petualangan.mjs E01 rupa`. [Tes peta](qa/peta.mjs) memeriksa peta orbit 3D dan datarnya, [tes pintu](qa/pintu.mjs) memeriksa syarat masuk, kunci pendamping, dan jurnal. [Tes Main bebas](qa/bebas.mjs) memainkan misi yang dipilih di setiap dunia.
 

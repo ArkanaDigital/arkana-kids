@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 // run against deterministic user taps. Run separately with Node >=22.15.
 const modules={
 './potret.mjs':"export const potret=()=>''",
-'./mesin/pajang.mjs':"export function pajang(M,{lakukan}){let noop=()=>{};return {kirim:lakukan,akibat:Promise.resolve(0),kunci:noop,lepasPilih:noop,contoh:noop,lepas:noop,bingkai:noop,tinggalkan:noop,tampil:noop,titik:()=>[{}],rayakan:noop}}",
+'./mesin/pajang.mjs':"export function pajang(M,{lakukan,saat}){let noop=()=>{};return {kirim(a){const h=lakukan(a);if(h?.tolak!==undefined)saat('tolak',{a,alasan:h.tolak});return h},akibat:Promise.resolve(0),kunci:noop,lepasPilih:noop,contoh:noop,lepas:noop,bingkai:noop,tinggalkan:noop,tampil:noop,titik:()=>[{}],rayakan:noop}}",
 './mesin/jalan.mjs':"export const buatJalan=()=>({cari:()=>[new Object()]})",
 './mesin/tiga.mjs':"export class Vector3 {clone(){return new Vector3()} add(){return this} copy(){return this} distanceTo(){return 0}}; export class PlaneGeometry {rotateX(){return this}}; export class CylinderGeometry {translate(){return this}}; export class Mesh {userData={};position=new Vector3()}"
 }
@@ -71,6 +71,13 @@ for(let episodeNumber=1;episodeNumber<=42;episodeNumber++){
       walks++
     }else if(hud.mode==='coba'&&!c.main?.beres){
       if(before)await flush()
+      if(id==='E02'&&episode.alur[c.langkah].id==='gerbong'&&!c.main.riwayat.length){
+        const {tolak}=c.babak.kirim({jenis:'pindah',benda:'paket1',ke:'tetap'})
+        assert.equal(tolak,'Baterai ini sudah terpasang kuat.')
+        assert.deepEqual(hud.dengar.dataset,{ucap:tolak,oleh:'kila'})
+        assert.ok(current,'missing rejection speech')
+        await flush()
+      }
       let action=c.soal.langkah(c.main.keadaan)
       if(!action)throw Error(id+' solver blocked at '+c.langkah)
       const result=c.babak.kirim(action);probes++

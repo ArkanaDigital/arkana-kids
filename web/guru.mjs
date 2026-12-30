@@ -64,8 +64,8 @@ export function feedbackVoice(sheet, current, answers, {results, correct}) {
     : {clip: 'kosong', cue: 'retry'}
 }
 
-// Exact recorded directions for visual activities. Prefer the device reader
-// for changing quantities and stories. Offer a short recording if unavailable.
+// Fixed visual directions have their own clips. Other questions use their
+// full narration first, with a cached short instruction as the last resort.
 export function questionVoice(sheet) {
   switch (sheet.kind) {
     case 'count': return {clip: 'hitung'}

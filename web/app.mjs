@@ -4,7 +4,7 @@ import { cariLembar } from './kode.mjs'
 import { renderLatihan } from './latihan.mjs'
 import { startScanner, readImage } from './scan.mjs'
 import { createSound } from './suara.mjs'
-import { narasiSoal, comparisonContext } from './narasi.mjs'
+import { narasiSoal, screenInstruction, screenHint } from './narasi.mjs'
 import { feedbackVoice,questionVoice } from './guru.mjs'
 import { paginate } from './halaman.mjs'
 import { episode,idEpisode } from './petualangan/naskah.mjs'
@@ -368,27 +368,6 @@ function feedback(s,entry){
     <strong>${entry.score} dari ${s.questions.length} benar.</strong>
     ${entry.done?'<span>Alhamdulillah!</span>':s.kind!=='match'?'<button data-review>Ke soal '+(s.questions.indexOf(remaining[0])+1)+icon('right',15)+'</button>':'<span>Coba lagi.</span>'}</div>`
 }
-// Keep the printed wording in buku.json, adapt paper actions for touch and keyboard.
-function screenInstruction(s){
-  if(s.kind==='story'&&s.grade===0)return 'Ketuk Dengar soal. Dengarkan ceritanya, lalu ketik jawabanmu di kotak.'
-  if(s.kind==='draw')return 'Ketuk petak sebanyak angka yang diminta. Mulailah dari baris atas.'
-  if(s.kind==='count')return 'Hitung balok di tiap soal. Pilih angka yang cocok.'
-  if(s.kind==='dots')return 'Ketuk petak kosong untuk menambah titik. Ketuk titik untuk mencoretnya saat mengurangi.'
-  if(s.kind==='fork')return 'Hitung kedua jalur. Pilih jalur yang hasil akhirnya sama dengan tujuan.'
-  if(s.kind==='compare')return comparisonContext(s)+'Bandingkan kedua sisi. Pilih tanda <, >, atau =.'
-  if(s.page===289)return 'Kalikan pembilang dan penyebut dengan 2. Pilih pasangannya.'
-  if(s.kind==='gold')return 'Hitung 10 untuk tiap kantong dan 1 untuk tiap keping lepas. Isi lingkaran Awal, lalu ikuti panah.'
-  return s.instruction
-    .replaceAll('Lingkari','Pilih')
-    .replace('Tulis satu bilangan per kotak.', 'Ketuk satu per satu.')
-    .replace(/Tarik garis dari (.+?) ke /, 'Pasangkan $1 dengan ')
-    .replace('Tarik garis untuk menghubungkan ', 'Hubungkan ')
-    .replace('Tarik garis untuk memasangkan ', 'Pasangkan ')
-    .replace('Tarik garis antara ', 'Pasangkan ')
-    .replace('Tarik garis agar ', 'Buat pasangan agar ')
-    .replace('Tarik garis ke ', 'Pilih pasangan berupa ')
-    .replace('Pilih satu pilihan di atas setiap panah', 'Pilih tanda untuk setiap panah')
-}
 // One reason and one next step. Without a link, the next step is on this very page.
 function gate({alasan,ke,tombol,boleh}){
   return ke?`<a class="gate${boleh?' open':''}" href="${ke}"><span>${alasan}</span><b>${tombol} ${icon(boleh?'play':'right',16)}</b></a>`:
@@ -398,8 +377,7 @@ function exercises(s){
   const g=s.grade,ch=indexFor(g,s.chapter),num=s.sheet,picture=images[s.id]
   state.grade=g
   const instruction=screenInstruction(s)
-  const hint=s.hint.replace('gambar dua lingkaran. Hitung ulang gambarmu.', 'ketuk dua petak. Hitung ulang titiknya.')
-    .replace('dengan ujung pensil','dengan jarimu').replace('lingkari Salah','pilih Salah').replace('menarik garis','memilih pasangan')
+  const hint=screenHint(s)
   const entry=state.sheets[s.id]??={answers:{}}
   save()
   const paired=s.kind==='match'

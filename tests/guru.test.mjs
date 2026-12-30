@@ -64,13 +64,15 @@ test('recording fallback works without OS speech, and stale callbacks stay silen
   const button={dataset:{ucap:'Hitung.'},setAttribute(){}}
   sound.toggle()
   sound.narrate(button,{fallback:'soal'})
-  assert.match(clips[0].url,/soal.mp3/)
-  const late=clips[0].onended
+  assert.match(clips[0].url,/assets\/voices\//)
+  clips[0].onerror()
+  assert.match(clips[1].url,/soal.mp3/)
+  const late=clips[1].onended
   await sound.result(button,{clip:'semua',cue:'win'})
-  assert.equal(clips[0].paused,true)
-  assert.match(clips[1].url,/semua.mp3/)
-  late()
-  assert.ok(!clips[1].paused)
-  sound.pause()
   assert.equal(clips[1].paused,true)
+  assert.match(clips[2].url,/semua.mp3/)
+  late()
+  assert.ok(!clips[2].paused)
+  sound.pause()
+  assert.equal(clips[2].paused,true)
 })

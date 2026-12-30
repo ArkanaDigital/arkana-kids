@@ -272,7 +272,7 @@ export function buatCerita(ctx){
       else if(jenis==='mendarat')bunyikan('letak',{bahan:bahanRupa[d.b.rupa]})
       else if(jenis==='putar')bunyikan('putar')
       else if(jenis==='luput')bunyikan('tolak',{kuat:.5})
-      else if(jenis==='tolak'){bunyikan('tolak');if(d.alasan){kila.aturRasa('heran');tampilTugas(d.alasan,'');hud.dengar.dataset.ucap=d.alasan;ucapkan('kila')}}
+      else if(jenis==='tolak'){bunyikan('tolak');if(d.alasan){kila.aturRasa('heran');tampilTugas(d.alasan,'','kila');ucapkan('kila')}}
     }})
     if(!l.soal.susunan&&!konfig.pasang)console.warn('Babak tanpa pajangan:',kunci(l,i))
     babak.kunci(true)
