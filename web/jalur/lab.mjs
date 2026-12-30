@@ -47,16 +47,16 @@ export function mount(root,ctx){
   const contoh=t=>state.params.map((n,i)=>i?n:(n+1)%(t.knobs[0].length-1))
   /** Isi meja 3D untuk langkah ini. Datanya sama dengan yang dipakai gambar dan tombolnya. */
   function meja({alat,urut}){
-    const t=task(),benda=(tool,x,uji,lain,recolor=t.recolor)=>({kunci:[tool,x,recolor].join(),sejenis:tool,keadaan:x,w:alat[tool].w,uji,
+    const t=task(),coba=t.kind==='trial',benda=(tool,x,uji,lain,recolor=t.recolor)=>({kunci:[tool,x,recolor].join(),sejenis:tool,keadaan:x,w:lain?.coba&&alat[tool].wc||alat[tool].w,uji,
       bangun:K=>alat[tool].bangun(K,x,variant,recolor),...lain})
     if(demo)return [t.kind==='trial'?benda(t.tool,contoh(t),true):benda('gutter',[0,0],true)]
     if(t.tap||t.art)return susunan(t).map(i=>{
       const pilih=t.tap?state.selected.some(x=>x[0]===i):state.selected.includes(i),tool=t.tap?t.tool:t.art
-      return benda(tool,tool==='cover'?[i,Number(!!t.transfer)]:[i],t.tap?pilih:!t.guess,{aksi:'choice-'+i,pilih})
+      return benda(tool,tool==='cover'?[i,Number(!!t.transfer)]:[i],t.tap?pilih:!t.guess,{aksi:'choice-'+i,pilih,coba})
     })
-    if(t.kind==='trial')return [benda(t.tool,state.params,marked&&!!state.selected.at(-1)?.every((n,i)=>n===state.params[i]),{aksi:'test'})]
-    if(t.kind==='order')return [{kunci:state.step+':'+state.selected+state.ready,sejenis:'urut'+state.step,keadaan:state.selected,w:urut.w,
-      bangun:K=>urut.bangun(K,{kartu:t.options,pilih:state.selected,siklus:t.cycle&&state.ready})}]
+    if(t.kind==='trial')return [benda(t.tool,state.params,marked&&!!state.selected.at(-1)?.every((n,i)=>n===state.params[i]),{aksi:'test',coba,mundur:true})]
+    if(t.kind==='order')return [{kunci:state.step+':'+state.selected+state.ready,sejenis:'urut'+state.step,keadaan:state.selected,w:urut.w,coba:!state.ready,
+      bangun:K=>urut.bangun(K,{kartu:t.options,pilih:state.selected,siklus:t.cycle&&state.ready,acak:susunan(t)})}]
     // Soal pilihan memakai alat yang terakhir dicoba sebagai bukti. Sebelum percobaan pertama, alatnya belum diuji.
     const lalu=steps.slice(0,state.step).findLastIndex(x=>x.kind==='trial'),a=steps[lalu]||steps.find(x=>x.kind==='trial')
     if(!a)return [benda('tanya',[],false)]
@@ -164,7 +164,7 @@ export function mount(root,ctx){
     root.innerHTML='<section class="lab-wrap'+(!g?' lab-young':'')+'" data-unit="'+ctx.id+'" data-step="'+i+'">'+
       '<div class="lab-meta"><span>'+(t.guess?'Dugaan':t.transfer?'Tantangan baru':t.kind==='trial'?'Meja uji':'Bukti')+' · '+word(i)+' / '+steps.length+'</span><span>Simulasi</span></div>'+
       '<progress value="'+(i+Number(state.ready))+'" max="'+steps.length+'" aria-label="Kemajuan"></progress>'+
-      '<h2 tabindex="-1">'+t.q+'</h2>'+puzzle(t,records)+
+      '<h2 tabindex="-1">'+t.q+'</h2>'+(pentas.aktif&&!state.ready&&(t.kind==='trial'||t.kind==='order'&&!t.art)?'<p class="lab-geser">Geser barangnya di meja, atau pakai tombol.</p>':'')+puzzle(t,records)+
       (rows.length?pair(rows):'')+
       '<div class="lab-notice" aria-live="polite">'+(feedback?'<p>'+feedback+'</p>':'')+
         ((!feedback&&guide(t))?'<small>'+guide(t)+'</small>':'')+'</div>'+tips(t)+navigation+

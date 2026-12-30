@@ -1,6 +1,6 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v3.2.0'
+const VERSION='arkana-kids-ja1-v3.3.0'
 const files = new Set([
   ...['dialog.mjs','efek.mjs','menu.mjs','progres.mjs','jalur.css','jalur.mjs','qr.mjs',
       'lab-data.mjs','tauhid-sumber.mjs','tauhid.css','unduh.mjs'].map(name=>'/jalur/'+name),
@@ -33,7 +33,7 @@ self.addEventListener('install', event=>{
     // Pertahankan unduhan dari versi aktif. Ambil ulang kode yang berubah,
     // tanpa menyalin rekaman terjemahan yang ditarik dari v2.7.
     const saved=await caches.keys()
-    const previous=['arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
+    const previous=['arkana-kids-ja1-v3.2.0','arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
     if(previous){
       const old=await caches.open(previous)
       const changed=new Set(['cerita.mjs','main.mjs','paket.json','mesin/inti.mjs','mesin/bahan.mjs','mesin/perabot.mjs',

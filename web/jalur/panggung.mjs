@@ -1,6 +1,6 @@
 // Satu meja 3D untuk semua kegiatan IPA dan Tauhid. Dunianya sama, benda di atas mejanya berganti mengikuti keadaan
 // kegiatan. Modul ini hanya menggambar: aturan, jawaban, suara dan simpanan tetap di lab-model dan tauhid-model.
-import {Group,Mesh,PlaneGeometry,Raycaster,Vector2,Vector3} from '../petualangan/mesin/tiga.mjs'
+import {Box3,Group,Mesh,Plane,PlaneGeometry,Raycaster,Vector2,Vector3} from '../petualangan/mesin/tiga.mjs'
 import {buatMesin,pilihMutu} from '../petualangan/mesin/inti.mjs'
 import {buatKamera} from '../petualangan/mesin/kamera.mjs'
 import {buatAngka} from '../petualangan/mesin/angka.mjs'
@@ -10,7 +10,7 @@ import {krat,mercusuar,pagarTali,rumah,tiangLentera,tong} from '../petualangan/m
 import {buatKila,buatTera,buatLipat} from '../petualangan/mesin/tokoh.mjs'
 import {ingatLuring,modeUji} from '../petualangan/lingkungan.mjs'
 
-const {PI,sin,min,max}=Math
+const {PI,sin,min,max,hypot}=Math
 const pagi={zenit:'#2b7fce',tengah:'#74c2ec',ufuk:'#cdeaf4',bawah:'#3f97a0',awan:.18,bintang:0,cahayaLangit:1.3,nebula:['#ffffff','#bfe6ff'],
   matahari:{putar:-46,angkat:47,warna:'#fff0d2',kuat:3.5}},
 sore={zenit:'#2b4f94',tengah:'#c98fae',ufuk:'#ffc887',bawah:'#4b7d92',awan:.3,bintang:.3,cahayaLangit:1.15,nebula:['#ff9f8a','#8f7fe0'],
@@ -38,9 +38,47 @@ function perakitBersih(M){
   return r
 }
 /** Alat bantu kecil untuk pembuat benda. Bagian diam masuk ke satu rakitan, bagian yang bergerak lewat benda(). */
-function perkakas(M,ke,sebelum){
+function perkakas(M,ke,{sebelum,aksi,coba,tangan}){
   const R=perakitBersih(M),hidup=[]
-  const K={M,ke,R,sebelum,cepat:false,kena:()=>{},
+  const K={M,ke,R,sebelum,aksi,coba,cepat:false,seret:[],kena:()=>{},
+    /** Benar bila anak baru saja meletakkan sendiri benda untuk semua tombol ini. */
+    tangan:a=>!!tangan&&[a].flat().every(x=>tangan.includes(x)),
+    /**
+     * Benda yang bisa dipindahkan dengan jari. tempat: [tombol,x,y,z], di ruang yang sama dengan letak benda. Tombolnya
+     * boleh beberapa, ditekan berurutan. Tuas dan benda berengsel memakai ikut(p), dengan letak awal `dari`.
+     * `penuh` adalah ukuran dan putaran benda saat dipegang. `jungkit` untuk papan yang bisa ditekan dari dua ujung.
+     */
+    geser(g,tempat,o={}){
+      const e={g,tempat:tempat.filter(Boolean),...o}
+      if(coba&&e.tempat.length)K.seret.push(e)
+      return e
+    },
+    /** Benda yang menunggu di meja sampai dibawa ke alatnya. Bila tombol yang ditekan, benda itu melompat sendiri. */
+    ambil(g,[x,y,z],{s,rx,rz,aksi:a=aksi}={}){
+      if(!coba)return ()=>Promise.resolve()
+      const p=g.position.clone(),q=g.quaternion.clone(),n=g.scale.x
+      K.geser(g,[[a,p.x,p.y,p.z]],{penuh:{s:n,q}})
+      if(!K.tangan(a)){
+        g.position.set(x,y,z)
+        if(s)g.scale.setScalar(s)
+        if(rx!==undefined||rz!==undefined)g.rotation.set(rx||0,g.rotation.y,rz||0)
+      }
+      return ()=>{
+        const p0=g.position.clone(),q0=g.quaternion.clone(),n0=g.scale.x
+        if(p0.distanceTo(p)<.02)return Promise.resolve()
+        return K.main(.5,k=>{
+          g.position.lerpVectors(p0,p,k);g.position.y+=.35*sin(k*PI)
+          g.quaternion.slerpQuaternions(q0,q,k);g.scale.setScalar(n0+(n-n0)*k)
+        })
+      }
+    },
+    /** Benda pilihan lain yang menunggu di samping alat. Hanya ada saat mencoba. */
+    cadang(a,isi,[x,y,z],tujuan,o={},induk=ke){
+      if(!coba)return
+      const g=K.benda(isi,{x,y,z,...o},induk)
+      K.geser(g,[[a,...tujuan]],{penuh:{s:o.penuh||1}})
+      return g
+    },
     p(bahan,bentuk,letak){R.pasang(bahan,bentuk,letak);return K},
     /** Benda sendiri yang bisa digerakkan: isi(r) memasang bagiannya. */
     benda(isi,{x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1,aksi}={},induk=ke){
@@ -122,8 +160,11 @@ function duniaMeja(M,T){
   J.jadi(M.adegan,{nama:'teluk'})
 }
 
-/** panggung(kanvas,{tema,polos,ketuk,hilang}) -> {atur,rayakan,aturPolos,bicara,ukur,buang} */
-export function panggung(canvas,{pelajaran='F',polos=false,potret=false,ketuk,hilang}={}){
+/**
+ * panggung(kanvas,{pelajaran,polos,ketuk,seret,hilang}) -> {atur,rayakan,aturPolos,bicara,ukur,buang}
+ * ketuk(tombol) dipanggil saat benda disentuh, seret([tombol…]) saat benda diletakkan di tempat baru.
+ */
+export function panggung(canvas,{pelajaran='F',polos=false,potret=false,ketuk,seret,hilang}={}){
   const uji=modeUji(),T=tema[pelajaran],diam=matchMedia('(prefers-reduced-motion:reduce)').matches
   const M=buatMesin(canvas,{mutu:uji?.mutu||pilihMutu(),uji,diam,hilang})
   let batal
@@ -145,10 +186,11 @@ export function panggung(canvas,{pelajaran='F',polos=false,potret=false,ketuk,hi
     M.pasca.warna(rona[T.rona],{pajanan:1.1,vinyet:.16})
 
     // Petak: satu tempat di meja dengan satu benda percobaan.
-    let petak=[],sorot=null
+    let petak=[],sorot=null,tarik=null,letakan=null
     const cincinPilih=M.pendar({warna:'#ffe08a',kuat:1.1,pola:'cincin'})
-    const susunan=(n,w)=>{
-      if(n===1)return [{x:0,y:.03,z:.12,s:min(1.4,1.86/w)}]
+    const susunan=(n,w,mundur)=>{
+      // Saat mencoba, alatnya mundur sedikit supaya barang yang menunggu di depannya terlihat utuh.
+      if(n===1)return [{x:0,y:.03,z:mundur?-.2:.12,s:min(1.4,1.86/w)}]
       if(n===4)return [0,1,2,3].map(i=>({x:i%2?1.02:-1.02,y:i<2?.78:.03,z:i<2?-.5:.72,s:.74/w}))
       const lebar=min(2.05,4.35/n)
       return Array.from({length:n},(_,i)=>({x:(i-(n-1)/2)*lebar,y:.03,z:.12,s:lebar*.475/w}))
@@ -158,12 +200,12 @@ export function panggung(canvas,{pelajaran='F',polos=false,potret=false,ketuk,hi
       p.g.removeFromParent()
       p.g.traverse(x=>{if(!x.isMesh||x.isInstancedMesh)return;if(x.userData.teks!==undefined)x.material.dispose();else if(x.geometry!==bidang&&x.geometry!==bidangTegak)x.geometry.dispose()})
     }
-    function pasang(d,letak,sebelum,lalu,cepat){
+    function pasang(d,letak,sebelum,lalu,cepat,tangan){
       const g=new Group()
       g.position.set(letak.x,letak.y,letak.z);g.scale.setScalar(letak.s)
       if(d.aksi)g.userData.aksi=d.aksi
       isi.add(g)
-      const K=perkakas(M,g,sebelum)
+      const K=perkakas(M,g,{sebelum,aksi:d.aksi,coba:!!d.coba,tangan})
       K.cepat=cepat
       const jalan=d.bangun(K)
       K.R.jadi(g,{diam:false})
@@ -181,27 +223,29 @@ export function panggung(canvas,{pelajaran='F',polos=false,potret=false,ketuk,hi
       p.g.add(m)
     }
     /**
-     * Samakan meja dengan keadaan kegiatan. Tiap entri: {kunci,w,bangun(K)->uji,uji,pilih,aksi}.
+     * Samakan meja dengan keadaan kegiatan. Tiap entri: {kunci,w,bangun(K)->uji,uji,pilih,aksi,coba}.
+     * `coba` berarti bendanya boleh dipindahkan dengan tangan.
      * `ulang` menjalankan lagi percobaan yang sama. Mengembalikan janji saat hasilnya tampak.
      */
     function atur(daftar,{ulang=null,langsung=false}={}){
-      const w=max(...daftar.map(d=>d.w||1)),tempat=susunan(daftar.length,w),lama=petak
+      const w=max(...daftar.map(d=>d.w||1)),tempat=susunan(daftar.length,w,daftar[0]?.mundur),lama=petak
       const sama=lama.length===daftar.length
+      batalTarik()
       let hasil=Promise.resolve()
       petak=daftar.map((d,i)=>{
         const l=sama?lama[i]:null
         let p=l
-        const tetap=l&&l.kunci===d.kunci&&!(l.uji&&!d.uji)&&!(d.uji&&ulang===d.aksi)
+        const tetap=l&&l.kunci===d.kunci&&!(l.uji&&!d.uji)&&!(d.uji&&ulang===d.aksi)&&!(d.coba&&!l.coba)
         if(!tetap){
           if(l)buang(l)
-          p=pasang(d,tempat[i],l?.sejenis===d.sejenis?l?.keadaan:undefined,l?.sejenis===d.sejenis,langsung||diam)
+          p=pasang(d,tempat[i],l?.sejenis===d.sejenis?l?.keadaan:undefined,l?.sejenis===d.sejenis,langsung||diam,letakan?.i===i?letakan.aksi:null)
           p.uji=false
         }
         if(d.uji&&!p.uji){
           p.K.cepat=langsung||diam
           hasil=new Promise(r=>{p.K.kena=r;Promise.resolve(p.jalan?.()).then(r)})
         }
-        Object.assign(p,{uji:d.uji,aksi:d.aksi,keadaan:d.keadaan,sejenis:d.sejenis})
+        Object.assign(p,{uji:d.uji,coba:d.coba,aksi:d.aksi,keadaan:d.keadaan,sejenis:d.sejenis})
         tandai(p,!!d.pilih)
         return p
       })
@@ -228,35 +272,167 @@ export function panggung(canvas,{pelajaran='F',polos=false,potret=false,ketuk,hi
       if(!r.width||!r.height)return
       M.ukur(r.width,r.height)
       // Potongan atas ditempati judul dan takarir, jadi bendanya diturunkan ke tengah ruang yang kosong.
-      M.kam.aturAman(potret?{}:{kiri:4,kanan:4,atas:r.width<r.height*1.35?max(118,r.height*.42):min(116,r.height*.3),bawah:min(20,r.height*.05)})
+      // Di posisi tegak, lembar tombol menutup 24 piksel terbawah.
+      const berdiri=r.width<r.height*1.35
+      M.kam.aturAman(potret?{}:{kiri:4,kanan:4,atas:berdiri?max(114,r.height*.42):min(116,r.height*.3),bawah:berdiri?30:min(20,r.height*.05)})
       M.kam.bingkai(kotakIsi,{angkat:19,longgar:1.02,rebah:{angkat:17}},!siap)
       siap=true
     }
-    // Satu jari memutar pandangan sedikit. Ketukan memilih benda di bawahnya.
-    const mula=new Vector2(),kini=new Vector2(),sinar=new Raycaster()
-    let geser=0,tekan=false,pulang
-    const turun=e=>{tekan=true;geser=0;mula.set(e.clientX,e.clientY);kini.copy(mula);clearTimeout(pulang);canvas.setPointerCapture?.(e.pointerId)}
+    const mula=new Vector2(),kini=new Vector2(),sinar=new Raycaster(),v=new Vector3(),kotakBenda=new Box3()
+    sinar.layers.enableAll()
+    let geser=0,jari=null,pulang,sudahGeser=false
+    const bingkai=()=>canvas.getBoundingClientRect()
+    const bidik=(e,r)=>sinar.setFromCamera(new Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),M.kamera)
+    const diLayar=(p,r)=>{v.copy(p).project(M.kamera);return [(v.x+1)/2*r.width,(1-v.y)/2*r.height]}
+    const tampak=g=>{for(let x=g;x;x=x.parent)if(!x.visible)return false;return true}
+    const bisaGeser=()=>petak.flatMap((p,i)=>p.coba?p.K.seret.filter(s=>tampak(s.g)).map(s=>({p,i,s})):[])
+    const kedudukan=s=>s.ikut?new Vector3(...s.dari):s.g.position.clone()
+    const letakkan=(s,p)=>s.ikut?s.ikut(p):s.g.position.copy(p)
+
+    /** Benda yang bisa digeser di bawah jari, atau yang pusatnya paling dekat supaya benda kecil tetap mudah diraih. */
+    function cari(e){
+      const semua=bisaGeser(),r=bingkai()
+      if(!semua.length)return null
+      bidik(e,r)
+      const kena=sinar.intersectObject(isi,true)
+      for(const h of kena){
+        if(h.distance>kena[0].distance+.6)break
+        for(let x=h.object;x&&x!==isi;x=x.parent){const q=semua.find(q=>q.s.g===x);if(q)return {...q,titik:h.point.clone()}}
+      }
+      let hasil=null,dekat=34
+      for(const q of semua)for(const c of [kotakBenda.setFromObject(q.s.g).getCenter(new Vector3()),q.s.ikut&&q.s.g.parent.localToWorld(kedudukan(q.s))].filter(Boolean)){
+        const [x,y]=diLayar(c,r),d=hypot(x-e.clientX+r.left,y-e.clientY+r.top)
+        if(d<dekat){dekat=d;hasil={...q,titik:c}}
+      }
+      return hasil
+    }
+    function pegang(q){
+      const {g,penuh,jungkit}=q.s
+      tarik={...q,awal:kedudukan(q.s),ukuran:g.scale.x,putar:g.quaternion.clone(),uji:q.p.uji,
+        balik:jungkit&&g.parent.worldToLocal(q.titik.clone()).x<g.position.x,
+        muka:new Plane().setFromNormalAndCoplanarPoint(M.kamera.getWorldDirection(new Vector3()),q.titik),
+        // Lingkaran di tiap tempat tujuan, di permukaan yang sama dengan benda.
+        cincin:q.s.ikut?[]:q.s.tempat.map(([,x,y,z])=>{
+          const m=new Mesh(bidang,cincinPilih)
+          m.position.set(x,y+.02,z);m.scale.setScalar(.34);m.renderOrder=5;m.userData.tanpaPeta=true;m.visible=false
+          g.parent.add(m)
+          return m
+        })}
+      if(penuh)tarik.siapkan=()=>{g.scale.setScalar(penuh.s);if(penuh.q)g.quaternion.copy(penuh.q)}
+    }
+    function bawa(e){
+      const t=tarik,{s}=t,r=bingkai(),induk=s.g.parent
+      bidik(e,r)
+      const titik=sinar.ray.intersectPlane(t.muka,new Vector3())
+      if(!titik||!induk)return
+      t.siapkan?.();t.siapkan=null
+      const d=induk.worldToLocal(titik).sub(induk.worldToLocal(t.titik.clone()))
+      if(t.balik)d.y*=-1
+      const p=t.awal.clone().add(d),jarak=q=>{const [x,y]=diLayar(induk.localToWorld(q.clone()),r),[a,b]=diLayar(induk.localToWorld(p.clone()),r);return hypot(x-a,y-b)}
+      let dekat=jarak(t.awal)
+      t.jauh||=dekat>26
+      t.tujuan=-1
+      s.tempat.forEach(([,x,y,z],i)=>{
+        const q=new Vector3(x,y,z),n=jarak(q)
+        // Tempat yang sedang dipakai baru dihitung setelah bendanya diangkat pergi lalu dikembalikan, bukan karena jari goyah.
+        if(q.distanceTo(t.awal)<.15?t.jauh&&n<40&&n<=dekat+8:n<dekat&&(s.ikut||n<120)){dekat=n;t.tujuan=i}
+      })
+      t.cincin.forEach((m,i)=>{m.visible=true;m.scale.setScalar(i===t.tujuan?.46:.32)})
+      const [,...c]=s.tempat[t.tujuan]||[]
+      // Jari yang turun melewati permukaan meja membawa bendanya maju, tidak menembus meja.
+      const lantai=min(t.awal.y,...s.tempat.map(q=>q[2]))
+      if(!s.ikut&&p.y<lantai){p.z+=min(.6,(lantai-p.y)*2.4);p.y=lantai}
+      letakkan(s,t.tujuan>=0&&dekat<26?new Vector3(...c):p)
+      t.p=p
+      M.bangun(2)
+    }
+    function kembalikan(t){
+      const {g}=t.s,p=t.p||t.awal,n=g.scale.x,q=g.quaternion.clone()
+      for(const m of t.cincin)m.removeFromParent()
+      M.gerak.dari(.3,k=>{letakkan(t.s,p.clone().lerp(t.awal,k));g.scale.setScalar(n+(t.ukuran-n)*k);if(!t.s.ikut)g.quaternion.slerpQuaternions(q,t.putar,k)},{ease:'halus'})
+    }
+    function batalTarik(){if(!tarik)return;for(const m of tarik.cincin)m.removeFromParent();tarik=null}
+    async function lepas(){
+      const t=tarik
+      tarik=null
+      if(t.tujuan>=0&&seret){
+        for(const m of t.cincin)m.removeFromParent()
+        letakan={i:t.i,aksi:[t.s.tempat[t.tujuan][0]].flat()}
+        try{await seret(letakan.aksi)}finally{letakan=null}
+        // Meja yang berubah berarti gerakannya diterima. Bila tidak, benda pulang ke tempat semula.
+        if(petak[t.i]!==t.p0||petak[t.i].uji&&!t.uji){sudahGeser=true;return}
+      }
+      kembalikan(t)
+    }
+
+    // Satu jari memindahkan benda. Di luar benda, jari memutar pandangan sedikit. Ketukan memilih benda di bawahnya.
+    const turun=e=>{
+      if(jari!==null)return
+      jari=e.pointerId;geser=0;mula.set(e.clientX,e.clientY);kini.copy(mula);clearTimeout(pulang)
+      canvas.setPointerCapture?.(e.pointerId)
+      const q=seret&&cari(e)
+      if(q){pegang(q);tarik.p0=q.p}
+    }
     const gerak=e=>{
-      if(!tekan)return
+      if(jari!==e.pointerId){if(jari===null&&e.pointerType==='mouse')canvas.style.cursor=seret&&cari(e)?'grab':'';return}
       const dx=e.clientX-kini.x,dy=e.clientY-kini.y
-      geser=max(geser,mula.distanceTo(new Vector2(e.clientX,e.clientY)));kini.set(e.clientX,e.clientY)
-      if(geser>9)M.kam.putar(dx,dy)
+      geser=max(geser,hypot(e.clientX-mula.x,e.clientY-mula.y));kini.set(e.clientX,e.clientY)
+      if(geser<=9)return
+      if(tarik)bawa(e)
+      else M.kam.putar(dx,dy)
     }
     const naik=e=>{
-      if(!tekan)return
-      tekan=false
+      if(jari!==e.pointerId)return
+      jari=null
+      if(tarik){
+        if(geser>9){lepas();return}
+        batalTarik()
+      }
       if(geser>9){pulang=setTimeout(()=>M.kam.setel(),1600);return}
-      const r=canvas.getBoundingClientRect()
-      sinar.setFromCamera(new Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),M.kamera)
-      sinar.layers.enableAll()
+      bidik(e,bingkai())
       for(const h of sinar.intersectObject(isi,true))for(let x=h.object;x&&x!==isi;x=x.parent)if(x.userData.aksi){ketuk?.(x.userData.aksi);return}
       const teman=sinar.intersectObjects([kila.akar,tera.akar],true)[0]
       if(teman){const t=teman.object;let k=kila;for(let x=t;x;x=x.parent)if(x===tera.akar)k=tera;k.lonjak?.();k.aturRasa('senang');setTimeout(()=>k.aturRasa('tenang'),1400)}
     }
     canvas.addEventListener('pointerdown',turun);canvas.addEventListener('pointermove',gerak)
-    canvas.addEventListener('pointerup',naik);canvas.addEventListener('pointercancel',()=>{tekan=false})
-    const ambien=M.ambien(t=>{lipat.akar.position.y=-1.8+.05*sin(t*.8)})
-    M.simpanBuang(()=>{ambien();clearTimeout(pulang)})
+    canvas.addEventListener('pointerup',naik)
+    canvas.addEventListener('pointercancel',()=>{jari=null;if(tarik){const t=tarik;tarik=null;kembalikan(t)}})
+
+    // Peramban memberi sentuhan di dekat tepi lembar tombol kepada lembarnya. Bila ujung jari masih di atas meja, meja yang memakainya.
+    const wadah=canvas.parentNode,berhenti=new AbortController(),dekatTepi=e=>{
+      const q=e.touches?.[0]||e
+      return e.target!==canvas&&!e.target.closest?.('button,a,summary')&&document.elementFromPoint(q.clientX,q.clientY)===canvas
+    }
+    wadah?.addEventListener('pointerdown',e=>{if(dekatTepi(e))turun(e)},{signal:berhenti.signal})
+    wadah?.addEventListener('touchstart',e=>{if(dekatTepi(e)&&e.cancelable)e.preventDefault()},{passive:false,signal:berhenti.signal})
+
+    // Sampai anak berhasil menggeser sekali, cincin cahaya bergantian menunjukkan benda yang bisa dipindahkan dan arahnya.
+    const cincinAjak=M.pendar({warna:'#ffe08a',kuat:1.1,pola:'cincin'}),ajakan=new Mesh(bidangTegak,cincinAjak)
+    cincinAjak.depthTest=false
+    ajakan.renderOrder=7;ajakan.userData.tanpaPeta=true;ajakan.visible=false;M.adegan.add(ajakan)
+    function ajak(t){
+      const semua=sudahGeser||tarik||!seret?[]:bisaGeser()
+      ajakan.visible=semua.length>0
+      if(!semua.length)return
+      const n=Math.floor(t/2.4),u=t/2.4-n,{s}=semua[n%semua.length],induk=s.g.parent,a=kedudukan(s)
+      const lain=s.tempat.filter(([,x,y,z])=>hypot(x-a.x,y-a.y,z-a.z)>.1),[,x,y,z]=lain[Math.floor(n/semua.length)%lain.length]||[]
+      const k=diam||x===undefined?0:min(1,max(0,(u-.3)/.45)),h=k*k*(3-2*k)
+      kotakBenda.setFromObject(s.g).getCenter(ajakan.position)
+      if(h)ajakan.position.add(induk.localToWorld(v.set(x,y,z)).sub(induk.localToWorld(a.clone())).multiplyScalar(h))
+      ajakan.quaternion.copy(M.kamera.quaternion)
+      ajakan.scale.setScalar(max(.001,.27*min(1,u/.12,(1-u)/.14)*(1+.08*sin(t*7))))
+    }
+    // Untuk uji otomatis: letak layar tiap benda yang bisa digeser beserta tujuannya.
+    if(uji)canvas.geser=()=>{
+      const r=bingkai(),layar=q=>{const [x,y]=diLayar(q,r);return [x+r.left,y+r.top]}
+      M.adegan.updateMatrixWorld(true)
+      return bisaGeser().map(({i,s})=>{
+        const induk=s.g.parent,mula=induk.localToWorld(kedudukan(s)),a=s.jungkit?mula.clone():kotakBenda.setFromObject(s.g).getCenter(new Vector3())
+        return {petak:i,dari:layar(a),tempat:s.tempat.map(([aksi,...p])=>({aksi:[aksi].flat(),ke:layar(induk.localToWorld(new Vector3(...p)).sub(mula).add(a))}))}
+      })
+    }
+    const ambien=M.ambien(t=>{lipat.akar.position.y=-1.8+.05*sin(t*.8);ajak(t)})
+    M.simpanBuang(()=>{berhenti.abort();ambien();clearTimeout(pulang)})
     batal=()=>{clearTimeout(pulang);M.bongkar()}
     return {M,atur,ukur,tunjuk,
       async mulai(){await M.hangatkan(5000);M.mulai();ingatLuring()},

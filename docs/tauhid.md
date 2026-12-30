@@ -96,7 +96,7 @@ penamaan tunggangan. Pertahankan huruf a pada [Muslim 2734a](https://sunnah.com/
 
 ## Panggung 3D
 
-Tujuh kegiatan T0 sampai T6 memakai [meja 3D yang sama dengan IPA](ipa.md#panggung-3d). [alat-tauhid.mjs](../web/jalur/alat-tauhid.mjs) hanya menampilkan benda sehari-hari seperti kendi, lentera dan stoples. Tidak ada penggambaran Allah, malaikat, nabi, manusia atau hewan. Naskah, dalil dan status telaah tidak berubah.
+Tujuh kegiatan T0 sampai T6 memakai [meja 3D yang sama dengan IPA](ipa.md#panggung-3d). [alat-tauhid.mjs](../web/jalur/alat-tauhid.mjs) menampilkan benda yang bisa digeser dengan jari. Isinya hanya benda sehari-hari seperti kendi, lentera dan stoples. Tidak ada penggambaran Allah, malaikat, nabi, manusia atau hewan. Naskah, dalil dan status telaah tidak berubah.
 
 ## Audit Matematika
 

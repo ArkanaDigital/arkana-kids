@@ -14,6 +14,7 @@ function bisaTiga(){
 /** layar(root,ctx,{pelajaran,muat}) -> {aktif,tampil(susun,opsi),tunjuk,rayakan,buang} */
 export function layar(root,ctx,{pelajaran,muat}){
   const main=root.parentNode,takarir=main.querySelector('[data-caption]'),lewati=main.querySelector('[data-skip]')
+  const tombol=aksi=>root.querySelector(`[data-lab="${aksi}"],[data-th="${aksi}"]`)
   let P=null,alat=null,kini=null,mati=false,sinyal=null,ro,mo
   const L={aktif:bisaTiga(),
     /** susun(alat) mengembalikan isi meja. Janji selesai saat hasil percobaannya tampak. */
@@ -45,7 +46,12 @@ export function layar(root,ctx,{pelajaran,muat}){
     if(mati)return
     alat=benda
     P=panggung(kanvas,{pelajaran,polos:main.dataset.faces==='off',hilang:()=>datar(),
-      ketuk:aksi=>{const b=root.querySelector(`[data-lab="${aksi}"],[data-th="${aksi}"]`);b?.click()}})
+      ketuk:aksi=>tombol(aksi)?.click(),
+      // Benda yang diletakkan menekan tombolnya sendiri, jadi aturan, suara dan simpanannya sama dengan ketukan.
+      async seret(semua){
+        if(lewati&&!lewati.hidden){lewati.click();await new Promise(r=>setTimeout(r))}
+        for(const aksi of semua)tombol(aksi)?.click()
+      }})
     ro=new ResizeObserver(()=>P?.ukur());ro.observe(kanvas)
     P.ukur()
     if(kini)P.atur(kini.susun(alat),{...kini.opsi,ulang:null,langsung:true})
