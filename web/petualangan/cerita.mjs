@@ -333,7 +333,7 @@ export function buatCerita(ctx){
     for(const o of pusatTokoh()){o.aturRasa('tenang');o.lirik(k.titik?vek(k.titik[0]):null)}
     const kartu=async(isi,tombol,utama)=>{
       const p=hud.panel(`${isi}<div class="pt-panel-tombol"><button type="button" class="pt-kecil" data-t="dengar" aria-pressed="false">Dengarkan</button><button type="button" class="pt-utama" data-t="lanjut">${tombol}</button></div>`,{label:'Tanda kebesaran Allah',kelas:'pt-panel-tanda'})
-      p.querySelector('[data-t=lanjut]').onclick=()=>{bunyikan('ketuk');maju()}
+      p.querySelector('[data-t=lanjut]').onclick=()=>{if(sound.reciting)sound.stop();bunyikan('ketuk');maju()}
       hud.dengar.dataset.ucap=utama||''
       const b=p.querySelector('[data-t=dengar]')
       if(!utama){
@@ -353,7 +353,7 @@ export function buatCerita(ctx){
     const [awal,renungan]=ucapanTanda(t)
     await jaga(kartu(`<p class="pt-tanda-label">Tanda kebesaran Allah</p><h2>${aman(t.judul)}</h2>${amatiHtml(id,t)}`,'Lalu?',awal))
     await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${renunganHtml(t)}`,'Baca ayatnya',renungan))
-    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${ayatHtml(t.ayat)}${asmaHtml(t.asma)}`,'Simpan di jurnal'))
+    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${ayatHtml(t.ayat)}${asmaHtml(t.asma,t.ayat)}`,'Simpan di jurnal'))
     simpanan.temukan(id)
     bunyikan('jurnal')
     hud.tutupPanel()

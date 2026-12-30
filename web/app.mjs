@@ -90,7 +90,7 @@ function menuPanel(){
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
     <p class="sound-note" id="companion-note" role="status">Buka semua episode di perangkat ini.</p>
-    <small class="note">Arkana Kids · 3.0.1</small>`)
+    <small class="note">Arkana Kids · 3.1.0</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)
@@ -797,7 +797,7 @@ async function route(){
   if(path==='/jurnal'){
     home()
     await journalPanel()
-  }else if(/^\/(ipa|tauhid|jelajah|lembar|tanda|jurnal)(\/|$)/.test(path)){
+  }else if(/^\/(ipa|tauhid|tilawah|jelajah|lembar|tanda|jurnal)(\/|$)/.test(path)){
     document.body.dataset.view='jalur'
     page('Arkana Kids','<p class="loading">Membuka peta…</p>')
     try{
@@ -870,6 +870,7 @@ window.addEventListener('appinstalled',()=>{$('#install').hidden=true;installEve
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#install').hidden=true
 document.addEventListener('click',async event=>{
   const btn=event.target.closest('button')
+  if(btn?.hasAttribute('data-tilawah'))return sound.tilawah(btn)
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
     if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid)\//.test(link.hash))&&!event.defaultPrevented&&
@@ -952,6 +953,9 @@ document.addEventListener('click',async event=>{
   if(action==='reload')location.reload()
 })
 window.addEventListener('hashchange',route)
+document.addEventListener('click',e=>{
+  if(sound.reciting&&e.target.closest('button:not([data-tilawah]),a,summary'))sound.stop()
+},true)
 window.addEventListener('pagehide',()=>sound.pause())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.pause()})
 window.addEventListener('online',connection)

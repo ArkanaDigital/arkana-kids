@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {amatiHtml,ayatHtml,ucapanTanda} from '../web/petualangan/kartu.mjs'
-import {ayat} from '../web/petualangan/tanda-ayat.mjs'
+import {ayat,ayatAsma} from '../web/petualangan/tanda-ayat.mjs'
 import {episode} from '../web/petualangan/naskah.mjs'
 import * as isi from '../web/petualangan/tanda.mjs'
 
@@ -148,11 +148,28 @@ test('konteks doa lengkap, rujukan hilang dan ayat terpotong ditolak',()=>{
   assert.equal(doa.safar.arab.length,2)
   assert.deepEqual(bismillah,ayat('Al-Fatihah',1,'1'))
   assert.throws(()=>ayat('',1,'1'))
+  assert.throws(()=>ayat('Al-Baqarah',112,'1'))
   assert.throws(()=>ayat('Al-Ikhlas',112,'0'))
   assert.throws(()=>ayat('Al-Ikhlas',112,'4–1'))
   assert.throws(()=>ayat('Al-Ikhlas',112,'1–5'))
   assert.throws(()=>ayat('Al-Ikhlas',112,'1…'))
   assert.notEqual(hitungSidik({...bismillah,arab:[bismillah.arab[0].slice(1)]}),sidik.bismillah)
+})
+
+test('seluruh rujukan untuk 14 nama terbaca luring, termasuk yang berbeda dari ayat utama',()=>{
+  const data=semua.map(([,t])=>ayatAsma(t.asma))
+  assert.equal(data.filter(Boolean).length,15)
+  assert.equal(new Set(semua.map(([,t])=>t.asma?.latin).filter(Boolean)).size,14)
+  for(const [,t] of semua)if(t.asma){
+    const a=ayatAsma(t.asma)
+    assert.equal(a.nomorSurah+':'+a.ayat,t.asma.rujukan)
+    assert.equal(a.arab.length,1)
+    assert.match(a.arab[0],arabBersih)
+  }
+  assert.equal(ayatAsma(null),null)
+  for(const rujukan of ['2:0','10:','22:63:2','35:30–31','999:3'])assert.throws(()=>ayatAsma({rujukan}))
+  assert.equal(createHash('sha256').update(JSON.stringify(data)).digest('hex'),
+    '303e9509880387e7de0d70ccfa7f7d8d53100e471ec6710f6b4d96b6690c127a')
 })
 
 test('sapaan pendek dan hangat untuk setiap kejadian',()=>{

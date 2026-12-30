@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
 import {createAppServer} from '../server/index.mjs'
-import {tanda,tandaMain} from '../web/petualangan/tanda.mjs'
+import {tanda,tandaMain,bismillah} from '../web/petualangan/tanda.mjs'
+import {ayat} from '../web/petualangan/tanda-ayat.mjs'
 const {chromium}=createRequire(import.meta.url)('playwright')
 const server=createAppServer()
 server.listen(0,'127.0.0.1')
@@ -117,7 +118,9 @@ try{
   assert.deepEqual(simpanan.episode.E30,old.episode.E30)
   await p.locator('.jl-actions [data-action=journal]').tap()
   await p.locator('.jurnal [data-tanda=E01]').tap()
-  await p.locator('.jurnal .pt-ayat [dir=rtl]').waitFor()
+  await p.locator('.jurnal [data-tilawah="112-1-4"]').waitFor()
+  const arab=p.locator('.jurnal .pt-ayat [lang=ar][dir=rtl]')
+  assert.deepEqual(await arab.allTextContents(),ayat(tanda.E01.ayat.surah,112,'1–4').arab)
   await p.locator('.jurnal [data-ucap]').tap()
   await p.locator('.jurnal [data-speaking=true]').waitFor()
   await p.locator('.jurnal a[href="https://quran.com/reciters/174"]').evaluate(a=>{
@@ -126,7 +129,10 @@ try{
   })
   assert.equal(await p.locator('.jurnal [data-ucap]').getAttribute('data-speaking'),'false')
   await p.locator('.jurnal [data-bagian=doa]').tap()
-  assert.equal(await p.locator('.jurnal .pt-ayat [dir=rtl]').count(),3)
+  const klip=()=>p.locator('.jurnal [data-tilawah]').evaluateAll(b=>b.map(x=>x.dataset.tilawah))
+  assert.deepEqual(await klip(),['001-1','043-13-16'])
+  assert.deepEqual(await arab.allTextContents(),[...bismillah.arab,...ayat(tanda.E42.ayat.surah,43,'13–16').arab])
+  assert.equal(await p.locator('.jurnal a[href="https://sunnah.com/muslim:1342"]').count(),1)
   await p.locator('.jurnal [data-bagian=pendamping]').tap()
   assert.equal(await p.locator('.jurnal a[href="https://tanzil.net/"]').count(),1)
   assert.deepEqual(erreurs,[])

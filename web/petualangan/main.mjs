@@ -25,7 +25,20 @@ export function mainkan(id,api){
   const wadah=document.querySelector('#petualangan')
   const env=globalThis
   try{bunyi=buatBunyi(env,sound)}catch(e){console.warn('Bunyi petualangan tidak tersedia',e)}
-  const bangunkanSuara=()=>{bunyi?.siap?.();sound.prepare?.()}
+  const bangunkanSuara=e=>{
+    if(sound.reciting||e?.target?.closest?.('[data-tilawah]'))return
+    bunyi?.siap?.()
+    sound.prepare?.()
+  }
+  wadah.addEventListener('click',e=>{
+    const tombol=e.target.closest('[data-tilawah]')
+    if(!tombol)return
+    e.stopPropagation()
+    bunyi?.jeda()
+    sound.tilawah(tombol).then(()=>{
+      if(!mati&&!sound.reciting&&!document.hidden)bunyi?.lanjut()
+    })
+  })
   wadah.addEventListener('pointerdown',bangunkanSuara,true)
   wadah.addEventListener('pointerup',bangunkanSuara,true)
 

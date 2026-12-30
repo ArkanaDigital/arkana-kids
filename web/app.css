@@ -436,3 +436,11 @@ dialog:has(.demo-viewport){width:min(1120px,95%);padding:16px 20px 20px}
  .mast nav :is(a,button){gap:4px;font-size:14px;flex:1 0 auto}
  .mast nav .icon{width:18px}
 }
+
+/* Kontrol yang sama di Jurnal, halaman pendamping dan kartu akhir episode. */
+.pt-ayat [data-tilawah]{display:flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;margin:10px 0 5px;padding:9px 15px;border:0;border-radius:14px;background:#006c65;color:white;font:800 15px/1.25 var(--font);cursor:pointer}
+.pt-ayat [data-tilawah][aria-pressed=true]{background:#174058}
+.pt-ayat [data-tilawah][aria-pressed=false] span+span,.pt-ayat [data-tilawah][aria-pressed=true] span:first-child{display:none}
+.pt-ayat [data-tilawah]+small,.pt-ayat small+small{display:block;margin-bottom:10px}
+.pt-asma summary{padding:10px 0;cursor:pointer}
+@media print{.pt-ayat [data-tilawah]{display:none}}

@@ -95,7 +95,7 @@ Naskah dan aturan tiap percobaan ada di `web/petualangan/musimN/`. [Kontrak petu
 
 Kila dan teman-temannya memulai dengan basmalah, mensyukuri nikmat Allah dan belajar menjaga amanah. Pada akhir kegiatan, pengamatan dan renungan dipisahkan dari teks ayat. Cerita menggunakan tokoh benda. Biologi dipelajari melalui data dan diagram abstrak.
 
-[Teks Al-Qur’an dan rujukan Sunnah](docs/tauhid.md) dapat ditelusuri dari panel pendamping. Rekaman terjemahan lama ditarik dari web dan paket offline. Akses bacaan Yasser Ad Dussary saat ini melalui tautan Quran.com. Izin distribusi rekaman, telaah bahasa dan materi, serta persetujuan terjemahan dan bacaan hadis belum tersedia.
+[Teks Al-Qur’an dan rujukan Sunnah](docs/tauhid.md) dapat ditelusuri dari panel pendamping. Rekaman terjemahan lama ditarik dari web dan paket offline. [Tilawah Yasser Al-Dosari dari MP3Quran](audio/tilawah.md) bisa diputar luring setelah mengunduh kegiatan. Untuk menyimpan 70 rekaman sekaligus, buka [Tilawah](https://kids.arkana.app/#/tilawah) dan pilih **Simpan offline**. Telaah manusia atas bacaan, materi, terjemahan dan matan hadis masih terbuka.
 
 ### Main bebas
 

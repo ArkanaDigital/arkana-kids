@@ -1,3 +1,4 @@
+import {usePack} from '../jalur/unduh.mjs'
 // Jurnal: tanda yang sudah ditemukan anak, doa, dan penjelasan terbuka untuk orang tua dan guru.
 import {tanda,tandaMain,doa,bismillah,pendamping,sumber} from './tanda.mjs'
 import {musim,idEpisode} from './naskah.mjs'
@@ -29,6 +30,8 @@ export async function bukaJurnal(api,g=0,{langsung}={}){
   showDialog('Jurnal','<div class="jurnal"></div>')
   const wadah=document.querySelector('#panel .jurnal')
 
+  let paket
+  wadah.closest('dialog').addEventListener('close',()=>paket?.abort(),{once:true})
   const tab=(id,teks)=>`<button type="button" role="tab" data-bagian="${id}" aria-selected="${bagian===id}">${teks}</button>`
   function daftar(){
     const h=halaman[nomor],kelas=nomor<7?book.levels[nomor].name:'Semua umur'
@@ -45,27 +48,35 @@ export async function bukaJurnal(api,g=0,{langsung}={}){
   function satu(){
     const {tanda:t,asal}=halaman[nomor].isi.find(x=>x.id===buka)
     return `<button type="button" class="jurnal-kembali" data-kembali>‹ Semua tanda</button>
-      <p class="pt-tanda-label">${aman(asal)}</p><h3>${aman(t.judul)}</h3>${amatiHtml(buka,t)}${renunganHtml(t)}${ayatHtml(t.ayat)}${asmaHtml(t.asma)}
+      <p class="pt-tanda-label">${aman(asal)}</p><h3>${aman(t.judul)}</h3>${amatiHtml(buka,t)}${renunganHtml(t)}${ayatHtml(t.ayat)}${asmaHtml(t.asma,t.ayat)}
       ${listen(ucapanTanda(t).join('\n'),'Dengarkan renungan')}${bacaan}`
   }
   const lipatan=(judul,isi,buka='')=>`<details${buka}><summary>${judul}</summary>${isi}</details>`
   const butir=d=>`<dl>${d.map(x=>`<dt>${aman(x.judul)}</dt><dd>${aman(x.isi)}</dd>`).join('')}</dl>`
-  const bacaan=`<p class="jurnal-catatan">Baca bersama pendamping. Terjemahan belum tersedia. Tilawah perlu internet dan tersedia di halaman ${qari}.</p>`
+  const bacaan=`<p class="jurnal-catatan">Baca bersama pendamping. Terjemahan belum tersedia. Tilawah dari MP3Quran dapat disimpan. Sumber lain tersedia di halaman ${qari}.</p>`
   const isi={
     tanda:()=>buka?satu():daftar(),
-    doa:()=>`<h3>Memulai</h3>${ayatHtml(bismillah)}<h3>Naik kendaraan</h3><p>Baca kedua ayat bersama pendamping. Perhatikan bagian doa mulai dari ayat 13.</p>${ayatHtml(doa.safar)}
+    doa:()=>`<h3>Memulai</h3>${ayatHtml(bismillah)}<h3>Naik kendaraan</h3><p>Baca bersama pendamping. Perhatikan bagian doa mulai dari ayat 13.</p>${ayatHtml(doa.safar)}
       ${bacaan}`,
-    pendamping:()=>`<p>${aman(pendamping.pembuka)}</p>
+    pendamping:()=>`<h3>Tilawah tanpa internet</h3>
+      <p>Yasser Al-Dosari · 70 rekaman dari <a href="https://mp3quran.org/eng/yasser" target="_blank" rel="noreferrer">MP3Quran</a>. Paket ini mencakup seluruh rujukan di tiga pelajaran. Pilih Simpan untuk menyimpan semuanya. Unduhan kegiatan juga menyertakan bacaannya masing-masing.</p>
+      <button type="button" class="btn" data-pack disabled>Periksa paket</button> <span role="status" data-download></span>
+      <p>${aman(pendamping.pembuka)}</p>
       ${lipatan('Yang didengar dan dilihat anak',butir(pendamping.lapisSadar),' open')}
       ${lipatan('Yang terasa dari dunianya',butir(pendamping.lapisRasa),' open')}
       ${lipatan('Mendampingi anak',`<ul>${pendamping.cara.map(x=>`<li>${aman(x)}</li>`).join('')}</ul>`)}
       ${lipatan('Batas yang kami jaga',`<ul>${pendamping.batas.map(x=>`<li>${aman(x)}</li>`).join('')}</ul>`)}
-      ${lipatan('Sumber ayat',`<p>${aman(sumber.nama)}, dibuka ${aman(sumber.diakses)}. <a href="${aman(sumber.url)}" target="_blank" rel="noreferrer">Buka Tanzil</a></p><p>Pemilihan ayat dan renungan masih menunggu telaah ahli. Tilawah tersedia di halaman ${qari}.</p>`)}`
+      ${lipatan('Sumber ayat',`<p>${aman(sumber.nama)}, dibuka ${aman(sumber.diakses)}. <a href="${aman(sumber.url)}" target="_blank" rel="noreferrer">Buka Tanzil</a></p><p>Pemilihan ayat dan renungan masih menunggu telaah ahli. Tilawah dari MP3Quran masih menunggu pemeriksaan dengar. Sumber lain tersedia di halaman ${qari}.</p>`)}`
   }
   function gambar(fokus){
     sound.stop()
     wadah.innerHTML=`<div class="jurnal-tab" role="tablist" aria-label="Bagian jurnal">${tab('tanda','Tandaku')}${tab('doa','Doa')}${tab('pendamping','Untuk pendamping')}</div>
       <div class="jurnal-isi" role="tabpanel">${isi[bagian]()}</div>`
+    paket?.abort()
+    if(bagian==='pendamping'){
+      paket=new AbortController()
+      usePack(wadah,'Y89',paket.signal)
+    }
     if(fokus)wadah.querySelector(fokus)?.focus({preventScroll:true})
     wadah.closest('dialog').scrollTop=0
   }

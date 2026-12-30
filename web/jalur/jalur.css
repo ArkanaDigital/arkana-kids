@@ -119,3 +119,13 @@ body[data-view=jalur] #utama{overflow-y:auto;overscroll-behavior-y:contain;scrol
 }
 .jl-audio:has([data-caption]:empty){display:none}
 .jl-progress{display:flex;align-items:center;justify-content:space-between;color:var(--teal);font-size:14px;gap:6px;flex-wrap:wrap}.jl-progress a{display:inline-flex;align-items:center;min-height:48px}
+
+.jl-book.jl-tilawah{max-width:690px;margin-inline:auto}
+.jl-tilawah h1{margin-bottom:6px}
+.jl-tilawah p{margin:0;line-height:1.5}
+.jl-pilih{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px}
+.jl-pilih :is(button,select){border:1px solid var(--line);min-height:46px;border-radius:14px;background:white;color:var(--deep);font:800 16px var(--font);cursor:pointer}
+.jl-pilih select{padding:0 8px;width:100%}
+.jl-pilih button{display:grid;place-items:center;color:var(--teal)}
+.jl-tilawah .th-sumber .pt-ayat{margin:0;padding:18px 20px}
+.jl-tilawah .th-sumber .pt-ayat [lang=ar]{margin:12px 0 0}

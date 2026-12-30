@@ -5,12 +5,16 @@ import {resolve,dirname} from 'node:path/posix'
 import {episode,muatEpisode} from '../web/petualangan/naskah.mjs'
 import {tanda} from '../web/petualangan/tanda.mjs'
 import {ucapanTanda} from '../web/petualangan/kartu.mjs'
+import {ayatAsma} from '../web/petualangan/tanda-ayat.mjs'
+import {rekaman,sidik} from '../web/petualangan/tilawah.mjs'
+import {rujukan} from '../web/jalur/tauhid-sumber.mjs'
 import {voiceClips} from '../web/voice-map.mjs'
 
 import {ids} from '../web/jalur/progres.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
 
 const root=new URL('../web/',import.meta.url)
+const audio=file=>'/assets/tilawah/'+file+'.mp3'
 function collect(files){
   // Titik masuk dinamis. Ikuti semua impor statis, termasuk mesin dan Three bersama.
   return function modul(path){
@@ -36,6 +40,7 @@ export function paketJalur(id){
   const modul=collect(files)
   modul('/jalur/'+type+'.mjs')
   if(type==='final')modul('/jalur/final-dunia.mjs')
+  for(const a of rujukan[id.slice(0,2)][0])files.add(audio(rekaman(a).file))
   // Keempat meja satu kelas berbagi percakapan, catatan dan penutup.
   for(const [key,{clip}] of Object.entries(lines)){
     const code=key.slice(0,2)
@@ -47,6 +52,9 @@ export async function paket(id){
   const {musim,alur}=await muatEpisode(id)
   const dasar='/petualangan/',folder=dasar+'musim'+musim+'/',nama=id.toLowerCase()+'.mjs'
   const files=new Set([dasar+'petualangan.css','/assets/naskh.woff2'])
+  const t=tanda[id]
+  files.add(audio(rekaman(t.ayat).file))
+  if(t.asma)files.add(audio(rekaman(ayatAsma(t.asma)).file))
   const modul=collect(files)
   for(const m of ['main','mesin/dunia','mesin/tokoh','tanda','cerita'])modul(dasar+m+'.mjs')
   for(const m of [nama,'dunia.mjs','dunia/'+nama])modul(folder+m)
@@ -87,6 +95,9 @@ export async function paket(id){
   return summary(files)
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
+  const semua=summary(Object.keys(sidik).map(audio))
+  const integrity=Object.fromEntries(Object.entries(sidik).map(([file,hex])=>[audio(file),'sha256-'+Buffer.from(hex,'hex').toString('base64')]))
+  writeFileSync(new URL('petualangan/tilawah.json',root),JSON.stringify({Y89:semua,integrity})+'\n')
   const jalur=Object.fromEntries(ids.map(id=>[id,paketJalur(id)]))
   writeFileSync(new URL('jalur/paket.json',root),JSON.stringify(jalur)+'\n')
   const daftar={}

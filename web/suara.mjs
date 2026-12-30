@@ -2,6 +2,7 @@ import {effect} from './jalur/efek.mjs'
 import {ucap} from './ucapan.mjs'
 import {responses} from './guru.mjs'
 import {voiceClips} from './voice-map.mjs'
+import {sidik} from './petualangan/tilawah.mjs'
 
 const key='arkana.ja1.sound.v1'
 const file='/assets/ketuk.wav'
@@ -80,7 +81,7 @@ export function createSound(env, warn, resolveClips=voiceClips){
   }
   // iOS can route Web Audio to the ringer. Use media volume for local audio,
   // then relinquish the session on mute, backgrounding or inactivity.
-  function prepare(url=file){
+  function prepare(url=file,verified){
     if(env.document.hidden||(!teacher&&!effects&&url===file))return
     scheduleIdle()
     try{
@@ -102,14 +103,17 @@ export function createSound(env, warn, resolveClips=voiceClips){
       // Keep the effect and a small rolling window of decoded lines on mobile.
       // The source currently playing keeps its own reference if evicted.
       const context=ctx
-      const entry=buffers.get(url)||bounded(env.fetch(url).then(r=>{
+      const entry=buffers.get(url)||bounded((verified||env.fetch(url).then(r=>{
         if(!r.ok)throw Error()
         return r.arrayBuffer()
-      }).then(bytes=>context.decodeAudioData(bytes)),4000).catch(()=>{
+      })).then(bytes=>context.decodeAudioData(verified?bytes.slice(0):bytes)),verified?20000:4000).catch(()=>{
         if(buffers.get(url)===entry)buffers.delete(url)
       })
-      buffers.delete(url)
-      buffers.set(url,entry)
+      // Klip tilawah panjang. Lepaskan PCM setelah diputar, MP3 tetap di cache aplikasi.
+      if(!verified){
+        buffers.delete(url)
+        buffers.set(url,entry)
+      }
       if(buffers.size>8)buffers.delete([...buffers.keys()].find(k=>k!==file))
       return Promise.all([entry,ready]).then(([data])=>ctx===context&&context.state==='running'?data:null).catch(()=>null)
     }catch{/* The media element below is independent of Web Audio. */}
@@ -200,16 +204,36 @@ export function createSound(env, warn, resolveClips=voiceClips){
   const whenStarted=button=>reading&&reading.button===button?reading.ready:Promise.resolve()
   const whenDone=button=>reading&&reading.button===button?reading.done:Promise.resolve()
 
+  async function asli(url,id,signal){
+    const response=await env.fetch(url,{signal})
+    if(!response.ok)throw Error()
+    const bytes=await response.arrayBuffer()
+    const digest=await env.crypto.subtle.digest('SHA-256',bytes)
+    const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
+    if(hex!==sidik[id]){
+      for(const key of await env.caches.keys()){
+        if(key.startsWith('arkana-kids-ja1-'))await (await env.caches.open(key)).delete(url)
+      }
+      throw Error()
+    }
+    return bytes
+  }
+
   // Local prerecorded speech works even if no Indonesian system voice is
   // installed. Use an HTML media element on older iPhones or decoder errors.
   async function recorded(session,id,done,fail){
     const active=session.active
     const current=()=>reading===session&&session.active===active
     const url='/assets/'+id+'.mp3'
-    const loading=prepare(url)
+    const verified=session.tilawah?bounded(asli(url,session.tilawah,session.controller.signal),18000):null
+    const loading=prepare(url,verified)
+    let bytes
+    if(verified){
+      try{bytes=await verified}catch{return fail()}
+    }
     const data=loading&&await loading
     if(!current())return
-    const speed=slow ? .9 : 1
+    const speed=slow&&!verified ? .9 : 1
     if(data){
       try{
         const context=ctx
@@ -230,7 +254,8 @@ export function createSound(env, warn, resolveClips=voiceClips){
       }catch{}
     }
     try{
-      const audio=new env.Audio(url)
+      if(bytes)session.objectURL=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))
+      const audio=new env.Audio(session.objectURL||url)
       playing={stop(){audio.onplaying=audio.ontimeupdate=audio.onended=audio.onerror=null;audio.pause()}}
       audio.playbackRate=speed
       // Watch for stalls, not a fixed clip length. Some phones do not expose
@@ -287,11 +312,11 @@ export function createSound(env, warn, resolveClips=voiceClips){
     }catch{fail()}
   }
 
-  function say(button,text,{clip,fallback,follow,recording}={},automatic=false){
+  function say(button,text,{clip,fallback,follow,recording,tilawah}={},automatic=false){
     // Deep links and QR scans may open before the first user gesture.
     // Keep Dengarkan available until a browser actually starts the audio.
     let ready,done
-    const session={button,pending:automatic&&device?.userActivation?.hasBeenActive===false,
+    const session={button,tilawah,pending:automatic&&device?.userActivation?.hasBeenActive===false,
       ready:new Promise(resolve=>{ready=resolve}),
       done:new Promise(resolve=>{done=resolve}),
       started(){
@@ -302,6 +327,10 @@ export function createSound(env, warn, resolveClips=voiceClips){
         ready()
       },
       settle(){
+        if(tilawah){
+          session.controller.abort()
+          if(session.objectURL)URL.revokeObjectURL(session.objectURL)
+        }
         button?.setAttribute('aria-pressed','false')
         button?.setAttribute('data-speaking','false')
         ready()
@@ -342,6 +371,18 @@ export function createSound(env, warn, resolveClips=voiceClips){
     }
     const read=(content,fail)=>stage((_,error)=>native(session,content,error),end,fail)
     const playClip=(name,done,fail)=>stage((ok,error)=>recorded(session,name,ok,error),done,fail)
+    if(tilawah){
+      session.controller=new AbortController()
+      const signal=session.controller.signal
+      const halt=()=>{if(reading===session)stop()}
+      env.addEventListener('blur',halt,{signal})
+      env.addEventListener('gamepaddisconnected',halt,{signal})
+      button.closest('details')?.addEventListener('toggle',event=>{if(!event.target.open)halt()},{signal})
+      return playClip('tilawah/'+tilawah,end,()=>{
+        end()
+        warn('Tilawah belum dapat diputar. Baca teksnya atau sambungkan internet dan coba lagi.')
+      })
+    }
     // Keep a single session for a question, its phrases and the teacher's response.
     const map=button?.closest?.('.peta-panel[data-isi=kila]')
     const role=map?'kila':button?.dataset?.oleh
@@ -399,6 +440,13 @@ export function createSound(env, warn, resolveClips=voiceClips){
   }
   return {
     prepare,play,speak,stop,narrate,result,whenStarted,whenDone,
+    tilawah(button){
+      const id=button.dataset.tilawah,same=reading?.button===button
+      stop()
+      if(!same&&!env.document.hidden&&Object.hasOwn(sidik,id))say(button,'',{tilawah:id})
+      return whenDone(button)
+    },
+    get reciting(){return !!reading?.tilawah},
     // ID berasal dari naskah yang dibundel. Suara mandiri tetap bisa diputar saat Guru otomatis mati.
     dialogue(button,{role,text,clip},manual=false){
       stop()

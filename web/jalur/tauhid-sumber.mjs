@@ -1,4 +1,4 @@
-// Rujukan untuk pendamping. Teks terjemahan, matan dan tilawah menunggu telaah dan izin.
+// Rujukan untuk pendamping. Teks terjemahan dan matan menunggu telaah.
 import {ayat} from '../petualangan/tanda-ayat.mjs'
 import {ayatHtml,qari} from '../petualangan/kartu.mjs'
 import {aman} from '../petualangan/hud.mjs'
@@ -38,15 +38,15 @@ export const hadis={
   'muslim:2664':['Muslim','Abu Hurairah','Takdir',46,8,'Mengusahakan yang bermanfaat dan memohon pertolongan Allah'],
   'muslim:2734a':['Muslim','Anas bin Malik','Zikir dan doa',48,24,'Memuji Allah setelah makan dan minum']
 }
-const nikmat=ayat('An-Nahl',16,'53'),indra=ayat('An-Nahl',16,'78'),bukti=ayat('Al-Isra',17,'36')
+const nikmat=ayat('An-Nahl',16,'53'),indra=ayat('An-Nahl',16,'78'),bukti=ayat("Al-Isra'",17,'36')
 const tawakal=ayat('Ali Imran',3,'159'),ibadah=ayat('Al-Fatihah',1,'5'),nasihat=ayat('Luqman',31,'13')
 export const rujukan={
   T0:[[ayat('Al-Ikhlas',112,'1–4'),nikmat],['muslim:2734a']],
   T1:[[ayat('Az-Zumar',39,'62'),ayat('Al-Baqarah',2,'21')],['bukhari:2856']],
   T2:[[nikmat,indra],['bukhari:5376','muslim:2734a']],
   T3:[[ibadah,ayat('Al-Baqarah',2,'186'),nasihat],['bukhari:2856']],
-  T4:[[ayat('Al-Hasyr',59,'24'),ayat('Asy-Syura',42,'11'),ayat('Al-A’raf',7,'180')],['bukhari:6410']],
-  T5:[[ayat('Al-An’am',6,'162'),ibadah],['bukhari:1']],
+  T4:[[ayat('Al-Hasyr',59,'24'),ayat('Asy-Syura',42,'11'),ayat('Al-A‘raf',7,'180')],['bukhari:6410']],
+  T5:[[ayat('Al-An‘am',6,'162'),ibadah],['bukhari:1']],
   T6:[[tawakal,nasihat,ibadah],['muslim:2664']],
   S0:[[nikmat]],S1:[[indra]],S2:[[nikmat]],S3:[[bukti]],S4:[[bukti]],S5:[[nikmat]],S6:[[tawakal]],
   F4:[[ayat('An-Nisa',4,'58')],['muslim:2664']],F5:[[nikmat]],F6:[[tawakal],['muslim:2664']]
@@ -76,7 +76,7 @@ export function panel(id){
     <details><summary>Rujukan Al-Qur’an${riwayatSahih.length?' dan Sunnah':''}</summary>
       ${ayat.map(ayatHtml).join('')}
       ${riwayatSahih.length?`<h3>Hadis untuk dipelajari</h3>${riwayatSahih.map(riwayat).join('')}`:''}
-      <p><small>Terjemahan dan bacaan hadis belum tersedia. Tilawah memerlukan internet. Buka ${qari} bersama pendamping.</small></p>
+      <p><small>Terjemahan dan bacaan hadis belum tersedia. Tilawah dari MP3Quran ikut tersimpan saat mengunduh kegiatan. Bacaan masih menunggu pemeriksaan dengar. Sumber lain tersedia di ${qari}.</small></p>
     </details>
     <p><small>Penjelasan belajar dan pilihan rujukan ini masih menunggu telaah ahli.</small></p>
   </div>`

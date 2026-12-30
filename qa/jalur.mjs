@@ -150,24 +150,24 @@ try{
   const clip='/assets/voices/jalur-S0-02.mp3'
   const before=hits.get(clip)
   await next.evaluate(async path=>{
-    const old=await caches.open('arkana-kids-ja1-v3.0.0')
+    const old=await caches.open('arkana-kids-ja1-v3.0.1')
     await old.add(path)
-    for(const file of ['lab-model.mjs','final-misi.mjs','paket.json']){
-      await old.put('/jalur/'+file,new Response('lama'))
+    for(const file of ['jalur/lab-model.mjs','jalur/final-misi.mjs','jalur/paket.json','petualangan/main.mjs','petualangan/mesin/inti.mjs','petualangan/mesin/bahan.mjs','petualangan/paket.json']){
+      await old.put('/'+file,new Response('lama'))
     }
   },clip)
   await next.goto(origin+'/')
   await next.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated')
   assert.equal(hits.get(clip),before+1,'cukup satu unduhan untuk menyiapkan profil, tanpa mengunduh ulang rekaman')
   assert(await next.evaluate(async path=>{
-    if(await caches.has('arkana-kids-ja1-v3.0.0')||!await caches.match(path))return false
-    for(const file of ['lab-model.mjs','final-misi.mjs','paket.json']){
-      const r=await caches.match('/jalur/'+file)
+    if(await caches.has('arkana-kids-ja1-v3.0.1')||!await caches.match(path))return false
+    for(const file of ['jalur/lab-model.mjs','jalur/final-misi.mjs','jalur/paket.json','petualangan/main.mjs','petualangan/mesin/inti.mjs','petualangan/mesin/bahan.mjs','petualangan/paket.json']){
+      const r=await caches.match('/'+file)
       if(!r||await r.text()==='lama')return false
     }
     return true
   },clip))
-  console.log('Profil 3.0 mempertahankan audio dan memperbarui model, misi serta daftar paket.')
+  console.log('Profil 3.0.1 mempertahankan audio dan memperbarui model, misi serta daftar paket.')
 }finally{
   await browser.close()
   server.close()

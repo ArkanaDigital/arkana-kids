@@ -1,9 +1,13 @@
+import {usePack} from './unduh.mjs'
 import {menu} from './menu.mjs'
 import {openRecords,ids,gradeName,subjectOf,activityIds,labIds,mapOf,canPlay,bekal} from './progres.mjs'
 import {lines} from './dialog.mjs'
 import {units} from './lab-data.mjs'
 import {tanda,pelajaran,suaraTanda,rujukan} from './tauhid-sumber.mjs'
 import {potret} from '../petualangan/potret.mjs'
+import {ayatHtml,rujukan as labelAyat} from '../petualangan/kartu.mjs'
+import {ayat,nama} from '../petualangan/tanda-ayat.mjs'
+import {daftar} from '../petualangan/tilawah.mjs'
 import {facesVisible,initFaces} from '../wajah.mjs'
 import {codes} from './qr.mjs'
 
@@ -41,43 +45,6 @@ function sheet(id){
     ${(pelajaran[id]?['Gambarkan benda yang kamu pakai','Apa yang dapat kita lakukan di rumah?']:['Dugaanku sebelum mencoba','Dua hasil yang aku amati','Apa yang akan kuubah?']).map(s=>`<div class="jl-write">${s}</div>`).join('')}
     <small>Rujukan pendamping · ${refs.join(' · ')}<br>Bahan belajar ini masih menunggu telaah ahli.</small>
   </section>`
-}
-function usePack(parent,id,signal,onBreak){
-  const button=parent.querySelector('[data-pack]'),status=parent.querySelector('[data-download]')
-  let channel,timer
-  function close(){clearTimeout(timer);channel?.port1.close()}
-  function fail(message){
-    close()
-    button.disabled=false;button.textContent='Coba lagi'
-    status.textContent=message
-    button.onclick=()=>request(false)
-  }
-  function request(download){
-    close()
-    const sw=navigator.serviceWorker?.controller
-    if(!sw)return fail('Buka sekali saat online untuk menyiapkan unduhan.')
-    button.disabled=true
-    channel=new MessageChannel()
-    const expire=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Unduhan terhenti. Lanjutkan saat online.'),35000)}
-    expire()
-    channel.port1.onmessage=({data})=>{
-      if(data.progress!=null){expire();status.textContent='Menyimpan '+data.progress+'%';return}
-      close()
-      if(data.error){
-        if(download)onBreak()
-        return fail(data.error==='quota'?'Ruang tidak cukup. Kosongkan ruang perangkat.':'Paket belum lengkap. Berkas yang sudah ada tetap disimpan.')
-      }
-      button.disabled=false
-      button.hidden=data.ready
-      button.textContent='Simpan offline'
-      status.textContent=(data.bytes/1e6).toFixed(2).replace('.',',')+' MB · '+(data.ready?'Siap tanpa internet':'Termasuk suara')
-      button.onclick=()=>request(true)
-    }
-    sw.postMessage({episode:id,download},[channel.port2])
-  }
-  signal.addEventListener('abort',close)
-  navigator.serviceWorker?.addEventListener('controllerchange',()=>request(false),{signal})
-  request(false)
 }
 function narrator(main,sound,signal){
   let last=[],token=0
@@ -154,6 +121,37 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
   const api={destroy(){controller.abort();cleanup?.();detach?.();delete main.dataset.faces}}
   const link=(url,label,primary=false)=>`<a href="${url}" class="btn${primary?'':' outline'}">${label}</a>`
   const back=(href,label='Kembali')=>`<a class="back" data-jalur-back href="${href}">${icon('back',17)} ${label}</a>`
+  if(path==='/tilawah'){
+    style('tauhid')
+    const koleksi=daftar.map(({surah,awal,akhir})=>ayat(nama[surah],surah,awal===akhir?String(awal):awal+'–'+akhir))
+    page('Tilawah',`${menu('tauhid',icon)}<section class="jl-book jl-read jl-tilawah">
+      ${back('#/tauhid','Tauhid')}
+      <div><div class="eyebrow">Yasser Al-Dosari · Hafs</div><h1>Tilawah</h1>
+      <p>Dengarkan bersama pendamping. Simpan 70 bacaan sekaligus untuk diputar tanpa internet.</p></div>
+      <div class="jl-actions"><button class="btn" data-pack disabled>Periksa paket</button><span role="status" data-download></span></div>
+      <div class="jl-pilih">
+        <button aria-label="Bacaan sebelumnya">${icon('back')}</button>
+        <select aria-label="Pilih surah dan ayat">${koleksi.map(a=>`<option${a.nomorSurah===112?' selected':''}>${escapeText(labelAyat(a).slice(3))}</option>`).join('')}</select>
+        <button aria-label="Bacaan berikutnya">${icon('right')}</button>
+      </div>
+      <div class="th-sumber" aria-live="polite"></div>
+      <small>Rekaman asli dari MP3Quran. Bacaan masih menunggu pemeriksaan dengar.</small>
+    </section>`)
+    const pilih=main.querySelector('.jl-pilih select')
+    const ganti=()=>{
+      sound.stop()
+      main.querySelector('.th-sumber').innerHTML=ayatHtml(koleksi[pilih.selectedIndex])
+    }
+    pilih.onchange=ganti
+    main.querySelectorAll('.jl-pilih button').forEach((b,i)=>b.onclick=()=>{
+      pilih.selectedIndex=(pilih.selectedIndex+(i?1:-1)+koleksi.length)%koleksi.length
+      ganti()
+    })
+    ganti()
+    usePack(main,'Y89',signal)
+    cleanup=()=>sound.stop()
+    return api
+  }
   if(!valid){
     page('Kode tidak dikenal','<div class="loading">Kode tidak ditemukan. '+back('#/','Pilih pelajaran')+'</div>')
     return api
@@ -190,6 +188,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
         <h1>${tauhid?title(entry):units[entry].story}</h1><p>${hero}</p>
         <div class="jl-actions">${link(play(go),resume?'Lanjut '+resume:progress===group.length?'Buka lagi':progress?'Lanjut belajar':'Mulai belajar',true)}
         ${link('#/jurnal/'+subject,'Jurnal Tanda')}
+        ${tauhid?link('#/tilawah','Tilawah'):''}
         ${recent&&!group.includes(recent)?link(play(recent),'Lanjut '+recent):''}</div></div>
         <div class="jl-art" aria-hidden="true"><img src="/jalur/${tauhid?'lentera':'teluk'}.svg" alt=""></div>
       </header>

@@ -7,6 +7,7 @@ import {adegan,benda} from '../web/jalur/tauhid-gambar.mjs'
 import {tanda,suaraTanda,pelajaran,rujukan,hadis} from '../web/jalur/tauhid-sumber.mjs'
 import {ids} from '../web/jalur/progres.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
+import {rekaman} from '../web/petualangan/tilawah.mjs'
 
 const lanjut=(s,...pilihan)=>pilihan.reduce((d,a)=>{
   const hasil=langkah(d,a)
@@ -126,7 +127,11 @@ test('38 Tanda setelah kegiatan, sumber pendamping dapat dibaca luring tanpa pen
     assert.match(html,/https:\/\/quran.com\/reciters\/174/)
     assert.match(html,/https:\/\/tanzil.net\/#/)
     assert.match(html,/masih menunggu telaah ahli/)
-    assert.doesNotMatch(html,/undefined|Kemenag|<audio|\.mp3|input|textarea|<button|nilai iman/i)
+    assert.doesNotMatch(html,/undefined|Kemenag|<audio|<input|<textarea|nilai iman/i)
+    assert.doesNotMatch(html,/data-ucap|speechSynthesis/)
+    const tombol=html.match(/<button\b[^>]*>/gi)
+    assert.deepEqual(tombol,rujukan[id.slice(0,2)][0].map(a=>
+      `<button type="button" data-tilawah="${rekaman(a).file}" aria-pressed="false">`))
     const urut=suaraTanda(id).map(k=>lines[k])
     const tanya=urut.findLast(x=>x.text.endsWith('?'))
     const renungan=urut.find(x=>x.text.includes('Allah'))
@@ -151,5 +156,5 @@ test('rujukan lengkap dan sidik dalil mencegah perubahan diam-diam',()=>{
   const data=readFileSync(new URL('../web/petualangan/tanda-ayat.mjs',import.meta.url),'utf8')
   assert.match(data,/Copyright \(C\) 2007-2026 Tanzil Project/)
   const sidik=createHash('sha256').update(JSON.stringify([hadis,rujukan])).digest('hex')
-  assert.equal(sidik,'6e9bafb83794ab73c8bacccee25a640bdb7f80dab9aca79d9f1936035d28d403')
+  assert.equal(sidik,'1a50ec03c791adc070e59b8efd254677c40b71fde10144ec1ca1f99e71d97859')
 })

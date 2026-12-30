@@ -21,7 +21,7 @@ npm run build:offline
 node --test tests/jalur.test.mjs
 ```
 
-Jumlah MP3 publik 7.539, terdiri dari 7.070 klip lama yang aktif dan 469 klip baru. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
+Jumlah MP3 publik 7.609, terdiri dari 7.070 klip lama yang aktif, 469 klip baru ElevenLabs dan 70 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
 
 ## Memperbarui rekaman Matematika
 
