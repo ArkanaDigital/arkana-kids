@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Telaah dalil dan narasi · Arkana Kids</title>
+<!--LISENSI-->
+<style>
+/*OFL*/
+@font-face{font-family:Naskh;src:url('data:font/woff2;base64,/*NASKH*/') format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ec;color:#173551;font:16px/1.5 system-ui,sans-serif}
+h1,h2,h3,p{margin:.5rem 0}
+h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.04em}
+h2{line-height:1.2}h3{font-size:18px}
+a{color:#00665c;text-underline-offset:3px}
+button,select,.file{font:inherit;border:1px solid #9fb9bd;border-radius:12px;background:white;color:inherit;min-height:44px;padding:.42em .8em;max-width:100%;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.primary{color:white;background:#00665c;border-color:#00665c}
+:is(button,select,a):focus-visible,.file:focus-within{outline:3px solid #d27800;outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+header,main,footer{max-width:1180px;margin:auto;padding:16px clamp(12px,3vw,28px)}
+main{display:grid;grid-template-columns:minmax(240px,30%) minmax(0,1fr);gap:24px;align-items:start;padding-top:0}
+nav{position:sticky;top:12px;display:grid;gap:10px;min-width:0}
+nav label{display:grid;gap:4px}
+#list{max-height:50vh;overflow:auto;display:grid;grid-auto-rows:max-content;gap:5px;padding:5px;margin:-5px}
+#list button{text-align:left;font-size:15px;line-height:1.35}
+#list button[aria-current=true]{background:#173551;color:white}
+#list button:not([aria-current=true])[data-state=revisi]{background:#ffe6d9;border-color:#b8450d}
+#list button:not([aria-current=true])[data-state=cocok]{background:#ddf4dc}
+#list small{display:block}
+section{padding:clamp(12px,2vw,22px);background:white;border-radius:18px;border:1px solid #d7e2e1;margin-bottom:12px;overflow-wrap:anywhere}
+header p,footer,small{color:#4b6073}small{font-size:14px}
+footer{overflow-wrap:anywhere}
+button small{color:inherit}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row.space{justify-content:space-between}
+#msg{color:#784007;font-weight:650}
+.focus{background:#fff2ca;color:#643600;padding:14px;border-radius:12px}
+[lang=ar]{font:normal 29px/2 Naskh,serif;color:#173551;margin:.65em 0}
+.review label{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e0e3de;padding:10px 0}
+.review select{width:150px;flex-shrink:0}
+audio{width:100%;max-width:410px;display:block;margin-top:8px}
+hr{border:0;border-top:1px solid #e0e3de;margin:16px 0}
+summary{cursor:pointer;padding:.6rem 0}
+#entry{min-width:0}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr);gap:14px}nav{position:static}#list{max-height:160px}.review label{flex-wrap:wrap}}
+@media print{nav,header .row,button,audio,#msg,#entry>.row{display:none}main{display:block}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="row space">
+    <h1>Telaah dalil dan narasi</h1>
+    <div class="row">
+      <label class="file">Impor hasil<input type="file" id="import" accept="application/json,.json"></label>
+      <button id="export" class="primary">Ekspor hasil</button>
+    </div>
+  </div>
+  <p>Arkana Kids · Salinan lokal untuk pendamping dan penelaah. Hasil pemeriksaan tidak memberikan izin terbit.</p>
+  <p id="progress"></p><p id="msg" role="status"></p>
+</header>
+<main>
+  <nav aria-label="Daftar telaah">
+    <label>Kelompok<select id="group"><option value="">Semua kelompok</option></select></label>
+    <label>Status entri<select id="status"><option value="">Semua status</option></select></label>
+    <div id="list"></div>
+  </nav>
+  <div id="entry"></div>
+</main>
+<footer>
+  <p id="verify"></p>
+  <p>Ekspor JSON hanya berisi kode entri, sidik versi, pilihan pemeriksaan dan tanggal. Simpan hasil sebelum menutup halaman. Tidak ada unggahan atau penyimpanan otomatis.</p>
+  <p>Terjemahan dan matan hadis tidak dimuat dalam paket ini. Gunakan tautan sumber untuk pemeriksaan langsung saat daring. Cocokkan hak pakai dan persetujuan di luar aplikasi.</p>
+  <p>Tilawah Yasser Al-Dosari · Hafs · <a href="https://mp3quran.org/eng/yasser" target="_blank" rel="noopener noreferrer">MP3Quran</a> · <a href="https://mp3quran.org/eng/privacy" target="_blank" rel="noopener noreferrer">Penyalinan</a> · <a href="https://mp3quran.org/ar/contact-us" target="_blank" rel="noopener noreferrer">Penggunaan komersial</a></p>
+</footer>
+<script id="data" type="application/json">/*PAKET*/</script>
+<script>
+const $=selector=>document.querySelector(selector)
+const {entri,berkas,sumber,hashXML,jumlah,denganPengiring}=JSON.parse($('#data').textContent)
+const pilihan={belum:'Belum dicek',tunda:'Tunda',revisi:'Perlu revisi',cocok:'Cocok'}
+const hasil=new Map()
+let aktif=entri[0],daftar=[]
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const link=(url,teks)=>`<a href="${escapeText(url)}" target="_blank" rel="noopener noreferrer">${escapeText(teks)} ↗</a>`
+const pilih=(id,nama)=>`<option value="${escapeText(id)}">${escapeText(nama)}</option>`
+const daftarPilihan=Object.entries(pilihan).map(([k,t])=>pilih(k,t)).join('')
+$('#group').insertAdjacentHTML('beforeend',[...new Set(entri.map(e=>e.kelompok))].map(k=>pilih(k,k)).join(''))
+$('#status').insertAdjacentHTML('beforeend',daftarPilihan)
+$('#verify').textContent=jumlah?jumlah+' ayat rujukan dan '+denganPengiring+' termasuk pengiring telah dicocokkan dengan XML sumber. SHA-256 '+hashXML:'XML sumber tidak disertakan pada pembuatan ini. Cocokkan dengan naskah sumber sebelum menilai.'
+function aspek(e){
+  const items={sumber:'Rujukan dan batas nas',konteks:'Konteks dan keterkaitan',bahasa:'Pemilihan kata sesuai usia'}
+  if(e.asma)items.nama='Nama Allah dan dalil tersendiri'
+  if(e.hadits?.length)items.hadis='Kitab, bab, nomor, perawi dan derajat'
+  for(const [i,k] of e.audio.entries())items[k.id]='Klip '+(i+1)+' · kesesuaian naskah, suara dan jeda'
+  for(const k of e.tilawah)items[k.id]='Tilawah '+k.id+' · awal, akhir, waqaf dan kelengkapan'
+  return items
+}
+function status(e){
+  const nilai=Object.keys(aspek(e)).map(k=>hasil.get(e.id)?.[k]||'belum')
+  return ['revisi','tunda','belum','cocok'].find(v=>nilai.includes(v))
+}
+function navigasi(){
+  const group=$('#group').value,filter=$('#status').value
+  daftar=entri.filter(e=>(!group||e.kelompok===group)&&(!filter||status(e)===filter))
+  $('#progress').textContent=entri.length+' entri · '+entri.filter(e=>status(e)==='cocok').length+' cocok · '+entri.filter(e=>status(e)==='revisi').length+' perlu revisi · '+daftar.length+' ditampilkan'
+  const top=$('#list').scrollTop
+  $('#list').innerHTML=daftar.map(e=>`<button data-id="${e.id}" data-state="${status(e)}" aria-current="${aktif===e}"><small>${e.id} · ${pilihan[status(e)]}</small>${escapeText(e.judul)}</button>`).join('')||'<p>Tidak ada entri untuk pilihan ini.</p>'
+  $('#list').scrollTop=top
+}
+function ayat(a,k){
+  return `<h3>QS ${escapeText(a.surah)} ${a.nomorSurah}:${a.ayat}</h3>
+    <p>Yasser Al-Dosari · Hafs · ${link(k.sumber,'Surah lengkap di MP3Quran')}</p>
+    <small>Tilawah ayat ${k.teks.ayat} · ${k.dari}–${k.sampai} ms · ${link('../web/assets/tilawah/'+k.id+'.mp3','MP3 di repo')}</small>
+    <audio controls preload="metadata" aria-label="Tilawah ${k.id}"></audio>
+    ${k.teks.ayat===a.ayat?'':'<p class="focus">Rentang rekaman lebih panjang agar bacaan tersambung. Periksa juga ayat pengiring.</p>'}`+k.teks.arab.map((v,i)=>{
+    const n=parseInt(k.teks.ayat,10)+i
+    return `<p lang="ar" dir="rtl">${escapeText(v)}</p><small>Ayat ${n} · ${link(sumber.url+'#'+a.nomorSurah+':'+n,sumber.nama)}</small>`
+  }).join('')
+}
+function riwayat({key,data,nomor}){
+  const [nama,perawi,kitab,n,bab,tema]=data
+  return `<h3>${link('https://sunnah.com/'+key,'Sahih '+nama+' '+key.split(':')[1])}</h3>
+    <p>${escapeText(tema)} · Riwayat ${escapeText(perawi)} · Derajat sahih</p>
+    <p>Kitab ${n} (${escapeText(kitab)}), bab ${bab}, hadis ke-${nomor} dalam kitab menurut indeks Sunnah.com.</p>`
+}
+function detail(k){
+  return `<small>${k.id} · ${k.peran} / ${k.pembaca} · ${k.bahasa}<br>${escapeText(k.master)} · ${k.dari}–${k.sampai} ms</small>`
+}
+function buka(e){
+  hening()
+  aktif=e
+  navigasi()
+  const isi=$('#entry')
+  if(!e){isi.innerHTML='';return}
+  isi.innerHTML=`<section>
+    <small>${e.id} · ${e.kelompok} · Versi ${e.versi.slice(0,12)}</small>
+    <h2>${escapeText(e.judul)}</h2>
+    <div class="focus">${escapeText(e.fokus)} ${e.tambahan?link(e.tambahan,'Baca konteks tambahan'):''}</div>
+    ${e.dipakai?'<p>Dipakai di '+e.dipakai.join(', ')+'</p>':''}
+    ${e.pendamping?'<p><b>Pendamping</b> · '+escapeText(e.pendamping)+'</p>':''}
+    </section>
+    ${e.audio.length?`<section><h3>Narasi permainan</h3>
+      ${e.amati?'<p>Pengamatan di layar · '+escapeText(e.amati)+'</p>':''}
+      ${e.audio.map((k,i)=>`<p><b>${i+1}</b> · ${escapeText(k.teks)}</p>${detail(k)}
+        <audio controls preload="metadata" aria-label="Klip ${i+1}"></audio>`).join('<hr>')}
+      ${e.ditarik?`<hr><p>Rekaman arti lama ditarik</p>${detail(e.ditarik)}`:''}
+    </section>`:''}
+    ${e.ayat.length?`<section>${e.asma?'<p>Pelajari '+escapeText(e.asma.latin)+' · QS '+e.asma.rujukan+'</p>':''}${e.ayat.map((a,i)=>ayat(a,e.tilawah[i])).join('<hr>')}</section>`:''}
+    ${e.hadits?.length?`<section>${e.hadits.map(riwayat).join('<hr>')}<p>Matan dan terjemahan belum disertakan. Periksa riwayat lengkap pada sumber.</p></section>`:''}
+    <section class="review"><h3>Hasil pemeriksaan</h3>
+      <p>Nilai hanya bahan yang tersedia. Pilih Tunda bila perlu membandingkan sumber atau meminta pendapat kedua.</p>
+      ${Object.entries(aspek(e)).map(([key,label])=>`<label>${label}<select data-check="${key}">${daftarPilihan}</select></label>`).join('')}
+    </section>
+    <div class="row space"><button id="prev">Sebelumnya</button><button id="next" class="primary">Berikutnya</button></div>`
+  const semua=[...e.audio,...e.tilawah]
+  isi.querySelectorAll('audio').forEach((a,i)=>{
+    a.src='data:audio/mpeg;base64,'+berkas[semua[i].id]
+    a.onplay=()=>hening(a)
+  })
+  isi.querySelectorAll('[data-check]').forEach(s=>s.value=hasil.get(e.id)?.[s.dataset.check]||'belum')
+  pager()
+}
+function pager(){
+  const i=entri.indexOf(aktif)
+  for(const [id,arah] of [['prev',-1],['next',1]]){
+    const tujuan=(arah<0?daftar.slice().reverse():daftar).find(e=>(entri.indexOf(e)-i)*arah>0)
+    $('#'+id).disabled=!tujuan
+    $('#'+id).onclick=()=>{buka(tujuan);$('#list [aria-current=true]')?.scrollIntoView({block:'nearest'});window.scrollTo(0,0)}
+  }
+}
+function hening(kecuali){
+  for(const a of document.querySelectorAll('audio'))if(a!==kecuali)a.pause()
+}
+document.addEventListener('click',e=>{if(e.target.closest('a,button'))hening()})
+window.addEventListener('blur',()=>hening())
+$('#list').onclick=e=>{
+  const id=e.target.closest('button')?.dataset.id
+  if(id)buka(entri.find(e=>e.id===id))
+}
+$('#entry').onchange=({target})=>{
+  if(!target.dataset.check)return
+  hasil.set(aktif.id,{...hasil.get(aktif.id),[target.dataset.check]:target.value})
+  $('#msg').textContent='Perubahan belum diekspor.'
+  navigasi()
+  pager()
+}
+$('#group').onchange=$('#status').onchange=()=>{hening();navigasi();buka(daftar[0])}
+$('#export').onclick=()=>{
+  const rows=entri.map(e=>({id:e.id,versi:e.versi,cek:hasil.get(e.id)||{}}))
+  const tanggal=new Date().toISOString()
+  const file=new Blob([JSON.stringify({skema:1,tanggal,entri:rows},null,2)],{type:'application/json'})
+  const a=document.createElement('a')
+  a.download='telaah-'+tanggal.slice(0,10)+'.json'
+  a.href=URL.createObjectURL(file)
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  $('#msg').textContent='Periksa unduhan JSON untuk menyimpan hasil ini.'
+}
+$('#import').onchange=async({target})=>{
+  try{
+    const file=target.files[0]
+    if(!file)return
+    if(file.size>500000)throw Error()
+    const data=JSON.parse(await file.text())
+    if(data.skema!==1||!Array.isArray(data.entri))throw Error()
+    const lama=new Map()
+    let beda=0
+    for(const row of data.entri){
+      const e=entri.find(e=>e.id===row.id)
+      if(!e||row.versi!==e.versi){beda++;continue}
+      if(!row.cek||typeof row.cek!=='object'||Array.isArray(row.cek)||lama.has(e.id))throw Error()
+      const cek={}
+      for(const [k,v] of Object.entries(row.cek)){
+        if(!Object.hasOwn(aspek(e),k)||typeof v!=='string'||!Object.hasOwn(pilihan,v))throw Error()
+        cek[k]=v
+      }
+      lama.set(e.id,cek)
+    }
+    if(hasil.size&&!confirm('Ganti hasil di halaman ini dengan hasil dari berkas? Ekspor dahulu bila ingin menyimpan perubahan.'))return
+    hasil.clear()
+    for(const [id,cek] of lama)hasil.set(id,cek)
+    $('#msg').textContent=lama.size+' versi cocok. '+beda+' entri berbeda tidak diimpor. Periksa kembali entri yang berubah.'
+    $('#group').value=$('#status').value=''
+    buka(aktif||entri[0])
+  }catch{$('#msg').textContent='Berkas tidak sesuai. Hasil lama dipertahankan.'}
+  finally{target.value=''}
+}
+buka(entri[0])
+</script>
+</body>
+</html>

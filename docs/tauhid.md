@@ -51,23 +51,29 @@ tautan dan pemberitahuan hak cipta di `web/petualangan/tanda-ayat.mjs`. Untuk pe
 `aya/@text` berdasarkan `sura/@index` dan `aya/@index`, satu paragraf per ayat. Jangan menyunting huruf atau harakat.
 Atribut basmalah pembuka surah tidak digabungkan dengan ayat pertama. Gunakan 1:1 untuk basmalah tersendiri.
 
-Versi ini memuat 81 ayat unik. Lima puluh satu Tanda lama memakai 64 ayat unik. Basmalah dan ayat tentang
-perjalanan menjadikan jumlahnya 65. Konteks 43:13–14 di Jurnal sekarang utuh. Bacaan pada kartu menampilkan
-rujukan yang tetap dapat dibaca luring. Seluruh terjemahan lama beserta 51 rekaman artinya ditarik.
+Lima puluh satu Tanda lama memakai 64 ayat utama yang berbeda. Sesudah menambahkan basmalah dan ayat
+tentang perjalanan jumlahnya 65. Bila rujukan nama Allah, IPA dan Tauhid ikut dihitung ada 86 ayat unik.
+Sebanyak 20 ayat pengiring ikut ditampilkan agar pembaca dapat mengikuti rekaman tanpa memutus bacaan.
+Seluruh 106 teks Arab cocok persis dengan XML di atas. Teks tersedia luring. Seluruh terjemahan lama
+beserta 51 rekaman artinya ditarik.
 Untuk pengamatan dan renungan, 102 klip dengan pasangan teks lama yang sama tetap dipetakan.
 `audio/voices.json` menandai klip yang ditarik dalam `withdrawn` agar asal dan durasi rekaman tetap dapat dilacak.
 Cocokkan suara per klip secara manual sebelum mencatat persetujuan.
 
-**Rekaman nas.** Tilawah belum dikemas. Buka [Yasser Ad Dussary di Quran.com](https://quran.com/reciters/174)
-bersama pendamping saat daring. [Keterangan tim Quran.com](https://feedback.quran.com/reciters-request/p/permission-to-use-quran-recitations-by-mishary-alafasy-and-yasser-al-dosari-on-y)
-menjelaskan perlunya izin pemilik rekaman. Pastikan cakupan pemotongan per ayat, distribusi web dan penyimpanan
-luring sebelum memakai aset. Pertahankan nada dan tempo asli, tanpa TTS atau tiruan suara. Untuk hadis,
+**Rekaman nas.** Paket memuat 70 potongan dari 41 surah [Yasser Al-Dosari di MP3Quran](https://mp3quran.org/eng/yasser).
+[Ketentuan MP3Quran](https://mp3quran.org/eng/privacy) mengizinkan pengembang menyalin materi situs.
+[Halaman kontak MP3Quran](https://mp3quran.org/ar/contact-us) juga mencantumkan penggunaan komersial.
+[Catatan rekaman](../audio/tilawah.md) dan [daftar sumber](../audio/tilawah.json) memuat rincian pengolahan dan batas klip.
+Pendamping juga dapat membuka [Yasser Ad Dussary di Quran.com](https://quran.com/reciters/174) saat daring.
+Semua batas awal, akhir, waqaf dan kecocokan bacaan masih memerlukan pemeriksaan dengar oleh manusia.
+Pertahankan nada dan tempo asli, tanpa TTS atau tiruan suara. Untuk hadis,
 periksa dahulu matan lengkap, harakat dan pembaca fusha bersama penelaah Arab. Gunakan Guru Lunetta untuk
 terjemahan Indonesia yang telah ditelaah. Beri jeda hening antarbahasa. Simpan bukti izin pribadi di luar Git.
 
-**Setiap revisi.** Catat penanda naskah, sumber, bahasa, pengisi suara, batas klip, hak pakai, tanggal telaah
+**Setiap revisi.** Buat [paket telaah lokal](qa/tauhid.md) untuk memeriksa naskah dan memutar rekaman per entri.
+Catat penanda naskah, sumber, bahasa, pengisi suara, batas klip, hak pakai, tanggal telaah
 dan hasil perbaikan. Bila ada perubahan isi atau suara, buka kembali pemeriksaan terkait. Jalankan
-`node --test tests/tanda.test.mjs tests/tauhid.test.mjs tests/suara.test.mjs tests/voice-map.test.mjs`,
+`node --test tests/tanda*.test.mjs tests/tauhid*.test.mjs tests/suara.test.mjs tests/voice-map.test.mjs`,
 `node qa/voice-flow.mjs --real-map`, `node qa/tauhid.mjs` dan `node qa/tauhid-offline.mjs`. Cocokkan kembali nas terhadap XML sebelum
 memperbarui sidik di tes, buat ulang paket luring dan naikkan versi cache.
 
@@ -76,14 +82,17 @@ memperbarui sidik di tes, buat ulang paket luring dan naikkan versi cache.
 Nomor mengikuti indeks Sunnah.com. Tautan digunakan untuk memeriksa sumber. Aplikasi menampilkan topik dan
 penanda hadis. Belum ada matan, terjemahan atau rekaman hadis yang disetujui.
 
-| Rujukan sahih | Kitab dan bab | Perawi | Dipakai di |
-|---|---|---|---|
-| [Al-Bukhari 1](https://sunnah.com/bukhari:1) | 1 / 1 | Umar bin Al-Khattab | T5 |
-| [Al-Bukhari 2856](https://sunnah.com/bukhari:2856) | 56 / 46 | Muadz bin Jabal | T1, T3 |
-| [Al-Bukhari 5376](https://sunnah.com/bukhari:5376) | 70 / 2 | Umar bin Abi Salamah | T2 |
-| [Al-Bukhari 6410](https://sunnah.com/bukhari:6410) | 80 / 68 | Abu Hurairah | T4 |
-| [Muslim 2664](https://sunnah.com/muslim:2664) | 46 / 8 | Abu Hurairah | T6, F4, F6 |
-| [Muslim 2734a](https://sunnah.com/muslim:2734a) | 48 / 24 | Anas bin Malik | T0, T2 |
+| Rujukan sahih | Kitab | Bab | Urutan dalam kitab | Perawi | Dipakai di |
+|---|---|---|---|---|---|
+| [Al-Bukhari 1](https://sunnah.com/bukhari:1) | 1 | 1 | 1 | Umar bin Al-Khattab | T5 |
+| [Al-Bukhari 2856](https://sunnah.com/bukhari:2856) | 56 | 46 | 72 | Muadz bin Jabal | T1, T3 |
+| [Al-Bukhari 5376](https://sunnah.com/bukhari:5376) | 70 | 2 | 4 | Umar bin Abi Salamah | T2 |
+| [Al-Bukhari 6410](https://sunnah.com/bukhari:6410) | 80 | 68 | 105 | Abu Hurairah | T4 |
+| [Muslim 2664](https://sunnah.com/muslim:2664) | 46 | 8 | 52 | Abu Hurairah | T6, F4, F6 |
+| [Muslim 2734a](https://sunnah.com/muslim:2734a) | 48 | 24 | 123 | Anas bin Malik | T0, T2 |
+
+Periksa seluruh dialog [Al-Bukhari 2856](https://sunnah.com/bukhari:2856) meski judul bab membahas
+penamaan tunggangan. Pertahankan huruf a pada [Muslim 2734a](https://sunnah.com/muslim:2734a) agar variannya tepat.
 
 ## Audit Matematika
 
@@ -177,6 +186,8 @@ Lima belas kartu memuat 14 nama. Periksa khususnya bentuk kata dan konteks dalil
 
 ### Catatan khusus untuk penelaah
 
+- E22 menyebut perubahan panjang bayangan. Baca [Al-Furqan 25:46](https://quran.com/25/46) yang ikut tampil bersama ayat 45.
+- E42 memakai kata “ditutup” pada renungan lama. Keterangan pendamping menjelaskan bahwa doa safar berlanjut sesudah bagian dua ayat tersebut dalam [Muslim 1342](https://sunnah.com/muslim:1342). Periksa kembali rumusan dan narasinya.
 - Tinjau kesesuaian E28 dengan konteks salat malam di 73:20, E30 dengan tanggung jawab dalam 17:36 dan kastel dengan pertanyaan dalam 50:6.
 - E24 dan E29 memerlukan bahasa yang tepat saat anak menanyakan bentuk bumi. Periksa konteks penuh E35, hubungan E36 dengan 25:63–67, E41 dengan waktu dan kesabaran, serta penutup E42.
 - Periksa pengamatan tentang kehidupan di E16 dan E33 bersama aturan visual benda mati. Pastikan teks sesuai apa yang benar-benar terlihat di layar.
