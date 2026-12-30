@@ -118,8 +118,8 @@ test('T6 dua gangguan dan dua status dermaga dapat diselesaikan dari pos dengan 
   assert.equal(hasil.size,4)
 })
 
-test('38 Tanda setelah kegiatan, sumber pendamping dapat dibaca luring tanpa penilaian atau tilawah sintetis',()=>{
-  assert.equal(ids.length,38)
+test('52 Tanda setelah kegiatan, sumber pendamping dapat dibaca luring tanpa penilaian atau tilawah sintetis',()=>{
+  assert.equal(ids.length,52)
   assert.equal(Object.keys(pelajaran).length,7)
   for(const id of ids){
     const html=tanda(id)
@@ -155,6 +155,9 @@ test('rujukan lengkap dan sidik dalil mencegah perubahan diam-diam',()=>{
   }
   const data=readFileSync(new URL('../web/petualangan/tanda-ayat.mjs',import.meta.url),'utf8')
   assert.match(data,/Copyright \(C\) 2007-2026 Tanzil Project/)
-  const sidik=createHash('sha256').update(JSON.stringify([hadis,rujukan])).digest('hex')
+  // Bahasa memakai satu ayat yang sama dengan S1 untuk semua kelas, tanpa hadis.
+  const lama=Object.fromEntries(Object.entries(rujukan).filter(([k])=>k[0]!=='B'))
+  for(let g=0;g<7;g++)assert.deepEqual(rujukan['B'+g],rujukan.S1)
+  const sidik=createHash('sha256').update(JSON.stringify([hadis,lama])).digest('hex')
   assert.equal(sidik,'1a50ec03c791adc070e59b8efd254677c40b71fde10144ec1ca1f99e71d97859')
 })

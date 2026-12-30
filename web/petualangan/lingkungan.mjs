@@ -27,7 +27,7 @@ export function muatGaya(alamat){
 export function ingatLuring(){
   const sw=globalThis.navigator?.serviceWorker
   if(!sw)return
-  const dipakai=performance.getEntriesByType('resource').map(r=>new URL(r.name)).filter(u=>u.origin===location.origin&&/^\/(petualangan\/|jalur\/|vendor\/papan-3d|assets\/naskh)/.test(u.pathname))
+  const dipakai=performance.getEntriesByType('resource').map(r=>new URL(r.name)).filter(u=>u.origin===location.origin&&/^\/(petualangan\/|jalur\/|bonus\/|vendor\/papan-3d|assets\/naskh)/.test(u.pathname))
   const remember=[...new Set(dipakai.map(u=>u.pathname))]
   if(remember.length)sw.ready.then(reg=>reg.active?.postMessage({remember})).catch(()=>{})
 }

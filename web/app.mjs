@@ -345,7 +345,7 @@ function progress(){
   const ids=Object.keys(book.worksheets),all=countDone(ids)
   const active=ids.filter(id=>state.sheets[id]?.updated&&!completed(id)).sort((a,b)=>state.sheets[b].updated-state.sheets[a].updated)
   page('Kemajuanku',`<section class="narrow progress-page">
-    <div class="jl-progress">${back('#/','Peta belajar')}<a href="#/jurnal/ipa">Jurnal IPA</a><a href="#/jurnal/tauhid">Jurnal Tauhid</a></div>
+    <div class="jl-progress">${back('#/','Peta belajar')}<a href="#/jurnal/ipa">Jurnal IPA</a><a href="#/jurnal/tauhid">Jurnal Tauhid</a><a href="#/jurnal/bahasa">Jurnal Bahasa</a></div>
     <div class="scene">${art(6)}<div><div class="eyebrow">Di perangkat ini</div>
     <h1>Kemajuanku</h1>
     <p>${all} dari 420 lembar selesai · ${active.length} sedang dikerjakan</p></div></div>
@@ -824,7 +824,7 @@ async function route(){
   if(path==='/jurnal'){
     home()
     await journalPanel()
-  }else if(/^\/(ipa|tauhid|tilawah|jelajah|lembar|tanda|jurnal)(\/|$)/.test(path)){
+  }else if(/^\/(ipa|tauhid|bahasa|tilawah|jelajah|lembar|tanda|jurnal)(\/|$)/.test(path)){
     document.body.dataset.view='jalur'
     page('Arkana Kids','<p class="loading">Membuka peta…</p>')
     try{
@@ -912,7 +912,7 @@ document.addEventListener('click',async event=>{
   if(btn?.hasAttribute('data-tilawah'))return sound.tilawah(btn)
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
-    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid|bonus|cerita)\//.test(link.hash)||link.hash==='#/halaman')&&!event.defaultPrevented&&
+    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid|bahasa|bonus|cerita)\//.test(link.hash)||link.hash==='#/halaman')&&!event.defaultPrevented&&
         !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){
       event.preventDefault()
       sound.prepare()

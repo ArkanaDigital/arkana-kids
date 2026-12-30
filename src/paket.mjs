@@ -12,13 +12,14 @@ import {voiceClips} from '../web/voice-map.mjs'
 
 import {ids} from '../web/jalur/progres.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
+import {bahasa,kunciKata} from '../web/jalur/bahasa-isi.mjs'
 
 const root=new URL('../web/',import.meta.url)
 const audio=file=>'/assets/tilawah/'+file+'.mp3'
 function collect(files){
   // Titik masuk dinamis. Ikuti semua impor statis, termasuk mesin dan Three bersama.
   return function modul(path){
-    if(files.has(path)||(!path.startsWith('/petualangan/')&&!path.startsWith('/jalur/')&&path!=='/vendor/papan-3d.mjs'))return
+    if(files.has(path)||(!path.startsWith('/petualangan/')&&!path.startsWith('/jalur/')&&!path.startsWith('/bonus/')&&path!=='/vendor/papan-3d.mjs'))return
     files.add(path)
     const source=readFileSync(new URL(path.slice(1),root),'utf8')
     for(const [,name] of source.matchAll(/^\s*(?:import|export)\b[^;'"()]*?['"](\.{1,2}\/[^'"]+\.mjs)['"]/gm)){
@@ -35,21 +36,26 @@ function summary(files){
 
 export function paketJalur(id){
   if(!ids.includes(id))throw Error('Kode tidak dikenal')
-  const type={F:'final',S:'lab',T:'tauhid'}[id[0]]
-  const files=new Set(['/assets/naskh.woff2','/jalur/'+type+'.css'])
+  const type={F:'final',S:'lab',T:'tauhid',B:'bahasa'}[id[0]]
+  const files=new Set(['/assets/naskh.woff2',type==='bahasa'?'/bonus/bonus.css':'/jalur/'+type+'.css'])
   const modul=collect(files)
   modul('/jalur/'+type+'.mjs')
   if(type==='final')modul('/jalur/final-dunia.mjs')
+  else if(type==='bahasa'){
+    for(const m of ['bonus','dunia'])modul('/bonus/'+m+'.mjs')
+    for(const n of ['gandeng','kereta','plup','taruh'])files.add('/assets/voices/sfx-'+n+'.mp3')
+  }
   else{
     files.add('/jalur/panggung.css')
     for(const m of ['panggung','alat-ipa',...(type==='tauhid'?['alat-tauhid']:[])])modul('/jalur/'+m+'.mjs')
   }
   files.add('/jalur/potret/'+id+'.webp')
   for(const a of rujukan[id.slice(0,2)][0])files.add(audio(rekaman(a).file))
+  const kataB=new Set(type==='bahasa'&&id[3]==='K'?bahasa[id].babak.flatMap(b=>b[0].map(t=>kunciKata(id,t))):[])
   // Keempat meja satu kelas berbagi percakapan, catatan dan penutup.
   for(const [key,{clip}] of Object.entries(lines)){
     const code=key.slice(0,2)
-    if(code===id.slice(0,2)||code==='UI'||(type==='final'&&code==='PS'))files.add('/assets/'+clip+'.mp3')
+    if(code===id.slice(0,2)||code==='UI'||(type==='bahasa'&&(kataB.has(key)||/^B[TU]-/.test(key)||(id[1]>2?/^en-B[KD]-/:/^B[KD]-/).test(key)))||(type==='final'&&code==='PS'))files.add('/assets/'+clip+'.mp3')
   }
   return summary(files)
 }

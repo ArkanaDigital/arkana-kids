@@ -5,11 +5,12 @@ export {codeId}
 const marks={
   ipa:'M8 3h8M10 3v7L4 19q-.8 2 2 2h12q2.8 0 2-2l-6-9V3M8 14q2-1 4 0t4 0',
   tauhid:'M16 3A9.5 9.5 0 1 0 21 16 10 10 0 0 1 16 3ZM5 3v4M3 5h4',
+  bahasa:'M4 5h16v11h-8l-5 4v-4H4ZM8 12l2.5-5 2.5 5m-4-1.7h3M16 7v5',
   math:'M4 7h7M7.5 3.5v7M15 7h6M4.5 15.5l6 6m0-6-6 6M15 16h6M15 20h6'
 }
 export function menu(subject,icon){
   return '<nav class="jalur-nav" aria-label="Mata pelajaran">'+
-    [['math','Matematika'],['ipa','IPA<span> / Science</span>'],['tauhid','Tauhid']].map(([key,label])=>
+    [['math','Matematika'],['ipa','IPA<span> / Science</span>'],['tauhid','Tauhid'],['bahasa','Bahasa']].map(([key,label])=>
       '<a href="#/'+(key==='math'?'':key)+'" aria-current="'+(subject===key?'page':'false')+'">'+
       '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none"><path d="'+marks[key]+'"/></svg><b>'+label+'</b></a>'
     ).join('')+'<button type="button" aria-label="Dengarkan pilihan pelajaran" data-jalur-menu>'+icon('sound')+'</button></nav>'

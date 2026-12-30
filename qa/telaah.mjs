@@ -11,6 +11,7 @@ import {ids} from '../web/jalur/progres.mjs'
 import {hadis,pelajaran,rujukan,suaraTanda,panel} from '../web/jalur/tauhid-sumber.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
 import {units} from '../web/jalur/lab-data.mjs'
+import {bahasa} from '../web/jalur/bahasa-isi.mjs'
 import {catatan,nomorKitab,tambahan} from './telaah-catatan.mjs'
 
 const file=name=>new URL('../'+name,import.meta.url)
@@ -45,7 +46,7 @@ export function verifikasiXML(bytes,entri){
 }
 
 function daftarKlip(){
-  const {packs,withdrawn}=audio('voices'),{takes}=audio('jalur')
+  const {packs,withdrawn}=audio('voices'),{takes}=audio('jalur'),bonus=audio('bonus').takes
   const guru=takes.find(t=>t.role==='guru').voice_id
   const lama=new Set(audio('sources').filter(t=>t.voice_id===guru).flatMap(t=>t.lines))
   const sumber=new Map()
@@ -55,6 +56,7 @@ function daftarKlip(){
   for(const t of takes)for(const [id,dari,sampai] of t.cuts){
     sumber.set('jalur-'+id,{master:t.file,dari,sampai,peran:t.role})
   }
+  for(const t of bonus)for(const [id,dari,sampai] of t.cuts)if(id.startsWith('jalur-'))sumber.set(id,{master:t.file,dari,sampai,peran:t.role})
   const berkas={}
   const {surahs,...asal}=audio('tilawah')
   const bacaan=a=>{
@@ -121,10 +123,10 @@ export function inventaris(){
       return klip(clip.replace(/^voices\//,''),role,text)
     })
     const hadits=refs.map(k=>({key:k,data:hadis[k],nomor:nomorKitab[k]}))
-    const info=pelajaran[id]||units[id]
+    const info=pelajaran[id]||units[id]||bahasa[id]
     const pendamping=Array.from(panel(id).split('<details>')[0].matchAll(/<p>(.*?)<\/p>/g),m=>teks(m[1])).join(' ')
     if(!pendamping)throw Error('Keterangan pendamping tidak ditemukan '+id)
-    tambah(id,pelajaran[id]?'Tauhid':'IPA',info?.title||'Akhir kelas '+id[1],
+    tambah(id,pelajaran[id]?'Tauhid':bahasa[id]?'Bahasa':'IPA',info?.title||'Akhir kelas '+id[1],
       {ayat,hadits,audio,amati:audio.length===2?info.effect:undefined,pendamping})
   }
   for(const [key,data] of Object.entries(hadis)){

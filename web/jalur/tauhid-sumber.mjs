@@ -4,6 +4,7 @@ import {ayatHtml,qari} from '../petualangan/kartu.mjs'
 import {aman} from '../petualangan/hud.mjs'
 import {lines} from './dialog.mjs'
 import {units} from './lab-data.mjs'
+import {bahasa} from './bahasa-isi.mjs'
 
 export const pelajaran={
   T0:{title:'Gelas kecil dan air yang cukup',goal:'Mengenal Allah Yang Maha Esa dan bersyukur atas nikmat air.',
@@ -49,6 +50,7 @@ export const rujukan={
   T5:[[ayat('Al-An‘am',6,'162'),ibadah],['bukhari:1']],
   T6:[[tawakal,nasihat,ibadah],['muslim:2664']],
   S0:[[nikmat]],S1:[[indra]],S2:[[nikmat]],S3:[[bukti]],S4:[[bukti]],S5:[[nikmat]],S6:[[tawakal]],
+  ...Object.fromEntries(Array.from({length:7},(_,g)=>['B'+g,[[indra]]])),
   F4:[[ayat('An-Nisa',4,'58')],['muslim:2664']],F5:[[nikmat]],F6:[[tawakal],['muslim:2664']]
 }
 
@@ -69,7 +71,7 @@ export function panel(id){
   const [ayat,riwayatSahih=[]]=rujukan[bagian]
   const topik=pelajaran[bagian]
   const lab=units[id]
-  const petunjuk=lab?lab.home+' '+pelajaran['T'+id[1]].goal:topik?.home||pendamping[id]
+  const petunjuk=lab?lab.home+' '+pelajaran['T'+id[1]].goal:bahasa[id]?.home||topik?.home||pendamping[id]
   return `<div class="th-sumber">
     <h3>Bersama pendamping</h3><p>${aman(petunjuk)}</p>
     ${topik?`<p><b>Jelajahi juga</b> · ${aman(topik.terkait)}</p>`:''}
@@ -86,6 +88,8 @@ export function panel(id){
 const utama=['S0-F','S1-K','S2-E','S3-F','S4-F','S5-F','S6-E']
 const urutan={F4:28,F5:44,F6:44}
 export function suaraTanda(id){
+  // Bahasa: apa yang dilatih, nikmat pendengaran dan penglihatan, lalu satu pertanyaan. Kelas 3 ke atas bertemu bahasa pelabuhan lain.
+  if(id[0]==='B')return ['BT-'+(id[3]==='K'?1:2),'BT-3','BT-4',...(id[1]>2?['BT-5']:[])]
   const bagian=id.slice(0,2),g=+id[1]
   const mulai=urutan[id]||(id[0]==='T'?(g<3?9:13):(g<4?13:17))
   let indeks=[mulai,mulai+1,mulai+2]

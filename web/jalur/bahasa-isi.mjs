@@ -84,6 +84,43 @@ export const bahasa={
       ['It opens a door. Put it in the box.',['kunci','roda','dadu:putih'],[[0,'kotak-dalam']],'Benda ini membuka pintu. Taruh di dalam kotak.'],
       ['You can read it. Put it under the tree.',['kado:ungu','buku:hijau','topi:merah'],[[1,'pohon-bawah']],'Benda ini bisa dibaca. Taruh di bawah pohon.']]}
 }
+// Set kedua untuk "Main lagi", supaya anak membaca dan mendengar kalimat baru, bukan mengingat urutannya.
+const lagi={
+  'B0-K':[[['te','ko'],'teko'],[['me','ja'],'meja'],[['ku','e'],'kue'],[['bu','nga'],'bunga'],[['ten','da'],'tenda'],[['ru','mah'],'rumah']],
+  'B0-D':[['Masukkan roda ke keranjang.',['topi:merah','roda','buku:hijau'],[[1,'keranjang']]],['Masukkan apel ke keranjang.',['apel:merah','dadu:putih','kunci'],[[0,'keranjang']]],
+    ['Masukkan kunci ke keranjang.',['bola:kuning','buku:biru','kunci'],[[2,'keranjang']]],['Masukkan topi yang kuning ke keranjang.',['topi:biru','topi:kuning','topi:hijau'],[[1,'keranjang']]],
+    ['Masukkan buku yang merah ke keranjang.',['buku:merah','buku:biru','buku:kuning'],[[0,'keranjang']]],['Masukkan semua yang berwarna biru.',['bola:biru','topi:kuning','buku:biru'],[[0,'keranjang'],[2,'keranjang']]]],
+  'B1-K':[[['mo','bil'],'mobil:merah'],[['ko','tak'],'kotak'],[['ga','sing'],'gasing'],[['se','mang','ka'],'semangka'],[['len','te','ra'],'lentera'],[['pe','la','ngi'],'pelangi']],
+  'B1-D':[['Taruh apel di dalam kotak.',['apel:hijau'],[[0,'kotak-dalam']]],['Taruh kunci di atas meja.',['topi:merah','kunci'],[[1,'meja-atas']]],['Taruh bola di samping kotak.',['bola:biru','buku:kuning'],[[0,'kotak-samping']]],
+    ['Taruh topi di bawah pohon.',['dadu:putih','topi:hijau'],[[1,'pohon-bawah']]],['Taruh dadu di bawah meja.',['dadu:merah','roda'],[[0,'meja-bawah']]],['Taruh buku di belakang kotak.',['bola:merah','buku:biru'],[[1,'kotak-belakang']]]],
+  'B2-K':[[['Tera','melihat','bulan.'],'bulan'],[['Pesawat','terbang','di langit.'],'pesawat'],[['Kunci','ada di','bawah','meja.'],'kunci'],[['Kami','makan','kue','bersama.'],'kue'],
+    [['Pohon','ini','tinggi','sekali.'],'pohon'],[['Kami','pulang','naik','perahu.'],'perahu']],
+  'B2-D':[['Taruh apel di dalam kotak, lalu taruh buku di bawah meja.',['buku:hijau','apel:merah'],[[1,'kotak-dalam'],[0,'meja-bawah']]],['Taruh dadu di bawah pohon, lalu taruh kunci di atas meja.',['kunci','dadu:putih'],[[1,'pohon-bawah'],[0,'meja-atas']]],
+    ['Taruh topi di samping meja, lalu taruh bola di dalam kotak.',['topi:merah','bola:biru','roda'],[[0,'meja-samping'],[1,'kotak-dalam']]],['Sebelum menaruh kado di atas meja, taruh dulu roda di bawah pohon.',['kado:ungu','roda'],[[1,'pohon-bawah'],[0,'meja-atas']]],
+    ['Setelah apel ada di dalam kotak, taruh topi di atas meja.',['topi:kuning','apel:hijau','buku:merah'],[[1,'kotak-dalam'],[0,'meja-atas']]],['Taruh kunci di belakang kotak, lalu taruh dadu di bawah meja.',['dadu:merah','bola:kuning','kunci'],[[2,'kotak-belakang'],[0,'meja-bawah']]]],
+  'B3-K':[[['a','green','book'],'buku:hijau','sebuah buku hijau'],[['a','yellow','ball'],'bola:kuning','sebuah bola kuning'],[['a','blue','gift'],'kado:biru','sebuah kado biru'],[['two','red','apples'],'apel:merah*2','dua apel merah'],
+    [['three','green','hats'],'topi:hijau*3','tiga topi hijau'],[['a','small','orange','car'],'mobil:jingga','sebuah mobil jingga yang kecil']],
+  'B3-D':[['Put the hat in the basket.',['roda','topi:merah','buku:biru'],[[1,'keranjang']],'Masukkan topi ke keranjang.'],['Put the green ball in the basket.',['bola:merah','bola:biru','bola:hijau'],[[2,'keranjang']],'Masukkan bola hijau ke keranjang.'],
+    ['Find the key. Put it in the basket.',['kunci','dadu:putih','topi:kuning'],[[0,'keranjang']],'Cari kuncinya. Masukkan ke keranjang.'],['Put the purple gift in the basket.',['kado:merah','kado:ungu','bola:ungu'],[[1,'keranjang']],'Masukkan kado ungu ke keranjang.'],
+    ['Put the blue book in the basket.',['buku:biru','buku:merah','topi:biru'],[[0,'keranjang']],'Masukkan buku biru ke keranjang.'],['Put everything yellow in the basket.',['bola:kuning','apel:merah','topi:kuning'],[[0,'keranjang'],[2,'keranjang']],'Masukkan semua yang kuning ke keranjang.']],
+  'B4-K':[[['The hat','is','on','the box.'],'topi:biru','Topinya ada di atas kotak.'],[['The apple','is','under','the table.'],'apel:merah','Apelnya ada di bawah meja.'],[['The plane','is','in','the sky.'],'pesawat','Pesawatnya ada di langit.'],
+    [['I','can see','the','stars.'],'teropong','Aku bisa melihat bintang.'],[['The gift','is','next to','the tree.'],'kado:ungu','Kadonya ada di samping pohon.'],[['What','colour','is','the ball?'],'bola:biru','Apa warna bolanya?']],
+  'B4-D':[['Put the ball in the box.',['bola:merah','topi:hijau'],[[0,'kotak-dalam']],'Taruh bola di dalam kotak.'],['Put the hat on the table.',['buku:merah','topi:biru'],[[1,'meja-atas']],'Taruh topi di atas meja.'],['Put the apple under the tree.',['apel:merah','kunci'],[[0,'pohon-bawah']],'Taruh apel di bawah pohon.'],
+    ['Put the book behind the box.',['dadu:putih','buku:hijau'],[[1,'kotak-belakang']],'Taruh buku di belakang kotak.'],['Put the gift next to the table.',['kado:ungu','roda'],[[0,'meja-samping']],'Taruh kado di samping meja.'],['Put the key under the table.',['bola:biru','kunci'],[[1,'meja-bawah']],'Taruh kunci di bawah meja.']],
+  'B5-K':[[['There are','two','books','in the','box.'],'buku:hijau*2','Ada dua buku di dalam kotak.'],[['The big','boat','is very','slow.'],'perahu','Perahu besar itu sangat lambat.'],[['We','pray at','the mosque','together.'],'masjid','Kita salat di masjid bersama-sama.'],
+    [['The moon','is bright','at','night.'],'bulan','Bulannya terang di malam hari.'],[['Please','close','the window','gently.'],'rumah','Tolong tutup jendelanya pelan-pelan.'],[['My kite','is','red','and yellow.'],'layangan','Layang-layangku merah dan kuning.']],
+  'B5-D':[['First, put the ball in the box. Then, put the hat under the table.',['topi:merah','bola:kuning'],[[1,'kotak-dalam'],[0,'meja-bawah']],'Pertama, taruh bola di dalam kotak. Lalu, taruh topi di bawah meja.'],
+    ['First, put the gift under the tree. Then, put the key on the table.',['kunci','buku:biru','kado:ungu'],[[2,'pohon-bawah'],[0,'meja-atas']],'Pertama, taruh kado di bawah pohon. Lalu, taruh kunci di atas meja.'],['Put the big hat on the table. Leave the small one.',['topi:merah:kecil','topi:merah:besar'],[[1,'meja-atas']],'Taruh topi besar di atas meja. Biarkan yang kecil.'],
+    ['Before you put the apple on the table, put the wheel in the box.',['apel:hijau','roda'],[[1,'kotak-dalam'],[0,'meja-atas']],'Sebelum menaruh apel di atas meja, taruh roda di dalam kotak.'],['After you put the book in the box, put the ball next to the tree.',['bola:biru','buku:merah'],[[1,'kotak-dalam'],[0,'pohon-samping']],'Setelah menaruh buku di dalam kotak, taruh bola di samping pohon.'],
+    ['Put both apples on the table.',['apel:merah','bola:merah','apel:hijau'],[[0,'meja-atas'],[2,'meja-atas']],'Taruh kedua apel di atas meja.']],
+  'B6-K':[[['The boat','sailed','under','the bridge.'],'jembatan','Perahunya berlayar di bawah jembatan.'],[['The plane','is bigger','than','the car.'],'pesawat','Pesawat lebih besar daripada mobil.'],[['Last night','we','looked at','the stars.'],'teropong','Tadi malam kami melihat bintang-bintang.'],
+    [['A ball','is lighter','than','a rock.'],'bola:biru','Bola lebih ringan daripada batu.'],[['We','baked','a cake','yesterday.'],'kue','Kemarin kami membuat kue.'],[['If','we share,','everyone','will be','happy.'],'kado:ungu','Kalau kita berbagi, semua akan senang.']],
+  'B6-D':[['Put the smallest ball in the box.',['bola:biru','bola:merah:kecil','bola:kuning:besar'],[[1,'kotak-dalam']],'Taruh bola terkecil di dalam kotak.'],['Put the biggest gift under the tree.',['kado:ungu:besar','kado:merah','kado:biru:kecil'],[[0,'pohon-bawah']],'Taruh kado terbesar di bawah pohon.'],
+    ['Put the apple between the table and the tree.',['kunci','apel:merah'],[[1,'antara']],'Taruh apel di antara meja dan pohon.'],['You wear it on your head. Put it on the table.',['buku:hijau','roda','topi:kuning'],[[2,'meja-atas']],'Benda ini dipakai di kepala. Taruh di atas meja.'],
+    ['It bounces. Put it under the tree.',['dadu:putih','bola:merah','kunci'],[[1,'pohon-bawah']],'Benda ini memantul. Taruh di bawah pohon.'],['It is round, and you can eat it. Put it in the box.',['bola:biru','apel:merah','roda'],[[1,'kotak-dalam']],'Bentuknya bulat dan bisa dimakan. Taruh di dalam kotak.']]
+}
+export const perSet=6
+for(const id in lagi)bahasa[id].babak.push(...lagi[id])
 const kata={
   'B0-1':['kila','Keretanya kosong! Bantu aku memasang gerbong suku kata, ya.'],
   'B0-2':['tera','Dengarkan baik-baik, lalu masukkan bendanya ke keranjang.'],
@@ -114,11 +151,18 @@ const kata={
   'BT-5':['lipat','Aku bertemu banyak pelabuhan. Bahasanya berbeda-beda, tetapi senyumnya sama.'],
   'BU-1':['guru','Pilih kereta untuk menyusun kata, atau pilih keranjang untuk mendengarkan.']
 }
+// Umpan balik berbahasa Inggris untuk kelas 3 ke atas. Kuncinya sama, dengan awalan en-.
+const pandu={'BK-1':'Not quite yet. Read it slowly from the first wagon.','BK-2':'You read it! Off goes the train!','BK-3':'Tap the train if you want to hear it again.','BD-1':'Almost. Let’s listen one more time.','BD-2':'Just right!',
+  'BD-3':'That’s the right thing. The place isn’t right yet.','BD-4':'Which one comes first? Listen to the start of the sentence again.','BD-5':'Yes, that one goes first. There’s one more.'}
+for(const k in pandu)kata['en-'+k]=[kata[k][0],pandu[k]]
 const klip=k=>'voices/jalur-'+k
 export const barisBahasa=Object.fromEntries(Object.entries(kata).map(([k,[role,text]])=>[k,{role,text,clip:klip(k)}]))
 /** Kalimat yang dibacakan pada satu babak. */
 export const teksBabak=(id,n)=>{const b=bahasa[id].babak[n];return id[3]==='D'?b[0]:id[1]<2?b[0].join('')[0].toUpperCase()+b[0].join('').slice(1)+'!':b[0].join(' ')}
 for(const id in bahasa)bahasa[id].babak.forEach((_,n)=>barisBahasa[id+(n+1)]={role:'guru',text:teksBabak(id,n),clip:klip(id+(n+1))})
 export const suku=[...new Set(['B0-K','B1-K'].flatMap(id=>bahasa[id].babak.flatMap(b=>b[0])))]
+// Tiap gerbong kata bisa didengar sendiri. Tanda baca dan huruf kapital tidak mengubah rekamannya.
+export const kunciKata=(id,t)=>id[1]<2?'suku-'+t:(id[1]<3?'kata-':'word-')+t.toLowerCase().replace(/[.,?]/g,'').replace(/[^a-z]+/g,'-')
+for(const id in bahasa)if(id[3]==='K'&&id[1]>1)for(const b of bahasa[id].babak)for(const t of b[0]){const k=kunciKata(id,t);barisBahasa[k]??={role:'guru',text:t.replace(/[.,?]/g,''),clip:klip(k)}}
 for(const s of suku)barisBahasa['suku-'+s]={role:'guru',text:s,clip:klip('suku-'+s)}
 export const idBahasa=Object.keys(bahasa)

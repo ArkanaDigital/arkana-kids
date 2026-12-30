@@ -1,9 +1,10 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v3.3.0'
+const VERSION='arkana-kids-ja1-v3.4.0'
 const files = new Set([
   ...['dialog.mjs','efek.mjs','menu.mjs','progres.mjs','jalur.css','jalur.mjs','qr.mjs',
-      'lab-data.mjs','tauhid-sumber.mjs','tauhid.css','unduh.mjs'].map(name=>'/jalur/'+name),
+      'lab-data.mjs','bahasa-isi.mjs','tauhid-sumber.mjs','tauhid.css','unduh.mjs'].map(name=>'/jalur/'+name),
+  '/bonus/hadiah.mjs', '/bonus/ucap.mjs',
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
   ...['icon-180.png','icon-192.png','icon-512.png','mark.svg','objek.webp','pulau.webp',
@@ -33,7 +34,7 @@ self.addEventListener('install', event=>{
     // Pertahankan unduhan dari versi aktif. Ambil ulang kode yang berubah,
     // tanpa menyalin rekaman terjemahan yang ditarik dari v2.7.
     const saved=await caches.keys()
-    const previous=['arkana-kids-ja1-v3.2.0','arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
+    const previous=['arkana-kids-ja1-v3.3.0','arkana-kids-ja1-v3.2.0','arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
     if(previous){
       const old=await caches.open(previous)
       const changed=new Set(['cerita.mjs','main.mjs','paket.json','mesin/inti.mjs','mesin/bahan.mjs','mesin/perabot.mjs',
@@ -86,7 +87,7 @@ function withdrawn(path){
 }
 const renderer='/vendor/papan-3d.mjs'
 // Everything a child has opened once keeps working offline. All 42 episodes together are never fetched in advance.
-const later=path=>/^\/assets\/(?:tilawah|voices)\/[\w-]+\.mp3$/.test(path)||path===renderer||path==='/performa.mjs'||path==='/assets/naskh.woff2'||/^\/jalur\/potret\/[\w-]+\.webp$/.test(path)||/^\/(?:petualangan|jalur)\/[\w/-]+\.(?:mjs|css)$/.test(path)
+const later=path=>/^\/assets\/(?:tilawah|voices)\/[\w-]+\.mp3$/.test(path)||path===renderer||path==='/performa.mjs'||path==='/assets/naskh.woff2'||/^\/(?:jalur|bonus)\/potret\/[\w-]+\.webp$/.test(path)||/^\/(?:petualangan|jalur|bonus)\/[\w/-]+\.(?:mjs|css)$/.test(path)
 // Periksa isi unduhan sebelum masuk cache, termasuk saat menyimpan satu kegiatan.
 let digests
 async function tilawah(path){
@@ -138,7 +139,7 @@ async function episode(id,download,port){
 // On the very first visit a page loads its modules before this worker controls it.
 self.addEventListener('message',event=>{
   const {data}=event
-  if(/^(?:Y89|E(?:0[1-9]|[1-3]\d|4[0-2])|S[0-6]-[FBKE]|F[4-6]|T[0-6])$/.test(data?.episode)&&event.ports?.[0]){
+  if(/^(?:Y89|E(?:0[1-9]|[1-3]\d|4[0-2])|S[0-6]-[FBKE]|F[4-6]|T[0-6]|B[0-6]-[KD])$/.test(data?.episode)&&event.ports?.[0]){
     event.waitUntil(episode(data.episode,data.download===true,event.ports[0]))
     return
   }

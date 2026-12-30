@@ -12,7 +12,7 @@ import jsQR from '../web/vendor/jsQR.js'
 const file=path=>new URL('..'+path,import.meta.url)
 const json=path=>JSON.parse(readFileSync(file(path),'utf8'))
 test('Setiap QR dan kode membuka tepat satu kegiatan. Tidak bisa membuka alamat sembarang',()=>{
-  assert.equal(new Set(ids).size,38)
+  assert.equal(new Set(ids).size,52)
   assert.deepEqual(Object.keys(codes),ids)
   for(const id of ids){
     const bytes=Buffer.from(codes[id],'base64')
@@ -70,9 +70,9 @@ test('Profil lama, kelas langsung, catatan rusak, ulang tanpa hadiah ganda, tanp
 })
 
 test('Satu sumber sesuai peran untuk tiap ujaran, durasi sesuai dan klip yang ditarik tidak ikut',()=>{
-  const {takes}=json('/audio/jalur.json')
+  const {takes}=json('/audio/jalur.json'),bonus=json('/audio/bonus.json').takes
   const old=json('/audio/voices.json')
-  const voices={guru:'uQyqjJGSy9EJK7ZcWe4B',kila:'5l6xLjFwWxPqtJwR4gpT',tera:'9FTRiYGus1Go14CGxTDt',lipat:'DLkCLDaZuSgOgQL6EJUi'}
+  const voices={guru:'uQyqjJGSy9EJK7ZcWe4B',kila:'5l6xLjFwWxPqtJwR4gpT',tera:'9FTRiYGus1Go14CGxTDt',lipat:'DLkCLDaZuSgOgQL6EJUi'},emma='oClOrzqamOXmtcB8iqTj'
   const seen=new Set(),phrases=new Set()
   for(const {role,voice_id,duration,cuts} of takes){
     assert.equal(voice_id,voices[role])
@@ -87,14 +87,24 @@ test('Satu sumber sesuai peran untuk tiap ujaran, durasi sesuai dan klip yang di
       last=end
     }
   }
-  assert.equal(seen.size,469)
+  assert.equal(seen.size,468)
+  // Materi Bahasa direkam bersama bonus. Kalimat bahasa Inggris dibacakan penutur Inggris.
+  const kunci=Object.fromEntries(Object.entries(lines).map(([k,l])=>[l.clip.slice(7),k]))
+  for(const {role,voice_id,cuts} of bonus)for(const [id] of cuts){
+    if(!id.startsWith('jalur-'))continue
+    const key=kunci[id]
+    assert(key&&!seen.has(key),id)
+    seen.add(key)
+    assert.equal(lines[key].role,role==='emma'?'guru':role)
+    if(lines[key].role==='guru')assert.equal(voice_id,/^(word-|B[3-6]-[KD])/.test(key)?emma:voices.guru,key)
+  }
   for(const [key,{role,text,clip}] of Object.entries(lines)){
     assert(!phrases.has(role+text))
     phrases.add(role+text)
     assert.doesNotMatch(text,/[\u0600-\u06ff<>]/)
     if(!seen.has(key))assert.deepEqual(voiceClips(role,text),[clip])
   }
-  assert.equal(phrases.size,471)
+  assert.equal(phrases.size,Object.keys(lines).length)
   assert.equal(old.withdrawn.length,51)
   const live=readFileSync(file('/web/voice-map.mjs'),'utf8')
   for(const id of old.withdrawn){
@@ -109,9 +119,10 @@ test('Paket memuat adegan, efek dan suara kegiatan, ukuran selalu cocok',()=>{
     const pack=paketJalur(id)
     assert.deepEqual(manifest[id],pack,id)
     // Panggung 3D dan potret kartunya ikut diunduh supaya tampilan offline sama dengan daring.
-    for(const path of ['/vendor/papan-3d.mjs','/jalur/potret/'+id+'.webp',id[0]==='F'?'/jalur/final-dunia.mjs':'/jalur/panggung.mjs'])assert(pack.files.includes(path),id+' '+path)
+    for(const path of ['/vendor/papan-3d.mjs','/jalur/potret/'+id+'.webp',{F:'/jalur/final-dunia.mjs',B:'/bonus/dunia.mjs'}[id[0]]||'/jalur/panggung.mjs'])assert(pack.files.includes(path),id+' '+path)
     assert.equal(pack.files.includes('/jalur/alat-tauhid.mjs'),id[0]==='T')
-    assert(!pack.files.some(p=>/api|kunci|\.json/.test(p)))
+    // Nama rekaman suku kata boleh memuat "kunci" atau "api".
+    assert(!pack.files.some(p=>/api|kunci|\.json/.test(p)&&!p.startsWith('/assets/voices/jalur-')))
     for(const [k,l] of Object.entries(lines))if(k.startsWith(id.slice(0,2)+'-'))assert(pack.files.includes('/assets/'+l.clip+'.mp3'),k)
   }
   for(const key of ['knock','double','bell','water','engine','wind']){

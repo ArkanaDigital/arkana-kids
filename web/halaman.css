@@ -289,7 +289,7 @@ body[data-view=task] .toast{bottom:calc(78px + env(safe-area-inset-bottom));font
  .task-actions :is(.turn-next,.turn-prev,.btn){padding:8px 10px;font-size:15px}
 }
 @media(orientation:landscape) and (max-height:530px){
- body[data-view=home] #utama{display:grid;grid-template-columns:33% 1fr;grid-template-rows:minmax(0,1fr);gap:3%}
+ body[data-view=home] #utama{display:grid;grid-template-columns:33% minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:3%}
  .hero{display:flex;height:100%;flex-direction:column-reverse;text-align:center;justify-content:center;gap:4px}
  .hero .intro{flex:none;text-align:center}
  .hero .intro h1{font-size:clamp(24px,4.1vw,36px)}

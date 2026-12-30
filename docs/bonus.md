@@ -39,7 +39,7 @@ Semuanya bisa dimainkan satu jari, tidak ada kata salah dan tidak ada waktu yang
 | Luncur Kelereng | Menggeser dan memutar papan | Atur papan supaya kelereng sampai ke lonceng. Lima susunan, lalu papan bebas. | Gravitasi dan kemiringan |
 | Dapur Kue | Menuang, mengaduk, menghias | Basmalah, tuang bahan, aduk, panggang, hias bebas, potong sama besar, bagikan. | Takaran, giliran, berbagi |
 | Cari dengan Senter | Menggeser cahaya | Sore mulai gelap. Lima mainan tertinggal di Halaman. Temukan dengan sinar senter. | Cahaya dan bayangan, merapikan mainan |
-| Layang-layang | Menahan dan melepas | Layangan naik saat ditarik, turun saat dilepas. Kumpulkan bintang di antara awan. | Angin, kendali halus |
+| Layang-layang | Menggeser | Layangan mengikuti jari, ekornya menyusul. Kumpulkan bintang di antara awan. | Angin, kendali halus |
 | Teka-teki Lipat | Mendengar lalu memilih | Lipat membacakan teka-teki tentang mainan. Anak memilih satu dari tiga. | Menyimak dan menyimpulkan |
 
 ## Cerita
@@ -70,6 +70,12 @@ Pelajaran keempat di menu, dua kegiatan untuk tiap jenjang.
 | Kelas 5 | Inggris | kalimat dengan kata sifat dan jumlah | first, then |
 | Kelas 6 | Inggris | kalimat lampau dan perbandingan | the biggest, between, behind |
 
+Tiap kegiatan punya dua set berisi enam. "Main lagi" membuka set berikutnya, jadi anak membaca kalimat baru, bukan mengingat urutannya. Ketuk satu gerbong untuk mendengar suku kata atau katanya. Mulai kelas 3, umpan baliknya ikut berbahasa Inggris dan artinya muncul setelah kalimatnya benar.
+
 ## Suara
 
-Anggaran 54.801 kredit ElevenLabs, sisa kuota pada 30 Desember 2026. Catatan pemakaian tiap rekaman ada di `audio/bonus.json`. Semua klip dicocokkan dengan transkrip Scribe sebelum dipakai.
+Semua bonus dan cerita bersuara dalam dua bahasa. Tombol **ID/EN** di samping teksnya mengganti bahasa dan langsung mengulang kalimat yang sama. Pilihan itu berlaku untuk Halaman, permainan, dan cerita.
+
+Tiap mainan punya nama, satu kalimat, satu teka-teki, dan satu fakta "Tahukah kamu?" dalam kedua bahasa.
+
+Anggarannya 54.801 kredit ElevenLabs, sisa kuota pada 30 Desember 2026. Yang terpakai 54.660. Catatan tiap rekaman ada di `audio/bonus.json`. Batas potong tiap klip dicocokkan dengan transkrip Whisper yang dijalankan lokal, jadi pemeriksaannya tidak memakai kredit.

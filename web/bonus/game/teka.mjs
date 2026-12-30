@@ -1,6 +1,7 @@
 // Teka-teki Lipat: dengarkan petunjuknya, lalu pilih satu dari tiga mainan.
 import {tabung} from '../../petualangan/mesin/bentuk.mjs'
-import {infoMainan,mainan} from '../daftar.mjs'
+import {mainan} from '../daftar.mjs'
+import {kataMainan,teka as barisTeka} from '../bahasa.mjs'
 import {bunyiMainan} from '../mainan.mjs'
 import {acak,aman,sesi,titikJejak} from './alat.mjs'
 
@@ -26,9 +27,9 @@ export async function mainBonus(alat,L){
   const X=[-1.13,0,1.13],Z=[.5,.72,.5]
   X.forEach((x,i)=>D.rakit(r=>r.pasang('mainan',tabung(.55,.5,.2,{sisi:34}),{warna:['#ffb69a','#ffdc82','#a9dcc0'][i]}),{x,z:Z[i]}))
   let ke=0,soal=[],benda=[],sibuk=true
-  const teka=()=>({role:'lipat',text:infoMainan[soal[ke].jawab].teka,clip:'voices/teka-'+soal[ke].jawab})
+  const teka=()=>barisTeka(soal[ke].jawab)
   const tombol=()=>{L.bawah.innerHTML=titikJejak(banyak,ke)+`<div class="bn-pilihan"><button data-dengar>${ikon('suara',26)} Dengar lagi</button></div>`}
-  L.bawah.addEventListener('click',e=>{if(e.target.closest('[data-dengar]')&&!sibuk)L.ucap(teka(),{manual:true})},{signal})
+  L.bawah.addEventListener('click',e=>{if(e.target.closest('[data-dengar]')&&!sibuk)L.ucap(teka,{manual:true})},{signal})
   async function tampil(){
     sibuk=true
     for(const g of benda){D.atur(g,null);D.pergi(g).then(()=>D.hapus(g))}
@@ -36,21 +37,21 @@ export async function mainBonus(alat,L){
     benda=soal[ke].pilih.map((id,i)=>{const g=D.mainan(id,{warna:(ke+i)%3,besar:.88});D.tambah(g,[X[i],.2,Z[i]],{jangkau:60,ketuk:()=>pilih(i)});D.muncul(g,{tunda:i*.12});return g})
     tombol();bunyi.siapkan(...soal[ke].pilih.map(id=>bunyiMainan[id]))
     sibuk=false
-    L.ucap(teka())
+    L.ucap(teka)
   }
   async function pilih(i){
     if(sibuk)return
     const id=soal[ke].pilih[i],g=benda[i]
     if(id!==soal[ke].jawab){
       M.gerak.dari(.5,(k,t)=>{g.position.x=X[i]+.09*Math.sin(t*28)*(1-t)},{ease:'rata',atas:g});sound.play('retry')
-      if(await L.kata('teka-2',{simpan:false})&&!sibuk&&!signal.aborted)L.ucap(teka())
+      if(await L.kata('teka-2',{simpan:false})&&!sibuk&&!signal.aborted)L.ucap(teka)
       return
     }
     sibuk=true;sound.play('right');M.percik(D.pusat(g),{jumlah:22,sebar:2,naik:2.6});D.senang('lipat');D.senang('kila')
     benda.forEach((o,j)=>j!==i&&D.pergi(o))
     D.ke(g,[0,.2,.9],.6,{tinggi:.5}).then(()=>{bunyi.main(bunyiMainan[id],{kuat:.55});g.userData.aksi()})
     await L.kata('teka-3',{simpan:false});if(signal.aborted)return
-    await L.ucap({role:'kila',text:infoMainan[id].kata,clip:'voices/mainan-'+id});if(signal.aborted)return
+    await L.ucap(()=>kataMainan(id));if(signal.aborted)return
     ke++;tombol()
     if(ke<banyak)return tampil()
     D.rayakan();sound.play('win');await L.kata('teka-4')

@@ -3,6 +3,7 @@ import {Plane,Vector3} from '../petualangan/mesin/tiga.mjs'
 import {infoMainan,mainan,rakMainan,urutMainan} from './daftar.mjs'
 import {fakta} from './fakta.mjs'
 import {bunyiMainan} from './mainan.mjs'
+import {inggrisKah} from './bahasa.mjs'
 import {diHalaman} from './dunia.mjs'
 import {muatHalaman} from './hadiah.mjs'
 
@@ -67,7 +68,7 @@ export async function halaman(alat){
   async function sentuh(id){
     gerakkan(id,.55)
     kartu(id)
-    if(!dikenal.has(id)){dikenal.add(id);await L.tidur(260);L.ucap(baris(id,'mainan'))}
+    if(!dikenal.has(id)){dikenal.add(id);await L.tidur(260);L.ucap(()=>baris(id,inggrisKah()?'mainan-en':'mainan'))}
   }
 
   // Kartu mainan yang baru disentuh.
@@ -75,8 +76,8 @@ export async function halaman(alat){
     const i=infoMainan[id]
     L.bawah.innerHTML=`<div class="bn-kartu">${potret(id)}<div><h2>${escapeText(i.nama)}</h2><p lang="en">${escapeText(i.en)}</p></div>
       <div class="bn-aksi"><button data-dengar>${ikon('suara')} Indonesia</button><button data-en lang="en">${ikon('suara')} English</button>
-      <button data-fakta>${ikon('lampu')} Tahukah kamu?</button><button data-tutup aria-label="${baru&&hadiah.siap?'Buka kado berikutnya':'Kembali ke laci'}">${baru&&hadiah.siap?ikon('kado')+' Kado lagi':ikon('kotak')+' Laci'}</button></div></div>`
-    let bahasa='fakta'
+      <button data-fakta>${ikon('lampu')} ${inggrisKah()?'Did you know?':'Tahukah kamu?'}</button><button data-tutup aria-label="${baru&&hadiah.siap?'Buka kado berikutnya':'Kembali ke laci'}">${baru&&hadiah.siap?ikon('kado')+' Kado lagi':ikon('kotak')+' Laci'}</button></div></div>`
+    let bahasa=inggrisKah()?'fakta-en':'fakta'
     L.bawah.onclick=e=>{
       const b=e.target.closest('button')
       if(!b)return

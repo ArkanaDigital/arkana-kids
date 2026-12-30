@@ -1,10 +1,10 @@
 // Satu slot per kegiatan. Matematika tetap memakai JA1 dan penyimpanan E01–E42.
-export const subjects=['ipa','tauhid']
+export const subjects=['ipa','tauhid','bahasa']
 export const gradeName=g=>g?'Kelas '+g:'PAUD / TK'
 export const labIds=g=>['FBKE','FKBE','BFKE','BKEF','FKEB','KFBE','FKBE'][g].split('').map(k=>'S'+g+'-'+k)
-export const activityIds=(subject,g)=>subject==='tauhid'?['T'+g]:[...labIds(g),...(g>=4?['F'+g]:[])]
+export const activityIds=(subject,g)=>subject==='tauhid'?['T'+g]:subject==='bahasa'?['B'+g+'-K','B'+g+'-D']:[...labIds(g),...(g>=4?['F'+g]:[])]
 export const ids=subjects.flatMap(s=>Array.from({length:7},(_,g)=>activityIds(s,g)).flat())
-export const subjectOf=id=>id.startsWith('T')?'tauhid':'ipa'
+export const subjectOf=id=>({T:'tauhid',B:'bahasa'})[id[0]]||'ipa'
 export const mapOf=id=>'#/'+subjectOf(id)+'/'+id[1]
 export const canPlay=(id,done)=>ids.includes(id)&&(!id.startsWith('F')||labIds(+id[1]).every(done))
 
@@ -12,7 +12,7 @@ export const canPlay=(id,done)=>ids.includes(id)&&(!id.startsWith('F')||labIds(+
 // sedang meminjam tidak mengubah titipan di tengah perjalanan.
 export function bekal(id,state,done){
   const g=+id[1]
-  if(!g||id.startsWith('T')||id==='F4')return
+  if(!g||'TB'.includes(id[0])||id==='F4')return
   const nama=['','Laci catatan','Nomor dua baki','Rak penyangga','Undangan observatorium','Prisma pengukur','Peta jalur air'][g]
   const punya=typeof state.punya==='boolean'?state.punya:
     g>=5?done('F'+(g-1)):labIds(g-1).every(done)

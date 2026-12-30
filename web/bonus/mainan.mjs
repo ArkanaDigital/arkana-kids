@@ -240,7 +240,7 @@ const model={
     for(const [x,z,ry] of [[0,.31,0],[.31,0,PI/2],[-.31,0,-PI/2]])T.p('mainan',bintang(.15,.02,{r:.005}),{x,y:.27,z,ry,warna:T.k})
     T.p('kuningan',tali([[.31,.3,.12],[.42,.3,.12],[.42,.18,.12],[.5,.18,.12]],{r:.018,sisi:6,ruas:12}))
     const t=T.b(r=>r.pasang('mainan',kotak(.64,.07,.64,{r:.025}),{z:.31,warna:T.c}),{y:.52,z:-.31})
-    const p=T.b(r=>r.pasang('besi',tali(Array.from({length:41},(_,i)=>[.13*cos(i*.9),i/40,.13*sin(i*.9)]),{r:.02,sisi:5,ruas:110}),{warna:'#dfe5ea'}),{y:.06,s:1}),b=T.b(r=>{r.pasang('mainan',bintang(.24,.13,{r:.03,n:5,dalam:.12}),{warna:'#f6c12f'});for(const s of [-1,1])r.pasang('polos',bola(.028,{sisi:8}),{x:s*.07,z:.06,warna:gelap})},{y:.35})
+    const p=T.b(r=>r.pasang('besi',tali(Array.from({length:41},(_,i)=>[.13*cos(i*.9),i/40,.13*sin(i*.9)]),{r:.02,sisi:5,ruas:110}),{warna:'#dfe5ea'}),{y:.06,s:1}),b=T.b(r=>{r.pasang('mainan',bintang(.24,.13,{r:.03,n:5,dalam:.12}),{warna:'#f6c12f'})},{y:.35})
     const naik=h=>{p.scale.y=h;b.position.y=.1+h+.16;p.visible=b.visible=h>.16};naik(.15)
     return async()=>{await T.m(.5,k=>{T.isi.position.x=.018*sin(k*70);T.isi.rotation.z=.02*sin(k*50)},{ease:'rata'});T.isi.position.x=0;T.isi.rotation.z=0;T.percik(0,.8,0)
       await T.m(1.3,k=>{t.rotation.x=-2*min(1,k*6);naik(.15+(.75+.4*Math.exp(-4*k)*cos(k*26))*min(1,k*9));b.rotation.y=k*TAU},{ease:'rata'});await T.t(.5);await T.m(.6,k=>{naik(.9-.75*k);t.rotation.x=-2*(1-k*k)})}

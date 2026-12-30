@@ -23,6 +23,26 @@ node --test tests/jalur.test.mjs
 
 Jumlah MP3 publik 7.609, terdiri dari 7.070 klip lama yang aktif, 469 klip baru ElevenLabs dan 70 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
 
+## Rekaman bonus, cerita dan Bahasa
+
+[Flow bonus](https://elevenlabs.io/app/flows/3e1zuOS6s2aOrYoS5JKB) memuat 96 take Eleven v4 dan efek suara, total 54.660 kredit. [Manifes bonus](bonus.json) memotongnya menjadi 2.040 klip:
+
+| Awalan klip | Isi | Naskah |
+| --- | --- | --- |
+| `cerita-`, `cerita-en-` | 24 cerita, Indonesia dan Inggris | `web/bonus/naskah.mjs`, `naskah-en.mjs` |
+| `bonus-`, `bonus-en-` | Ucapan Halaman, pintu dan permainan | `web/bonus/ucap.mjs`, `ucap-en.mjs` |
+| `mainan-`, `teka-`, `fakta-` dan versi `-en-` | Nama, teka-teki dan fakta 48 mainan | `web/bonus/daftar.mjs`, `ucap-en.mjs`, `fakta.mjs` |
+| `jalur-B`, `jalur-suku-`, `jalur-kata-`, `jalur-word-` | Materi Bahasa dan bunyi tiap gerbong | `web/jalur/bahasa-isi.mjs` |
+| `sfx-` | Efek mainan dan permainan | `web/bonus/bunyi.mjs` |
+
+Kalimat Inggris Guru dibacakan Emma. Kila, Tera dan Lipat memakai suara yang sama dalam kedua bahasa. Untuk membangun ulang, sediakan folder yang berisi `take/<generation_id>.mp3`:
+
+```sh
+python3 audio/import_jalur.py /path/to/masters bonus.json
+npm run build:offline
+node --test tests/bonus.test.mjs tests/jalur.test.mjs
+```
+
 ## Memperbarui rekaman Matematika
 
 Semua MP3 siap putar sudah ada di `web/assets/voices/` dan `web/assets/guru/`. Impor hanya diperlukan saat memperbarui klip. Siapkan 47 berkas `Arkana-Kids-VO-01.wav` sampai `Arkana-Kids-VO-47.wav` di luar repo. Importer juga menerima berkas bernama sama dengan ekstensi `.mp3`. Paket saat ini memakai sumber MP3 128 kbps dari konektor ElevenLabs dan klip akhir mono 64 kbps.

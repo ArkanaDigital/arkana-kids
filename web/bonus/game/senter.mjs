@@ -1,5 +1,5 @@
 // Cari dengan Senter: halaman gelap, lima mainan tertinggal. Geser cahayanya, lalu ketuk mainan yang ketemu.
-import {infoMainan} from '../daftar.mjs'
+import {kataMainan} from '../bahasa.mjs'
 import {acak,aman,sesi,titikJejak} from './alat.mjs'
 
 const kumpulan=['bola','mobil','gasing','yoyo','balok','cincin','kitiran','teko','roket','perahu','kejutan','lentera','kereta','truk','pesawat','eskrim']
@@ -40,7 +40,7 @@ export async function mainBonus(alat,L){
     if(o.simpan||!main)return
     o.simpan=true;o.cincin?.();lamaDiam=0;bicaraBayang=false;dapat++
     bunyi.main('plup',{kuat:.6});M.percik(D.pusat(o.g),{jumlah:14,sebar:1.6,naik:2.2});jejak()
-    L.ucap({role:'kila',text:infoMainan[o.id].kata,clip:'voices/mainan-'+o.id},{simpan:false})
+    L.ucap(kataMainan(o.id),{simpan:false})
     const s=o.g.scale.x
     M.gerak.dari(.8,k=>o.g.scale.setScalar(s*(1-.5*k)),{atas:o.g,saat:'ukuran'})
     await D.ke(o.g,[(dapat-3)*.13,.12+.05*(dapat%2),2.15],.8,{tinggi:1.5});bunyi.main('taruh',{kuat:.5})

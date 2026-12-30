@@ -10,7 +10,7 @@ const hitung=arr=>new Set(arr).size
 const jumlahAyat=arr=>hitung(arr.flatMap(a=>a.arab.map((_,i)=>a.nomorSurah+':'+(parseInt(a.ayat,10)+i))))
 
 test('telaah mencakup 51 kartu, kedua doa, semua jalur dan enam indeks hadis',()=>{
-  assert.equal(entri.length,97)
+  assert.equal(entri.length,111)
   assert.equal(hitung(entri.map(e=>e.id)),entri.length)
   assert.equal(entriLama.length,51)
   assert.equal(entriLama.filter(e=>e.asma).length,15)
@@ -52,7 +52,7 @@ test('nomor kitab, bab dan urutan dalam kitab sesuai indeks Sunnah.com',()=>{
   ])
 })
 
-test('paket lokal hanya menyertakan 160 narasi dan 70 tilawah yang masih dipakai',()=>{
+test('paket lokal hanya menyertakan 165 narasi dan 70 tilawah yang masih dipakai',()=>{
   assert.equal(hitung(entriLama.flatMap(e=>e.audio.map(k=>k.id))),102)
   assert.equal(hitung(entriLama.map(e=>e.ditarik.id)),51)
   for(const e of entriLama){
@@ -60,9 +60,9 @@ test('paket lokal hanya menyertakan 160 narasi dan 70 tilawah yang masih dipakai
     assert.ok(e.audio.every(k=>k.pembaca==='Lunetta'))
     assert.ok(!e.ditarik.teks&&!berkas[e.ditarik.id])
   }
-  assert.equal(hitung(aktif.map(k=>k.id)),160)
+  assert.equal(hitung(aktif.map(k=>k.id)),165)
   assert.equal(hitung(tilawah.map(k=>k.id)),70)
-  assert.equal(Object.keys(berkas).length,230)
+  assert.equal(Object.keys(berkas).length,235)
   for(const k of [...aktif,...tilawah]){
     assert.ok(berkas[k.id]&&k.sampai>k.dari)
     assert.match(k.sidik,/^[a-f0-9]{64}$/)

@@ -1,4 +1,5 @@
 // Naskah Teluk Pulang dan Titipan di Meja Kila. Rincian rekaman di audio/jalur.json.
+import {barisBahasa} from './bahasa-isi.mjs'
 export const lines={
   'F4-01':{"role":"lipat","text":"Assalamu’alaikum! Ada peti benih untuk dermaga persegi. Surat jalannya cuma satu.","clip":"voices/jalur-F4-01"},
   'F4-02':{"role":"kila","text":"Wa’alaikumussalam. Bismillah. Kita jaga titipan ini sampai tujuan.","clip":"voices/jalur-F4-02"},
@@ -434,7 +435,7 @@ export const lines={
   'T6-14':{"role":"guru","text":"Kita berusaha, memohon pertolongan Allah dan bertawakal kepada-Nya.","clip":"voices/jalur-T6-14"},
   'T6-15':{"role":"tera","text":"Apa yang bisa kamu lakukan jika hasil belajarmu berbeda dari harapan?","clip":"voices/jalur-T6-15"},
   'T6-16':{"role":"kila","text":"Tempat di dermaga itu tetap kita sediakan. Esok kita bisa menolong lagi.","clip":"voices/jalur-T6-16"},
-  'UI-01':{"role":"guru","text":"Pilih Matematika, IPA, atau Tauhid.","clip":"voices/jalur-UI-01"},
+  'UI-01':{"role":"guru","text":"Pilih Matematika, IPA, Tauhid, atau Bahasa.","clip":"voices/jalur-UI-18"},
   'UI-02':{"role":"kila","text":"Bismillah. Kita mau menyelidiki apa hari ini?","clip":"voices/jalur-UI-02"},
   'UI-03':{"role":"guru","text":"Ayo belajar mengenal Allah bersama pendampingmu.","clip":"voices/jalur-UI-03"},
   'UI-04':{"role":"guru","text":"Lanjut dari tempat terakhir atau mulai lagi?","clip":"voices/jalur-UI-04"},
@@ -472,3 +473,4 @@ export const lines={
   'S1-31':{"role":"guru","text":"Miringkan talang supaya tetes air masuk ke dalam cangkir.","clip":"voices/jalur-S1-31"},
   'S1-32':{"role":"guru","text":"Setelah enam tetes, pembungkus mana yang masih menjaga surat tetap kering?","clip":"voices/jalur-S1-32"}
 }
+Object.assign(lines,barisBahasa)

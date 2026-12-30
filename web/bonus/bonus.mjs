@@ -1,6 +1,6 @@
 // Pintu masuk Halaman, bonus dan cerita. Modul ini mengurus rangka layar, takarir, suara dan pembersihan; isinya di modul masing-masing.
 import {alamatPintu,cerita,infoMainan,permainan,pintu,rakCerita} from './daftar.mjs'
-import {ucap} from './ucap.mjs'
+import {inggrisKah,pilihBahasa,ucapan} from './bahasa.mjs'
 import {buatBunyi} from './bunyi.mjs'
 import {muatGaya} from '../petualangan/lingkungan.mjs'
 
@@ -23,7 +23,7 @@ function rangka(alat,{judul,pulang='#/halaman',labelPulang='Halaman',mode}){
   main.innerHTML=`<section class="bn" data-mode="${mode}">
     <canvas class="tiga" aria-label="${judul}" role="img"></canvas>
     <header class="bn-atas"><a class="bn-bulat" href="${pulang}" aria-label="Kembali ke ${labelPulang}">${ikon('kiri')}</a><h1>${judul}</h1><div class="bn-alat"></div></header>
-    <div class="bn-kata" role="status" aria-live="polite" hidden><button class="bn-ulang" aria-label="Dengar lagi">${ikon('suara',20)}</button><p></p></div>
+    <div class="bn-kata" role="status" aria-live="polite" hidden><button class="bn-ulang" aria-label="Dengar lagi">${ikon('suara',20)}</button><p></p>${/^(bahasa|cerita)$/.test(mode)?'':'<button class="bn-lidah"></button>'}</div>
     <div class="bn-bawah"></div><div class="bn-tutup" hidden></div>
     <p class="loading bn-tunggu">Menyiapkan…</p></section>`
   main.focus({preventScroll:true})
@@ -32,11 +32,12 @@ function rangka(alat,{judul,pulang='#/halaman',labelPulang='Halaman',mode}){
   const tidur=ms=>new Promise(r=>{const t=setTimeout(r,ms);signal.addEventListener('abort',()=>{clearTimeout(t);r()},{once:true})})
   const L={el,q,kanvas:q('canvas'),alat:q('.bn-alat'),bawah:q('.bn-bawah'),tutup:q('.bn-tutup'),tidur,
     pakai(d){D=d;q('.bn-tunggu')?.remove();el.style.setProperty('--alat',q('.bn-alat').children.length)},
-    /** Tampilkan dan ucapkan satu baris. Janjinya selesai saat suaranya selesai, atau setelah cukup waktu untuk membaca. */
+    /** Tampilkan dan ucapkan satu baris, atau fungsi yang membuatnya menurut bahasa yang dipilih. Janjinya selesai saat suaranya selesai, atau setelah cukup waktu untuk membaca. */
     async ucap(baris,{manual=false,simpan=true}={}){
       if(!baris||signal.aborted)return
       const g=++giliran
       if(simpan)terakhir=baris
+      if(typeof baris==='function')baris=baris()
       kata.hidden=false;kata.dataset.oleh=baris.role
       kata.querySelector('p').innerHTML=(nama[baris.role]?`<b>${nama[baris.role]}</b> `:'')+alat.escapeText(baris.text)
       D?.bicara(baris.role)
@@ -50,7 +51,7 @@ function rangka(alat,{judul,pulang='#/halaman',labelPulang='Halaman',mode}){
       D?.bicara(null)
       return true
     },
-    kata:(k,o)=>L.ucap(ucap[k],o),
+    kata:(k,o)=>L.ucap(()=>ucapan(k),o),
     diam(){giliran++;sound.stop();D?.bicara(null)},
     sembunyi(){kata.hidden=true},
     /** Layar penutup bonus: main lagi atau kembali. */
@@ -61,6 +62,11 @@ function rangka(alat,{judul,pulang='#/halaman',labelPulang='Halaman',mode}){
       L.tutup.querySelector('[data-lagi]').focus({preventScroll:true})
     }}
   tombol.addEventListener('click',()=>terakhir&&L.ucap(terakhir,{manual:true}))
+  const lidah=q('.bn-lidah')
+  if(lidah){
+    const tulis=()=>{lidah.textContent=inggrisKah()?'EN':'ID';lidah.setAttribute('aria-label',inggrisKah()?'English. Tap for Indonesian':'Bahasa Indonesia. Ketuk untuk bahasa Inggris')}
+    tulis();lidah.onclick=()=>{pilihBahasa(inggrisKah()?'id':'en');tulis();terakhir&&L.ucap(terakhir,{manual:true})}
+  }
   return L
 }
 
@@ -95,6 +101,11 @@ export function openBonus(o){
     await muatGaya('/bonus/bonus.css')
     if(signal.aborted)return
     const game=path.match(/^\/bonus\/([a-z]+)$/)?.[1],kisah=path.match(/^\/cerita\/(C\d\d)$/)?.[1]
+    if(o.pelajaran){
+      const {mount}=await import('../jalur/bahasa.mjs'),{judul,pulang}=o.pelajaran
+      if(!signal.aborted)lepas=await mount(alat,alat.rangka({judul,pulang,labelPulang:'Peta',mode:'bahasa'}),o.pelajaran)||lepas
+      return
+    }
     if(path==='/halaman'){const {halaman}=await import('./halaman.mjs');if(!signal.aborted)lepas=await halaman(alat)||lepas;return}
     if(path==='/pintu')return daftarPintu(alat)
     const id=game||kisah
@@ -134,7 +145,7 @@ function daftarPintu(alat,pilih){
     main.scrollTop=0
   }
   lukis()
-  const dengar=b=>sound.dialogue(b,ucap[hadiah.kunci?'pintu-pilih':'pintu-kunci'],true)
+  const dengar=b=>sound.dialogue(b,ucapan(hadiah.kunci?'pintu-pilih':'pintu-kunci'),true)
   main.addEventListener('click',async e=>{
     if(e.target.closest('[data-dengar]'))return dengar(e.target.closest('[data-dengar]'))
     const k=e.target.closest('[data-pintu]')
@@ -146,7 +157,7 @@ function daftarPintu(alat,pilih){
     const id=k.dataset.pintu,b=main.querySelector('[data-dengar]')
     if(!hadiah.kunci){
       k.classList.remove('goyang');void k.offsetWidth;k.classList.add('goyang');bunyi.main('klik',{kuat:.6})
-      sound.dialogue(b,ucap['pintu-kunci'],true)
+      sound.dialogue(b,ucapan('pintu-kunci'),true)
       if(hadiah.siap)alat.toast('Buka kadomu di Halaman dulu. Kuncinya ada di dalam.')
       return
     }
@@ -160,7 +171,7 @@ function daftarPintu(alat,pilih){
       if(!hadiah.bukaPintu(id))return
       bunyi.main('kunci');setTimeout(()=>bunyi.main('pintu'),650)
       k.classList.add('membuka')
-      sound.dialogue(b,ucap['pintu-buka'],true)
+      sound.dialogue(b,ucapan('pintu-buka'),true)
       await new Promise(r=>setTimeout(r,1500))
       if(!signal.aborted)openLesson(alamatPintu(id))
     }

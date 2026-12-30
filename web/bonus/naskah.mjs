@@ -100,6 +100,7 @@ G Tera sedang membangun menara. Ia menyusun balok satu demi satu dengan sangat h
 T Tinggal satu balok lagi. Sssst, jangan ada yang bergerak.
 G Di tepi pulau, Lipat sedang berlatih berputar. Ombaknya makin lama makin besar.
 L Lihat aku! Putaran paling cepat di seluruh teluk!
+? ketuk kitiran
 G Byur! Air menyiram halaman. Menara Tera bergoyang.
 * balok
 T Menaraku! Aku menyusunnya dari pagi!
@@ -298,6 +299,7 @@ T Teduh hanya memperlambat. Udara di sekitarnya masih lebih hangat daripada es k
 K Berarti pilihan terbaiknya cuma satu.
 L Apa itu?
 K Dimakan sekarang! Bismillah. Tera, ini sendok untukmu.
+? ketuk eskrim
 T Terima kasih. Enak! Alhamdulillah.
 L Aku titip cerita rasanya saja. Kalau kertas kena es krim, nanti lengket.
 G Padat menjadi cair karena panas. Cair menjadi padat karena dingin. Kamu bisa melihatnya di dapur setiap hari.

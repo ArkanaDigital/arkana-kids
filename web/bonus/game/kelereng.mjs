@@ -77,7 +77,7 @@ export async function mainBonus(alat,L){
   await D.mulai()
   if(signal.aborted)return
   bunyi.siapkan('kelereng','taruh','bel')
-  if(L.kanvas.bonus)L.kanvas.bonus.game={lepaskan,jawab(){const s=susunan[ke];if(!s)return false;s.jawab.forEach(([x,y,a],i)=>{Object.assign(papan[i],{x,y,a});gambar(papan[i])});lepaskan();return true},get ke(){return ke},get jalan(){return jalan}}
+  if(L.kanvas.bonus)L.kanvas.bonus.game={lepaskan,buka:pasang,jawab(){const s=susunan[ke];if(!s)return false;s.jawab.forEach(([x,y,a],i)=>{Object.assign(papan[i],{x,y,a});gambar(papan[i])});lepaskan();return true},get ke(){return ke},get jalan(){return jalan}}
   mulai()
   return lepas
 }

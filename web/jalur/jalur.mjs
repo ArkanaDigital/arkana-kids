@@ -10,12 +10,13 @@ import {ayat,nama} from '../petualangan/tanda-ayat.mjs'
 import {daftar} from '../petualangan/tilawah.mjs'
 import {facesVisible,initFaces} from '../wajah.mjs'
 import {codes} from './qr.mjs'
+import {bahasa} from './bahasa-isi.mjs'
 
 const finals={F4:'Penjaga Observatorium',F5:'Operasi Menara Air',F6:'Konvoi Teluk Pulang'}
 const fields={B:'Biologi',F:'Fisika',E:'Bumi dan antariksa',K:'Bahan dan kimia'}
-const book={ipa:'Tiga Ketukan di Teluk Pulang',tauhid:'Titipan di Meja Kila'}
-const title=id=>units[id]?.title||pelajaran[id]?.title||finals[id]
-const field=id=>fields[id[3]]||(finals[id]?'Game akhir kelas':'Tauhid')
+const book={ipa:'Tiga Ketukan di Teluk Pulang',tauhid:'Titipan di Meja Kila',bahasa:'Kereta Kata dari Pelabuhan'}
+const title=id=>units[id]?.title||bahasa[id]?.title||pelajaran[id]?.title||finals[id]
+const field=id=>id[0]==='B'?(id[1]<3?'Bahasa Indonesia':'Bahasa Inggris'):fields[id[3]]||(finals[id]?'Game akhir kelas':'Tauhid')
 const play=id=>'#/jelajah/'+id
 const card=id=>'#/tanda/'+id
 const journal=id=>'#/jurnal/'+subjectOf(id)+'/'+id
@@ -33,7 +34,7 @@ function qr(id){
   return `<svg viewBox="-4 -4 41 41" width="132" height="132" shape-rendering="crispEdges" role="img" aria-label="QR ${id}"><rect x="-4" y="-4" width="41" height="41" fill="white"/><path d="${d}"/></svg>`
 }
 function sheet(id){
-  const info=units[id]||pelajaran[id]
+  const info=units[id]||pelajaran[id]||bahasa[id]
   const [verses,reports=[]]=rujukan[id.slice(0,2)]
   const refs=verses.map(a=>'QS '+a.surah+' '+a.nomorSurah+':'+a.ayat).concat(
     reports.map(r=>r.replace('bukhari:','Sahih Bukhari ').replace('muslim:','Sahih Muslim ')))
@@ -42,7 +43,7 @@ function sheet(id){
     <p>${info?.question||info?.goal||'Apa yang berubah setelah kamu mencoba dua cara?'}</p></div>
     <figure>${qr(id)}<figcaption>${id}</figcaption></figure>
     <div><h3>Bersama pendamping</h3><p>${info?.home||'Coba dua rute. Bandingkan apa yang berubah pada alat ukur.'}</p></div>
-    ${(pelajaran[id]?['Gambarkan benda yang kamu pakai','Apa yang dapat kita lakukan di rumah?']:['Dugaanku sebelum mencoba','Dua hasil yang aku amati','Apa yang akan kuubah?']).map(s=>`<div class="jl-write">${s}</div>`).join('')}
+    ${(bahasa[id]?['Kata yang aku susun atau dengar','Satu kalimat buatanku']:pelajaran[id]?['Gambarkan benda yang kamu pakai','Apa yang dapat kita lakukan di rumah?']:['Dugaanku sebelum mencoba','Dua hasil yang aku amati','Apa yang akan kuubah?']).map(s=>`<div class="jl-write">${s}</div>`).join('')}
     <small>Rujukan pendamping · ${refs.join(' · ')}<br>Bahan belajar ini masih menunggu telaah ahli.</small>
   </section>`
 }
@@ -97,11 +98,11 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
   const {done,load,get,last}=records
   const controller=new AbortController(),{signal}=controller
   const [,mode,key,sub]=path.split('/')
-  const isMap=mode==='ipa'||mode==='tauhid'
+  const isMap=Object.hasOwn(book,mode)
   const isJournal=mode==='jurnal'
   const subject=isMap?mode:isJournal?key:subjectOf(key||'')
   const valid=Object.hasOwn(book,subject)&&(
-    isMap?/^\/(ipa|tauhid)(\/[0-6])?$/.test(path):
+    isMap?/^\/[a-z]+(\/[0-6])?$/.test(path):
     isJournal?(!sub||(ids.includes(sub)&&subjectOf(sub)===subject))&&path.split('/').length<=4:
     ids.includes(key)&&sub===undefined)
   let cleanup,detach,voice
@@ -155,7 +156,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
   const tile=(id,fromJournal=false)=>{
     const p=get(id),open=canPlay(id,done)
     const hint=fromJournal?'Baca Tanda':p.complete?'Selesai':!open?'Lihat syarat':Object.keys(p.state).length?'Lanjut':'Mulai'
-    return `<article class="jl-tile" data-kind="${id[3]||id[0]}">
+    return `<article class="jl-tile" data-kind="${id[0]==='B'?'L':id[3]||id[0]}">
       <a href="${fromJournal?card(id):play(id)}"><img src="/jalur/potret/${id}.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><div><small>${field(id)} · ${id}</small><h3>${title(id)}</h3>
       <span>${p.done?icon('check',16):''} ${hint} ${icon('right',15)}</span></div></a>
       ${fromJournal?'':`<a class="jl-paper" href="#/lembar/${id}" aria-label="Lembar dan unduhan ${id}">${icon('book',19)} Lembar &amp; unduhan</a>`}
@@ -164,15 +165,15 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
   style('tauhid')
   if(isMap){
     const recent=last(subject),g=+(key??recent?.[1]??0)
-    const tauhid=subject==='tauhid',group=activityIds(subject,g),entry=group[0]
-    const hero=tauhid?pelajaran[entry].goal:units[entry].intro
+    const tauhid=subject==='tauhid',kata=subject==='bahasa',group=activityIds(subject,g),entry=group[0]
+    const hero=kata?group.map(k=>bahasa[k].goal).join(' '):tauhid?pelajaran[entry].goal:units[entry].intro
     const progress=group.filter(done).length
     const resume=recent&&group.includes(recent)&&!get(recent).complete?recent:null
     const go=resume||group.find(id=>!done(id))||entry
     render(book[subject],`${menu(subject,icon)}<section class="jl-book">
       <header class="jl-cover ${subject}">
         <div class="jl-judul"><div class="eyebrow">${book[subject]}</div>
-        <h1>${tauhid?title(entry):units[entry].story}</h1><p>${hero}</p>
+        <h1>${kata?(g<3?'Susun suku kata, lalu kalimat':'Ayo berbahasa Inggris'):tauhid?title(entry):units[entry].story}</h1><p>${hero}</p>
         <div class="jl-actions">${link(play(go),resume?'Lanjut '+resume:progress===group.length?'Buka lagi':progress?'Lanjut belajar':'Mulai belajar',true)}
         ${link('#/jurnal/'+subject,'Jurnal Tanda')}
         ${tauhid?link('#/tilawah','Tilawah'):''}
@@ -183,7 +184,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
       <div class="jl-title"><h2>${gradeName(g)}</h2><b>${progress} dari ${group.length} selesai</b></div>
       <div class="jl-list">${group.map(id=>tile(id)).join('')}</div>${audioBar}
     </section>`)
-    voice.say(tauhid?'UI-03':'UI-02')
+    voice.say(kata?'BU-1':tauhid?'UI-03':'UI-02')
     return api
   }
   if(isJournal){
@@ -191,7 +192,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     render('Jurnal Tanda',`<section class="jl-book">${back(sub?play(sub):'#/'+subject)}
       <h1>Jurnal Tanda</h1>
       <div class="jl-actions"><button class="btn outline" data-action="journal">Matematika</button>
-      ${link('#/jurnal/ipa','IPA',subject==='ipa')}${link('#/jurnal/tauhid','Tauhid',subject==='tauhid')}</div>
+      ${link('#/jurnal/ipa','IPA',subject==='ipa')}${link('#/jurnal/tauhid','Tauhid',subject==='tauhid')}${link('#/jurnal/bahasa','Bahasa',subject==='bahasa')}</div>
       <p>${found.length?'Buka kembali pengamatan dan renunganmu.':'Setelah satu kegiatan selesai, Tandanya bisa dibuka di sini.'}</p>
       <div class="jl-list">${found.map(id=>tile(id,true)).join('')}</div></section>`)
     return api
@@ -242,6 +243,23 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     if(ready)end.push('UI-'+(11+g))
     if(finals[id])voice.cue(...end)
     else voice.say(...end)
+    return api
+  }
+  if(bahasa[id]){
+    // Bahasa memakai rangka layar penuh yang sama dengan Halaman dan bonus.
+    let layar
+    cleanup=()=>layar?.destroy()
+    page(title(id),'<p class="loading">Menyiapkan kereta…</p>')
+    import('../bonus/bonus.mjs').then(({openBonus})=>{
+      if(signal.aborted)return
+      if(!p.damaged)records.save(id,p.state)
+      layar=openBonus({path,main,sound,toast,openLesson,escapeText,pelajaran:{id,judul:title(id),pulang:mapOf(id),state:p.state,
+        save:state=>{if(!signal.aborted)records.save(id,state)},
+        finish:state=>{if(signal.aborted)return;records.save(id,state,true);openLesson(card(id))}}})
+    }).catch(error=>{
+      console.error(error)
+      if(!signal.aborted)main.innerHTML='<p class="loading">Kegiatan belum bisa dibuka. Coba sambungkan internet dan muat ulang.</p>'
+    })
     return api
   }
   const type=finals[id]?'final':units[id]?'lab':'tauhid'

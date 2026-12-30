@@ -10,6 +10,7 @@
 .jalur-nav a[aria-current=page],.jl-grades a[aria-current=page]{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 3px var(--deep)}
 .jalur-nav a[aria-current=false]:nth-child(2) svg{color:#1972b8}
 .jalur-nav a[aria-current=false]:nth-child(3) svg{color:#a75e0e}
+.jalur-nav a[aria-current=false]:nth-child(4) svg{color:#8a3f8f}
 .jalur-nav button,.jl-head :is(a,button),.jl-audio button{min-width:48px}
 .jalur-nav [aria-pressed=true],.jl-audio [aria-pressed=true]{background:var(--gold);color:var(--ink)}
 .jalur-nav :focus,body[data-view=jalur] :is(a,button,summary):focus{outline:3px solid #bd6912;outline-offset:2px}
@@ -39,6 +40,7 @@ body[data-view=jalur] #utama{overflow-y:auto;overscroll-behavior-y:contain;scrol
 .jl-tile :is(small,span){display:flex;color:var(--teal);align-items:center;gap:5px;font-size:14px;font-weight:900}
 .jl-tile small{color:#8a5b08}
 .jl-tile[data-kind=B] small{color:#2f7a3d}
+.jl-tile[data-kind=L] small{color:#8a3f8f}
 .jl-tile[data-kind=E] small{color:#2c6598}
 .jl-tile[data-kind=K] small{color:#754f9f}
 .jl-tile h3{margin:3px 0 10px;font:900 18px/1.18 var(--font)}

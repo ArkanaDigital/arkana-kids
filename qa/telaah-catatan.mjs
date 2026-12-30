@@ -71,6 +71,7 @@ export const catatan={
   S4:'Periksa batas simpulan dari pengamatan dan tugas menjaga titipan.',
   S5:'Tinjau pengingat menjaga nikmat air di samping pengukuran dan pencatatan.',
   S6:'Bedakan keputusan berdasarkan bukti dari pengingat mengenai ikhtiar dan tawakal.',
+  ...Object.fromEntries(Array.from({length:7},(_,g)=>['B'+g,'Periksa kaitan pendengaran, penglihatan dan hati dengan belajar bahasa serta adab mendengarkan dan berkata baik.'])),
   F4:'Periksa hubungan amanah dan keputusan lampu. Tinjau apakah dalil utama cukup mendukung rumusan renungan tentang cahaya.',
   F5:'Tinjau cara bersyukur atas air dan kepentingan pihak lain tanpa menetapkan bagian wajib lewat angka simulasi.',
   F6:'Periksa pertolongan, musyawarah dan tawakal serta bentuk kepedulian terhadap tepian dan kapal lain.',

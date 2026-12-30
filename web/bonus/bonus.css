@@ -20,6 +20,7 @@ body[data-view=bonus] main.frame:has(>.bn){position:fixed;inset:0;max-width:none
 .bn-kata[data-oleh=tera] b{color:#a65b12}.bn-kata[data-oleh=lipat] b{color:#7a4bb0}
 .bn-ulang{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--teal);border-radius:14px;padding:0;cursor:pointer}
 .bn-ulang[data-speaking=true]{background:#d3f8ed}
+.bn-lidah{flex:none;width:44px;height:44px;margin:0 -11px 0 4px;border:0;border-radius:14px;background:#e3f4ef;color:var(--teal);font-family:inherit;font-size:14px;font-weight:800;padding:0;cursor:pointer}
 .bn-bawah{position:absolute;z-index:3;inset:auto 0 0;padding:0 10px max(10px,env(safe-area-inset-bottom));pointer-events:none}
 .bn-bawah>*{pointer-events:auto}
 .bn-laci{display:flex;gap:8px;overflow-x:auto;overscroll-behavior:contain;background:#fffaf0f0;border-radius:24px;padding:8px;box-shadow:0 4px 14px #12344a33;max-width:860px;margin:0 auto;min-height:92px;align-items:center;scrollbar-width:none;touch-action:pan-x}
@@ -72,7 +73,7 @@ body[data-view=bonus] main.frame:has(>.bn){position:fixed;inset:0;max-width:none
 @keyframes bn-ajak{from{margin-top:-3px}to{margin-top:7px}}
 
 /* Daftar pintu */
-.bn-daftar{padding:10px 0 40px;max-width:1040px;margin:0 auto}
+.bn-daftar{padding:10px 0 40px;width:100%;max-width:1040px;margin:0 auto}
 .bn-atas.diam{position:static;pointer-events:auto}
 .bn-atas.diam h1{color:var(--ink);text-shadow:none;font-size:26px}
 .bn-kunci{display:flex;align-items:center;gap:5px;background:#ffefc4;color:#6a4a08;border-radius:17px;height:48px;padding:0 14px;font-size:20px}
@@ -81,6 +82,7 @@ body[data-view=bonus] main.frame:has(>.bn){position:fixed;inset:0;max-width:none
 .bn-rak{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .bn-pintu{position:relative;display:grid;align-content:start;gap:1px;background:#fff;border-radius:24px;padding:8px 8px 12px;text-decoration:none;color:var(--ink);box-shadow:0 4px 0 #dbe6e0,0 0 0 1.5px #dbe6e0;text-align:center}
 .bn-pintu img{width:100%;height:auto;aspect-ratio:1.25;object-fit:contain;background:#e2f1e6;border-radius:18px}
+.bn-pintu img[src*=main-]{object-fit:cover}
 .kisah .bn-pintu img{background:#efe9f8}
 .bn-pintu strong{font:900 17px/1.15 var(--font);margin-top:7px;text-wrap:balance}
 .bn-pintu span{font-size:14.5px;line-height:1.2;color:var(--muted)}
@@ -132,3 +134,8 @@ body[data-view=bonus] main.frame:has(>.bn){position:fixed;inset:0;max-width:none
 .bn-nama{position:absolute;left:0;top:0;z-index:3;transform:translate(-50%,-10%);background:#fffaf0ee;border-radius:12px;padding:3px 10px;font:900 15px/1.2 var(--font);color:#0c5450;pointer-events:none}
 .bn[data-mode=kue] .bn-pilihan{gap:6px}
 .bn[data-mode=kue] .bn-pilihan button{font-size:14.5px;min-height:58px;padding:4px 2px;border-radius:18px}
+
+/* Kegiatan Bahasa */
+.bh-arti{margin:0 auto 8px;width:max-content;max-width:100%;padding:6px 15px;background:#fffaf0f0;border-radius:15px;font-size:17px;font-weight:800;line-height:1.2;text-align:center;color:#33505f}
+.bn-pilihan.bh-satu button{flex:0 1 auto;min-width:150px;min-height:54px;grid-auto-flow:column;align-items:center;gap:9px;padding:6px 18px}
+.bn-pilihan .bh-lanjut{background:var(--teal);color:#fff;box-shadow:0 4px 0 #0a504b,0 6px 14px #12344a44}

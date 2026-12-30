@@ -2,6 +2,7 @@
 import {cerita,infoMainan} from './daftar.mjs'
 import {daftarCerita,langkahCerita} from './naskah.mjs'
 import {inggris} from './naskah-en.mjs'
+import {inggrisKah,pilihBahasa} from './bahasa.mjs'
 import {bunyiMainan} from './mainan.mjs'
 
 const waktu=id=>/^C(07|12|13|24)$/.test(id)?(id==='C07'?'sore':'malam'):/^C(16|20)$/.test(id)?'sore':'pagi'
@@ -9,11 +10,10 @@ const ajak={id:{ketuk:n=>`Ketuk ${n.toLowerCase()}`,geser:n=>`Geser ${n.toLowerC
 
 export async function putarCerita(alat,id){
   const {hadiah,bunyi,sound,ikon,signal,escapeText}=alat,info=cerita.find(c=>c.id===id),langkah=langkahCerita(id),en=inggris[id].split('\n')
-  let bahasa='id'
-  try{if(localStorage.getItem('arkana.cerita.bahasa')==='en')bahasa='en'}catch{}
+  let bahasa=inggrisKah()?'en':'id'
   const L=alat.rangka({judul:info.nama,pulang:'#/pintu',labelPulang:'daftar cerita',mode:'cerita'})
   let D=await alat.dunia(L,{suasana:waktu(id),angkat:15,longgar:1.03,
-    titik:()=>innerWidth<innerHeight?[[-2.55,0,1.1],[2.55,0,1.1],[-2.5,1.7,-1.2],[2.5,1.7,-1.2]]:[[-3,0,1.2],[3,0,1.2],[-3,1.9,-1.4],[3,1.9,-1.4]],
+    titik:()=>innerWidth<innerHeight?[[-2.35,0,1.1],[2.35,0,1.1],[-2.35,1.7,-1.2],[2.35,1.7,-1.2]]:[[-3,0,1.2],[3,0,1.2],[-3,1.9,-1.4],[3,1.9,-1.4]],
     aman:(l,t)=>({atas:t<430?64:Math.max(130,t*.2),bawah:t<430?68:Math.max(84,t*.14)})})
   if(!D)return
   const {M}=D,benda=new Map(),kata=langkah.filter(l=>l.jenis==='kata').length
@@ -26,12 +26,14 @@ export async function putarCerita(alat,id){
   // Nomor kalimat dipakai bersama oleh naskah Indonesia dan Inggris.
   let n=0
   for(const l of langkah)if(l.jenis==='kata')l.ke=n++
+  /** Simpan suara cerita ini supaya bisa diputar lagi tanpa internet. */
+  const ingatSuara=()=>navigator.serviceWorker?.ready.then(r=>r.active?.postMessage({remember:langkah.filter(l=>l.jenis==='kata').map(l=>'/assets/'+baris(l).clip+'.mp3')})).catch(()=>{})
   const baris=l=>bahasa==='id'?l:{role:l.role,text:en[l.ke],clip:'voices/cerita-en-'+l.kunci}
 
   const batasi=p=>{p.x=Math.max(-2.7,Math.min(2.7,p.x));p.z=Math.max(-1.35,Math.min(1.6,p.z));return p}
   function muncul(l){
     if(benda.has(l.benda))return
-    const g=D.mainan(l.benda,{besar:l.besar})
+    const g=D.mainan(l.benda,{besar:l.besar*1.12})
     D.tambah(g,[l.x,0,l.z],{jangkau:46,ketuk(){if(tunggu?.benda===l.benda&&tunggu.jenis==='ketuk')return tunggu.beres();main(l.benda,.35)}})
     benda.set(l.benda,g);D.muncul(g);bunyi.main('plup',{kuat:.35})
     // Tokoh memberi ruang bila bendanya muncul tepat di tempatnya.
@@ -114,17 +116,18 @@ export async function putarCerita(alat,id){
     }
     if(b.matches('[data-bahasa]')){
       bahasa=bahasa==='id'?'en':'id';labelBahasa()
-      try{localStorage.setItem('arkana.cerita.bahasa',bahasa)}catch{}
+      pilihBahasa(bahasa);ingatSuara()
       if(!jeda){putaran++;L.diam();tunggu?.batal();jalan(i)}
     }
   },{signal})
   D.ketukTokoh=n=>D.senang(n)
-  for(const s of ['kila','tera'])D.tokoh[s].akar.position.z=-.6
+  for(const s of ['kila','tera']){D.tokoh[s].akar.position.z=-.6;D.tokoh[s].akar.scale.setScalar(1)}
   // Benda pembuka sudah ada sebelum cerita dimulai.
   await D.mulai()
   if(signal.aborted)return
+  ingatSuara()
   bunyi.siapkan('plup',...new Set(langkah.filter(l=>l.benda).map(l=>bunyiMainan[l.benda])))
-  if(L.kanvas.bonus)L.kanvas.bonus.game={langkah,benda,get ke(){return i},lompat(){tunggu?tunggu.beres():(putaran++,L.diam(),jalan(i+1))},get tunggu(){return tunggu}}
+  if(L.kanvas.bonus)L.kanvas.bonus.game={langkah,benda,get ke(){return i},jawab(){L.kanvas.bonus.game.lompat();return true},lompat(){tunggu?tunggu.beres():(putaran++,L.diam(),jalan(i+1))},get tunggu(){return tunggu}}
   if(navigator.userActivation?.hasBeenActive===false)setJeda(true)
   else jalan(0)
   return ()=>{putaran++;tunggu?.batal()}
