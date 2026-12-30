@@ -200,7 +200,11 @@ export async function panggung(root,{game,sound,simpanan,putus}){
     const lama=pajangan,awal=!terakhir,asalKetuk=tapped&&lama.get(tapped)
     pajangan=new Map()
     terakhir={items,tapped,view}
-    if(root.dataset.dunia!=='siap'){root.dataset.dunia='siap';bunyi?.suasana(L.suasana||'teluk')}
+    if(root.dataset.dunia!=='siap'){
+      root.dataset.dunia='siap'
+      pantau.observe(root);pantau.observe(field)
+      bunyi?.suasana(L.suasana||'teluk')
+    }
     if(!uji?.henti)M.mulai()
     const sisa=new Set(lama.values())
     for(const item of items){
@@ -323,7 +327,8 @@ export async function panggung(root,{game,sound,simpanan,putus}){
         else gerak.lompat(b.g,b.tuju.di,{ukuran:b.tuju.s,tinggi:.25,detik:.36})
       }
     },
-    pause(){pegang=null;M.berhenti();bunyi?.suasana(null);delete root.dataset.dunia},
+    // Perubahan ukuran di papan 2D tidak boleh menggambar ulang peta kedalaman laut.
+    pause(){pegang=null;pantau.disconnect();M.berhenti();bunyi?.suasana(null);delete root.dataset.dunia},
     rotate(n){kamera.putar(n===null||diam?0:n*.11)},
     destroy(){
       if(!hidup)return
