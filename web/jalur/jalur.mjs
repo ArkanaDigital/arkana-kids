@@ -1,5 +1,5 @@
 import {menu} from './menu.mjs'
-import {openRecords,ids,gradeName,subjectOf,activityIds,labIds,mapOf,canPlay} from './progres.mjs'
+import {openRecords,ids,gradeName,subjectOf,activityIds,labIds,mapOf,canPlay,bekal} from './progres.mjs'
 import {lines} from './dialog.mjs'
 import {units} from './lab-data.mjs'
 import {tanda,pelajaran,suaraTanda,rujukan} from './tauhid-sumber.mjs'
@@ -231,6 +231,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     const next=group.find(k=>!done(k))||(g<6?activityIds(subject,g+1)[0]:null)
     const ready=next&&finals[next]&&canPlay(next,done)
     const result=load(id)
+    const alat=typeof result.punya==='boolean'&&bekal(id,result,done)
     render('Tanda · '+title(id),`<section class="jl-book jl-read">
       ${back(mapOf(id),'Peta')}<div class="eyebrow">Tanda · ${gradeName(g)}</div><h1>${title(id)}</h1>
       ${audioBar}
@@ -240,6 +241,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
         <button class="btn outline" data-again>Main lagi</button>
       </div>
       ${units[id]&&typeof result.evidence==='string'?'<p class="jl-evidence">Catatanku · '+escapeText(result.evidence)+'</p>':''}
+      ${alat?'<p data-bekal>'+alat.nama+(alat.punya?' milik tim sudah disimpan.':' pinjaman sudah dikembalikan.')+'</p>':''}
       ${tanda(id,result)}
     </section>`)
     main.querySelector('[data-again]').onclick=()=>{
@@ -268,16 +270,18 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     try{
       const {mount}=await (type==='lab'?import('./lab.mjs'):type==='tauhid'?import('./tauhid.mjs'):import('./final.mjs'))
       if(signal.aborted)return
-      const context={id,signal,state:p.state,plain:plain(),variant:p.variant,exit,done,load,
+      const alat=bekal(id,p.state,done)
+      const catat=state=>alat?{...state,punya:alat.punya}:state
+      const context={id,signal,state:p.state,plain:plain(),variant:p.variant,exit,done,load,alat,
         journal:()=>openLesson(journal(id)),line:key=>lines[key],...voice,
         fx:key=>!signal.aborted&&sound.play(key),
-        save:state=>{if(!signal.aborted)records.save(id,state)},
+        save:state=>{if(!signal.aborted)records.save(id,catat(state))},
         finish:state=>{
           if(signal.aborted)return
-          records.save(id,state??get(id).state,true)
+          records.save(id,catat(state??get(id).state),true)
           openLesson(card(id))
         }}
-      if(!p.damaged)records.save(id,p.state)
+      if(!p.damaged)records.save(id,catat(p.state))
       cleanup=mount(root,context)
       if(p.damaged)toast('Catatan ini tidak terbaca. Kita mulai dari titik aman.')
     }catch(error){

@@ -83,11 +83,15 @@
  .lab-wrap button:active{transform:translateY(3px)}
  .lab-run .lab-travel{animation:lab-advance var(--lab-t) ease-in both}
  .lab-pulse{animation:lab-ripple .42s ease-in-out 2 alternate}
+ .lab-run .lab-board .lab-travel{animation-timing-function:cubic-bezier(.333333,0,.666667,.333333)}
+ .lab-board .lab-pulse{animation-delay:var(--lab-t);animation-fill-mode:backwards}
+ .lab-choices:has(.lab-last) .lab-choice:not(.lab-last) .lab-board :is(.lab-travel,.lab-pulse){animation:none}
  .lab-last .lab-art{animation:lab-set .3s ease-out}
 }
 .lab-run .lab-travel{transform:translate(var(--lab-x),var(--lab-y))}
+.lab-reverse .lab-board{transform-origin:center;transform:scaleX(-1)}
 @keyframes lab-advance{from{transform:translate(0,0)}to{transform:translate(var(--lab-x),var(--lab-y))}}
-@keyframes lab-ripple{from{opacity:.2}to{opacity:1}}
+@keyframes lab-ripple{from{opacity:0}to{opacity:1}}
 @keyframes lab-set{from{transform:translateY(-4px)}to{transform:translateY(0)}}
 @media(max-width:720px){
  .lab-wrap{gap:10px;border-radius:18px;padding:14px 12px}

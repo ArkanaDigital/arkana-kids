@@ -94,7 +94,7 @@ const steps={
     tap('roll','Ketuk bola dan kubus.',['Bola','Kubus'],'Lihat bel di ujung papan.',[1,2],{fx:'knock'}),
     pick('Apa yang mengenai bel?',['Bola','Kubus'],0,'Ikuti riak bunyinya.',[17],{art:'roll',fail:3,success:4}),
     trial('lightbox','Pindahkan lampu.',[['Lampu','Kiri','Kanan']],[[1]],'Ketuk sisi lain.',[5,6],{fail:7,move:'Geser lampu',demo:18}),
-    pick('Pasang kancingnya.',box,0,'Cari bulatan kecil di kotak.',[28],{art:'lock',success:8,short:true,fail:7}),
+    pick('Pasang kancingnya.',box,0,'Cari bulatan kecil di kotak.',[28],{art:'lock',success:8,short:true,fail:28}),
     guess('Papan mana yang lebih cepat?',['Landai','Curam'],[21],{art:'ramp'}),
     tap('ramp','Ketuk kedua papan.',['Landai','Curam'],'Amati riak di bel.',[21],{fx:'bell'}),
     pick('Bel mana lebih dahulu?',['Landai','Curam'],1,'Bandingkan gerak bola dari awal.',[22],{art:'ramp',transfer:true}),
@@ -315,8 +315,8 @@ Object.assign(steps,{
     trial('slope','Bandingkan dua lereng dengan tanah sama dan empat takar hujan.',[angle,['Hujan','4 takar','8 takar']],[[0,0],[1,0]],'Tunggu waktu yang sama. Timbang endapan.',[25],{move:'Alirkan hujan',fx:'water'}),
     pick('Mana yang merupakan pengamatan di teluk?',['Sensor 08.00 menunjukkan indeks 1','Proyeksi sesudah lintasan berikutnya 2'],0,'Cari waktu dan pembacaan alat.',[13,14],{fail:15}),
     pick('Kekeruhan naik sesudah hujan dan kapal lewat. Apakah jumlah konsumen pasti turun karena kapal?',['Ya','Belum cukup data'],1,'Pisahkan hujan dan lintasan kapal. Hitung populasi dalam survei tersendiri.',[15]),
-    trial('route','Bandingkan dua prakiraan dari indeks 1. Tepi menambah 1, Luar tetap.',route,[[0,0],[1,0]],'Batas 3. Sisa energi sudah memperhitungkan penjemputan Bak.',[26],{move:'Pratinjau'}),
-    trial('route','Sensor baru menunjukkan 3. Bandingkan ulang kedua prakiraan.',route,[[0,1],[1,1]],'Ubah indeks awal untuk kedua jalur.',[14],{start:[0,1],move:'Pratinjau',transfer:true}),
+    trial('route','Mulai dengan 40 energi dan indeks 1. Bandingkan prakiraan Tepi (A) dan Luar (C).',route,[[0,0],[1,0]],'Tepi menambah 1, Luar tetap. Batas 3. Sisa energi sudah memperhitungkan penjemputan Bak.',[26],{move:'Pratinjau'}),
+    trial('route','Sensor baru menunjukkan 3. Bandingkan lagi kedua prakiraan dengan 40 energi awal.',route,[[0,1],[1,1]],'Ubah indeks awal untuk kedua jalur.',[14],{start:[0,1],move:'Pratinjau',transfer:true}),
     pick('Batas kekeruhan 3. Pilih rute untuk menjaga tepian dan menjemput Bak.',['Tepi dengan rencana A','Luar dengan rencana C'],1,'Gunakan hasil dengan pembacaan baru dan energi tersisa.',[26],{transfer:true,success:16})
   ]
 })

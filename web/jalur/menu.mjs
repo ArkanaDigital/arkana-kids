@@ -50,11 +50,23 @@ export function menusWithGamepad(){
     }
     if(!pressed(0)&&(dir===undefined||(!pressed(dir)&&now<repeat)))return
     const scope=dialog||document
-    const focusable=[...scope.querySelectorAll('a[href],button:not(:disabled),summary,input,select')].filter(b=>b.getClientRects().length&&!b.closest('[inert],.skip')&&getComputedStyle(b).visibility==='visible')
+    // Chrome dapat melaporkan kotak tautan di dalam <details> tertutup
+    // walaupun focus() di sana tidak memindahkan fokus dari <summary>.
+    const focusable=[...scope.querySelectorAll('a[href],button:not(:disabled),summary,input:enabled,select:enabled')].filter(b=>
+      !b.closest('[inert],.skip,details:not([open]) > :not(summary)')&&b.getClientRects().length&&getComputedStyle(b).visibility==='visible')
     if(!focusable.length)return
     const index=focusable.indexOf(document.activeElement)
-    if(pressed(0)&&index>=0)return focusable[index].click()
     repeat=now+(pressed(dir)?380:175)
+    // Arah atas dan bawah tetap untuk berpindah fokus. Pilihan asli browser
+    // tidak bisa dibuka dengan klik dari Gamepad API di semua perangkat.
+    const select=focusable[index]
+    if(select?.matches('.jl-pilih select')&&(dir===14||dir===15||pressed(0))){
+      const count=select.options.length
+      select.selectedIndex=(select.selectedIndex+(dir===14?-1:1)+count)%count
+      select.dispatchEvent(new Event('change',{bubbles:true}))
+      return
+    }
+    if(pressed(0)&&index>=0)return focusable[index].click()
     const n=index<0?Math.max(0,focusable.findIndex(b=>b.closest('main'))):(index+([12,14].includes(dir)?-1:1)+focusable.length)%focusable.length
     focusable[n].focus({preventScroll:true})
     focusable[n].scrollIntoView({block:'nearest',inline:'nearest'})

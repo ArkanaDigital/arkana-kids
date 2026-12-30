@@ -35,7 +35,7 @@ function aman(state,id){
 }
 
 export function mount(root,ctx){
-  const {id,signal}=ctx,k=+id[1],baru=()=>awal(id,ctx.variant,k>4&&ctx.done('F'+(k-1)))
+  const {id,signal}=ctx,k=+id[1],baru=()=>awal(id,ctx.variant,ctx.alat?.punya??false)
   let s=aman(ctx.state,id)?structuredClone(ctx.state):baru()
   let latihan=null
   if(aman(s.latihan,id)){
@@ -223,6 +223,7 @@ export function mount(root,ctx){
         btn('Jurnal',ctx.journal)+btn('Ke peta kelas',ctx.exit)}
     }
     if(s.scene==='awal')return {judul:judul[k-4],isi:'<p>'+tujuan[k-4]+'</p>'+
+      (ctx.alat?'<p data-bekal>'+ctx.alat.nama+(s.punya?' milik tim.':' pinjaman. Kita kembalikan setelah misi.')+'</p>':'')+
       utama('Mulai misi',()=>{ctx.fx(k===4?'double':'bell');mulai(s,gui)})+btn('Latihan kendali',latih)+
       '<p class="fn-kecil">Simulasi fiksi. Alat dan angka hanya untuk belajar di sini.</p>'}
     if(s.scene==='jalan')return mengemudi()

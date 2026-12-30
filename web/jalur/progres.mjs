@@ -8,6 +8,17 @@ export const subjectOf=id=>id.startsWith('T')?'tauhid':'ipa'
 export const mapOf=id=>'#/'+subjectOf(id)+'/'+id[1]
 export const canPlay=(id,done)=>ids.includes(id)&&(!id.startsWith('F')||labIds(+id[1]).every(done))
 
+// Asal titipan ditetapkan saat kegiatan dibuka. Menamatkan kelas lain ketika
+// sedang meminjam tidak mengubah titipan di tengah perjalanan.
+export function bekal(id,state,done){
+  const g=+id[1]
+  if(!g||id.startsWith('T')||id==='F4')return
+  const nama=['','Laci catatan','Nomor dua baki','Rak penyangga','Undangan observatorium','Prisma pengukur','Peta jalur air'][g]
+  const punya=typeof state.punya==='boolean'?state.punya:
+    g>=5?done('F'+(g-1)):labIds(g-1).every(done)
+  return {nama,punya}
+}
+
 export function codeId(input){
   if(typeof input!=='string')return
   const raw=input.trim().replace(/^https:\/\/kids\.arkana\.app\/#\/jelajah\//,'').toUpperCase()

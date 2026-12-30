@@ -1,4 +1,5 @@
-// node qa/final.mjs [sentuh|stik] [4|5|6] [peta]
+// node qa/final.mjs [sentuh|stik] [4|5|6] [peta] [lengkap]
+// Opsi lengkap memakai satu skema dari lembar pertama sampai jurnal, tanpa isian awal.
 // Profil lokal baru, empat laporan IPA sintetis per kelas. Stik adalah
 // simulasi Gamepad API standar. Bukan bukti pengujian PS, iOS atau Android fisik.
 import assert from 'node:assert/strict'
@@ -8,6 +9,8 @@ import {join} from 'node:path'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
 import {createAppServer} from '../server/index.mjs'
+import {labIds} from '../web/jalur/progres.mjs'
+import {ujiLab} from './lab.mjs'
 
 // FINAL_RECORD menunjuk direktori bukti. Rekam hanya tab lokal dengan profil
 // sintetis, tanpa audio, lewat DevTools. FFmpeg diperlukan hanya untuk opsi ini.
@@ -44,6 +47,7 @@ async function rekam(page,k){
 }
 const {chromium}=createRequire(import.meta.url)('playwright')
 const args=process.argv.slice(2),pad=args.includes('stik'),tanpa=args.includes('peta')
+const lengkap=args.includes('lengkap')
 const server=createAppServer({publicOrigin:''})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
   args:tanpa?['--disable-webgl']:process.env.FINAL_GPU==='metal'?['--use-angle=metal','--enable-gpu']:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
@@ -72,8 +76,7 @@ try{
   page.setDefaultTimeout(30000)
   const nama=x=>page.getByRole('button',{name:x,exact:true})
   const lihat=async x=>nama(x).waitFor()
-  const tombol=async x=>{
-    const b=nama(x)
+  const aktifkan=async b=>{
     if(process.env.FINAL_RECORD)await page.waitForTimeout(210)
     try{
       if(!pad)await b.tap()
@@ -85,10 +88,11 @@ try{
         throw Error('Tombol tidak terjangkau dari stik')
       })
     }catch(e){
-      console.error('Aksi gagal',x,await page.locator('#utama').innerText().catch(()=>''))
+      console.error('Aksi gagal',String(b),await page.locator('#utama').innerText().catch(()=>''))
       throw e
     }
   }
+  const tombol=x=>aktifkan(nama(x))
   const pilih=async(...list)=>{for(const x of list)await tombol(x)}
   const tambah=async (nama,n)=>{for(let i=0;i<n;i++)await tombol('Tambah '+nama)}
   const jalan=async(tujuan,tambat='Buka pos',tengah=false)=>{
@@ -105,14 +109,21 @@ try{
     await tombol('Lanjut')
   }
   await page.goto(url+'ipa/4')
-  await page.evaluate(async()=>{
+  if(!lengkap)await page.evaluate(async()=>{
     const {openRecords,labIds}=await import('/jalur/progres.mjs')
     const records=openRecords(localStorage)
     for(const g of [4,5,6])for(const id of labIds(g))records.save(id,{},true)
   })
   for(const k of [4,5,6].filter(k=>!args.some(a=>/^\d$/.test(a))||args.includes(String(k)))){
-    await page.goto(url+'jelajah/F'+k)
+    if(lengkap){
+      const route=labIds(k)
+      await page.goto(url+'lembar/'+route[0])
+      await ujiLab(page,url,route,errors,aktifkan)
+      await aktifkan(page.locator('a[href="#/jelajah/F'+k+'"]'))
+    }else await page.goto(url+'jelajah/F'+k)
     await lihat('Latihan kendali')
+    const punya=k>4&&!!(await simpan(k-1))?.done
+    if(k>4)assert.match(await page.textContent('[data-bekal]'),punya?/milik tim/:/pinjaman/)
     if(!tanpa)await page.locator('.fn-mini[hidden]').waitFor({state:'attached'})
     const stop=await rekam(page,k)
     if(stop)await page.waitForTimeout(850)
@@ -191,8 +202,17 @@ try{
     await lihat('Main lagi')
     const p=await simpan(k)
     assert.ok(p.done&&p.result.tanda)
+    if(k>4){
+      assert.equal(p.result.punya,punya)
+      assert.match(await page.textContent('[data-bekal]'),punya?/disimpan/:/dikembalikan/)
+    }
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
     await stop?.()
+    if(lengkap){
+      await aktifkan(page.locator('a[href="#/jurnal/ipa"]'))
+      await aktifkan(page.locator('a[href="#/tanda/F'+k+'"]'))
+      assert.deepEqual(await simpan(k),p)
+    }
     await tombol('Main lagi')
     await lihat('Mulai misi')
     assert.equal((await simpan(k)).state.v,1)

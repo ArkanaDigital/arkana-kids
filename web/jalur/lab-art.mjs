@@ -33,11 +33,15 @@ function sketch(tool,x,shown,v,recolor){
   switch(tool){
     case 'roll':case 'ramp':case 'slide':{
       const cube=tool==='slide'||(tool==='roll'&&a)
-      const move=!cube||(tool==='slide'&&a), start=tool==='ramp'&&!a?62:35
-      const speed=tool==='ramp'&&!a?1.35:.62
-      return path('M15 '+start+'L197 103H15Z',tool==='slide'&&a?blue:'#edbe75')+
-        line(16,115,218,115)+r(198,86,23,27,yellow,10)+line(194,109,225,109)+
-        (move&&shown?ripple(218,84):'')+slide(cube?r(22,start-24,25,25,a?purple:aqua):ball(35,start-11),move?146:0,move?103-start-2:0,speed)
+      // Ubah hanya kemiringan, pertahankan jarak tempuh di papan dan tinggi benda dari permukaannya.
+      const move=!cube||(tool==='slide'&&a),degrees=tool==='ramp'&&!a?12:23
+      const angle=degrees*Math.PI/180,dx=150*Math.cos(angle),dy=150*Math.sin(angle)
+      const x=178-dx,y=103-dy,cx=x+14*Math.sin(angle),cy=y-14*Math.cos(angle)
+      const speed=.9*Math.sqrt(Math.sin(23*Math.PI/180)/Math.sin(angle))
+      const item=cube?'<g transform="rotate('+degrees+' '+cx+' '+cy+')">'+r(cx-14,cy-14,28,28,a?purple:aqua)+'</g>':ball(cx,cy)
+      return '<g class="lab-board" style="--lab-t:'+speed+'s">'+path('M'+x+' '+y+'L178 103H'+x+'Z',tool==='slide'&&a?blue:'#edbe75')+
+        line(16,115,218,115)+r(192+14*Math.sin(angle),82,21,27,yellow,10)+line(194,109,225,109)+
+        (move&&shown?ripple(216,77):'')+slide(item,move?dx:0,move?dy:0,speed)+'</g>'
     }
     case 'lightbox':{
       const lx=a?201:37
@@ -114,11 +118,14 @@ function sketch(tool,x,shown,v,recolor){
           r(171,12,18,94,white,9)+r(175,y,10,111-y,peach,5,'none')+circle(180,109,12,peach)+
           repeat(4,i=>line(192,106-i*28,201,106-i*28)+txt(216,110-i*28,20+i*4,12)))
     }
-    case 'scale':return r(37,86,166,36,grey)+cup(a?53:86,a?38:7,a?134:68,a?47:78,a?23:58)+r(84,91,72,24,white)+txt(120,109,shown?(b?100:a?160:140)+' g':b?'0 g':'—')
-    case 'air':return r(37,38,160,58,white)+r(17,57,22,17,a?peach:blue)+ticks(42,39,15,10)+
-      slide(r(185,41,8,52,teal)+r(193,60,36,14,teal),a?-56:-132,0)
-    case 'shadow':return sun([42,96,203][a],33)+r(114,48,12,52,peach)+line(15,104,226,104)+ticks(20,104,10,20)+
-      (shown?line(120,99,[200,140,60][a],99,ink,7)+circle([200,140,60][a],99,6,yellow):'')
+    case 'scale':return r(37,86,166,36,grey)+cup(a?52:91,a?38:7,a?136:58,a?47:78,a?24:60)+r(84,91,72,24,white)+txt(120,109,shown?(b?100:a?160:140)+' g':b?'0 g':'—')
+    case 'air':return r(37,38,160,58,white)+r(17,57,22,17,a?peach:blue)+ticks(45,39,10,14)+
+      slide(r(185,41,8,52,teal)+r(193,60,36,14,teal),a?-56:-126,0)
+    case 'shadow':{
+      const edge=[200,140,60][a],source=240-edge
+      return line(15,104,226,104)+ticks(20,104,10,20)+r(116,66,8,33,peach)+
+        (shown?dash('M'+source+' 33L'+edge+' 99')+line(120,99,edge,99,ink,7)+circle(edge,99,6,yellow):'')+sun(source,33)
+    }
     case 'pump':{
       const {current,litres}=pump(x)
       return path('M38 65V28H88M145 28H202V67H38','none',current?aqua:grey,5)+line(88,28,145,a?28:9)+

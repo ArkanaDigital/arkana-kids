@@ -50,10 +50,11 @@ export function mount(root,ctx){
     const art=t.tap?t.tool:t.art
     const order=t.fixed||t.reverse||t.cards?options.map((_,i)=>t.reverse?options.length-i-1:i):
       permute(options.length,(g+5)*47+state.step*29+variant*137)
-    return '<div class="lab-choices '+(art?'lab-pictures':'')+'">'+order.map(i=>{
+    return '<div class="lab-choices '+(art?'lab-pictures':'')+(art==='ramp'&&t.transfer?' lab-reverse':'')+'">'+order.map(i=>{
       const pos=t.tap?state.selected.findIndex(x=>x[0]===i):state.selected.indexOf(i)
       const checked=pos!==-1,chosen=t.kind==='order'?pos+1:'✓'
-      const drawing=art?panel(art,[i],t.tap?checked:!t.guess,variant,t.recolor):''
+      const params=art==='cover'?[i,Number(!!t.transfer)]:[i]
+      const drawing=art?panel(art,params,t.tap?checked:!t.guess,variant,t.recolor):''
       return button('choice-'+i,drawing+'<span>'+(checked?'<b>'+chosen+'</b>':'')+options[i]+'</span>',
         'lab-choice'+(lastTap===i?' lab-last':''),active(checked))
     }).join('')+'</div>'
@@ -148,6 +149,7 @@ export function mount(root,ctx){
         ((!feedback&&guide(t))?'<small>'+guide(t)+'</small>':'')+'</div>'+tips(t)+navigation+
       '<div class="lab-tools">'+button('help','? Petunjuk')+
       (undo||state.selected.length?button('undo','↶ Batalkan'):'')+button('retry','↻ Ulangi')+'</div>'+
+      (ctx.alat?'<small data-bekal>'+ctx.alat.nama+(ctx.alat.punya?' milik tim.':' pinjaman bengkel. Kita kembalikan setelah kegiatan.')+'</small>':'')+
       notebook(report(steps,state,variant,true))+'</section>'
     root.querySelectorAll('details').forEach((node,n)=>node.open=!!opened[n])
     if(focus){
@@ -161,7 +163,10 @@ export function mount(root,ctx){
     state={...state,...next}
     save()
     draw(focus)
-    if(fx)ctx.fx(fx)
+    const roll=fx&&['knock','bell'].includes(fx)&&root.querySelector('.lab-last .lab-run .lab-board .lab-travel')
+    if(roll&&matchMedia('(prefers-reduced-motion:no-preference)').matches){
+      roll.addEventListener('animationend',()=>{if(!document.hidden&&roll.isConnected)ctx.fx(fx)},{once:true})
+    }else if(fx)ctx.fx(fx)
     spoken(voice)
   }
   function addTest(t,params){
@@ -197,7 +202,7 @@ export function mount(root,ctx){
     const line=ready?t.success:wrong?t.fail:null
     patch({selected:wrong?[]:selected,ready,revisions:state.revisions+Number(wrong)},
       ready?state.step===steps.length-1||t.short?'finish':'next':'choice-'+index,
-      line?t.short?[line,19]:[line]:[],wrong?'retry':t.fx||(ready?'right':'place'))
+      line?t.short&&ready?[line,19]:[line]:[],wrong?'retry':t.fx||(ready?'right':'place'))
   }
   function act(event){
     const node=event.target.closest('[data-lab]')
