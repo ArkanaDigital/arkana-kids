@@ -689,19 +689,11 @@ Game Tauhid. Allah Maha Mendengar, Maha Melihat dan Maha Mengetahui. Tidak ada y
 
 **Kenali nama-Nya**
 
-- **Guru:** Allah memiliki nama-nama yang paling baik. Dengarkan kejadiannya, lalu pilih namanya.
-- **Kila:** Aku berdoa dengan suara yang sangat pelan. Hampir tidak ada bunyinya.
-- *Pertanyaan.* **Guru:** Nama Allah yang mana yang kamu ingat?
-  - Benar: As-Sami‘, Yang Maha Mendengar → Betul. Doa yang paling pelan pun Allah dengar.
-  - Keliru: Al-Khaliq, Yang Maha Pencipta → Itu juga nama Allah. Kejadian ini tentang suara. Nama mana yang cocok?
-- **Tera:** Aku menyimpan rahasia. Tidak kuucapkan dan tidak kutulis. Hanya ada di dalam hatiku.
-- *Pertanyaan.* **Guru:** Nama Allah yang mana yang kamu ingat?
-  - Benar: Al-‘Alim, Yang Maha Mengetahui → Betul. Allah mengetahui isi hati, yang kita ucapkan dan yang kita simpan.
-  - Keliru: Ar-Razzaq, Yang Maha Pemberi Rezeki → Itu juga nama Allah. Kejadian ini tentang rahasia di dalam hati. Nama mana yang cocok?
-- **Lipat:** Di laut, di hutan, dan di padang pasir, semua yang hidup mendapat makanan.
-- *Pertanyaan.* **Guru:** Nama Allah yang mana yang kamu ingat?
-  - Benar: Ar-Razzaq, Yang Maha Pemberi Rezeki → Betul. Allah memberi rezeki kepada semua makhluk-Nya.
-  - Keliru: Al-Bashir, Yang Maha Melihat → Itu juga nama Allah. Kejadian ini tentang makanan untuk semua. Nama mana yang cocok?
+- **Guru:** Allah memiliki nama-nama yang paling baik. Dengarkan kejadiannya, lalu cari nama yang cocok.
+- *Anak memilah ke:* Maha Mendengar, Maha Mengetahui, Maha Pemberi Rezeki
+  - Aku berdoa dengan suara yang sangat pelan. Hampir tidak ada bunyinya. [Maha Mendengar: benar] Betul. As-Sami‘, Yang Maha Mendengar. Doa yang paling pelan pun Allah dengar. [Maha Mengetahui: keliru] Itu juga nama Allah. Kejadian ini tentang suara. Nama mana yang cocok? [Maha Pemberi Rezeki: keliru] Itu juga nama Allah. Kejadian ini tentang suara. Nama mana yang cocok?
+  - Aku menyimpan rahasia. Tidak kuucapkan dan tidak kutulis. Hanya ada di dalam hatiku. [Maha Mendengar: keliru] Itu juga nama Allah. Rahasia Tera tidak diucapkan. Nama mana yang cocok? [Maha Mengetahui: benar] Betul. Al-‘Alim, Yang Maha Mengetahui. Allah mengetahui isi hati, yang kita ucapkan dan yang kita simpan. [Maha Pemberi Rezeki: keliru] Itu juga nama Allah. Kejadian ini tentang rahasia di dalam hati. Nama mana yang cocok?
+  - Di laut, di hutan, dan di padang pasir, semua yang hidup mendapat makanan. [Maha Mendengar: keliru] Itu juga nama Allah. Kejadian ini tentang makanan untuk semua. Nama mana yang cocok? [Maha Mengetahui: keliru] Itu juga nama Allah. Kejadian ini tentang makanan untuk semua. Nama mana yang cocok? [Maha Pemberi Rezeki: benar] Betul. Ar-Razzaq, Yang Maha Pemberi Rezeki. Allah memberi rezeki kepada semua makhluk-Nya.
 
 **Tidak ada yang serupa**
 

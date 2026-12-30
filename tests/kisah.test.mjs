@@ -72,3 +72,8 @@ test('Daftar rekaman dan dokumen telaah sama dengan naskah aplikasi',()=>{
   assert.equal(baca('docs/kisah-tauhid.md'),dokumen())
   for(const {clip} of semuaUjaran())if(clip)assert.ok(existsSync(new URL('../web/assets/'+clip+'.mp3',import.meta.url)),clip)
 })
+
+test('service worker mau mengunduh setiap kegiatan jalur',()=>{
+  const pola=baca('web/sw.js').match(/if\(\/(.+)\/\.test\(data\?\.episode\)/)[1],kenal=new RegExp(pola)
+  assert.deepEqual(ids.filter(id=>!kenal.test(id)),[])
+})

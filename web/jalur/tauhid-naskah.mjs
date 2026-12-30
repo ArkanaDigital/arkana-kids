@@ -633,26 +633,20 @@ L Ini kue untuk tamu besok. Aku kembalikan saja.
 - meja
 - kue
 # Kenali nama-Nya
-G Allah memiliki nama-nama yang paling baik. Dengarkan kejadiannya, lalu pilih namanya.
-+ lonceng:kain -.1 .9
-K Aku berdoa dengan suara yang sangat pelan. Hampir tidak ada bunyinya.
-? pilih Nama Allah yang mana yang kamu ingat?
-= As-Sami‘, Yang Maha Mendengar | G Betul. Doa yang paling pelan pun Allah dengar.
-x Al-Khaliq, Yang Maha Pencipta | G Itu juga nama Allah. Kejadian ini tentang suara. Nama mana yang cocok?
-- lonceng:kain
-+ kunci 0 1
-T Aku menyimpan rahasia. Tidak kuucapkan dan tidak kutulis. Hanya ada di dalam hatiku.
-? pilih Nama Allah yang mana yang kamu ingat?
-= Al-‘Alim, Yang Maha Mengetahui | G Betul. Allah mengetahui isi hati, yang kita ucapkan dan yang kita simpan.
-x Ar-Razzaq, Yang Maha Pemberi Rezeki | G Itu juga nama Allah. Kejadian ini tentang rahasia di dalam hati. Nama mana yang cocok?
-- kunci
-+ gandum 0 1
-! gandum 1 2
-L Di laut, di hutan, dan di padang pasir, semua yang hidup mendapat makanan.
-? pilih Nama Allah yang mana yang kamu ingat?
-= Ar-Razzaq, Yang Maha Pemberi Rezeki | G Betul. Allah memberi rezeki kepada semua makhluk-Nya.
-x Al-Bashir, Yang Maha Melihat | G Itu juga nama Allah. Kejadian ini tentang makanan untuk semua. Nama mana yang cocok?
-- gandum
+G Allah memiliki nama-nama yang paling baik. Dengarkan kejadiannya, lalu cari nama yang cocok.
+? pilah dengar:Maha Mendengar | tahu:Maha Mengetahui | rezeki:Maha Pemberi Rezeki
+= lonceng:kain K Aku berdoa dengan suara yang sangat pelan. Hampir tidak ada bunyinya.
+. dengar ya G Betul. As-Sami‘, Yang Maha Mendengar. Doa yang paling pelan pun Allah dengar.
+. tahu tidak G Itu juga nama Allah. Kejadian ini tentang suara. Nama mana yang cocok?
+. rezeki tidak G Itu juga nama Allah. Kejadian ini tentang suara. Nama mana yang cocok?
+= kunci T Aku menyimpan rahasia. Tidak kuucapkan dan tidak kutulis. Hanya ada di dalam hatiku.
+. tahu ya G Betul. Al-‘Alim, Yang Maha Mengetahui. Allah mengetahui isi hati, yang kita ucapkan dan yang kita simpan.
+. dengar tidak G Itu juga nama Allah. Rahasia Tera tidak diucapkan. Nama mana yang cocok?
+. rezeki tidak G Itu juga nama Allah. Kejadian ini tentang rahasia di dalam hati. Nama mana yang cocok?
+= apel L Di laut, di hutan, dan di padang pasir, semua yang hidup mendapat makanan.
+. rezeki ya G Betul. Ar-Razzaq, Yang Maha Pemberi Rezeki. Allah memberi rezeki kepada semua makhluk-Nya.
+. dengar tidak G Itu juga nama Allah. Kejadian ini tentang makanan untuk semua. Nama mana yang cocok?
+. tahu tidak G Itu juga nama Allah. Kejadian ini tentang makanan untuk semua. Nama mana yang cocok?
 # Tidak ada yang serupa
 K Aku melihat dengan cahaya. Kamu mendengar dengan telinga. Bagaimana Allah mendengar dan melihat?
 G Allah berfirman, “Tidak ada sesuatu pun yang serupa dengan Dia. Dan Dia Yang Maha Mendengar, Maha Melihat.”

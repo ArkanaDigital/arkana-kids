@@ -172,7 +172,7 @@ body[data-view=bonus] main.frame:has(>.bn){position:fixed;inset:0;max-width:none
 .ks-goyang{animation:ks-goyang .35s}
 @keyframes ks-pasang{from{scale:.7}}
 @keyframes ks-goyang{25%{translate:-6px 0}50%{translate:5px 0}75%{translate:-3px 0}}
-.ks-zona{position:absolute;left:0;top:0;z-index:3;transform:translateX(-50%);max-width:min(31vw,190px);min-height:44px;border:0;border-radius:16px;color:#fff;font:900 16px/1.15 var(--font);padding:7px 13px;text-wrap:balance;box-shadow:0 4px 10px #12344a44;cursor:pointer}
+.ks-zona{position:absolute;left:0;top:0;z-index:3;transform:translateX(-50%);max-width:min(31vw,190px);min-height:44px;border:0;border-radius:16px;color:#fff;font:900 16px/1.15 var(--font);padding:7px min(13px,2.4vw);text-wrap:balance;box-shadow:0 4px 10px #12344a44;cursor:pointer}
 @media(orientation:landscape) and (max-height:500px){
   .bn[data-mode=kisah] .bn-kata{top:8px;max-width:min(560px,calc(100% - 150px))}
   .bn[data-mode=kisah] .bn-atas h1{visibility:hidden}

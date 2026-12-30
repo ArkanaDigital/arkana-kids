@@ -362,7 +362,7 @@ export async function mount(alat,L,ctx){
     pilah:l=>giliran(l,({sisa,beres,mati})=>{
       const Z=l.zona,tiga=Z.length>2,X=tiga?[-1.34,0,1.34]:[-1.05,1.05],zp=1.45,isi=Z.map(()=>0),pads=Z.map((z,k)=>D.rakit(r=>r.pasang('mainan',tabung(.66,.62,.09,{sisi:40}),{warna:warnaZona[k]}).pasang('mainan',tabung(.55,.55,.02,{sisi:36}),{y:.09,warna:'#fff6e4'}),{x:X[k],z:zp,s:tiga?.86:1})),alas=D.rakit(r=>r.pasang('mainan',tabung(.5,.44,.16,{sisi:34}),{warna:'#fff1d0'}).pasang('mainan',tabung(.52,.52,.05,{sisi:34}),{y:.15,warna:'#f3b83a'}),{z:-.35})
       const label=Z.map((z,k)=>{const b=document.createElement('button');b.className='ks-zona';b.style.background=warnaZona[k];b.textContent=z.nama.text;b.dataset.zona=k;L.el.append(b);b.onclick=()=>{sound.prepare();coba(k)};return b})
-      const letak=()=>label.forEach((b,k)=>{const [x,y]=layar(new Vector3(X[k],0,zp+.62)),w=b.offsetWidth/2+4,s=L.el.clientWidth;b.style.translate=`${max(w,min(s-w,x))}px ${min(L.el.clientHeight-b.offsetHeight-74,y)}px`})
+      const letak=()=>label.forEach((b,k)=>{const di=k=>layar(new Vector3(X[k],0,zp+.62)),[x,y]=di(k);b.style.maxWidth=di(1)[0]-di(0)[0]-6+'px';const w=b.offsetWidth/2+4,s=L.el.clientWidth;b.style.translate=`${max(w,min(s-w,x))}px ${min(L.el.clientHeight-b.offsetHeight-74,y)}px`})
       letak();const jam=setInterval(letak,200)
       let n=-1,kini=null,sibuk=true,semua=[],c=null,g0=0
       const berikut=async()=>{

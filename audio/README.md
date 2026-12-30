@@ -25,7 +25,7 @@ Jumlah MP3 publik 9.648, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA d
 
 ## Kisah Tauhid, belum direkam
 
-[Daftar rekaman](tauhid.json) memuat 749 kalimat untuk 7 game dan 14 kisah, total 43.160 huruf. Rekaman bonus sebelumnya memakai rata-rata 0,52 kredit per huruf dengan Eleven v4, jadi kebutuhannya sekitar 22.500 kredit. Siapkan 25.000 supaya cukup untuk mengulang beberapa kalimat. Buat ulang daftarnya dengan `node src/kisah.mjs` setelah naskah berubah. Rekam setelah naskah disetujui ustaz supaya tidak perlu merekam dua kali.
+[Daftar rekaman](tauhid.json) memuat 747 kalimat untuk 7 game dan 14 kisah, total 43.199 huruf. Rekaman bonus sebelumnya memakai rata-rata 0,52 kredit per huruf dengan Eleven v4, jadi kebutuhannya sekitar 22.500 kredit. Siapkan 25.000 supaya cukup untuk mengulang beberapa kalimat. Buat ulang daftarnya dengan `node src/kisah.mjs` setelah naskah berubah. Rekam setelah naskah disetujui ustaz supaya tidak perlu merekam dua kali.
 
 ## Rekaman bonus, cerita dan Bahasa
 

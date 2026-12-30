@@ -1,4 +1,5 @@
 // Mainkan game Tauhid dan kisah dengan ketukan dan geseran jari sungguhan: node qa/kisah.mjs A atau LAYAR=844x390 node qa/kisah.mjs N3 H3
+// LURING=1 menyimpan paketnya dari lembar, memutus jaringan, memuat ulang, lalu memainkannya sampai Tanda.
 import {createRequire} from 'node:module'
 import {execSync} from 'node:child_process'
 import {once} from 'node:events'
@@ -9,21 +10,29 @@ import {jenisTauhid} from '../web/jalur/tauhid-isi.mjs'
 const require=createRequire(import.meta.url)
 let playwright
 try{playwright=require('playwright')}catch{playwright=require(execSync('npm root -g').toString().trim()+'/playwright')}
-const [lebar,tinggi]=(process.env.LAYAR||'390x844').split('x').map(Number),pilih=process.argv.slice(2),galat=[]
+const [lebar,tinggi]=(process.env.LAYAR||'390x844').split('x').map(Number),luring=!!process.env.LURING,pilih=process.argv.slice(2),galat=[]
 const antre=ids.filter(id=>jenisTauhid[id[0]]&&(!pilih.length||pilih.some(p=>id.startsWith(p))))
 const server=createAppServer({publicOrigin:''}).listen(0,'127.0.0.1')
 await once(server,'listening')
 const browser=await playwright.chromium.launch(),base='http://127.0.0.1:'+server.address().port
 
 async function mainkan(id){
-  const p=await browser.newPage({viewport:{width:lebar,height:tinggi},hasTouch:true,isMobile:true,locale:'id-ID',serviceWorkers:'block'})
+  const p=await browser.newPage({viewport:{width:lebar,height:tinggi},hasTouch:true,isMobile:true,locale:'id-ID',serviceWorkers:luring?'allow':'block'})
   p.setDefaultTimeout(30000)
   p.on('pageerror',e=>galat.push(id+': '+e.message))
   const cdp=await p.context().newCDPSession(p),sentuh=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
   const ketuk=async([x,y])=>{await sentuh('touchStart',x,y);await sentuh('touchEnd')}
   const tarik=async([x,y],[a,b])=>{await sentuh('touchStart',x,y);for(const k of [.3,.6,.85,1])await sentuh('touchMove',x+(a-x)*k,y+(b-y)*k);await sentuh('touchEnd')}
   await p.addInitScript(()=>localStorage.setItem('arkana.ja1.sound.v1',JSON.stringify({teacher:false,effects:false})))
-  await p.goto(base+'/?uji&mutu=kilat#/jelajah/'+id)
+  if(luring){
+    await p.goto(base+'/?uji&mutu=kilat#/lembar/'+id)
+    await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated')
+    await p.getByRole('button',{name:'Simpan offline'}).tap()
+    await p.getByText(/Siap tanpa internet/).waitFor()
+    await p.context().setOffline(true)
+    await p.reload()
+    await p.tap('a[href="#/jelajah/'+id+'"]')
+  }else await p.goto(base+'/?uji&mutu=kilat#/jelajah/'+id)
   await p.waitForFunction(()=>document.querySelector('.bn canvas')?.bonus?.game&&!document.querySelector('.bn-tunggu'))
   const lihat=()=>p.evaluate(()=>{
     const g=document.querySelector('.bn canvas')?.bonus?.game
@@ -84,5 +93,5 @@ async function mainkan(id){
 try{await Promise.all([0,1,2].map(async()=>{for(let id;(id=antre.shift());)await mainkan(id)}))}
 finally{await browser.close();server.close()}
 for(const g of new Set(galat))console.error(g)
-console.log(galat.length?'Gagal':'Lulus',lebar+'x'+tinggi)
+console.log(galat.length?'Gagal':'Lulus',lebar+'x'+tinggi+(luring?' luring':''))
 if(galat.length)process.exitCode=1
