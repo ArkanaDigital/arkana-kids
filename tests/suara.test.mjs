@@ -400,7 +400,7 @@ test('without the map clip the device reads both greeting and invitation',()=>{
   assert.deepEqual(warnings,[])
 })
 
-test('journal replays all three recordings for each episode and free-play card in order',async t=>{
+test('journal replays observation and reflection without speaking the verse',async t=>{
   const {env,sound,lines,warnings}=phone()
   t.after(()=>sound.pause())
   const clips=[]
@@ -411,6 +411,7 @@ test('journal replays all three recordings for each episode and free-play card i
   }
   for(const card of Object.values({...tanda,...tandaMain})){
     const parts=ucapanTanda(card)
+    assert.equal(parts.length,2)
     const b=button(parts.join('\n'))
     b.closest=selector=>selector==='.jurnal'
     sound.speak(b)

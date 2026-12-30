@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
+import {amatiHtml,ayatHtml,ucapanTanda} from '../web/petualangan/kartu.mjs'
+import {ayat} from '../web/petualangan/tanda-ayat.mjs'
 import {episode} from '../web/petualangan/naskah.mjs'
 import * as isi from '../web/petualangan/tanda.mjs'
 
@@ -14,7 +16,7 @@ const kalimat=t=>t.split(/(?<=[.!?])\s+/)
 const kata=t=>t.split(/\s+/).length
 const kataTerlarang=/\b(ajaib|keajaiban|sakti|kesaktian|magis|sihir|penyihir|mantra|ramalan|meramal|jimat|dewa|dewi|beruntung|keberuntungan|hoki|neraka|azab|dosa|berdosa)(ku|mu|nya)?\b/i
 
-// Jumlah ayat 114 surah menurut quran.kemenag.go.id, sama dengan api.quran.com.
+// Jumlah ayat 114 surah berdasarkan nomor ayat pada XML Tanzil 1.1.
 const jumlahAyat=[
   7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,
   30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,
@@ -28,50 +30,49 @@ const namaSurah={
   59:'Al-Hasyr',67:'Al-Mulk',71:'Nuh',73:'Al-Muzzammil',80:'‘Abasa',89:'Al-Fajr',97:'Al-Qadr',99:'Az-Zalzalah',
   103:'Al-‘Asr',112:'Al-Ikhlas'
 }
-// Nama yang artinya terbukti ada di terjemahan Kemenag. Buktinya di docs/tauhid.md.
+// Rujukan yang harus diperiksa bersama guru. Jangan menyisipkan terjemahan lama.
 const asmaSah={
-  'Al-Ahad':'Yang Maha Esa','Ar-Rahim':'Maha Penyayang','Al-‘Alim':'Maha Mengetahui',
-  'Asy-Syakur':'Maha Mensyukuri','Al-Khaliq':'Maha Pencipta','Ar-Razzaq':'Maha Pemberi Rezeki',
-  'Al-Wasi‘':'Maha Luas','Al-Khabir':'Maha Teliti','Ar-Rahman':'Maha Pengasih',
-  'Al-Musawwir':'Yang Membentuk rupa','Al-Latif':'Maha Lembut','Al-Qadir':'Maha Kuasa','Al-Awwal':'Maha Awal',
-  'Al-Hadi':'Pemberi petunjuk'
+  'Al-Ahad':'112:1','Ar-Rahim':'16:18','Al-‘Alim':'57:6',
+  'Asy-Syakur':'35:30','Al-Khaliq':'59:24','Ar-Razzaq':'51:58',
+  'Al-Wasi‘':'2:261','Al-Khabir':'31:16','Ar-Rahman':'67:3',
+  'Al-Musawwir':'59:24','Al-Latif':'22:63','Al-Qadir':'6:65','Al-Awwal':'57:3',
+  'Al-Hadi':'25:31'
 }
 // Teks yang memuat ayat sajdah tidak dipakai supaya permainan tidak menuntut sujud tilawah.
 const sajdah='7:206 13:15 16:50 17:109 19:58 22:18 22:77 25:60 27:26 32:15 38:24 41:38 53:62 84:21 96:19'.split(' ')
 
-// Sidik nomor surah, nomor ayat, Arab, dan terjemahan. Berubah satu tanda baca pun akan ketahuan.
+// Sidik dari XML Tanzil Uthmani 1.1, nomor surah, rentang, dan setiap ayat utuh.
 const sidik={
-  E01:'d0f694259039',E02:'51b80eaad401',E03:'3f1260dc3c61',E04:'b9b204744c80',E05:'68d62c63def7',
-  E06:'0f278d983f79',E07:'4bd5a50b9e17',E08:'5bc377b791b8',E09:'c996b78376d7',E10:'79a62ba25837',
-  E11:'88389fe2e5d3',E12:'93386435d187',E13:'ed3bc2486167',E14:'311445775ae6',E15:'24bde2bf0622',
-  E16:'07fdc969f7d7',E17:'322e4b68cb33',E18:'563cc8bd374c',E19:'65bed517f11e',E20:'89cf92d627c8',
-  E21:'84e2581b0abd',E22:'25f96b3c23c4',E23:'47acd33db2a3',E24:'b6cde8dd2c06',E25:'75add00849ec',
-  E26:'203a3d26ed9c',E27:'65af3277c668',E28:'ad6c7a339387',E29:'31436ba0622e',E30:'7828a6b87692',
-  E31:'4ec209f2dcb5',E32:'d5d4a2ff7bcd',E33:'fa97d4d1cd3b',E34:'80536eed1398',E35:'bc9759b95ea8',
-  E36:'0cc6876207bc',E37:'4bde1c61a6b8',E38:'4f08c2a2e0a8',E39:'f7887ee232be',E40:'3d0963f73bd4',
-  E41:'59275b5b65cc',E42:'d01bf706cce1',laut:'fda2dd59bf35',angkasa:'eee6a3e1a7da',pasar:'1a5c43d4d88d',
-  kereta:'93b315459618',ingatan:'b1b5cfcef516',kastel:'70193a501102',timbang:'516d7acbddbd',pola:'9da5352d8d38',
-  pulau:'bb7177203110',safar:'7b30098c9230',bismillah:'2607a11bff03'
+  E01:'e7f43bef2a7f',E02:'c91dc97e2aed',E03:'9f20b5c01f2a',E04:'dc69130af804',E05:'2fda9195f10d',
+  E06:'9053104f9b64',E07:'eb06049c5a0d',E08:'63f5e8f43719',E09:'a92f3feb3552',E10:'8e50be29ce37',
+  E11:'2508ea4bc5e6',E12:'c1408c5fa98f',E13:'a4de5cf21e6f',E14:'89b81a4be0b0',E15:'7f02b13a7999',
+  E16:'ad1c0d17366b',E17:'b9f64ae6d8d3',E18:'3066dfb7b84d',E19:'004cc2a6efa5',E20:'d2d9b9961c2f',
+  E21:'b32d23274182',E22:'f0697fae9137',E23:'ec63bf9aa824',E24:'299b6cc04b75',E25:'d1206d836a98',
+  E26:'4125261ae45f',E27:'54ebce02e951',E28:'d7ecc459a5ae',E29:'5fdc9956d167',E30:'af4692d08d45',
+  E31:'c04b54994863',E32:'cc34f0c75c12',E33:'9795cd90f45c',E34:'90ca5143d3b2',E35:'ef202760f0f9',
+  E36:'0282f51aba64',E37:'6ede4e0a8e88',E38:'4e5315d14107',E39:'0ba3abf8c29c',E40:'543fe0378df4',
+  E41:'899af9da32c5',E42:'fa8ea9dec865',laut:'ac9aacbc385a',angkasa:'d41334992e6b',pasar:'d15e6ec5a688',
+  kereta:'2bd98d00f967',ingatan:'b6a1512e518e',kastel:'346eef16b56c',timbang:'4e2225a8bda1',pola:'bfbbd310ae1f',
+  pulau:'6c6a62dc8a95',safar:'fa8ea9dec865',bismillah:'337879948483'
 }
-const hitungSidik=a=>createHash('sha256').update([a.nomorSurah,a.ayat,a.arab,a.arti].join('|').normalize('NFC')).digest('hex').slice(0,12)
+const hitungSidik=a=>createHash('sha256').update([a.nomorSurah,a.ayat,...a.arab].join('|')).digest('hex').slice(0,12)
 const rentang=a=>{const [dari,ke=dari]=a.ayat.split('–').map(Number);return Array.from({length:ke-dari+1},(_,i)=>dari+i)}
-const arabBersih=/^[\u0621-\u063A\u0640-\u065F\u0660-\u0669\u0670\u06D5-\u06DD\u06DF-\u06E8\u06EA-\u06ED …]+$/
-
+const arabBersih=/^[\p{Script=Arabic}\p{M}\u0640 ]+$/u
 /** Semua tulisan yang bisa dibaca orang, beserta letaknya. */
 const tulisan=(nilai,letak='')=>typeof nilai==='string'?[[letak,nilai]]:nilai&&typeof nilai==='object'?Object.entries(nilai).flatMap(([k,v])=>tulisan(v,letak?letak+'.'+k:k)):[]
 
 test('42 tanda episode dan 9 tanda main bebas sesuai daftar',()=>{
   assert.deepEqual(Object.keys(tanda),Object.keys(episode))
   assert.deepEqual(Object.keys(tandaMain),main)
-  assert.doesNotMatch(readFileSync(new URL('../web/petualangan/tanda.mjs',import.meta.url),'utf8'),/^\s*import\b|\bimport\(/m,'tanda.mjs tanpa impor')
+  assert.equal(semua.filter(([,t])=>t.asma).length,15)
   assert.deepEqual(Object.keys(sumber),['nama','url','diakses'])
-  assert.match(sumber.url,/^https:\/\/quran\.kemenag\.go\.id\//)
+  assert.equal(sumber.url,'https://tanzil.net/')
   assert.match(sumber.diakses,/^\d{4}-\d\d-\d\d$/)
 })
 
 for(const [k,t] of semua)test(`${k} lengkap dan kalimatnya sesuai umur`,()=>{
   assert.deepEqual(Object.keys(t),['judul','amati','renungan','tanya','ayat','asma'])
-  assert.deepEqual(Object.keys(t.ayat),['surah','nomorSurah','ayat','arab','arti'])
+  assert.deepEqual(Object.keys(t.ayat),['surah','nomorSurah','ayat','arab'])
   for(const [letak,x] of tulisan(t))assert(x&&x===x.trim()&&!/\s{2}/.test(x),`${k} ${letak}: kosong atau spasi berlebih`)
   assert(kata(t.judul)<=5,`${k}: judul paling banyak 5 kata`)
   assert.match(t.amati,/\.$/);assert.match(t.renungan,/\.$/);assert.match(t.tanya,/\?$/)
@@ -81,26 +82,39 @@ for(const [k,t] of semua)test(`${k} lengkap dan kalimatnya sesuai umur`,()=>{
   assert.match(t.renungan,/Allah/,`${k}: renungan sampai kepada Allah`)
   for(const x of [t.amati,t.renungan,t.tanya].flatMap(kalimat))assert(kata(x)<=batasKata(k),`${k}: ${kata(x)} kata di "${x}"`)
   if(t.asma!==null){
-    assert.deepEqual(Object.keys(t.asma),['latin','arti'])
-    assert.equal(t.asma.arti,asmaSah[t.asma.latin],`${k}: ${t.asma.latin} belum ada di daftar asma`)
+    assert.deepEqual(Object.keys(t.asma),['latin','rujukan'])
+    assert.equal(t.asma.rujukan,asmaSah[t.asma.latin],`${k}: ${t.asma.latin} belum ada di daftar asma`)
   }
 })
 
-test('tidak ada kata terlarang di tulisan mana pun, termasuk terjemahan',()=>{
+test('Tanda menerangkan penanda pertumbuhan tanpa mengubah rekaman',()=>{
+  for(const id of ['E16','E33']){
+    const t=tanda[id]
+    assert.match(amatiHtml(id,t),/kristal.*menandai/i)
+    assert.equal(ucapanTanda(t)[0],t.judul+'. '+t.amati)
+  }
+})
+
+test('tidak ada kata terlarang di tulisan mana pun',()=>{
   for(const [letak,x] of tulisan({...isi}))assert(!kataTerlarang.test(x),`${letak}: "${x.match(kataTerlarang)?.[0]}" di "${x}"`)
 })
 
-test('teks Arab hanya berisi huruf dan tanda Arab, dan huruf Arab tidak tercecer di tempat lain',()=>{
-  const arab=[...semua.map(([k,t])=>[k,t.ayat.arab]),['doa.safar',doa.safar.arab],['bismillah',bismillah.arab]]
-  for(const [k,x] of arab){
-    assert.match(x,arabBersih,`${k}: tanda asing di teks Arab`)
-    assert.match(x,/[\u0621-\u064A]{2}|[\u0621-\u064A][\u064B-\u0652]/,`${k}: tidak ada huruf Arab`)
-    assert.doesNotMatch(x.replace(/\u06DD[\u0660-\u0669]+/g,''),/[\u06DD\u0660-\u0669]/,`${k}: angka hanya sesudah tanda akhir ayat`)
+test('teks Arab utuh terpisah dari cerita dan tidak dibaca TTS',()=>{
+  for(const [k,t] of semua){
+    const html=ayatHtml(t.ayat)
+    assert.match(html,/https:\/\/tanzil\.net\/#/)
+    const rekaman=ucapanTanda(t)
+    assert.equal(rekaman.length,2)
+    assert.doesNotMatch(rekaman.join(' '),/\p{Script=Arabic}/u)
+    for(const nas of t.ayat.arab){
+      assert.match(nas,arabBersih,k)
+      assert.ok(html.includes(`<p lang="ar" dir="rtl">${nas}</p>`))
+    }
   }
-  for(const [letak,x] of tulisan({...isi}))if(!/(^|\.)arab$/.test(letak))assert.doesNotMatch(x,/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/,`${letak}: huruf Arab di luar arab`)
+  for(const [letak,x] of tulisan({...isi}))if(!letak.includes('arab.'))assert.doesNotMatch(x,/\p{Script=Arabic}/u,letak)
 })
 
-test('setiap rujukan ada di mushaf, namanya benar, dan potongannya ditandai',()=>{
+test('setiap rujukan ada di mushaf, namanya benar, dan semua ayat utuh',()=>{
   assert.equal(jumlahAyat.length,114)
   assert.equal(jumlahAyat.reduce((a,b)=>a+b),6236)
   const kali={}
@@ -115,28 +129,30 @@ test('setiap rujukan ada di mushaf, namanya benar, dan potongannya ditandai',()=
       kali[r]=(kali[r]||0)+1
       assert(!sajdah.includes(r),`${k}: ${r} ayat sajdah`)
     }
-    const akhir=[...a.arab.matchAll(/\u06DD([\u0660-\u0669]+)/g)].map(x=>+x[1].replace(/./g,d=>d.charCodeAt()-0x660))
-    assert.deepEqual(akhir,nomor.length>1?nomor:[],`${k}: nomor akhir ayat`)
-    for(const tepi of [/^… \S/,/\S …$/])assert.equal(tepi.test(a.arab),tepi.test(a.arti),`${k}: tanda … di Arab dan terjemahan harus sejajar`)
-    for(const x of [a.arab,a.arti])assert.doesNotMatch(x.replace(/^… | …$/g,''),/…|\d\)/,`${k}: sisa potongan atau nomor catatan kaki`)
+    assert.equal(a.arab.length,nomor.length)
+    assert.ok(a.arab.every(x=>x&&!x.includes('…')))
   }
+  assert.equal(Object.keys(kali).length,64)
   for(const [r,n] of Object.entries(kali))assert(n<=3,`${r} dipakai ${n} kali`)
 })
 
 test('teks ayat sama persis dengan yang sudah dicocokkan',()=>{
-  const teks=[...semua.map(([k,t])=>[k,t.ayat]),['safar',{nomorSurah:43,ayat:'13–14',...doa.safar}],['bismillah',{nomorSurah:1,ayat:'1',...bismillah}]]
+  const teks=[...semua.map(([k,t])=>[k,t.ayat]),['safar',doa.safar],['bismillah',bismillah]]
   assert.deepEqual(teks.map(([k])=>k),Object.keys(sidik))
   for(const [k,a] of teks)assert.equal(hitungSidik(a),sidik[k],
-    `${k}: teks ${a.nomorSurah}:${a.ayat} berubah. Cocokkan huruf demi huruf dengan quran.kemenag.go.id (cara di docs/tauhid.md), baru ganti sidiknya menjadi ${hitungSidik(a)}`)
+    `${k}: teks ${a.nomorSurah}:${a.ayat} berubah. Cocokkan setiap ayat dengan XML Tanzil sebelum memperbarui sidik.`)
 })
 
-test('doa naik kendaraan sama dengan ayat E42',()=>{
-  const {arab,arti}=tanda.E42.ayat
-  assert.deepEqual(Object.keys(doa.safar),['arab','arti','rujukan'])
-  assert.equal(doa.safar.arab,arab.replace(/^… /,'').replace(/ \u06DD[\u0660-\u0669]+/g,''))
-  assert.equal(doa.safar.arti,arti.replace(/^… /,''))
-  assert.equal(doa.safar.rujukan,'QS Az-Zukhruf 43:13–14')
-  assert.deepEqual(Object.keys(bismillah),['arab','latin','arti'])
+test('konteks doa lengkap, rujukan hilang dan ayat terpotong ditolak',()=>{
+  assert.equal(doa.safar,tanda.E42.ayat)
+  assert.equal(doa.safar.arab.length,2)
+  assert.deepEqual(bismillah,ayat('Al-Fatihah',1,'1'))
+  assert.throws(()=>ayat('',1,'1'))
+  assert.throws(()=>ayat('Al-Ikhlas',112,'0'))
+  assert.throws(()=>ayat('Al-Ikhlas',112,'4–1'))
+  assert.throws(()=>ayat('Al-Ikhlas',112,'1–5'))
+  assert.throws(()=>ayat('Al-Ikhlas',112,'1…'))
+  assert.notEqual(hitungSidik({...bismillah,arab:[bismillah.arab[0].slice(1)]}),sidik.bismillah)
 })
 
 test('sapaan pendek dan hangat untuk setiap kejadian',()=>{

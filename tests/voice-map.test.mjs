@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,statSync} from 'node:fs'
+import {readFileSync,statSync,existsSync} from 'node:fs'
 import {voiceClips} from '../web/voice-map.mjs'
 import {muatEpisode,episode} from '../web/petualangan/naskah.mjs'
 import {tanda,tandaMain} from '../web/petualangan/tanda.mjs'
@@ -11,7 +11,7 @@ import {puzzle} from '../web/rute.mjs'
 import {target} from '../web/target.mjs'
 import {tracks} from '../web/misi.mjs'
 const read=name=>JSON.parse(readFileSync(new URL('../audio/'+name+'.json',import.meta.url)))
-const {packs,paths}=read('voices')
+const {packs,paths,withdrawn}=read('voices')
 const sources=read('sources')
 const files=new Set(Object.values(paths))
 const check=(role,line)=>{
@@ -59,7 +59,7 @@ test('recorded phrases and reused excerpts have the same duration as their sourc
     }
   }
 })
-test('42 episodes, all scripted roles and 126 Tanda cards',async()=>{
+test('42 episodes, all scripted roles and 84 Tanda recordings',async()=>{
   assert.equal(Object.keys(episode).length,42)
   for(const id in episode){
     for(const s of (await muatEpisode(id)).alur){
@@ -68,7 +68,7 @@ test('42 episodes, all scripted roles and 126 Tanda cards',async()=>{
       if(s.jenis==='coba')check('guru',s.tugas)
     }
     const t=tanda[id]
-    for(const line of [t.judul+'. '+t.amati,[t.renungan,t.tanya].filter(Boolean).join(' '),t.ayat.arti])check('guru',line)
+    for(const line of ucapanTanda(t))check('guru',line)
   }
 })
 test('map greetings, free play journals and feedback after every possible first action',async()=>{
@@ -108,6 +108,10 @@ test('free play, level hints and pulau compound instructions',()=>{
 })
 test('all shipped voice clips match the expected encoded length',()=>{
   for(const p of packs)for(const [id,,ms] of p.clips){
+    if(withdrawn.includes(id)){
+      assert.equal(existsSync(new URL('../'+paths[id],import.meta.url)),false,id)
+      continue
+    }
     const n=statSync(new URL('../'+paths[id],import.meta.url)).size
     assert.ok(Math.abs(n-ms*8)<1800,id+': duration mismatch')
   }

@@ -1,7 +1,7 @@
 // Pelaksana episode. Menjalankan `alur` naskah di dunia 3D: cerita, jalan, percobaan, tanda, lalu selesai.
 import {pemain} from './logika.mjs'
 import {aman} from './hud.mjs'
-import {ayatHtml,asmaHtml,renunganHtml,ucapanTanda} from './kartu.mjs'
+import {ayatHtml,asmaHtml,amatiHtml,renunganHtml,ucapanTanda} from './kartu.mjs'
 import {pajang} from './mesin/pajang.mjs'
 import {buatJalan} from './mesin/jalan.mjs'
 import {Mesh,PlaneGeometry,Vector3,CylinderGeometry} from './mesin/tiga.mjs'
@@ -334,8 +334,14 @@ export function buatCerita(ctx){
     const kartu=async(isi,tombol,utama)=>{
       const p=hud.panel(`${isi}<div class="pt-panel-tombol"><button type="button" class="pt-kecil" data-t="dengar" aria-pressed="false">Dengarkan</button><button type="button" class="pt-utama" data-t="lanjut">${tombol}</button></div>`,{label:'Tanda kebesaran Allah',kelas:'pt-panel-tanda'})
       p.querySelector('[data-t=lanjut]').onclick=()=>{bunyikan('ketuk');maju()}
-      hud.dengar.dataset.ucap=utama
+      hud.dengar.dataset.ucap=utama||''
       const b=p.querySelector('[data-t=dengar]')
+      if(!utama){
+        b.hidden=true
+        sound.stop()
+        await tunggu()
+        return
+      }
       b.dataset.ucap=utama
       b.dataset.oleh='guru'
       amati(b)
@@ -344,10 +350,10 @@ export function buatCerita(ctx){
       await jaga(sound.whenDone(b))
     }
     hud.sembunyi()
-    const [awal,renungan,arti]=ucapanTanda(t)
-    await jaga(kartu(`<p class="pt-tanda-label">Tanda kebesaran Allah</p><h2>${aman(t.judul)}</h2><p>${aman(t.amati)}</p>`,'Lalu?',awal))
+    const [awal,renungan]=ucapanTanda(t)
+    await jaga(kartu(`<p class="pt-tanda-label">Tanda kebesaran Allah</p><h2>${aman(t.judul)}</h2>${amatiHtml(id,t)}`,'Lalu?',awal))
     await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${renunganHtml(t)}`,'Baca ayatnya',renungan))
-    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${ayatHtml(t.ayat)}${asmaHtml(t.asma)}`,'Simpan di jurnal',arti))
+    await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${ayatHtml(t.ayat)}${asmaHtml(t.asma)}`,'Simpan di jurnal'))
     simpanan.temukan(id)
     bunyikan('jurnal')
     hud.tutupPanel()

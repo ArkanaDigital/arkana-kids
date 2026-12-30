@@ -18,7 +18,7 @@ const {buatCerita}=await import('../web/petualangan/cerita.mjs')
 const next=()=>new Promise(resolve=>setImmediate(resolve))
 const noop=()=>{}
 globalThis.MutationObserver=class {constructor(f){this.f=f} observe(b){b.fn=this.f}disconnect(){}}
-let recordings=0, cases=0,all=0,dialogues=0,probes=0,solved=0,walks=0,cards=0
+let recordings=0, cases=0,all=0,dialogues=0,probes=0,solved=0,walks=0,cards=0,verses=0
 for(let episodeNumber=1;episodeNumber<=42;episodeNumber++){
   const id='E'+String(episodeNumber).padStart(2,'0'),episode=await muatEpisode(id)
   let current,finished=false,interrupts=0
@@ -52,7 +52,12 @@ for(let episodeNumber=1;episodeNumber<=42;episodeNumber++){
     await next()
     if(finished)break
     const before=current
-    if(hud.panelOpen){
+    if(hud.panelOpen?.hidden){
+      assert.equal(before,null,'verse must not use speech synthesis or stale translation')
+      assert.equal(hud.dengar.dataset.ucap,'')
+      c.maju()
+      verses++
+    }else if(hud.panelOpen){
       assert.ok(before,'missing card speech')
       const b=hud.panelOpen
       c.maju();await next()
@@ -102,6 +107,7 @@ assert.equal(cases,42)
 assert.equal(dialogues,658)
 assert.equal(walks,72)
 assert.equal(solved,96)
-assert.equal(cards,126)
+assert.equal(verses,42)
+assert.equal(cards,84)
 assert.equal(recordings,all)
-console.log({cases,all,recordings,dialogues,probes,solved,walks,cards})
+console.log({cases,all,recordings,dialogues,probes,solved,walks,cards,verses})

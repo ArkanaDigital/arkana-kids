@@ -131,11 +131,11 @@ pendamping. Tidak ada pesan yang disembunyikan atau dikilatkan.
   atau sahabat. Mercusuar, cahaya ketujuh dan matahari hanyalah ciptaan.
 - Tidak ada sihir, ramalan, jimat, dewa-dewi, “keberuntungan”, “takdir bintang” atau “alam semesta” yang
   memberi. Hindari kata *ajaib*, *sakti*, *magis*, *beruntung*, *hoki*.
-- Ayat hanya dari `tanda.mjs` yang sudah dicocokkan dengan sumber Kemenag. Naskah tidak menulis ayat, hadis
-  atau terjemahan sendiri, dan tidak memberi fatwa. Tokoh boleh mengucapkan zikir pendek dan salam.
+- Gunakan ayat utuh dari `tanda-ayat.mjs` serta rujukan Sunnah sahih sesuai [pedoman dalil](tauhid.md).
+  Nas, terjemahan dan dialog berada di tempat berbeda. Tokoh boleh mengucapkan zikir pendek dan salam.
 - Tidak menakut-nakuti dengan azab, dosa atau neraka. Salah berarti mencoba lagi.
 - Tidak ada alat musik dan lagu. Aplikasi ini memakai bunyi benda dan alam.
-- Tidak ada manusia dan hewan, termasuk bayangan dan hiasan. Semua tokoh adalah benda.
+- Tidak ada penggambaran makhluk hidup, termasuk bayangan dan hiasan. Semua tokoh adalah benda mati.
 
 ## Perubahan dari backlog
 

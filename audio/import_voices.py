@@ -54,6 +54,8 @@ def main():
     data=json.loads(args.manifest.read_text())
     root=args.root.resolve()
     clips=data['paths']
+    withdrawn=set(data.get('withdrawn', []))
+    assert withdrawn.issubset(clips)
     ids=[c[0] for p in data['packs'] for c in p['clips']]
     assert len(ids)==len(set(ids))==len(clips) and set(ids)==set(clips)
     assert len(set(clips.values()))==len(clips) and all(re.fullmatch(r'web/assets/(?:voices|guru)/[\w-]+\.mp3',f) for f in clips.values())
@@ -69,6 +71,7 @@ def main():
             for key,start,length in p['clips']:
                 assert cursor==start and length>80
                 cursor=start+length
+                if key in withdrawn:continue
                 part=audio[48*start:48*cursor]
                 assert len(part)==48*length
                 samples=array.array('h',part)
@@ -78,9 +81,10 @@ def main():
             assert cursor==p['duration_ms'] and len(audio)==cursor*48
             total+=sum(pool.map(encode,work))
             print(p['name'],len(work),'clips',flush=True)
-        for path in clips.values():
+        for key,path in clips.items():
+            if key in withdrawn:continue
             (root/path).parent.mkdir(parents=True,exist_ok=True)
             os.replace(temp/path,root/path)
-    print(len(ids),'clips verified,',total,'bytes')
+    print(len(ids)-len(withdrawn),'clips verified,',total,'bytes')
 
 if __name__=='__main__':main()

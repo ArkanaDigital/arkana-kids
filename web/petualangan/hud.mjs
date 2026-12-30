@@ -1,4 +1,5 @@
 // Tulisan dan tombol di atas dunia 3D. Hanya DOM: bisa dibaca pembaca layar dan dipakai papan ketik.
+import {ayat} from './tanda-ayat.mjs'
 import {potret} from './potret.mjs'
 const gambar={
   keluar:'M6 6l12 12M18 6 6 18',
@@ -33,7 +34,7 @@ export function buatHud(wadah,{judul,bab,langkah=1,keluar='#/arena'}){
       <div class="pt-tombol"></div>
       <button type="button" class="pt-dengar" aria-label="Dengarkan" aria-pressed="false"><span>${ikon('dengar',20)}</span><span>${ikon('henti',20)}</span></button>
     </div>
-    <div class="pt-tirai"><div class="pt-muat"><p class="pt-bismillah" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p><h2>${aman(judul)}</h2><p class="pt-pesan" role="status">Menyiapkan dunia…</p><span class="pt-bilah"><i></i></span><div class="pt-muat-tombol"></div></div></div>`
+    <div class="pt-tirai"><div class="pt-muat"><p class="pt-bismillah" lang="ar" dir="rtl">${ayat('Al-Fatihah',1,'1').arab[0]}</p><h2>${aman(judul)}</h2><p class="pt-pesan" role="status">Menyiapkan dunia…</p><span class="pt-bilah"><i></i></span><div class="pt-muat-tombol"></div></div></div>`
   const $=q=>wadah.querySelector(q),kartu=$('.pt-kartu'),dengar=$('.pt-dengar'),tirai=$('.pt-tirai')
   let klik=new Map(),modeKini='',polos=false,tergambar=''
   const gambarPotret=oleh=>{const k=oleh+polos;if(tergambar!==k){$('.pt-potret').innerHTML=potret(oleh,polos);tergambar=k}}
