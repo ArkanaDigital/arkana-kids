@@ -214,7 +214,9 @@ export function mainkan(id,api){
 
   function penutup(){
     const naik=daftar[info.berikut],b=naik&&akses(naik.musim,naik.bab),e=cerita,t=simpanan.daftarTanda().length
-    const pr=!naik?'Alhamdulillah, semua kapal sudah pulang. Tamat.':bab===6?`Musim berikutnya menunggumu di ${daftarMusim[naik.musim].judul}.`:b.boleh?'Perjalanan berikutnya sudah terbuka.':b.alasan
+    const pr=!naik?'Alhamdulillah, semua kapal sudah pulang. Tamat.':
+      bab===6?`Musim berikutnya menunggumu di ${daftarMusim[naik.musim].judul}.`:
+      b.boleh?'Perjalanan berikutnya sudah terbuka.':`Selanjutnya, Bab ${naik.bab}. ${b.alasan}`
     hud.sembunyi()
     bunyi?.main?.('berhasil')
     const p=hud.panel(`<p class="pt-tanda-label">${aman(info.judul)}</p><h2>Alhamdulillah, sampai!</h2>
