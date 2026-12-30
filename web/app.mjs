@@ -90,7 +90,7 @@ function menuPanel(){
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
     <p class="sound-note" id="companion-note" role="status">Buka semua episode di perangkat ini.</p>
-    <small class="note">Arkana Kids · 3.0.0</small>`)
+    <small class="note">Arkana Kids · 3.0.1</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)

@@ -15,6 +15,10 @@ try{
   p.setDefaultTimeout(20000)
   p.on('pageerror',e=>errors.push(e.message))
   await p.addInitScript(()=>{
+    const key='arkana.ja1.adventure.v1'
+    if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({
+      versi:1,tanda:['E01','laut'],episode:{},pilihan:{},terakhir:null
+    }))
     const start=AudioBufferSourceNode.prototype.start
     window.suara=[]
     AudioBufferSourceNode.prototype.start=function(...args){
@@ -41,6 +45,15 @@ try{
   }
   await tindakan('tuang')
   await p.waitForFunction(()=>window.suara.some(d=>Math.abs(d-.64)<.01))
+  // Jendela lain mendapat fokus ketika bunyi air masih berjalan.
+  const count=await p.evaluate(()=>{
+    window.dispatchEvent(new Event('blur'))
+    return window.suara.length
+  })
+  await p.waitForTimeout(700)
+  assert.equal(await p.evaluate(()=>window.suara.length),count)
+  assert.match(await p.locator('[data-caption]').innerText(),/Tegakkan kendinya/)
+  await p.tap('[data-ulang]')
   await p.waitForSelector('[data-skip]:visible')
   await tindakan('tuang')
   await p.reload()
@@ -51,13 +64,32 @@ try{
   await tindakan('balik','tegak','lanjut','gelas1','tuang','tegak','lanjut')
   await p.locator('.th-sumber summary').tap()
   await p.locator('.th-sumber .pt-ayat').first().waitFor()
+  await p.locator('[data-skip]').waitFor({state:'hidden'})
+  await p.tap('[data-ulang]')
+  await p.locator('[data-ulang][data-speaking=true]').waitFor()
+  // Simulasikan tautan ke tab lain tanpa menghubungi situs luar.
+  await p.locator('.th-sumber a[href="https://quran.com/reciters/174"]').evaluate(a=>{
+    a.addEventListener('click',e=>e.preventDefault(),{once:true})
+    a.click()
+  })
+  assert.equal(await p.locator('[data-ulang]').getAttribute('data-speaking'),'false')
+  assert.equal(await p.locator('[data-skip]').isVisible(),false)
   assert.equal(await p.locator('.th-sumber [dir=rtl]').count(),5)
   assert.equal(await p.evaluate(async()=>{
     await document.fonts.ready
     return document.fonts.check('24px Naskh')
   }),true)
+  // Lihat Tanda lama pertama kali setelah masuk mode pesawat.
+  await p.locator('a[href="#/jurnal/tauhid"]').tap()
+  await p.locator('.jl-actions [data-action=journal]').tap()
+  await p.locator('.jurnal [data-tanda=E01]').tap()
+  await p.locator('.jurnal .pt-ayat [dir=rtl]').first().waitFor()
+  await p.locator('.jurnal [data-kembali]').tap()
+  for(let i=0;i<7;i++)await p.locator('.jurnal [data-geser="1"]').tap()
+  await p.locator('.jurnal [data-tanda=laut]').tap()
+  await p.locator('.jurnal .pt-ayat [dir=rtl]').first().waitFor()
   assert.deepEqual(errors,[])
-  console.log('T0 luring • narasi, bunyi air, tumpahan, muat ulang hening, putar ulang, Al-Ikhlas dan An-Nahl lulus.')
+  console.log('T0 luring • narasi, bunyi air, tumpahan, muat ulang hening, putar ulang, Al-Ikhlas, An-Nahl dan Jurnal Matematika lulus.')
 }finally{
   await browser.close()
   server.close()

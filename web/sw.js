@@ -1,13 +1,13 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v3.0.0'
+const VERSION='arkana-kids-ja1-v3.0.1'
 const files = new Set([
   ...['teluk.svg','lentera.svg','dialog.mjs','efek.mjs','menu.mjs','progres.mjs','jalur.css','jalur.mjs','qr.mjs',
       'lab-data.mjs','tauhid-sumber.mjs','tauhid.css'].map(name=>'/jalur/'+name),
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
   ...['icon-180.png','icon-192.png','icon-512.png','mark.svg','objek.webp','pulau.webp',
-    'nunito.woff','poppins.woff','fraunces.woff'].map(file=>'/assets/'+file),
+    'nunito.woff','poppins.woff','fraunces.woff','naskh.woff2'].map(file=>'/assets/'+file),
   '/misi.mjs', '/pulau.mjs', '/assets/laut.webp',
   '/dua.mjs', '/dua.css', '/timbangan.mjs', '/timbangan.css', '/hidup.mjs', '/wajah.mjs', '/neraca.mjs', '/neraca.css', '/bobot-toy.mjs', '/bobot-toy.css', '/assets/teluk.webp',
   '/amati.mjs', '/amati.css', '/roket.mjs', '/roket.css', '/jejak.mjs', '/jejak.css', '/percobaan.json',
@@ -15,7 +15,7 @@ const files = new Set([
   '/objek.mjs', '/vendor/benda.mjs', '/assets/arena.webp', '/assets/mainan.webp',
  '/halaman.mjs', '/halaman.css', '/papan-fit.css',
  ...['naskah.mjs','nilai.mjs','akses.mjs','simpan.mjs','pintu.css','tanda-ayat.mjs','kartu.mjs','lingkungan.mjs','hud.mjs','potret.mjs',
-   'peta.mjs','peta.css','peta/tata.mjs','peta/gambar.mjs'].map(file=>'/petualangan/'+file),
+   'jurnal.mjs','jurnal.css','tanda.mjs','peta.mjs','peta.css','peta/tata.mjs','peta/gambar.mjs'].map(file=>'/petualangan/'+file),
   '/guru.mjs', '/narasi.mjs',
   ...['banding','coba','hitung','isi','kosong','kubus','lanjut','misi','panah','pasangan',
     'sebagian','semua','soal','teliti','ulang'].map(name=>'/assets/guru/'+name+'.mp3'),
@@ -30,19 +30,22 @@ self.addEventListener('install', event=>{
     for(let i=0;i<paths.length;i+=24){
       await cache.addAll(paths.slice(i,i+24).map(path=>new Request(path,{cache:'reload'})))
     }
-    // Bawa paket matematika yang sudah dipilih pengguna. Ambil ulang kode yang
-    // berubah, dan jangan bawa rekaman terjemahan yang ditarik dari v2.7.
-    const previous='arkana-kids-ja1-v2.7.0'
-    if((await caches.keys()).includes(previous)){
+    // Pertahankan unduhan dari versi aktif. Ambil ulang kode yang berubah,
+    // tanpa menyalin rekaman terjemahan yang ditarik dari v2.7.
+    const saved=await caches.keys()
+    const previous=['arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
+    if(previous){
       const old=await caches.open(previous)
-      const changed=new Set(['tanda.mjs','jurnal.mjs','cerita.mjs','paket.json','mesin/perabot.mjs',
+      const changed=new Set(['cerita.mjs','paket.json','mesin/perabot.mjs',
         'mesin/bentuk.mjs','mesin/hias.mjs','peta/mini.mjs','musim0/tenda.mjs','musim2/dunia.mjs',
         'musim4/dunia.mjs','musim5/dunia.mjs'].map(name=>'/petualangan/'+name))
       const paths=(await old.keys()).map(r=>new URL(r.url).pathname)
       for(let i=0;i<paths.length;i+=8){
         await Promise.all(paths.slice(i,i+8).map(async path=>{
           if(files.has(path))return
-          if(changed.has(path))return cache.add(new Request(path,{cache:'reload'}))
+          if(changed.has(path)||path==='/jalur/paket.json'||path.startsWith('/jalur/')&&later(path)){
+            return cache.add(new Request(path,{cache:'reload'}))
+          }
           if(!later(path)||withdrawn(path))return
           const response=await old.match(path)
           if(response)await cache.put(path,response)

@@ -1,4 +1,4 @@
-// Uji migrasi versi 2.7, perpindahan map, paket terputus dan pemulihan 3D offline.
+// Uji migrasi versi 2.7 dan 3.0, perpindahan map, paket terputus dan pemulihan 3D offline.
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
@@ -142,6 +142,32 @@ try{
   }),[['E30'],4,1])
   assert.deepEqual(errors,[])
   console.log('Profil 2.7, QR, perpindahan audio, unduh terputus, 5 paket, tiga checkpoint, putar ulang offline dan jurnal lulus.')
+  await ctx.close()
+
+  // Profil yang sudah memasang paket IPA sebelum perbaikan model dan kemudi.
+  const next=await browser.newPage()
+  await next.goto(origin+'/assets/mark.svg')
+  const clip='/assets/voices/jalur-S0-02.mp3'
+  const before=hits.get(clip)
+  await next.evaluate(async path=>{
+    const old=await caches.open('arkana-kids-ja1-v3.0.0')
+    await old.add(path)
+    for(const file of ['lab-model.mjs','final-misi.mjs','paket.json']){
+      await old.put('/jalur/'+file,new Response('lama'))
+    }
+  },clip)
+  await next.goto(origin+'/')
+  await next.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated')
+  assert.equal(hits.get(clip),before+1,'cukup satu unduhan untuk menyiapkan profil, tanpa mengunduh ulang rekaman')
+  assert(await next.evaluate(async path=>{
+    if(await caches.has('arkana-kids-ja1-v3.0.0')||!await caches.match(path))return false
+    for(const file of ['lab-model.mjs','final-misi.mjs','paket.json']){
+      const r=await caches.match('/jalur/'+file)
+      if(!r||await r.text()==='lama')return false
+    }
+    return true
+  },clip))
+  console.log('Profil 3.0 mempertahankan audio dan memperbarui model, misi serta daftar paket.')
 }finally{
   await browser.close()
   server.close()
