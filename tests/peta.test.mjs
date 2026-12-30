@@ -3,7 +3,7 @@ import {test} from 'node:test'
 import {readFile,readdir} from 'node:fs/promises'
 import * as T from '../web/petualangan/peta/tata.mjs'
 import {lambang,gambarPlanet} from '../web/petualangan/peta/gambar.mjs'
-import {sapaan,ajakan,modeAwal} from '../web/petualangan/peta.mjs'
+import {sapaan,ajakan,ucapanPeta,modeAwal} from '../web/petualangan/peta.mjs'
 
 const ukuran=[[320,568],[390,844],[568,320],[844,390],[820,1180],[1366,768]]
 // Ruang yang dipakai bilah atas, kartu dan tombol mode, sama dengan peta.css.
@@ -44,6 +44,15 @@ test('Kalimat Kila pendek dan menunjuk titik yang benar',()=>{
   const kata=[...sapaan,...['berjalan','siap','terkunci','tamat'].map(k=>ajakan(s(k)).kata)]
   for(const k of kata)for(const kalimat of k.split(/(?<=[.!?])\s+/))assert.ok(kalimat.split(/\s+/).length<=12,kalimat)
   for(const k of sapaan)assert.match(k,/^Subhanallah, /)
+})
+
+test('Sapaan tiap planet tetap sama ketika ajakan berubah mengikuti progres',()=>{
+  for(const [g,salam] of sapaan.entries()){
+    const titik=[{bab:1,status:'tamat'},{bab:2,status:'terkunci'}]
+    assert.deepEqual(ucapanPeta(g,titik),{tuju:2,ucapan:[salam,'Titik 2 masih terkunci. Ayo lihat caranya.']})
+    titik[1].status='tamat'
+    assert.deepEqual(ucapanPeta(g,titik),{tuju:0,ucapan:[salam,'Alhamdulillah, enam cahaya sudah menyala.']})
+  }
 })
 
 test('Mode mengikuti asalnya, lalu ingatan',()=>{

@@ -35,6 +35,12 @@ export function ajakan(titik){
   return {tuju:t.bab,kata:t.status==='berjalan'?`Perjalananmu di titik ${t.bab} masih menunggu.`:t.status==='siap'?`Titik ${t.bab} sudah siap.`:`Titik ${t.bab} masih terkunci. Ayo lihat caranya.`}
 }
 
+// Rekaman Kila sama untuk satu jenjang, sedangkan ajakan mengikuti progres anak.
+export function ucapanPeta(g,titik){
+  const {tuju,kata}=ajakan(titik)
+  return {tuju,ucapan:[sapaan[g],kata]}
+}
+
 /** Mode saat peta dibuka: dari permainan kembali ke Main bebas, dari cerita kembali ke planetnya. */
 export function modeAwal(asal,ingat){
   if(asal?.querySelector('#arcade,#island,#neraca'))return 'bebas'
@@ -118,10 +124,10 @@ export function bukaPeta(g,api,{tujuan,bintang,pilihan,alamat}){
     if(mode==='bebas'){panel.hidden=true;panel.innerHTML='';return}
     panel.hidden=false
     if(!pilih){
-      const a=ajakan(titik),teks=sapaan[g]+' '+a.kata
+      const {tuju,ucapan}=ucapanPeta(g,titik)
       panel.dataset.isi='kila'
-      panel.innerHTML=`<span class="peta-potret" aria-hidden="true">${potret('kila',polos())}</span><p class="peta-kata"><b>Kila</b> ${aman(teks)}</p>
-        <div class="peta-aksi">${listen(teks,'Dengarkan Kila')}${a.tuju?`<button type="button" class="peta-tuju">Ke titik ${a.tuju} ${ikon('lanjut',20)}</button>`:''}</div>`
+      panel.innerHTML=`<span class="peta-potret" aria-hidden="true">${potret('kila',polos())}</span><p class="peta-kata"><b>Kila</b> ${aman(ucapan.join(' '))}</p>
+        <div class="peta-aksi">${listen(ucapan.join('\n'),'Dengarkan Kila')}${tuju?`<button type="button" class="peta-tuju">Ke titik ${tuju} ${ikon('lanjut',20)}</button>`:''}</div>`
       return
     }
     const t=titik[pilih-1],e=info.episode[pilih-1],q=T.tempat[g][pilih-1]

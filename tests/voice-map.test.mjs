@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {voiceClips} from '../web/voice-map.mjs'
 import {muatEpisode,episode} from '../web/petualangan/naskah.mjs'
-import {tanda} from '../web/petualangan/tanda.mjs'
+import {tanda,tandaMain} from '../web/petualangan/tanda.mjs'
+import {ucapanTanda} from '../web/petualangan/kartu.mjs'
+import {sapaan} from '../web/petualangan/peta.mjs'
+import {pemain} from '../web/petualangan/logika.mjs'
 import {puzzle} from '../web/rute.mjs'
 import {target} from '../web/target.mjs'
 import {tracks} from '../web/misi.mjs'
@@ -47,6 +50,20 @@ test('42 episodes, all scripted roles and 126 Tanda cards',async()=>{
     }
     const t=tanda[id]
     for(const line of [t.judul+'. '+t.amati,[t.renungan,t.tanya].filter(Boolean).join(' '),t.ayat.arti])check('guru',line)
+  }
+})
+test('map greetings, free play journals and feedback after every possible first action',async()=>{
+  for(const line of sapaan)check('kila',line)
+  for(const card of Object.values(tandaMain))for(const line of ucapanTanda(card))check('guru',line)
+  for(const id in episode)for(const step of (await muatEpisode(id)).alur){
+    if(step.jenis!=='coba')continue
+    const q=step.soal
+    for(let varian=0;varian<q.varian;varian++)for(const a of q.mungkin(q.awal(varian))){
+      const h=pemain(q,{varian}).lakukan(a)
+      if(!h.state)continue
+      if(h.umpan?.kata)check('guru',h.umpan.kata)
+      if(!h.beres)for(const line of q.petunjuk(h.state))check('kila',line)
+    }
   }
 })
 test('free play, level hints and pulau compound instructions',()=>{

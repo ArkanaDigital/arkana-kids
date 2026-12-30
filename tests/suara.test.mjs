@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createSound} from '../web/suara.mjs'
 import {ucapanTanda} from '../web/petualangan/kartu.mjs'
+import {sapaan,ucapanPeta} from '../web/petualangan/peta.mjs'
 import {tanda,tandaMain} from '../web/petualangan/tanda.mjs'
 import {voiceClips} from '../web/voice-map.mjs'
 
@@ -349,7 +350,58 @@ test('game result, chained follow-up and replay stay in a single session',async 
   assert.deepEqual(warnings,[])
 })
 
-test('journal replays all three episode recordings in order and stops between cards',async t=>{
+test('map plays Kila first, then reads the full invitation in the same session',async t=>{
+  const {env,sound,lines,warnings}=phone((role,text)=>{
+    assert.equal(role,'kila')
+    return ['voices/kila-'+sapaan.indexOf(text)]
+  })
+  t.after(()=>sound.pause())
+  let clip
+  env.Audio=class {
+    constructor(url){this.url=url;clip=this}
+    async play(){this.onplaying()}
+    pause(){}
+  }
+  sound.setSlow(true)
+  sound.toggleTeacher()
+  for(const g of sapaan.keys()){
+    const b=button(ucapanPeta(g,[{bab:3,status:'terkunci'}]).ucapan.join('\n'))
+    b.closest=selector=>selector==='.peta-panel[data-isi=kila]'
+    sound.narrate(b)
+    assert.notEqual(b['aria-pressed'],'true')
+    sound.speak(b)
+    const done=sound.whenDone(b)
+    assert.equal(clip.url,'/assets/voices/kila-'+g+'.mp3')
+    assert.equal(clip.playbackRate,.9)
+    assert.equal(lines.length,0)
+    clip.onended()
+    const line=lines.shift()
+    assert.equal(line.text,'Titik tiga masih terkunci. Ayo lihat caranya.')
+    assert.equal(line.rate,.74)
+    assert.equal(b['aria-pressed'],'true')
+    line.onend()
+    await done
+    assert.equal(b['aria-pressed'],'false')
+    sound.speak(b)
+    const late=clip.onended
+    sound.speak(b)
+    late()
+    assert.equal(lines.length,0)
+  }
+  assert.deepEqual(warnings,[])
+})
+
+test('without the map clip the device reads both greeting and invitation',()=>{
+  const {sound,lines,warnings}=phone(()=>[])
+  const b=button(ucapanPeta(0,[{bab:1,status:'siap'}]).ucapan.join('\n'))
+  b.closest=selector=>selector==='.peta-panel[data-isi=kila]'
+  sound.speak(b)
+  assert.equal(lines[0].text,sapaan[0]+' Titik satu sudah siap.')
+  sound.stop()
+  assert.deepEqual(warnings,[])
+})
+
+test('journal replays all three recordings for each episode and free-play card in order',async t=>{
   const {env,sound,lines,warnings}=phone()
   t.after(()=>sound.pause())
   const clips=[]
@@ -358,7 +410,7 @@ test('journal replays all three episode recordings in order and stops between ca
     async play(){this.onplaying()}
     pause(){}
   }
-  for(const card of Object.values(tanda)){
+  for(const card of Object.values({...tanda,...tandaMain})){
     const parts=ucapanTanda(card)
     const b=button(parts.join('\n'))
     b.closest=selector=>selector==='.jurnal'
@@ -383,7 +435,7 @@ test('journal replays all three episode recordings in order and stops between ca
 })
 
 test('free-play journal entries use the device reader when no recording exists',()=>{
-  const {sound,lines,warnings}=phone()
+  const {sound,lines,warnings}=phone(()=>[])
   const b=button(ucapanTanda(tandaMain.laut).join('\n'))
   b.closest=selector=>selector==='.jurnal'
   sound.speak(b)

@@ -334,6 +334,13 @@ export function createSound(env, warn, resolveClips=voiceClips){
     }
     const read=(content,fail)=>stage((_,error)=>native(session,content,error),end,fail)
     const playClip=(name,done,fail)=>stage((ok,error)=>recorded(session,name,ok,error),done,fail)
+    // Only the map greeting is recorded. The device reads the current destination.
+    if(text?.includes('\n')&&button?.closest?.('.peta-panel[data-isi=kila]')){
+      const [greeting,invitation]=text.split('\n')
+      const [name]=resolveClips('kila',greeting)
+      const full=()=>read(text,unavailable)
+      return name?playClip(name,()=>read(invitation,unavailable),full):full()
+    }
     // Game prompts can span several recorded phrases. Advance only after
     // the previous source ends, with one cancellation token for the whole line.
     const role=button?.dataset?.oleh
