@@ -65,6 +65,29 @@ try{
             await tap('test')
           }
         }
+        // Ubah dunia setelah sempat benar. Bukti lama tidak boleh mengizinkan
+        // kancing tertutup, surat basah, baki kosong atau dua jarak berbeda.
+        const change=t.tool==='share'?[0,4]:t.tool==='lightbox'?[0,0]:
+          t.tool==='gutter'&&t.transfer?[0,2]:t.tool==='shelter'?[1,0]:
+          t.tool==='heat'&&t.transfer?[1,0]:null
+        if(change){
+          const [knob,bad]=change
+          assert.equal(await page.locator('.lab-go').count(),1)
+          await tap('set-'+knob+'-'+bad)
+          await tap('test')
+          assert.equal(await page.locator('.lab-go').count(),0)
+          if(t.tool==='share'){
+            await page.reload()
+            await page.waitForSelector('[data-lab="set-0-4"][aria-pressed=true]')
+            assert.equal(await page.locator('.lab-go').count(),0)
+          }
+          await tap('set-'+knob+'-'+t.goals.at(-1)[knob])
+          await tap('test')
+          assert.equal(await page.locator('.lab-go').count(),1)
+          if(t.tool==='heat'){
+            assert.deepEqual(await page.locator('.lab-pair small').allTextContents(),['A · Jauh · 1 interval','B · Jauh · 1 interval'])
+          }
+        }
       }else if(t.kind==='order'){
         for(let j=0;j<t.options.length;j++)await tap('choice-'+j)
       }else{

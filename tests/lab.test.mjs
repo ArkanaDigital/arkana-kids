@@ -60,7 +60,7 @@ for(const id of ids)test(id+' • coba, koreksi, simpan dan terapkan pada tiga p
         selected=[answer]
       }
       assert.ok(evaluate(t,selected,variant%2))
-      state={...state,selected,ready:true}
+      state={...state,selected,params:t.kind==='trial'?selected.at(-1):state.params,ready:true}
       const saved=report(steps,state,variant)
       assert.deepEqual(restore(steps,JSON.parse(JSON.stringify(saved))),state)
       if(index<steps.length-1){
@@ -144,4 +144,43 @@ test('konvoi • rem, turunan, karat dan koreksi jalur',()=>{
   assert.notEqual(measure('rust',[1,0]),measure('rust',[1,1]))
   assert.match(measure('route',[0,1]),/→ 4/)
   assert.match(measure('route',[1,1]),/tetap/)
+})
+test('hasil lama tidak meloloskan uji terakhir yang keliru, koreksi memulihkan langkah',()=>{
+  for(const [id,tool,bad] of [
+    ['S0-F','lightbox',[0]],['S1-F','gutter',[2,0]],['S2-E','share',[4]],
+    ['S2-K','shelter',[1,0,0,1]],['S4-F','heat',[1,1,1]],['S6-E','route',[0,0]]
+  ]){
+    const t=lesson(id).findLast(s=>s.tool===tool)
+    for(const group of [t.goals,...t.variants||[]]){
+      const selected=[...group,bad]
+      assert.equal(evaluate(t,group),true)
+      assert.equal(evaluate(t,selected),false)
+      const [retry]=remaining(t,selected)
+      assert.ok(retry)
+      assert.equal(evaluate(t,[...selected,retry]),true)
+      const saved={...restore([t],{}),params:bad,selected,ready:true}
+      assert.equal(restore([t],saved).ready,false)
+      const fixed={...saved,params:group[0],selected:[...selected,group[0]]}
+      assert.equal(restore([t],fixed).ready,true)
+      assert.deepEqual(report([t],fixed,0).records.map(r=>r.result),group.map(p=>measure(tool,p)))
+      assert.equal(report([t],fixed,0,true).records.length,group.length+2)
+    }
+  }
+})
+test('kondisi aktif harus cocok dengan kelompok lengkap dan kontrol saat ini',()=>{
+  const t=task('S2-K','shelter')
+  const another=t.variants[0]
+  assert.equal(evaluate(t,[...t.goals,another[0]]),false)
+  assert.equal(evaluate(t,[...t.goals,...another]),true)
+  const saved={...restore([t],{}),params:another[0],selected:t.goals,ready:true}
+  assert.equal(restore([t],saved).ready,false)
+})
+test('catatan lama tetap bisa dilanjutkan meski ada uji tambahan sesudah bukti sah',()=>{
+  const t=task('S4-F','heat'),steps=[t,lesson('S4-F')[4]]
+  const past=[...t.goals,[1,1,1]]
+  const saved={...restore(steps,{}),...initial(steps,1),history:[past]}
+  const restored=restore(steps,saved)
+  assert.equal(restored.step,1)
+  assert.equal(report(steps,restored,0,true).records.length,3)
+  assert.deepEqual(report(steps,restored,0).records.map(r=>r.result),['24 → 28 °C • naik 4 °C','24 → 26 °C • naik 2 °C'])
 })

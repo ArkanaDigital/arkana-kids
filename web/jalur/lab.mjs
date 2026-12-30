@@ -60,7 +60,7 @@ export function mount(root,ctx){
   }
   function controls(t){
     const {params,selected}=state
-    const done=selected.some(r=>r.every((n,i)=>n===params[i]))
+    const done=selected.at(-1)?.every((n,i)=>n===params[i])
     const after=marked&&done
     return '<div class="lab-instrument">'+panel(t.tool,params,after,variant,t.recolor)+
       (after?'<output>'+measure(t.tool,params,variant)+'</output>':'<small>'+labels(t,params)+'</small>')+'</div>'+
@@ -148,7 +148,7 @@ export function mount(root,ctx){
         ((!feedback&&guide(t))?'<small>'+guide(t)+'</small>':'')+'</div>'+tips(t)+navigation+
       '<div class="lab-tools">'+button('help','? Petunjuk')+
       (undo||state.selected.length?button('undo','↶ Batalkan'):'')+button('retry','↻ Ulangi')+'</div>'+
-      notebook(snap)+'</section>'
+      notebook(report(steps,state,variant,true))+'</section>'
     root.querySelectorAll('details').forEach((node,n)=>node.open=!!opened[n])
     if(focus){
       const hit=focus==='top'?root.querySelector('h2'):root.querySelector('[data-lab="'+focus+'"]')
@@ -233,7 +233,8 @@ export function mount(root,ctx){
       marked=false
       if(undo){state=undo;undo=null;save();draw('top');return}
       const selected=state.selected.slice(0,-1)
-      patch({selected,ready:!!selected.length&&evaluate(t,selected,state.history[criterion]?.[0])},'top')
+      const params=t.kind==='trial'?(selected.at(-1)||initial(steps,state.step).params):state.params
+      patch({selected,params,ready:!!selected.length&&evaluate(t,selected,state.history[criterion]?.[0])},'top')
       return
     }
     if(op==='help'){

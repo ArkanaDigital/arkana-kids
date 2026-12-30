@@ -329,15 +329,21 @@ export function validParams(task,params){
   return Array.isArray(params)&&params.length===(task.knobs?.length||0)&&
     params.every((x,i)=>Number.isInteger(x)&&x>=0&&x<task.knobs[i].length-1)
 }
-export function remaining(task,tests){
+// Catatan lama tetap berguna sebagai pembanding. Kondisi terakhir juga harus
+// sesuai rancangan yang lengkap sebelum pemain boleh meneruskan kegiatan.
+function comparison(task,tests,current=true){
   return [task.goals,...task.variants||[]].map(goals=>{
     const todo=goals.slice()
     for(const test of tests){
       const i=todo.findIndex(g=>equal(g,test))
       if(i>=0)todo.splice(i,1)
     }
-    return todo
-  }).sort((a,b)=>a.length-b.length)[0]
+    if(current&&!todo.length&&!goals.some(g=>equal(g,tests.at(-1))))todo.push(goals[0])
+    return {goals,todo}
+  }).sort((a,b)=>a.todo.length-b.todo.length)[0]
+}
+export function remaining(task,tests){
+  return comparison(task,tests).todo
 }
 export function evaluate(task,selected,criterion){
   if(task.kind==='pick')return task.guess||task.criterion||selected[0]===(task.byCriterion?criterion:task.answer)
@@ -368,18 +374,34 @@ export function restore(steps,saved){
     ![guide,help,revisions].every(n=>Number.isSafeInteger(n)&&n>=0)||guide>3||help>3||
     !validParams(task,params)||!validSelection(task,selected))return start
   const criterion=history[steps.findIndex(t=>t.criterion)]?.[0]
-  if(!history.every((values,i)=>validSelection(steps[i],values)&&values.length&&evaluate(steps[i],values,criterion)))return start
-  const ready=saved.ready===true&&!!selected.length&&evaluate(task,selected,criterion)
+  // Profil lama mungkin sudah melewati tahap dengan uji tambahan setelah
+  // pasangan sah. Pertahankan tahap itu, periksa kontrol aktif secara ketat.
+  if(!history.every((values,i)=>{
+    const previous=steps[i]
+    return validSelection(previous,values)&&values.length&&(previous.kind==='trial'?
+      !comparison(previous,values,false).todo.length:evaluate(previous,values,criterion))
+  }))return start
+  const ready=saved.ready===true&&!!selected.length&&evaluate(task,selected,criterion)&&
+    (task.kind!=='trial'||equal(params,selected.at(-1)))
   return {version:1,step,params,history,selected,guide,help,revisions,ready}
 }
-export function report(steps,state,variant){
+export function report(steps,state,variant,notebook=false){
   const records=[]
   let prediction,concept=false,process=false,transfer=false
   const history=[...state.history,state.selected]
   history.forEach((values,index)=>{
     const t=steps[index]
     if(t.kind==='trial'){
-      for(const x of values)records.push({step:index,tool:t.tool,title:t.q,params:labels(t,x),result:measure(t.tool,x,variant)})
+      // Buku menampilkan setiap percobaan. Untuk bukti dan laporan di final
+      // gunakan hanya pembacaan dari rancangan yang berhasil, termasuk
+      // pengulangan yang memang diwajibkan pada pengujian magnet.
+      const complete=index<state.step||state.ready
+      let samples=values
+      if(!notebook&&complete){
+        const plan=comparison(t,values)
+        samples=plan.todo.length?comparison(t,values,false).goals:plan.goals
+      }
+      for(const x of samples)records.push({step:index,tool:t.tool,title:t.q,params:labels(t,x),result:measure(t.tool,x,variant)})
     }
     if(index>=state.step&&!state.ready)return
     if(t.guess)prediction=t.options[values[0]]
