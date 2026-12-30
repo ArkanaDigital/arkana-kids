@@ -1,4 +1,4 @@
-import {awal,misi,mulai,tiba} from './final-misi.mjs'
+import {awal,misi,mulai,tiba,pembatas} from './final-misi.mjs'
 import {teras,clamp} from './final-model.mjs'
 import {kendali,maju} from './final-kendali.mjs'
 
@@ -132,7 +132,14 @@ export function mount(root,ctx){
       mode==='papan'?'Panah atau WASD untuk bergerak. Tab memilih, Enter memakai. Esc untuk jeda.':
       'Geser layar untuk melihat. Gerakkan tuas atau ketuk tujuan untuk berkendara.'
   }
-  const pad=kendali(root,{signal,manual,kamera,pusat,jalan:bergerak,skema,jeda:alasan=>{
+  function pusatkan(){
+    pusat()
+    if(!jeda&&s.scene==='latih-alat'){s.pusat=true;bilang('PS-07')}
+  }
+  const pad=kendali(root,{signal,manual,kamera,pusat:()=>{
+    pusatkan()
+    if(antre.length)tampil()
+  },jalan:bergerak,skema,jeda:alasan=>{
     if(jeda&&!alasan)lanjut()
     else if(!jeda||alasan==='putus')pause(alasan)
   },peta:()=>{if(!jeda){atas=!atas;dunia?.bangun()}}})
@@ -185,7 +192,7 @@ export function mount(root,ctx){
   function latihanAlat(){
     return {judul:'Selaraskan dua garis',hint:['PS-06','PS-07','UI-09'],
       isi:'<p>Hentikan kendaraan. Pusatkan kamera. Geser tanda ke angka 2, lalu uji.</p>'+
-        btn('Pusatkan kamera',()=>{pusat();s.pusat=true;bilang('PS-07')})+
+        btn('Pusatkan kamera',pusatkan)+
         angka('Tanda',s.cap||0,0,4,1,i=>s.cap=i)+
         utama('Uji tanda',()=>{
           if(s.cap!==2||!s.pusat)return bilang('PS-07')
@@ -203,7 +210,7 @@ export function mount(root,ctx){
     })}
     const panas=j.dasar?'<p>Jaga suhu ≤ 28 °C. Paparan dihitung sesuai jarak tempuh.</p>':''
     return {judul:jud,hint:[pad.mode==='stik'?'PS-03':'PS-01','PS-02','PS-04'],
-      isi:panas+(j.jenis==='tepi'?'<p>Pelankan sebelum arsiran. Batas aman 2 m/s.</p>'+pilih('Pembatas',['2 m/s','4 m/s'],s.laju/2-1,i=>s.laju=2+i*2):'')+
+      isi:panas+(j.jenis==='tepi'?'<p>Pelankan sebelum arsiran. Batas aman 2 m/s.</p>'+pembatas(s,gui):'')+
         utama('Menuju '+j.target,()=>{auto=true;ctx.fx('engine')})+
         btn('Pusatkan',pusat)+btn('Gerbang terakhir',()=>{j.lajur=0;j.p=[0,.31,.66][j.gerbang];j.speed=0;auto=false;pusat()})}
   }
@@ -245,7 +252,8 @@ export function mount(root,ctx){
     prompt.innerHTML='<small>SIMULASI · '+(latihan?'LATIHAN':id+' / '+(s.v+1))+'</small><h2>'+page.judul+'</h2>'+page.isi
     menu.innerHTML=jeda?'':btn('Ⅱ Jeda',()=>pause())+btn('Peta',()=>atas=!atas)+btn('Petunjuk',bantu)+(latihan?btn('Lewati latihan',kembali):'')
     const aktif=bergerak()
-    alat.innerHTML=aktif?'<div class="fn-stik" data-fn-tekan="tuas" aria-label="Tuas kemudi"><i></i></div><button tabindex="-1" data-fn-tekan="rem">Rem</button><button tabindex="-1" data-fn-tekan="gas">Gas</button>':''
+    // Jangan melepas elemen yang masih menangkap jari saat panel di sebelahnya berubah.
+    if(aktif!==alat.hasChildNodes())alat.innerHTML=aktif?'<div class="fn-stik" data-fn-tekan="tuas" aria-label="Tuas kemudi"><i></i></div><button tabindex="-1" data-fn-tekan="rem">Rem</button><button tabindex="-1" data-fn-tekan="gas">Gas</button>':''
     note.textContent=teks||demo
     prompt.classList.toggle('fn-sorot',!!demo&&s.petunjuk>1)
     if(demo&&s.petunjuk>=3)note.insertAdjacentHTML('beforeend','<span class="fn-demo" aria-hidden="true"><i></i></span>')
@@ -299,6 +307,7 @@ export function mount(root,ctx){
       j.tengah=true
       j.speed=0
       auto=false
+      pad.nol()
       tampil()
       return
     }

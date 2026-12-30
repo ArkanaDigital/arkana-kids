@@ -330,6 +330,13 @@ function konsumsi(s){
   return panel('Baterai · '+meter(s.energi,awal,' unit')+'<br>Keluar '+keluar+' → gerak '+bil(keluar*.7)+' + panas motor '+bil(keluar*.3)+'. Saat rem, gerak juga menjadi panas.')
 }
 const jenisUji={pasir:'Permukaan',peti:'Beban',turun:'Kemiringan'}
+export function pembatas(s,{pilih,bilang}){
+  return pilih('Pembatas',['2 m/s','4 m/s'],s.laju/2-1,i=>{
+    const laju=2+i*2
+    if(s.sela<rencana(s.v,{...s,laju}).sela)return bilang(17)
+    s.laju=laju
+  })
+}
 function konvoi(s,u){
   const {btn,pilih,angka,go,bilang,jalan,fx,utama,lab}=u
   if(s.scene==='peta')return halaman('Gulungan dermaga',peta(s)+panel('Lonceng · ● △ ■<br>Cap · '+['△ ■ ●','■ ● △','● △ ■'][s.cap])+
@@ -364,9 +371,15 @@ function konvoi(s,u){
   }
   if(s.scene==='rute'){
     const r=rencana(s.v,s)
+    // Selalu susun ulang tiga peti, termasuk saat pilihan yang sama ditekan dua kali.
+    function muat(depan,jumlah){
+      s.depan=depan
+      s.peti=[0,0,3-jumlah]
+      s.peti[depan]=jumlah
+    }
     return halaman('Dua jalur teluk',peta(s)+panel('Bukti · '+jenisUji[s.bukti]+'. Indeks tepian '+(s.v+1)+'/3. Batas Tepi 2 m/s, Luar 4 m/s. Sisakan ≥ 4 unit setelah berlabuh.')+
-      pilih('Di depan',tokoh.slice(0,2),s.depan,i=>{s.depan=i;s.peti=[s.peti[1],s.peti[0],s.peti[2]]})+
-      pilih('Peti ke depan',['Tidak','Satu'],s.peti[s.depan],i=>{s.peti[s.depan]=i;s.peti[2]=3-i})+
+      pilih('Di depan',tokoh.slice(0,2),s.depan,i=>muat(i,3-s.peti[2]))+
+      pilih('Peti ke depan',['Tidak','Satu'],s.peti[s.depan],i=>muat(s.depan,i))+
       pilih('Ban',['Biasa','Beralur'],+s.alur,i=>s.alur=!!i)+pilih('Laju',['2 m/s','4 m/s'],s.laju/2-1,i=>s.laju=2+i*2)+
       harga(s,true)+harga(s,false)+pilih('Pilih jalur',['Tepi','Luar'],s.tepi?0:1,i=>s.tepi=!i)+
       angka('Sela',s.sela,2,10,1,i=>s.sela=i,' m')+
@@ -374,7 +387,7 @@ function konvoi(s,u){
       utama('Berangkat',()=>{
         if(s.sela<r.sela)return bilang(17)
         if(s.v===2&&s.tepi)return u.info('Indeks awal sudah 3. Bahkan satu kenaikan melewati batas.')
-        s.ujiAwal={peti:s.peti.slice(),energi:s.energi}
+        s.ujiAwal={peti:s.peti.slice(),depan:s.depan}
         jalan(s.tepi?'tepi':'luar',0,'Pos suar')
       }),[18,17])
   }
@@ -398,7 +411,7 @@ function konvoi(s,u){
         s.suar=null
         s.energi=cadangan(s.v)
         s.indeks=s.v+1
-        s.depan=s.peti[1]?1:0
+        s.depan=s.ujiAwal.depan??(s.peti[1]?1:0)
         go('rute')
       }),[37,36])
   }

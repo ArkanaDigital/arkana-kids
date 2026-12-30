@@ -2,6 +2,49 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {air,aliran,embun,pompa,saranAir,cahaya,rem,rencana,pasangan,suhu,teras,selesai} from '../web/jalur/final-model.mjs'
 import {analog,maju} from '../web/jalur/final-kendali.mjs'
+import {awal,misi,pembatas} from '../web/jalur/final-misi.mjs'
+
+test('F6 · menekan ulang pilihan depan tidak menggandakan peti, pos uji mengembalikan kemudi',()=>{
+  const s={...awal('F6',0,false),scene:'rute',bukti:'peti',laju:2}
+  // Gunakan aksi yang benar-benar ditawarkan panel, tanpa DOM dan GPU.
+  const tekan=(nama,i)=>{
+    const aksi={}
+    const btn=(label,fn)=>{aksi[label]=fn;return ''}
+    misi(s,{pilih:(label,daftar,aktif,fn)=>btn(label,fn),btn,utama:btn,angka:()=>'',
+      jalan:()=>s.scene='jalan',go:n=>s.scene=n})
+    aksi[nama](i)
+  }
+  tekan('Peti ke depan',1)
+  tekan('Di depan',0)
+  tekan('Peti ke depan',1)
+  assert.deepEqual(s.peti,[1,0,2])
+  tekan('Di depan',1)
+  tekan('Di depan',1)
+  assert.deepEqual(s.peti,[0,1,2])
+  tekan('Peti ke depan',0)
+  assert.deepEqual(s.peti,[0,0,3])
+  tekan('Berangkat')
+  s.scene='tolong'
+  s.depan=0
+  tekan('Ubah rute dari pos uji')
+  assert.equal(s.depan,1)
+  assert.deepEqual(s.peti,[0,0,3])
+})
+
+test('F6 · menaikkan pembatas setelah berangkat tetap memerlukan sela yang cukup',()=>{
+  const s={...awal('F6',0,false),laju:2}
+  const suara=[]
+  const atur=i=>pembatas(s,{pilih:(nama,daftar,aktif,set)=>set(i),bilang:n=>suara.push(n)})
+  atur(1)
+  assert.equal(s.laju,2)
+  assert.deepEqual(suara,[17])
+  s.sela=5
+  atur(1)
+  assert.equal(s.laju,4)
+  atur(0)
+  assert.equal(s.laju,2)
+  assert.deepEqual(suara,[17])
+})
 
 test('F4 · jarak uji, paparan terjauh dan pendingin di pondok',()=>{
   assert.deepEqual([suhu(0),suhu(1)],[ [20,22,24],[20,23,26] ])

@@ -119,7 +119,9 @@ try{
     if(k===4){
       await tombol('Latihan kendali')
       await jalan('Lingkaran latihan','Buka alat latihan')
-      await tombol('Pusatkan kamera')
+      if(pad)await page.evaluate(()=>window.pencet(11))
+      else await tombol('Pusatkan kamera')
+      assert.equal((await simpan(k)).state.latihan.pusat,true)
       await tambah('Tanda',2)
       await pilih('Uji tanda','Kembali ke misi')
     }
