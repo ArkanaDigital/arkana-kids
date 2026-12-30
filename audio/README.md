@@ -11,7 +11,7 @@ Sumber audio Matematika disimpan di [flow ElevenLabs Arkana Kids](https://eleven
 
 ## Rekaman IPA dan Tauhid
 
-[Flow Teluk Pulang dan Titipan di Meja Kila](https://elevenlabs.io/app/flows/ARyQ3elsiKA8iLYI8zrA) memuat 79 take Eleven v4. [Dialog](../web/jalur/dialog.mjs) memetakan 471 baris ke peran dan klip. Ada 462 baris awal dan sembilan tambahan prabaca. S0-01 dan UI-09 memakai kembali klip Kila. Sebanyak 469 klip baru diambil dari rekaman sesuai waktu kata dan batas jeda. Total penggunaan yang dilaporkan Flow 13.590,14 kredit. Ketukan, bel, air, angin dan mesin dibuat secara lokal oleh [efek.mjs](../web/jalur/efek.mjs). Tidak ada rekaman anak.
+[Flow Teluk Pulang dan Titipan di Meja Kila](https://elevenlabs.io/app/flows/ARyQ3elsiKA8iLYI8zrA) memuat 79 take Eleven v4. [Dialog](../web/jalur/dialog.mjs) memetakan baris IPA, Tauhid dan Bahasa ke peran dan klip. Ada 462 baris awal dan sembilan tambahan prabaca. S0-01 dan UI-09 memakai kembali klip Kila. Sebanyak 468 klip diambil dari rekaman sesuai waktu kata dan batas jeda. Total penggunaan yang dilaporkan Flow 13.590,14 kredit. Ketukan, bel, air, angin dan mesin dibuat secara lokal oleh [efek.mjs](../web/jalur/efek.mjs). Tidak ada rekaman anak.
 
 [Manifes jalur](jalur.json) berisi ID generasi, suara, posisi potong dan pengali volume. Untuk membangun ulang, sediakan sumber MP3 eksternal dengan nama `batch-00.mp3` hingga `batch-78.mp3`. Jalankan dari akar repo.
 
@@ -21,7 +21,7 @@ npm run build:offline
 node --test tests/jalur.test.mjs
 ```
 
-Jumlah MP3 publik 7.609, terdiri dari 7.070 klip lama yang aktif, 469 klip baru ElevenLabs dan 70 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
+Jumlah MP3 publik 9.648, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA dan Tauhid, 2.040 klip bonus, cerita dan Bahasa, serta 70 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
 
 ## Rekaman bonus, cerita dan Bahasa
 

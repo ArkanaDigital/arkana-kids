@@ -232,7 +232,8 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
       ${tanda(id,result)}
     </section>`)
     main.querySelector('[data-again]').onclick=()=>{
-      records.save(id,{},false,true)
+      // Bahasa punya dua set. Catatan terakhirnya sudah menunjuk set berikutnya.
+      records.save(id,bahasa[id]?p.state:{},false,true)
       openLesson(play(id))
     }
     main.querySelector('.th-sumber details')?.addEventListener('toggle',event=>{

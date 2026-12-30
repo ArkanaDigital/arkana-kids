@@ -75,7 +75,7 @@ async function kereta(alat,L,ctx){
   const tataRel=(langsung)=>{
     const T=LOK+semua.reduce((n,g)=>n+g.userData.l+SELA,0)
     let x=max(kiri,-T/2)
-    const geser=(g,X)=>{const p=[X,relY,relZ];if(langsung)g.position.set(...p);else if(hypot(g.position.x-X,g.position.z-relZ)>.01)D.ke(g,p,.32,{tinggi:g.position.z-relZ>.3?.3:0})}
+    const geser=(g,X)=>{const p=[X,relY,relZ];g.userData.tempat=X;if(langsung)g.position.set(...p);else if(hypot(g.position.x-X,g.position.z-relZ)>.01)D.ke(g,p,.32,{tinggi:g.position.z-relZ>.3?.3:0})}
     geser(lok,x+LOK/2);x+=LOK
     for(const g of rel){geser(g,x+g.userData.l/2+SELA*.7);ukuran(g,1);x+=g.userData.l+SELA}
     const sisa=semua.length-rel.length
@@ -89,7 +89,8 @@ async function kereta(alat,L,ctx){
   function sambung(g,x=Infinity){
     padam()
     rel=rel.filter(a=>a!==g)
-    let i=rel.findIndex(a=>x<a.position.x);if(i<0)i=rel.length
+    // Bandingkan dengan tempat tujuannya: gerbong sebelumnya bisa saja masih bergerak ke sana.
+    let i=rel.findIndex(a=>x<a.userData.tempat);if(i<0)i=rel.length
     rel.splice(i,0,g);bunyi.main('gandeng');tataRel()
     if(rel.length===semua.length)setTimeout(periksa,750)
   }
@@ -103,18 +104,18 @@ async function kereta(alat,L,ctx){
     const f=min(suku?.36:.3,(W-.16-LOK-n*(SELA+TEPI))/lebar.reduce((a,b)=>a+b,0))
     let urut=acak(n,ke*7+id.charCodeAt(1));if(urut.every((v,i)=>v===i))urut=urut.reverse()
     semua=kata.map((t,i)=>gerbong(baca[i],i+ke,f));semua.forEach((g,i)=>{g.userData.teks=kata[i]})
-    const lega=min(1.6,max(1,.27/f))
+    const lega=min(tegak&&n>3?1.3:1.6,max(1,.27/f))
     // Halaman rumput: gerbong berbaris acak, pindah baris bila penuh.
     const baris=[[]];let isi=0
     for(const i of urut){const l=semua[i].userData.l*lega+.14;if(isi+l>W-.2&&baris.at(-1).length){baris.push([]);isi=0}baris.at(-1).push(i);isi+=l}
     baris.forEach((b,k)=>{
       let x=-b.reduce((a,i)=>a+semua[i].userData.l*lega+.14,0)/2
       for(const i of b){
-        const g=semua[i],l=g.userData.l*lega;g.userData.lega=g.userData.besar=lega;g.userData.rumah=[x+l/2+.07,0,(baris.length>1?1.75:1.95)+k*.82*max(1,lega*.8)];x+=l+.14
+        const g=semua[i],l=g.userData.l*lega;g.userData.lega=g.userData.besar=lega;g.userData.rumah=[x+l/2+.07,0,1.98+(lega-1)*.8+k*1.14*lega];x+=l+.14
         g.position.set(...g.userData.rumah);D.muncul(g,{tunda:.06*i})
         D.atur(g,{jangkau:46,jika:()=>!kunci||g.userData.boleh,
           ketuk(){if(g.userData.boleh)return bacakan();suara(g);if(rel.includes(g))M.gerak.dari(.4,(_,t)=>{g.position.y=relY+.16*Math.sin(t*PI)},{atas:g});else sambung(g)},
-          tarik:{angkat:.22,batas:p=>{p.x=max(-W/2,min(W/2,p.x));p.z=max(.1,min(3,p.z));return p},mulai(){if(kunci)return;sound.play('take')},
+          tarik:{angkat:.22,batas:p=>{p.x=max(-W/2,min(W/2,p.x));p.z=max(.1,min(3.9,p.z));return p},mulai(){if(kunci)return;sound.play('take')},
             lepas(p){if(kunci)return tataRel();if(p.z<1.15){suara(g);sambung(g,p.x)}else lepaskan(g)}}})
       }
     })
@@ -188,7 +189,7 @@ async function kereta(alat,L,ctx){
     await L.tidur(1300)
     S.tamat()
   }
-  if(L.kanvas.bonus)L.kanvas.bonus.game={get babak(){return ke},get rel(){return rel.map(g=>g.userData.teks)},
+  if(L.kanvas.bonus)L.kanvas.bonus.game={get babak(){return ke},buka(n){ke=n;pasang()},ukur:()=>semua.map(g=>{const b=new Box3().setFromObject(g),u=[b.min,b.max].map(p=>D.diLayar(new Vector3(p.x,p.y,b.max.z)));return [g.userData.teks,u[0][0],u[1][0],u[0][1],u[1][1]]}),get rel(){return rel.map(g=>g.userData.teks)},
     jawab(){if(semua[0]?.userData.boleh){berangkat();return 'berangkat'}const g=semua.find(g=>!rel.includes(g)&&g.userData.teks===babak[ke][0][rel.length]);if(!kunci&&g)sambung(g);return !!g},
     salah(){for(const g of [...semua].reverse())if(!rel.includes(g)&&!kunci)sambung(g)},
     letak:()=>semua.map(g=>[g.userData.teks,...D.diLayar(D.pusat(g))]),lok:()=>D.diLayar(D.pusat(bayang))}
@@ -292,7 +293,7 @@ async function taruh(alat,L,ctx){
     if(bantu>1||!babak[ke][3])tunjuk()
     L.ucap(perintah(),{manual:true})
   }
-  if(L.kanvas.bonus)L.kanvas.bonus.game={get babak(){return ke},get sisa(){return sisa},
+  if(L.kanvas.bonus)L.kanvas.bonus.game={get babak(){return ke},buka(n){ke=n;pasang()},ukur:()=>benda.map(g=>{const b=new Box3().setFromObject(g),u=[b.min,b.max].map(p=>D.diLayar(new Vector3(p.x,p.y,b.max.z)));return [g.userData.id,u[0][0],u[1][0],u[0][1]]}),get sisa(){return sisa},
     jawab(){if(kunci||!sisa.length)return false;const [i,n]=sisa[0];nilai(benda[i],{nama:n,akhir:zona[n][0][1]});return true},
     salah(){if(!kunci)nilai(benda[sisa[0][0]],{nama:'lain',akhir:Object.values(zona).at(-1)[0][1]})},
     letak:()=>benda.map(g=>[g.userData.id,...D.diLayar(D.pusat(g))]),tuju:n=>D.diLayar(new Vector3(...zona[n][0][0]))}

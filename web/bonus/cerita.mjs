@@ -127,7 +127,7 @@ export async function putarCerita(alat,id){
   if(signal.aborted)return
   ingatSuara()
   bunyi.siapkan('plup',...new Set(langkah.filter(l=>l.benda).map(l=>bunyiMainan[l.benda])))
-  if(L.kanvas.bonus)L.kanvas.bonus.game={langkah,benda,get ke(){return i},jawab(){L.kanvas.bonus.game.lompat();return true},lompat(){tunggu?tunggu.beres():(putaran++,L.diam(),jalan(i+1))},get tunggu(){return tunggu}}
+  if(L.kanvas.bonus)L.kanvas.bonus.game={langkah,benda,get ke(){return i},jawab(){L.kanvas.bonus.game.lompat();return true},lompat(){if(tunggu)tunggu.beres();else if(langkah[i]?.jenis==='kata'){putaran++;L.diam();jalan(i+1)}},get tunggu(){return tunggu}}
   if(navigator.userActivation?.hasBeenActive===false)setJeda(true)
   else jalan(0)
   return ()=>{putaran++;tunggu?.batal()}

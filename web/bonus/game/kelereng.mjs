@@ -17,10 +17,10 @@ export async function mainBonus(alat,L){
     for(const s of [-1,1])q.pasang('kayu',kotak(.14,t+.4,.42,{r:.04}),{x:s*(l+.09),y:-.05,z:-.02})
     q.pasang('kayu',kotak(l*2+.32,.16,.5,{r:.05}),{y:-.06,z:-.02}).pasang('kayu',kotak(l*2+.32,.12,.42,{r:.04}),{y:t+.28,z:-.02})
   })
-  const lonceng=D.rakit(q=>{q.pasang('kuningan',bubut(lengkungProfil([[.02,.34],[.1,.33],[.15,.2],[.17,.08],[.25,0],[.2,.01]],12),{sisi:24})).pasang('kuningan',cincin(.05,.016,{sisi:14,ruas:6}).rotateX(Math.PI/2),{y:.39}).pasang('kuningan',bola(.05,{sisi:10}),{y:-.01})},{z:-.02,s:1.35})
+  const lonceng=D.rakit(q=>{q.pasang('mainan',bubut(lengkungProfil([[.2,.01],[.25,0],[.17,.08],[.15,.2],[.1,.33],[.02,.34]],12),{sisi:24}),{warna:'#f2b021'}).pasang('kuningan',cincin(.05,.016,{sisi:14,ruas:6}).rotateX(Math.PI/2),{y:.39}).pasang('kuningan',bola(.05,{sisi:10}),{y:-.01})},{z:-.02,s:1.35})
   const corong=D.rakit(q=>q.pasang('mainan',bubut([[.12,0],[.13,.1],[.26,.26],[.28,.26],[.15,.08],[.14,0]],{sisi:22}),{warna:'#2b9a9b'}),{y:t-.02,z:0})
   const bolaK=D.rakit(q=>{q.pasang('kaca',bola(r,{sisi:22}),{warna:'#3fa0ff',bahan:{kaca:[.75,.98],kasar:.03}}).pasang('mainan',bintang(r*.62,.03,{n:5,dalam:r*.26,r:.005}),{warna:'#ffca54',z:-.015})})
-  let S=null,papan=[],ke=0,jalan=false,bebas=false,bunyiPutar=null,macet=0
+  let S=null,papan=[],ke=0,jalan=false,sibuk=false,bebas=false,bunyiPutar=null,macet=0
   const gambar=p=>{p.g.position.set(p.x,p.y,0);p.g.rotation.z=p.a}
   function pasang(n){
     for(const p of papan)D.hapus(p.g)
@@ -36,11 +36,11 @@ export async function mainBonus(alat,L){
     lonceng.position.set(S.lonceng[0],S.lonceng[1]-.2,-.02);corong.position.x=S.corong
     taruhBola();tombol()
   }
-  function taruhBola(){jalan=false;macet=0;S.b={x:S.corong,y:t+.12,vx:0,vy:0};bolaK.position.set(S.b.x,S.b.y+.05,0);bolaK.scale.setScalar(1);bolaK.visible=true}
+  function taruhBola(){jalan=sibuk=false;macet=0;S.b={x:S.corong,y:t+.12,vx:0,vy:0};bolaK.position.set(S.b.x,S.b.y+.05,0);bolaK.scale.setScalar(1);bolaK.visible=true}
   const tombol=()=>{
     L.bawah.innerHTML=(bebas?'':titikJejak(susunan.length,ke))+`<div class="bn-pilihan"><button data-lepas ${jalan?'disabled':''}>${ikon('main',26)} Lepaskan</button>${bebas?`<button data-usai>${ikon('bintang',26)} Selesai</button>`:''}</div>`
   }
-  function lepaskan(){if(jalan)return;jalan=true;tombol();bunyi.main('kelereng',{kuat:.35});M.bangun(8)}
+  function lepaskan(){if(jalan||sibuk)return;jalan=true;tombol();bunyi.main('kelereng',{kuat:.35});M.bangun(8)}
   L.bawah.addEventListener('click',e=>{
     if(e.target.closest('[data-lepas]'))lepaskan()
     if(e.target.closest('[data-usai]'))selesai()
@@ -55,7 +55,7 @@ export async function mainBonus(alat,L){
     else if(S.b.y<r+.02||macet>.8)meleset()
   })
   async function kena(){
-    jalan=false
+    jalan=false;sibuk=true
     bunyi.main('bel');M.percik(lonceng.position.clone().setZ(.3),{jumlah:22,sebar:2,naik:2.6})
     M.gerak.dari(1.3,(k,t)=>{lonceng.rotation.z=.5*Math.sin(t*22)*(1-t)},{ease:'rata',atas:lonceng})
     D.senang('kila');D.senang('tera');D.pergi(bolaK)

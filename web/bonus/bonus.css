@@ -109,7 +109,7 @@ body[data-view=bonus] main.frame:has(>.bn){position:fixed;inset:0;max-width:none
 /* Pemberitahuan kado dan tautan di beranda */
 @media (orientation:landscape) and (max-height:520px){
   .bn-atas h1{font-size:18px}
-  .bn-kata{top:max(8px,env(safe-area-inset-top));left:66px;right:calc(var(--alat,4)*55px + 16px);translate:none;width:auto;max-width:none;min-height:48px}
+  .bn-kata{top:max(8px,env(safe-area-inset-top));left:66px;translate:none;max-width:calc(100% - 82px - var(--alat,4)*55px);min-height:48px}
   .bn:has(.bn-kata:not([hidden])) .bn-atas h1{visibility:hidden}
   .bn-kata p{font-size:15.5px}
   .bn-bawah{padding-bottom:max(6px,env(safe-area-inset-bottom))}

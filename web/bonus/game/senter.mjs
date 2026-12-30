@@ -44,7 +44,8 @@ export async function mainBonus(alat,L){
     const s=o.g.scale.x
     M.gerak.dari(.8,k=>o.g.scale.setScalar(s*(1-.5*k)),{atas:o.g,saat:'ukuran'})
     await D.ke(o.g,[(dapat-3)*.13,.12+.05*(dapat%2),2.15],.8,{tinggi:1.5});bunyi.main('taruh',{kuat:.5})
-    if(dapat<5||signal.aborted)return
+    // Dua mainan bisa tersimpan hampir bersamaan. Penutupnya cukup sekali.
+    if(dapat<5||!main||signal.aborted)return
     main=false;await L.tidur(900);if(signal.aborted)return
     gelap.classList.add('terang');D.rayakan();sound.play('win');await L.kata('sen-4')
     if(!signal.aborted)L.usai({lagi:mulai})
