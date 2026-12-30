@@ -1,6 +1,6 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v2.4.0'
+const VERSION='arkana-kids-ja1-v2.5.0'
 const files = new Set([
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
@@ -17,7 +17,7 @@ const files = new Set([
   '/guru.mjs', '/narasi.mjs',
   ...['banding','coba','hitung','isi','kosong','kubus','lanjut','misi','panah','pasangan',
     'sebagian','semua','soal','teliti','ulang'].map(name=>'/assets/guru/'+name+'.mp3'),
-  '/suara.mjs', '/ucapan.mjs', '/assets/ketuk.wav',
+  '/suara.mjs', '/voice-map.mjs', '/ucapan.mjs', '/assets/ketuk.wav',
   '/aset.js', ...self.ASSETS_JA1
 ])
 self.addEventListener('install', event=>{
@@ -58,13 +58,13 @@ self.addEventListener('fetch', event=>{
 
 const renderer='/vendor/papan-3d.mjs'
 // Everything a child has opened once keeps working offline. All 42 episodes together are never fetched in advance.
-const later=path=>path===renderer||path==='/assets/naskh.woff2'||/^\/petualangan\/[\w/-]+\.(?:mjs|css)$/.test(path)
+const later=path=>/^\/assets\/voices\/[\w-]+\.mp3$/.test(path)||path===renderer||path==='/assets/naskh.woff2'||/^\/petualangan\/[\w/-]+\.(?:mjs|css)$/.test(path)
 async function remember(path){
   const cache=await caches.open(VERSION).catch(()=>null)
   const saved=await cache?.match(path).catch(()=>null)
   if(saved)return {response:saved}
   const response=await fetch(path)
-  const keep=cache && response.ok && /javascript|css|font/.test(response.headers.get('content-type')||'')
+  const keep=cache && response.ok && /javascript|css|font|audio\/mpeg/.test(response.headers.get('content-type')||'')
   const write=keep?cache.put(path,response.clone()).catch(()=>{}):undefined
   return {response,write}
 }

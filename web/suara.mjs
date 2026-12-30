@@ -1,5 +1,6 @@
 import {ucap} from './ucapan.mjs'
 import {responses} from './guru.mjs'
+import {voiceClips} from './voice-map.mjs'
 
 const key='arkana.ja1.sound.v1'
 const file='/assets/ketuk.wav'
@@ -38,7 +39,7 @@ function phrases(text){
   return parts
 }
 
-export function createSound(env, warn){
+export function createSound(env, warn, resolveClips=voiceClips){
   let effects=true, slow=false, teacher=true
   try{
     const saved=JSON.parse(env.localStorage.getItem(key))
@@ -72,12 +73,15 @@ export function createSound(env, warn){
     try{if(mediaSession?.type==='playback')mediaSession.type='auto'}catch{}
     mediaSession=null
   }
+  function scheduleIdle(){
+    clearTimeout(suspendTimer)
+    suspendTimer=setTimeout(()=>reading?scheduleIdle():idle(),15000)
+  }
   // iOS can route Web Audio to the ringer. Use media volume for local audio,
   // then relinquish the session on mute, backgrounding or inactivity.
   function prepare(url=file){
     if(env.document.hidden||(!teacher&&!effects&&url===file))return
-    clearTimeout(suspendTimer)
-    suspendTimer=setTimeout(idle,15000)
+    scheduleIdle()
     try{
       if(appleTouch){
         const session=device.audioSession
@@ -94,11 +98,19 @@ export function createSound(env, warn){
       // Call resume before leaving the gesture, and wait for it before playing.
       if(ctx.state!=='running'&&device?.userActivation?.hasBeenActive===false)return
       const ready=ctx.state==='running'?null:bounded(ctx.resume(),1500)
-      if(!buffers.has(url))buffers.set(url,bounded(env.fetch(url).then(r=>{
+      // Keep the effect and a small rolling window of decoded lines on mobile.
+      // The source currently playing keeps its own reference if evicted.
+      const context=ctx
+      const entry=buffers.get(url)||bounded(env.fetch(url).then(r=>{
         if(!r.ok)throw Error()
         return r.arrayBuffer()
-      }).then(bytes=>ctx.decodeAudioData(bytes)),4000).catch(()=>{buffers.delete(url)}))
-      return Promise.all([buffers.get(url),ready]).then(([data])=>ctx.state==='running'?data:null).catch(()=>null)
+      }).then(bytes=>context.decodeAudioData(bytes)),4000).catch(()=>{
+        if(buffers.get(url)===entry)buffers.delete(url)
+      })
+      buffers.delete(url)
+      buffers.set(url,entry)
+      if(buffers.size>8)buffers.delete([...buffers.keys()].find(k=>k!==file))
+      return Promise.all([entry,ready]).then(([data])=>ctx===context&&context.state==='running'?data:null).catch(()=>null)
     }catch{/* The media element below is independent of Web Audio. */}
   }
   function playBuffer(data,[offset,length,speed,volume],onend){
@@ -164,7 +176,7 @@ export function createSound(env, warn){
     clearTimeout(watchdog)
     const old=reading
     reading=null
-    old?.button?.setAttribute('aria-pressed','false')
+    old?.settle()
     if(old?.line)try{synth.cancel()}catch{}
     quiet()
   }
@@ -172,33 +184,61 @@ export function createSound(env, warn){
     if(reading!==session)return
     clearTimeout(watchdog)
     reading=null
-    session.button?.setAttribute('aria-pressed','false')
+    session.settle()
   }
+
+  // Resolve on a real end, explicit stop or failed playback, including follow-ups.
+  // Scope the wait to this button so a later page cannot hold a transition open.
+  const whenStarted=button=>reading&&reading.button===button?reading.ready:Promise.resolve()
+  const whenDone=button=>reading&&reading.button===button?reading.done:Promise.resolve()
 
   // Local prerecorded speech works even if no Indonesian system voice is
   // installed. Use an HTML media element on older iPhones or decoder errors.
-  async function recorded(session,clip,done,fail){
-    const url='/assets/guru/'+clip+'.mp3'
+  async function recorded(session,id,done,fail){
+    const active=session.active
+    const current=()=>reading===session&&session.active===active
+    const url='/assets/'+id+'.mp3'
     const loading=prepare(url)
     const data=loading&&await loading
-    if(reading!==session)return
+    if(!current())return
     const speed=slow ? .9 : 1
     if(data){
       try{
+        const context=ctx
         playBuffer(data,[0,data.duration,speed,1],done)
         session.started()
-        watchdog=setTimeout(fail,1000*data.duration/speed+1800)
+        // Suspended audio clocks do not keep pace with a wall-clock deadline.
+        const end=context.currentTime+data.duration/speed
+        let previous=context.currentTime
+        function check(){
+          if(!current())return
+          const now=context.currentTime
+          if(now<=previous||now>=end)return fail()
+          previous=now
+          watchdog=setTimeout(check,(end-now)*1000+1800)
+        }
+        watchdog=setTimeout(check,1000*data.duration/speed+1800)
         return
       }catch{}
     }
     try{
       const audio=new env.Audio(url)
-      playing={stop(){audio.onended=audio.onerror=null;audio.pause()}}
+      playing={stop(){audio.onplaying=audio.ontimeupdate=audio.onended=audio.onerror=null;audio.pause()}}
       audio.playbackRate=speed
-      audio.onplaying=session.started
+      // Watch for stalls, not a fixed clip length. Some phones do not expose
+      // an accurate duration for MP3s until the entire file has downloaded.
+      let lastTime=-1
+      const progress=()=>{
+        if(!current()||audio.currentTime===lastTime)return
+        lastTime=audio.currentTime
+        clearTimeout(watchdog)
+        watchdog=setTimeout(fail,8000)
+      }
+      audio.onplaying=()=>{if(current()){session.started();progress()}}
+      audio.ontimeupdate=progress
       audio.onended=done
       audio.onerror=fail
-      watchdog=setTimeout(fail,12000)
+      watchdog=setTimeout(fail,8000)
       await bounded(audio.play(),4000)
     }catch{fail()}
   }
@@ -242,14 +282,26 @@ export function createSound(env, warn){
   function say(button,text,{clip,fallback,follow}={},automatic=false){
     // Deep links and QR scans may open before the first user gesture.
     // Keep Dengarkan available until a browser actually starts the audio.
+    let ready,done
     const session={button,pending:automatic&&device?.userActivation?.hasBeenActive===false,
+      ready:new Promise(resolve=>{ready=resolve}),
+      done:new Promise(resolve=>{done=resolve}),
       started(){
         if(reading!==session)return
         session.pending=false
         button?.setAttribute('aria-pressed','true')
+        button?.setAttribute('data-speaking','true')
+        ready()
+      },
+      settle(){
+        button?.setAttribute('aria-pressed','false')
+        button?.setAttribute('data-speaking','false')
+        ready()
+        done()
       }}
     reading=session
-    if(!session.pending)session.started()
+    // The stop button is live while loading. Lips and ducking start with audio.
+    if(!session.pending)button?.setAttribute('aria-pressed','true')
     // Some engines fire both an error event and a rejected play() promise.
     // A stage can advance only once, even when switching playback methods.
     function stage(run,onSuccess,onFailure){
@@ -282,20 +334,47 @@ export function createSound(env, warn){
     }
     const read=(content,fail)=>stage((_,error)=>native(session,content,error),end,fail)
     const playClip=(name,done,fail)=>stage((ok,error)=>recorded(session,name,ok,error),done,fail)
+    // Game prompts can span several recorded phrases. Advance only after
+    // the previous source ends, with one cancellation token for the whole line.
+    const role=button?.dataset?.oleh
+    if(role||text==='Halo! Yuk, kita belajar bersama. Hitung baloknya satu per satu.'||button?.closest?.('#petualangan,#arcade,#island,#neraca,.jurnal')||(!button&&clip)){
+      const missing=()=>{
+        end()
+        warn('Suara belum tersedia. Coba lagi atau ikuti petunjuk di layar.')
+      }
+      const first=clip?['guru/'+clip]:resolveClips(role||'guru',text)
+      if(!first?.length)return missing()
+      const extra=follow?resolveClips('guru',follow):[]
+      const ids=[...first,...(extra||[])]
+      let index=0
+      const next=()=>{
+        if(index<ids.length){
+          // Decode the next words while the current recording plays.
+          // The same bounded cache is used for playback, replay and cancellation.
+          for(let n=index+1;n<Math.min(index+4,ids.length);n++)prepare('/assets/'+ids[n]+'.mp3')
+          return playClip(ids[index++],next,missing)
+        }
+        if(follow&&!extra?.length)return missing()
+        end()
+      }
+      return next()
+    }
     if(clip){
-      playClip(clip,()=>follow?read(follow,end):end(),
+      playClip('guru/'+clip,()=>follow?read(follow,end):end(),
         ()=>read([text,follow].filter(Boolean).join(' '),unavailable))
     }else{
-      read(text,()=>fallback?playClip(fallback,end,unavailable):unavailable())
+      read(text,()=>fallback?playClip('guru/'+fallback,end,unavailable):unavailable())
     }
   }
   function speak(button){
     const same=reading?.button===button&&!reading.pending
     stop()
-    if(!same)say(button,button.dataset.ucap,prompts.get(button))
+    const prompt=prompts.get(button)
+    const {ucap,oleh}=button.dataset
+    if(!same)say(button,ucap,prompt?.ucap===ucap&&prompt?.oleh===oleh?prompt?.options:undefined)
   }
   function narrate(button,options={}){
-    prompts.set(button,options)
+    prompts.set(button,{ucap:button.dataset.ucap,oleh:button.dataset.oleh,options})
     if(!teacher||env.document.hidden)return
     stop()
     say(button,button.dataset.ucap,options,true)
@@ -316,7 +395,7 @@ export function createSound(env, warn){
     say(button,responses[clip],{clip,follow},true)
   }
   return {
-    prepare,play,speak,stop,narrate,result,
+    prepare,play,speak,stop,narrate,result,whenStarted,whenDone,
     get generation(){return generation},
     preview(){stop();return play('win',true)},
     get enabled(){return effects},

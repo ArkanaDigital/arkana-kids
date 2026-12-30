@@ -60,6 +60,7 @@ export function buatHud(wadah,{judul,bab,langkah=1,keluar='#/arena'}){
       const t=$('.pt-tugas');t.textContent=tugas;t.hidden=!tugas
       const k=$('.pt-kata');k.textContent=kata;k.hidden=!kata
       dengar.dataset.ucap=kata||tugas
+      dengar.dataset.oleh=oleh
       dengar.hidden=!(kata||tugas)
       if(tombol)H.tombol(tombol)
       if(modeKini!==mode){modeKini=mode;H.saatUbah?.()}

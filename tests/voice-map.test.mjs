@@ -1,0 +1,73 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,statSync} from 'node:fs'
+import {voiceClips} from '../web/voice-map.mjs'
+import {muatEpisode,episode} from '../web/petualangan/naskah.mjs'
+import {tanda} from '../web/petualangan/tanda.mjs'
+import {puzzle} from '../web/rute.mjs'
+import {target} from '../web/target.mjs'
+import {tracks} from '../web/misi.mjs'
+const read=name=>JSON.parse(readFileSync(new URL('../audio/'+name+'.json',import.meta.url)))
+const {packs,paths}=read('voices')
+const sources=read('sources')
+const files=new Set(Object.values(paths))
+const check=(role,line)=>{
+  const ids=voiceClips(role,line)
+  assert.ok(ids.length,role+' '+line)
+  for(const path of ids)assert.ok(files.has('web/assets/'+path+'.mp3'),path)
+}
+test('each source has exactly one clip per line with contiguous master offsets',()=>{
+  const seen=new Set()
+  for(const p of packs){
+    let end=0
+    assert.deepEqual(p.flags,[])
+    for(const [id,start,duration] of p.clips){
+      assert.equal(start,end)
+      assert.ok(duration>=90&&paths[id]&&!seen.has(id),id)
+      end+=duration
+      seen.add(id)
+    }
+    assert.equal(p.duration_ms,end)
+    assert.equal(p.bytes,end*48+44)
+  }
+  assert.deepEqual(seen,new Set(Object.keys(paths)))
+  assert.equal(seen.size,files.size)
+  const list=sources.flatMap(x=>x.lines)
+  assert.equal(list.length,seen.size)
+  assert.deepEqual(new Set(list),seen)
+  assert.equal(sources.length,new Set(sources.map(x=>x.generation_id)).size)
+})
+test('42 episodes, all scripted roles and 126 Tanda cards',async()=>{
+  assert.equal(Object.keys(episode).length,42)
+  for(const id in episode){
+    for(const s of (await muatEpisode(id)).alur){
+      for(const k of [...(Array.isArray(s.kata)?s.kata:[]),...(s.buka||[]),...(s.tutup||[])])check(k.oleh,k.kata)
+      if(s.jenis==='jelajah')check('guru',s.kata)
+      if(s.jenis==='coba')check('guru',s.tugas)
+    }
+    const t=tanda[id]
+    for(const line of [t.judul+'. '+t.amati,[t.renungan,t.tanya].filter(Boolean).join(' '),t.ayat.arti])check('guru',line)
+  }
+})
+test('free play, level hints and pulau compound instructions',()=>{
+  for(const [game,fn] of Object.entries({laut:puzzle,angkasa:target,pasar:target,kereta:puzzle,ingatan:puzzle,kastel:target,timbang:target,pola:puzzle})){
+    for(let g=0;g<=6;g++)for(let m=1;m<=5;m++){
+      const q=fn(game,g,m)
+      check('guru',q.prompt)
+      for(let k=1;k<=3;k++)check('guru',q.guide(k).text)
+    }
+  }
+  for(const {missions} of tracks)for(const m of missions){
+    check('guru',m.prompt+' Seret kubus dari baki ke papan atau kembalikan ke baki. Ketuk petak untuk pasang atau ambil.')
+    check('guru',m.explain)
+  }
+  assert.deepEqual(voiceClips('guru','Tidak dikenal 123 abc'),[])
+  assert.deepEqual(voiceClips('guru','constructor'),[])
+  assert.deepEqual(voiceClips('kila','Alhamdulillah, misimu berhasil!'),[])
+})
+if(process.env.REQUIRE_VOICE_ASSETS==='1')test('all imported files match the expected encoded length',()=>{
+  for(const p of packs)for(const [id,,ms] of p.clips){
+    const n=statSync(new URL('../'+paths[id],import.meta.url)).size
+    assert.ok(Math.abs(n-ms*8)<1800,id+': duration mismatch')
+  }
+})

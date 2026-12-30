@@ -6,7 +6,7 @@ import {createSound} from '../web/suara.mjs'
 function button(ucap){
   return {dataset:{ucap},setAttribute(name,value){this[name]=value}}
 }
-function phone(){
+function phone(resolveClips){
   const lines=[],warnings=[]
   const env={
     document:{hidden:false},
@@ -18,7 +18,7 @@ function phone(){
       cancel(){lines.at(-1)?.onerror()}
     }
   }
-  const sound=createSound(env,msg=>warnings.push(msg))
+  const sound=createSound(env,msg=>warnings.push(msg),resolveClips)
   return {env,sound,lines,warnings}
 }
 
@@ -158,4 +158,214 @@ test('preview falls back to media and reports blocked playback only on request',
   sound.toggle()
   assert.equal(await sound.preview(),false)
   assert.equal(warnings.length,1)
+})
+
+test('a slow mobile recording keeps the scene active through its real end and follow-up',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const {env,sound,lines,warnings}=phone()
+  let audio
+  env.Audio=class {
+    constructor(){audio=this;this.currentTime=0}
+    async play(){}
+    pause(){this.paused=true}
+  }
+  t.after(()=>sound.pause())
+  sound.setSlow(true)
+  const b=button('Uji suara.')
+  sound.narrate(b,{clip:'uji-panjang',follow:'Hitung 3 lampu.'})
+  let started=false,done=false
+  const start=sound.whenStarted(b).then(()=>{started=true})
+  const finish=sound.whenDone(b).then(()=>{done=true})
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(started,false)
+  assert.equal(done,false)
+  assert.equal(audio.playbackRate,.9)
+  assert.equal(b['aria-pressed'],'true')
+  assert.notEqual(b['data-speaking'],'true')
+  audio.onplaying()
+  await start
+  assert.equal(b['data-speaking'],'true')
+  for(let i=1;i<=20;i++){
+    t.mock.timers.tick(1000)
+    audio.currentTime=.9*i
+    audio.ontimeupdate()
+  }
+  assert.ok(!audio.paused)
+  assert.equal(lines.length,0)
+  audio.onended()
+  await Promise.resolve()
+  assert.equal(done,false)
+  assert.equal(lines.length,1)
+  assert.match(lines[0].text,/tiga lampu/)
+  lines[0].onend()
+  await finish
+  assert.equal(b['data-speaking'],'false')
+  assert.deepEqual(warnings,[])
+})
+
+test('a changed HUD role, explicit stop and late events never replay the previous clip',async t=>{
+  const {env,sound,lines,warnings}=phone((role,text)=>['voices/'+role])
+  const clips=[]
+  env.Audio=class {
+    constructor(url){this.url=url;clips.push(this)}
+    async play(){this.onplaying()}
+    pause(){this.paused=true}
+  }
+  t.after(()=>sound.pause())
+  const b=button('Contoh kalimat unik.')
+  b.dataset.oleh='tera'
+  sound.narrate(b,{clip:'uji-tera'})
+  const loading=sound.whenStarted(b),waiting=sound.whenDone(b)
+  const {onplaying,onended,onerror}=clips[0]
+  sound.speak(b)
+  await Promise.all([loading,waiting])
+  assert.equal(clips[0].paused,true)
+  b.dataset.oleh='lipat'
+  sound.speak(b)
+  assert.equal(clips.length,2)
+  assert.equal(clips[1].url,'/assets/voices/lipat.mp3')
+  onplaying()
+  onended()
+  onerror()
+  assert.equal(b['data-speaking'],'true')
+  clips[1].onended()
+  await sound.whenDone(b)
+  assert.equal(lines.length,0)
+  assert.deepEqual(warnings,[])
+})
+
+test('a stalled worksheet element hands over once and releases the scene after the fallback',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const {env,sound,lines,warnings}=phone()
+  let audio
+  env.Audio=class {
+    async play(){audio=this;this.onplaying()}
+    pause(){this.paused=true}
+  }
+  t.after(()=>sound.pause())
+  const b=button('Uji rekaman terhenti.')
+  sound.narrate(b,{clip:'uji-macet'})
+  const waiting=sound.whenDone(b)
+  await new Promise(resolve=>setImmediate(resolve))
+  const late=audio.onended
+  t.mock.timers.tick(9000)
+  assert.equal(audio.paused,true)
+  assert.equal(lines.length,1)
+  late()
+  assert.equal(b['aria-pressed'],'true')
+  lines[0].onend()
+  await waiting
+  assert.deepEqual(warnings,[])
+})
+
+test('Web Audio stays awake for a long clip and evicts older lines while retaining effects',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const {env,sound,lines}=phone()
+  const fetched=[]
+  let context,source
+  env.fetch=async url=>{
+    fetched.push(url)
+    return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)}
+  }
+  env.AudioContext=class {
+    constructor(){context=this;this.state='running';this.currentTime=0}
+    async suspend(){this.state='suspended'}
+    async decodeAudioData(){return {duration:24}}
+    createGain(){return {gain:{},connect(){},disconnect(){}}}
+    createBufferSource(){
+      return source={
+        playbackRate:{},connect(){},disconnect(){},stop(){this.onended()},
+        start(at,offset,length){this.length=length}
+      }
+    }
+  }
+  t.after(()=>sound.pause())
+  await sound.prepare()
+  const b=button('Uji durasi.')
+  sound.narrate(b,{clip:'uji-0'})
+  const done=sound.whenDone(b)
+  await sound.whenStarted(b)
+  assert.equal(source.length,24)
+  context.currentTime=16
+  t.mock.timers.tick(16000)
+  assert.equal(context.state,'running')
+  assert.equal(b['data-speaking'],'true')
+  context.currentTime=24
+  source.onended()
+  await done
+  assert.equal(b['data-speaking'],'false')
+  assert.equal(lines.length,0)
+  for(let i=1;i<=12;i++)await sound.prepare('/assets/guru/uji-'+i+'.mp3')
+  await sound.prepare()
+  await sound.prepare('/assets/guru/uji-12.mp3')
+  await sound.prepare('/assets/guru/uji-0.mp3')
+  assert.equal(fetched.filter(url=>url.endsWith('ketuk.wav')).length,1)
+  assert.equal(fetched.filter(url=>url.endsWith('uji-12.mp3')).length,1)
+  assert.equal(fetched.filter(url=>url.endsWith('uji-0.mp3')).length,2)
+})
+
+test('game result, chained follow-up and replay stay in a single session',async t=>{
+  const {env,sound,lines,warnings}=phone((role,text)=>{
+    assert.equal(role,'guru')
+    assert.equal(text,'Uji lanjut.')
+    return ['voices/satu','guru/isi']
+  })
+  const clips=[]
+  env.Audio=class {
+    constructor(url){this.url=url;clips.push(this)}
+    async play(){this.onplaying()}
+    pause(){this.paused=true}
+  }
+  t.after(()=>sound.pause())
+  const b=button('Uji lanjut.')
+  b.closest=()=>true
+  sound.toggle()
+  await sound.result(b,{clip:'misi',cue:'win',follow:'Uji lanjut.'})
+  const done=sound.whenDone(b)
+  assert.equal(clips.length,1)
+  assert.equal(clips[0].url,'/assets/guru/misi.mp3')
+  const stale=clips[0].onended
+  stale()
+  stale()
+  assert.equal(clips.length,2)
+  assert.equal(clips[1].url,'/assets/voices/satu.mp3')
+  assert.equal(b['data-speaking'],'true')
+  clips[1].onended()
+  assert.equal(clips[2].url,'/assets/guru/isi.mp3')
+  assert.equal(b['aria-pressed'],'true')
+  clips[2].onended()
+  await done
+  assert.equal(b['aria-pressed'],'false')
+  sound.speak(b)
+  assert.equal(clips[3].url,'/assets/voices/satu.mp3')
+  const late=clips[3].onended
+  sound.stop()
+  late()
+  assert.equal(clips.length,4)
+  assert.equal(lines.length,0)
+  assert.deepEqual(warnings,[])
+})
+
+test('missing or broken game clips warn once per line without switching to system speech',async t=>{
+  const {env,sound,lines,warnings}=phone((role,text)=>text==='Putus.'?['voices/putus']:[])
+  const clips=[]
+  env.Audio=class {
+    async play(){clips.push(this);this.onerror();throw Error('offline')}
+    pause(){}
+  }
+  t.after(()=>sound.pause())
+  const b=button('Belum ada.')
+  b.dataset.oleh='kila'
+  sound.narrate(b,{fallback:'soal'})
+  await sound.whenDone(b)
+  assert.equal(warnings.length,1)
+  assert.equal(clips.length,0)
+  b.dataset.ucap='Putus.'
+  sound.narrate(b,{fallback:'soal'})
+  await sound.whenDone(b)
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(warnings.length,2)
+  assert.equal(clips.length,1)
+  assert.equal(lines.length,0)
+  assert.equal(b['aria-pressed'],'false')
 })

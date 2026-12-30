@@ -37,7 +37,7 @@ export function buatCerita(ctx){
   const adegan=async(nama,...lain)=>{const f=D.adegan?.[nama];if(f)await jaga(f({...ctx,cerita:C,...lain[0]}))}
 
   // Suara guru -----------------------------------------------------------------------------------------
-  let bicara=null,diamkan=0
+  let bicara=null,diamkan=0,bacaUmpan=0
   function ucapkan(oleh){
     for(const t of Object.values(tokoh))t?.aturBicara(false)
     bicara=tokoh[oleh]||null
@@ -46,13 +46,16 @@ export function buatCerita(ctx){
     // Tanpa suara guru, mulut tetap bergerak selama anak membaca.
     if(!sound.teacher&&bicara){bicara.aturBicara(true);diamkan=setTimeout(()=>bicara?.aturBicara(false),min(4200,(hud.dengar.dataset.ucap||'').split(' ').length*300))}
   }
-  const pantau=new MutationObserver(()=>{
-    const ya=hud.dengar.getAttribute('aria-pressed')==='true'
+  const pantau=new MutationObserver(perubahan=>{
+    const tombol=perubahan.at(-1).target
+    const ya=tombol.getAttribute('data-speaking')==='true'
     bunyi?.redam?.(ya)
+    if(tombol!==hud.dengar)return
     bicara?.aturBicara(ya)
-    if(!ya)hud.aturTombol('lanjut',{ajak:true})
+    hud.aturTombol('lanjut',{ajak:!ya})
   })
-  pantau.observe(hud.dengar,{attributes:true,attributeFilter:['aria-pressed']})
+  const amati=tombol=>pantau.observe(tombol,{attributes:true,attributeFilter:['data-speaking']})
+  amati(hud.dengar)
 
   // Tokoh dan kamera -----------------------------------------------------------------------------------
   const pusatTokoh=()=>[...hadir].map(n=>tokoh[n]).filter(t=>t?.akar.visible)
@@ -104,10 +107,12 @@ export function buatCerita(ctx){
       const kunciBaris=`${kunci(l,i)}${bagian?':'+bagian:''}:${n}`
       hud.tulis({oleh:k.oleh,kata:k.kata,mode:'cerita',tombol:[{aksi:'lanjut',teks:'Lanjut',ikon:'lanjut',utama:true,klik:()=>{bunyikan('ketuk');maju()}}]})
       ucapkan(k.oleh)
-      const khusus=adegan(kunciBaris)
+      // Gerakan khusus dimulai saat suara benar-benar terdengar. Ketukan
+      // Lanjut boleh lebih awal, tombol Hentikan tetap bisa melewati suara.
+      const khusus=jaga(sound.whenStarted(hud.dengar)).then(()=>adegan(kunciBaris))
       khusus.catch(()=>{})
       await tunggu()
-      await khusus
+      await jaga(Promise.all([khusus,sound.whenDone(hud.dengar)]))
       if(o)o.lengan(0,0)
     }
     for(const t of pusatTokoh()){t.aturBicara(false);t.lirik(null)}
@@ -159,6 +164,7 @@ export function buatCerita(ctx){
     S.hapus('t:'+l.ke);S.kosong=sentuhDunia
     cincin.visible=tiang.visible=false
     if(cara==='khusus')await jaga(khusus({...ctx,cerita:C}))
+    await jaga(sound.whenDone(hud.dengar))
     tempat=l.ke
     M.percik?.(p.clone().add(new Vector3(0,.3,0)),{jumlah:10})
     bunyikan('dekat')
@@ -181,7 +187,7 @@ export function buatCerita(ctx){
     const lanjutan=titik.keadaan?.[l.id],mula=lanjutan&&!l.soal.beres(lanjutan)?lanjutan:undefined,varian=titik.varian%l.soal.varian
     siapkanTokoh(l,i)
     main=pemain(l.soal,{varian,keadaan:mula||teruskan(l,varian),riwayat:mula?titik.riwayat:[]})
-    let tingkat=0,sibukContoh=false,bacaUmpan=0,urutan=0
+    let tingkat=0,sibukContoh=false,urutan=0
     const konfig=susunan(l,i,varian,main.keadaan)
     // Benda yang dibawa dari babak sebelumnya sekarang dipegang babak ini.
     for(const n of [l.terus?.dari,...(konfig.ganti||[])])if(n)singkirkan(n)
@@ -201,7 +207,7 @@ export function buatCerita(ctx){
       if(h.tolak!==undefined)return h
       // Alat yang masih diputar baru dinilai setelah berhenti, jadi melewati jawaban tidak mengakhiri percobaan
       // dan umpannya tidak dibacakan bertubi-tubi.
-      const nomor=++urutan,diputar=h.kejadian.some(e=>e.jenis==='putar')
+      const nomor=++urutan,diputar=h.kejadian.some(e=>e.jenis==='putar'),sesi=sound.generation
       tingkat=0
       babak.tampil(h.state,h.kejadian)
       // Tulisan dan raut Kila tidak mendahului akibat yang sedang terjadi di dunia.
@@ -212,12 +218,14 @@ export function buatCerita(ctx){
       if(h.umpan){
         const {nada,kata}=h.umpan
         terlihat.then(()=>{
-          if(!masih())return
+          if(!masih()||!h.beres&&sesi!==sound.generation)return
           kila.aturRasa(nada==='pas'?'senang':nada==='lebih'?'heran':nada==='maju'?'semangat':'tenang')
           tampilTugas(kata,nada);hud.dengar.dataset.ucap=kata
           if(!diputar&&(h.beres||nada==='lebih'))ucapkan('guru')
           // Anak yang belum membaca tetap mendengar umpannya, tetapi hanya bila ia berhenti sejenak.
-          else if(!h.beres)bacaUmpan=setTimeout(()=>!mati&&babak&&ucapkan('guru'),musimAwal||nada==='lebih'?450:1300)})
+          else if(!h.beres)bacaUmpan=setTimeout(()=>{
+            if(masih()&&sesi===sound.generation&&hud.dengar.dataset.ucap===kata)ucapkan('guru')
+          },musimAwal||nada==='lebih'?450:1300)})
       }
       if(h.beres){
         const nilai=()=>{
@@ -233,6 +241,8 @@ export function buatCerita(ctx){
     function mundur(h){
       if(!h)return
       urutan++
+      clearTimeout(bacaUmpan)
+      sound.stop()
       bunyikan('angkat',{nada:-4})
       babak.tampil(h.state,h.kejadian)
       simpan();segarkanTombol()
@@ -240,7 +250,8 @@ export function buatCerita(ctx){
       tampilTugas()
     }
     async function bantu(){
-      if(sibukContoh||!babak)return
+      if(sibukContoh||!babak||main.beres)return
+      clearTimeout(bacaUmpan)
       const p=l.soal.petunjuk(main.keadaan),n=min(2,tingkat)
       tingkat=(tingkat+1)%3
       babak.lepasPilih()
@@ -281,6 +292,8 @@ export function buatCerita(ctx){
     // Dunia mengambil alih benda yang sudah tersusun sebelum pajangannya dilepas, jadi tidak ada yang berkedip.
     D.tuntas?.(kunci(l,i),{langsung:false,varian,keadaan:main.keadaan})
     await adegan(kunci(l,i)+':beres',{babak})
+    // Perayaan berjalan bersama pujian. Dialog penutup menunggu suaranya.
+    await jaga(sound.whenDone(hud.dengar))
     for(const t of pusatTokoh())t.lengan(0,0)
     clearTimeout(bacaUmpan)
     if(konfig.tinggal)sisa.set(l.id,babak.tinggalkan())
@@ -313,16 +326,19 @@ export function buatCerita(ctx){
     else bingkaiCerita()
     bunyikan('tanda')
     for(const o of pusatTokoh()){o.aturRasa('tenang');o.lirik(k.titik?vek(k.titik[0]):null)}
-    const kartu=(isi,tombol,utama)=>new Promise(r=>{
+    const kartu=async(isi,tombol,utama)=>{
       const p=hud.panel(`${isi}<div class="pt-panel-tombol"><button type="button" class="pt-kecil" data-t="dengar" aria-pressed="false">Dengarkan</button><button type="button" class="pt-utama" data-t="lanjut">${tombol}</button></div>`,{label:'Tanda kebesaran Allah',kelas:'pt-panel-tanda'})
-      p.querySelector('[data-t=lanjut]').onclick=()=>{bunyikan('ketuk');r()}
+      p.querySelector('[data-t=lanjut]').onclick=()=>{bunyikan('ketuk');maju()}
       hud.dengar.dataset.ucap=utama
       const b=p.querySelector('[data-t=dengar]')
       b.dataset.ucap=utama
+      b.dataset.oleh='guru'
+      amati(b)
       b.onclick=()=>sound.speak(b)
       sound.narrate(b)
-      lanjutkan=r
-    })
+      await tunggu()
+      await jaga(sound.whenDone(b))
+    }
     hud.sembunyi()
     await jaga(kartu(`<p class="pt-tanda-label">Tanda kebesaran Allah</p><h2>${aman(t.judul)}</h2><p>${aman(t.amati)}</p>`,'Lalu?',`${t.judul}. ${t.amati}`))
     await jaga(kartu(`<p class="pt-tanda-label">${aman(t.judul)}</p>${renunganHtml(t)}`,'Baca ayatnya',[t.renungan,t.tanya].filter(Boolean).join(' ')))
@@ -385,9 +401,13 @@ export function buatCerita(ctx){
     get tempat(){return tempat},get babak(){return babak},get main(){return main},get soal(){return main&&alur[bab].soal},get titik(){return {...titik,tempat}},get langkah(){return bab},get hadir(){return hadir},
     pusatkan(){kam.setel();kam.ulang()},
     henti(){
+      if(mati)return
       mati=true
       pantau.disconnect()
+      sound.stop()
+      bunyi?.redam?.(false)
       clearTimeout(diamkan)
+      clearTimeout(bacaUmpan)
       S.kosong=null
       const f=lanjutkan;lanjutkan=null;f?.()
       babak?.lepas();babak=null
