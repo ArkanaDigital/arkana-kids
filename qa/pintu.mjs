@@ -23,6 +23,7 @@ function catat(s,benar=s.questions.length){
   return {
     answers:Object.fromEntries(s.questions.map((q,i)=>{const k=isian(kunci[s.id][q.id]);return [q.id,i<benar?k:salah(k)]})),
     results:Object.fromEntries(s.questions.map((q,i)=>[q.id,i<benar])),
+    revisi:1,final:{benar,total:s.questions.length,revisi:1},
     score:benar,done:benar===s.questions.length,updated:1,current:s.questions.length-1
   }
 }
@@ -36,7 +37,8 @@ const tamat=(...ids)=>({versi:1,episode:Object.fromEntries(ids.map(id=>[id,{dibu
 
 const PENGGANTI=`export function mainkan(id,api){
   window.main={id,api,hancur:0,jumlah:(window.main?.jumlah||0)+1}
-  api.page('Pengganti','<section id="permainan">'+id+'</section>')
+  api.page('Pengganti','<section id="permainan">'+id+'<button id="mulai">Mulai</button></section>')
+  document.querySelector('#mulai').onclick=()=>api.simpanan.buka(id)
   return {destroy(){window.main.hancur++}}
 }`
 
@@ -47,7 +49,7 @@ let akar,hitung=0
 const lulus=nama=>{hitung++;console.log('  ok',nama)}
 
 /** Satu perangkat baru: penyimpanan sendiri, game pengganti, dan daftar galat yang harus kosong. */
-async function perangkat({sheets={},simpanan,ukuran=[390,844],awal}={}){
+async function perangkat({sheets={},simpanan,ukuran=[390,844],awal,lama=false}={}){
   const konteks=await browser.newContext({viewport:{width:ukuran[0],height:ukuran[1]},isMobile:true,hasTouch:true,serviceWorkers:'block'})
   const galat=[],minta=[]
   await konteks.addInitScript(([kemajuan,petualangan,k,p])=>{
@@ -55,7 +57,7 @@ async function perangkat({sheets={},simpanan,ukuran=[390,844],awal}={}){
     localStorage.setItem('qa','1')
     localStorage.setItem(k,kemajuan)
     if(petualangan)localStorage.setItem(p,petualangan)
-  },[JSON.stringify({grade:1,sheets}),simpanan&&JSON.stringify(simpanan),KEMAJUAN,PETUALANGAN])
+  },[JSON.stringify({grade:1,sheets,versiNilai:lama?undefined:1}),simpanan&&JSON.stringify(simpanan),KEMAJUAN,PETUALANGAN])
   if(awal)await konteks.addInitScript(awal)
   await konteks.route('**/petualangan/main.mjs',r=>{minta.push(r.request().url());return r.fulfill({contentType:'text/javascript',body:PENGGANTI})})
   konteks.on('page',p=>{
@@ -165,6 +167,8 @@ async function nilaiDanAkhirLembar(){
   await page.waitForSelector('#permainan')
   assert.deepEqual(await page.evaluate(()=>[main.id,main.jumlah,document.body.dataset.view,location.hash,Object.keys(main.api).sort().join()]),
     ['E08',1,'petualangan','#/petualangan/1/2','akses,buku,catatan,icon,page,showDialog,simpanan,sound,toast'])
+  assert.equal((await d.baca(PETUALANGAN)).episode.E08,undefined,'unduhan saja belum memberi akses permanen')
+  await page.tap('#mulai')
   await page.evaluate(()=>main.api.simpanan.catat('E08',{langkah:0,varian:0,keadaan:{},tempat:'bengkel'}))
   await page.goBack()
   assert.deepEqual((await gerbang(page)).slice(0,2),['Alhamdulillah, nilai babmu cukup.','Mulai petualangan'],'baru melihat pembukanya')
@@ -223,6 +227,7 @@ async function tautanLangsung(){
   for(let g=0;g<7;g++){
     await d.buka(`petualangan/${g}/1`)
     await page.waitForFunction(g=>window.main?.id==='E'+String(g*6+1).padStart(2,'0'),g)
+    if(g===3)await page.tap('#mulai')
   }
   assert.deepEqual((await d.baca(KEMAJUAN)).sheets['JA1-TK-01-10'],undefined)
   assert.equal((await d.baca(PETUALANGAN)).episode.E19.dibuka,true)
@@ -297,34 +302,146 @@ async function catatanLama(){
   // Bentuk catatan sebelum ada petualangan: tanpa `kosong`, sebagian tanpa `current`.
   const sheets=penuh(bab(4,1),bab(4,2)),lembar=bab(4,2)
   for(const s of lembar){delete sheets[s.id].current;delete sheets[s.id].updated}
-  sheets[lembar[2].id]={...catat(lembar[2],1),current:0}
+  const awal=lembar[0].id
+  sheets[awal]=catat(lembar[0],1)
+  for(const e of Object.values(sheets)){delete e.final;delete e.revisi}
   const kotor={answers:{[bab(5,1)[0].questions[0].id]:'12'},updated:7}
   sheets[bab(5,1)[0].id]=kotor
-  const d=await perangkat({sheets}),{page}=d,asli=structuredClone(sheets)
+  const d=await perangkat({sheets,lama:true}),{page}=d
   await d.buka('latihan/'+lembar[9].id)
+  const kini=await d.baca(KEMAJUAN)
+  assert.equal(kini.versiNilai,1)
+  for(const [id,lama] of Object.entries(sheets)){
+    const {final,revisi,...isi}=kini.sheets[id]
+    assert.deepEqual(isi,lama,id)
+    assert.equal(!!final,!!lama.done,id)
+  }
   // Tanpa `current` lembarnya terbuka di soal 1. Bilahnya tetap menunggu di soal terakhir.
   assert.match(await page.textContent('#numbers'),/1 \/ 3/)
   assert.equal(await page.locator('#gate').evaluate(e=>e.childElementCount),0)
   await page.tap('[data-question=next]');await page.tap('[data-question=next]')
+  assert.deepEqual((await gerbang(page)).slice(0,2),['Periksa jawaban di akhir Lembar 1.','Buka Lembar 1'])
+  await page.tap('#gate a')
+  await page.waitForSelector('#problems .ln-answer:visible')
+  // Server lama tidak memberi daftar kosong. Buku tetap dinilai, petualangan masih menunggu.
+  await page.route('**/api/check',async r=>{
+    const jawab=await r.fetch(),{empty,...lama}=await jawab.json()
+    assert.ok(Array.isArray(empty))
+    await r.fulfill({response:jawab,json:lama})
+  },{times:1})
+  await periksa(page)
+  assert.equal((await d.baca(KEMAJUAN)).sheets[awal].final,undefined)
+  assert.equal(await page.isVisible('#advance'),false)
+  await periksa(page)
+  await page.tap('#advance [data-end]')
   assert.deepEqual(await gerbang(page),['Selesaikan perjalanan sebelumnya dulu.','Main Bab 1','#/petualangan/4/1',false])
   await page.tap('#gate a')
   await page.waitForFunction(()=>window.main?.id==='E25')
   await page.evaluate(()=>main.api.simpanan.tamat('E25'))
   await page.goBack()
   assert.deepEqual((await gerbang(page)).slice(0,2),['Alhamdulillah, nilai babmu cukup.','Mulai petualangan'])
-  const kini=(await d.baca(KEMAJUAN)).sheets
-  for(const [id,lama] of Object.entries(asli))assert.deepEqual({...kini[id],current:0},{...lama,current:0},id)
-  lulus('catatan lama tetap dipakai dan tidak diubah')
+  lulus('nilai sempurna lama dipertahankan, data tanpa bukti lengkap menunggu Periksa di akhir')
+  await d.tutup()
+}
 
-  // Server yang belum diperbarui tidak mengirim daftar kosong. Pemeriksaannya tetap berjalan.
-  await page.route('**/api/check',async r=>{
-    const jawab=await r.fetch(),{empty,...lama}=await jawab.json()
-    assert.ok(Array.isArray(empty))
-    await r.fulfill({response:jawab,json:lama})
-  })
+async function hanyaPemeriksaanAkhir(){
+  const lembar=bab(1,2),[s]=lembar,sheets=penuh(lembar)
+  sheets[s.id]={answers:sheets[s.id].answers,current:0}
+  const d=await perangkat({sheets,simpanan:tamat('E07')}),{page}=d
+  const baca=async()=>(await d.baca(KEMAJUAN)).sheets[s.id]
+  await d.buka('latihan/'+s.id)
   await periksa(page)
+  assert.equal((await baca()).done,true,'bintang sempurna tetap ada')
+  assert.equal((await baca()).final,undefined)
+  await page.reload()
+  await page.waitForSelector('.task')
+  await d.buka('petualangan/1/2')
+  assert.equal((await pintu(page))[1],'Buka Lembar 1')
+  assert.deepEqual(d.minta,[])
+  await page.tap('.door-actions .btn')
+  await page.tap('#numbers')
+  await page.tap(`[data-jump="${s.questions.length-1}"]`)
+  const kotak=page.locator('#problems .ln-answer:visible').first()
+  const isi=await kotak.inputValue()
+  const siap=Promise.withResolvers(),lepas=Promise.withResolvers()
+  await page.route('**/api/check',async r=>{
+    const jawab=await r.fetch()
+    siap.resolve()
+    await lepas.promise
+    await r.fulfill({response:jawab})
+  },{times:1})
+  await page.tap('[data-action=submit]')
+  await siap.promise
+  await kotak.fill('999')
+  await kotak.fill(isi)
+  lepas.resolve()
+  await page.waitForSelector('[data-action=submit]:enabled')
+  assert.equal((await baca()).final,undefined,'balasan lama meski isian sama kembali')
+  await d.konteks.setOffline(true)
+  await page.waitForFunction(()=>!navigator.onLine)
+  await page.tap('[data-action=submit]')
+  assert.match(await page.textContent('#outcome'),/offline/)
+  assert.equal((await baca()).final,undefined)
+  await d.konteks.setOffline(false)
+  await page.waitForFunction(()=>navigator.onLine)
+  await periksa(page)
+  const hasil=await baca()
+  assert.deepEqual(hasil.final,{benar:6,total:6,revisi:hasil.revisi})
+  await kotak.fill('999')
+  assert.equal((await baca()).final,undefined,'edit membatalkan hasil akhir')
+  await d.buka('petualangan/1/2')
+  assert.equal((await pintu(page))[1],'Buka Lembar 1')
+  assert.deepEqual(d.minta,[])
+  lulus('Periksa di tengah, reload, balasan usang, offline dan edit tidak memberi akses')
+  await d.tutup()
+}
+
+async function papanPasangan(){
+  const lembar=bab(1,2),s=lembar[1],sheets=penuh(lembar)
+  const {answers}=sheets[s.id]
+  sheets[s.id]={answers}
+  const d=await perangkat({sheets,simpanan:tamat('E07')}),{page}=d
+  const baca=async()=>(await d.baca(KEMAJUAN)).sheets[s.id]
+  const sambung=async()=>{
+    await page.locator('#problems .ln-item button').first().tap()
+    await page.locator('.ln-option').nth(s.options.map(String).indexOf(answers[s.questions[0].id])).tap()
+  }
+  await d.buka('latihan/'+s.id)
+  await sambung()
+  await periksa(page)
+  assert.equal((await baca()).final,undefined)
+  await sambung()
+  await periksa(page)
+  const hasil=await baca()
+  assert.deepEqual(hasil.final,{benar:5,total:5,revisi:hasil.revisi})
+  await page.tap('#advance [data-end]')
   assert.equal((await gerbang(page))[1],'Mulai petualangan')
-  lulus('server lama tanpa daftar kosong tetap bisa dipakai')
+  lulus('papan pasangan menunggu semua soal, lalu cukup satu kali Periksa')
+  await d.tutup()
+}
+
+async function lintasMusim(){
+  // Semua nilai sudah diterima. Periksa 42 pintu di UI tanpa kunci pendamping.
+  const d=await perangkat({sheets:penuh(Object.values(buku.worksheets))}),{page}=d
+  const tamat=[]
+  for(let g=0;g<7;g++){
+    await d.buka('petualangan/'+g+'/2')
+    assert.equal((await pintu(page))[1],'Main Bab 1')
+    for(let c=1;c<=6;c++){
+      const id='E'+String(g*6+c).padStart(2,'0')
+      await d.buka('latihan/'+bab(g,c)[9].id)
+      assert.deepEqual((await gerbang(page)).slice(1),['Mulai petualangan',`#/petualangan/${g}/${c}`,true],id)
+      await page.tap('#gate a')
+      await page.waitForFunction(id=>window.main?.id===id,id)
+      await page.tap('#mulai')
+      await page.evaluate(()=>main.api.simpanan.tamat(main.id))
+      tamat.push(id)
+    }
+  }
+  const hasil=(await d.baca(PETUALANGAN)).episode
+  assert.deepEqual(Object.keys(hasil),tamat)
+  assert.ok(tamat.every(id=>hasil[id].tamat&&hasil[id].kali===1))
+  lulus('42 hasil Lembar 10 menuju episode yang tepat di tujuh kelas')
   await d.tutup()
 }
 
@@ -356,7 +473,7 @@ async function gangguan(){
   lepas()
   await page.waitForTimeout(400)
   assert.deepEqual(await page.evaluate(()=>[window.main?.jumlah??0,document.body.dataset.view]),[0,'progress'])
-  assert.equal(await d.baca(PETUALANGAN).then(x=>x.episode.E13),undefined,'belum jadi dibuka')
+  assert.equal(await d.baca(PETUALANGAN).then(x=>x?.episode.E13),undefined,'belum jadi dibuka')
   lulus('unduhan yang terlambat tidak merebut halaman')
   await d.tutup()
 
@@ -373,6 +490,7 @@ async function gangguan(){
   }})
   await p.buka('petualangan/1/1')
   await p.page.waitForSelector('#permainan')
+  await p.page.tap('#mulai')
   assert.equal(await p.page.textContent('#toast'),'Progres petualangan tersimpan selama halaman ini terbuka.')
   await p.page.evaluate(()=>{const s=main.api.simpanan;s.temukan('E07');s.tamat('E07')})
   assert.deepEqual(await p.page.evaluate(()=>[window.kabar,main.api.simpanan.episode('E07').tamat,main.api.akses(1,1).tombol]),[1,true,'Main lagi'])
@@ -390,6 +508,16 @@ async function duaTab(){
   await lain.evaluate(()=>main.api.simpanan.tamat('E07'))
   await page.waitForFunction(()=>document.querySelector('#gate b')?.textContent.includes('Mulai petualangan'))
   lulus('episode yang ditamatkan di tab lain langsung membuka pintunya')
+  await d.buka('latihan/'+lembar[0].id,lain)
+  const kotak=lain.locator('#problems .ln-answer:visible').first(),isi=await kotak.inputValue()
+  await kotak.fill('999')
+  await page.waitForSelector('#gate a:not(.open)')
+  assert.equal((await gerbang(page))[1],'Buka Lembar 1')
+  await kotak.fill(isi)
+  await periksa(lain)
+  await page.waitForSelector('#gate a.open')
+  assert.equal((await gerbang(page))[1],'Mulai petualangan')
+  lulus('edit dan pemeriksaan akhir di tab lain memperbarui syarat sebelum episode dibuka')
   await d.tutup()
 }
 
@@ -497,7 +625,7 @@ try{
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
   akar='http://127.0.0.1:'+server.address().port+'/#/'
-  for(const uji of [nilaiDanAkhirLembar,tepatDelapanPuluh,tautanLangsung,kunciPendamping,catatanLama,gangguan,duaTab,tataLetak]){
+  for(const uji of [nilaiDanAkhirLembar,tepatDelapanPuluh,tautanLangsung,kunciPendamping,catatanLama,hanyaPemeriksaanAkhir,papanPasangan,lintasMusim,gangguan,duaTab,tataLetak]){
     console.log(uji.name)
     await uji()
   }
