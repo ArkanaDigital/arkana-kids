@@ -9,6 +9,7 @@ import {episode,idEpisode,letakEpisode} from '../web/petualangan/naskah.mjs'
 const buku=JSON.parse(readFileSync(new URL('../web/buku.json',import.meta.url)))
 const bab=(g,c)=>lembarBab(buku,g,c)
 const periksa=(lembar,benar=lembar.questions.length)=>({
+  revisi:1,final:{benar,total:lembar.questions.length,revisi:1},
   results:Object.fromEntries(lembar.questions.map((q,i)=>[q.id,i<benar])),score:benar,done:benar===lembar.questions.length,updated:1
 })
 const penuh=lembar=>Object.fromEntries(lembar.map(s=>[s.id,periksa(s)]))
@@ -71,6 +72,28 @@ test('nilai 79,92 terkunci dan mengajak ke lembar dengan nilai terendah, nilai 8
   assert.equal(b.nilai.teks,'80')
 })
 
+test('42 bab lintas musim: hasil terakhir, batas 80 dan urutan tanpa meminjam kelas lain',()=>{
+  const simpanan=baru()
+  for(let g=0;g<7;g++)for(let c=1;c<=6;c++){
+    const lembar=bab(g,c),catatan=penuh(lembar)
+    const lihat=()=>aksesEpisode({buku,catatan,simpanan},g,c)
+    const [a,b,d]=lembar
+    delete catatan[a.id].final
+    assert.deepEqual([lihat().nilai.lengkap,lihat().boleh],[false,c===1],a.id)
+    for(const s of [a,b,d])catatan[s.id]=periksa(s,0)
+    assert.deepEqual([lihat().nilai.persen,lihat().boleh],[70,c===1])
+    catatan[a.id]=periksa(a)
+    assert.deepEqual([lihat().nilai.persen,lihat().boleh],[80,true])
+    catatan[b.id]=periksa(b)
+    assert.deepEqual([lihat().nilai.persen,lihat().boleh],[90,true])
+    const id=idEpisode(g,c)
+    simpanan.tamat(id)
+    assert.equal(lihat().status,'tamat')
+    if(c===6&&g<6)assert.equal(simpanan.episode(idEpisode(g+1,1)),null)
+  }
+  assert.equal(simpanan.episode('E43'),null)
+})
+
 test('episode sebelumnya harus tamat, dan tombolnya menuju hal pertama yang menahan',()=>{
   const simpanan=baru(),dulu='Selesaikan perjalanan sebelumnya dulu.'
   const catatan={...penuh(bab(4,2)),...penuh(bab(4,3)),...penuh(bab(4,4))}
@@ -106,6 +129,8 @@ test('status mengikuti perjalanan: siap, berjalan, tamat, lalu main lagi',()=>{
   // Cerita pembuka sudah menulis titik simpan, tetapi belum ada yang bisa dilanjutkan.
   simpanan.catat('E01',{langkah:0,tempat:'dermaga'})
   assert.deepEqual(lihat().slice(0,2),['siap','Mulai petualangan'])
+  simpanan.catat('E01',{langkah:0,tempat:'dermaga',dialog:{bagian:'',n:1}})
+  assert.deepEqual(lihat().slice(0,2),['berjalan','Lanjutkan'])
   simpanan.catat('E01',{langkah:2,tempat:'gudang'})
   assert.deepEqual(lihat(),['berjalan','Lanjutkan','Perjalananmu masih menunggu.'])
   simpanan.tamat('E01')

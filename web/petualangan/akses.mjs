@@ -6,13 +6,19 @@ import {ambang,lembarBab,nilaiBab} from './nilai.mjs'
 export const tautanEpisode=(musim,bab)=>`#/petualangan/${musim}/${bab}`
 
 /** Hal terdekat yang perlu dikerjakan anak sebelum episode ini terbuka, atau null kalau sudah terbuka. */
-function halangan(c,musim,bab){
+function halangan(c,musim,bab,nilai){
   const jejak=c.simpanan?.episode(idEpisode(musim,bab))
   if(bab===1||jejak?.dibuka||jejak?.tamat)return null
-  const nilai=nilaiBab(lembarBab(c.buku,musim,bab),c.catatan)
+  if(!nilai){
+    const lembar=lembarBab(c.buku,musim,bab)
+    if(!lembar)return {bab}
+    nilai=nilaiBab(lembar,c.catatan)
+  }
   const kerjakan=(alasan,id)=>({alasan,bab,lembar:c.buku.worksheets[id]})
   if(!nilai.lengkap){
     const selesai=nilai.rincian.length-nilai.kurang.length,id=nilai.kurang[0]
+    if(c.catatan?.[id]?.score!==undefined)
+      return kerjakan(`Periksa jawaban di akhir Lembar ${c.buku.worksheets[id].sheet}.`,id)
     return kerjakan(selesai?`${selesai} dari 10 lembar selesai. Ayo lanjutkan lembar ${c.buku.worksheets[id].sheet}.`:
       'Selesaikan 10 lembar bab ini dulu. Ayo mulai dari lembar 1.',id)
   }
@@ -39,7 +45,7 @@ function halangan(c,musim,bab){
 export function aksesEpisode({buku,catatan,simpanan,kunciPendamping=simpanan?.kunci},musim,bab){
   const lembar=lembarBab(buku,musim,bab)
   if(!lembar)return {status:'terkunci',boleh:false,alasan:'Episode ini belum ada.',ke:'#/',tombol:'Peta belajar',nilai:null}
-  const nilai=nilaiBab(lembar,catatan),tahan=halangan({buku,catatan,simpanan},musim,bab)
+  const nilai=nilaiBab(lembar,catatan),tahan=halangan({buku,catatan,simpanan},musim,bab,nilai)
   if(tahan&&!kunciPendamping)return {
     status:'terkunci',boleh:false,alasan:tahan.alasan,nilai,
     ke:tahan.lembar?'#/latihan/'+tahan.lembar.id:tautanEpisode(musim,tahan.bab),
@@ -47,8 +53,8 @@ export function aksesEpisode({buku,catatan,simpanan,kunciPendamping=simpanan?.ku
       tahan.bab===bab?`Buka Lembar ${tahan.lembar.sheet}`:`Bab ${tahan.bab} · Lembar ${tahan.lembar.sheet}`
   }
   const {tamat,titik}=simpanan?.episode(idEpisode(musim,bab))||{}
-  // Titik simpan pertama ditulis saat cerita pembuka mulai. Di langkah 0 belum ada yang dilanjutkan.
-  const berjalan=titik?.langkah>0
+  // Kalimat pertama pembuka belum punya bagian yang dapat dilanjutkan.
+  const berjalan=titik?.langkah>0||titik?.dialog?.n>0
   const [status,alasan,tombol]=tamat?['tamat','Alhamdulillah, perjalanan ini sudah selesai.',berjalan?'Lanjutkan':'Main lagi']:
     berjalan?['berjalan','Perjalananmu masih menunggu.','Lanjutkan']:
     ['siap',tahan?'Dibuka dengan kunci pendamping.':bab>1&&nilai.lulus?'Alhamdulillah, nilai babmu cukup.':'Siap berangkat! Bismillah.','Mulai petualangan']

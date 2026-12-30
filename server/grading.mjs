@@ -173,12 +173,22 @@ export function checkWorksheet(worksheets, keys, payload) {
   if (Object.keys(answers).some(qid => !Object.hasOwn(key, qid))) return 400
   const results = {}
   const empty = []
+  const matched = sheet.kind === 'match' ? new Set() : null
   let correct = 0
   for (const q of sheet.questions) {
-    const pass = grade(answers[q.id], key[q.id], sheet, q)
+    // A numerically equivalent string is not necessarily a printed option.
+    // Each option on the matching board can be connected only once.
+    const answer = answers[q.id]
+    let complete = filled(answer, sheet, q)
+    if (matched && complete) {
+      const value = normalize(answer)
+      complete = !matched.has(value)
+      matched.add(value)
+    }
+    const pass = complete && grade(answer, key[q.id], sheet, q)
     results[q.id] = pass
     if (pass) correct++
-    else if (!filled(answers[q.id], sheet, q)) empty.push(q.id)
+    if (!complete) empty.push(q.id)
   }
   const report = {results, correct, total: sheet.questions.length}
   // Opt in with detail:true. Everyone else keeps receiving exactly the original three fields.

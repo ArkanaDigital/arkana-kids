@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {ambang,lembarBab,nilaiBab,nilaiLembar} from '../web/petualangan/nilai.mjs'
+import {ambang,lembarBab,migrasiNilai,nilaiBab,nilaiLembar} from '../web/petualangan/nilai.mjs'
 
 const buku=JSON.parse(readFileSync(new URL('../web/buku.json',import.meta.url)))
 const bab2=lembarBab(buku,1,2)
 
 // Catatan lembar seperti yang disimpan aplikasi: `benar` soal pertama tepat, sisanya salah tetapi terisi.
 const periksa=(lembar,benar)=>({
+  revisi:1,final:{benar,total:lembar.questions.length,revisi:1},
   answers:Object.fromEntries(lembar.questions.map(q=>[q.id,'1'])),
   results:Object.fromEntries(lembar.questions.map((q,i)=>[q.id,i<benar])),
   score:benar,done:benar===lembar.questions.length,updated:1
@@ -59,14 +60,35 @@ test('sembilan nilai 100 dan satu lembar yang belum selesai tidak pernah cukup',
   assert.deepEqual(n.rincian[2],{id:pasangan.id,benar:7,total:8,final:false})
 })
 
-test('catatan lama tanpa daftar kosong diperlakukan adil',()=>{
-  const s=bab2[0],lama=periksa(s,4)
-  assert.ok(!('kosong' in lama))
-  assert.deepEqual(nilaiLembar(s,lama),{id:s.id,benar:4,total:6,final:true})
-  // Hasil sebagian dari aplikasi lama belum membuktikan semua soal pernah diperiksa.
-  const sebagian={...lama,results:Object.fromEntries(Object.entries(lama.results).slice(0,5))}
-  assert.equal(nilaiLembar(s,sebagian).final,false)
-  // `score` dan `done` saja tidak dipercaya. Yang dihitung hanya hasil tiap soal.
+test('migrasi hanya sekali, hanya nilai lama yang sempurna dan konsisten',()=>{
+  const sheets=penuh(bab2),state={grade:1,sheets}
+  for(const e of Object.values(sheets)){delete e.revisi;delete e.final}
+  const [a,b,c,d,e,f]=bab2
+  sheets[b.id].done=false
+  sheets[c.id].score--
+  delete sheets[d.id].results[d.questions[0].id]
+  sheets[e.id].results[e.questions[0].id]=false
+  delete sheets[f.id].answers[f.questions[0].id]
+  const asli=structuredClone(sheets)
+  assert.equal(migrasiNilai(buku,state),true)
+  assert.equal(state.versiNilai,1)
+  for(const s of bab2){
+    const {final,revisi,...isi}=sheets[s.id]
+    assert.deepEqual(isi,asli[s.id])
+    assert.equal(nilaiLembar(s,sheets[s.id]).final,![b,c,d,e,f].includes(s))
+  }
+  // Jawaban benar semua dari Periksa di tengah lembar, sesudah migrasi.
+  sheets[a.id]=asli[a.id]
+  assert.equal(migrasiNilai(buku,state),false)
+  assert.equal(nilaiLembar(a,sheets[a.id]).final,false)
+})
+
+test('bintang dan hasil sebagian tidak dapat mengganti pemeriksaan akhir untuk revisi ini',()=>{
+  const s=bab2[0],c=periksa(s,6)
+  for(const perubahan of [{final:undefined},{revisi:2},{final:{...c.final,benar:5}},
+    {final:{...c.final,total:7}},{results:{}},{kosong:'JA1'}]){
+    assert.equal(nilaiLembar(s,{...c,...perubahan}).final,false)
+  }
   assert.deepEqual(nilaiLembar(s,{score:6,done:true}),{id:s.id,benar:0,total:6,final:false})
 })
 
@@ -75,8 +97,30 @@ test('catatan yang rusak tidak membuat galat dan tidak memberi nilai',()=>{
   for(const rusak of [null,undefined,0,'teks',[],{results:null},{results:'ya'},{results:[]},
     {results:Object.fromEntries(s.questions.map(q=>[q.id,1]))},{results:Object.fromEntries(s.questions.map(q=>[q.id,'true']))}])
     assert.deepEqual(nilaiLembar(s,rusak),{id:s.id,benar:0,total:6,final:false})
-  assert.equal(nilaiLembar(s,{...periksa(s,6),kosong:'JA1'}).final,true)
   for(const kosong of [null,undefined,{}])assert.deepEqual([nilaiBab(bab2,kosong).persen,nilaiBab(bab2,kosong).teks],[0,'0'])
+})
+
+test('tolak bab yang kurang, berulang, salah urutan, edisi atau kode lembar',()=>{
+  const salin=structuredClone(buku),ids=salin.levels[1].chapters[1].worksheets
+  const valid=()=>lembarBab(salin,1,2)
+  const akhir=ids.pop()
+  assert.equal(valid(),null)
+  ids.push(ids[0])
+  assert.equal(valid(),null)
+  ids[9]=akhir
+  ids.reverse()
+  assert.equal(valid(),null)
+  ids.reverse()
+  salin.edition='JA2'
+  assert.equal(valid(),null)
+  salin.edition='JA1'
+  for(const [k,v] of Object.entries({id:'JA1-S1-02-09',grade:2,chapter:1,sheet:9})){
+    const s=salin.worksheets[akhir],lama=s[k]
+    s[k]=v
+    assert.equal(valid(),null)
+    s[k]=lama
+  }
+  assert.equal(valid().length,10)
 })
 
 test('keempat puluh dua bab: sepuluh lembar, nilai penuh, dan tidak meminjam lembar kelas lain',()=>{

@@ -3,26 +3,43 @@ export const ambang=80
 
 /** Sepuluh lembar satu bab menurut urutan buku, atau null kalau babnya tidak ada. */
 export function lembarBab(buku,musim,bab){
-  const lembar=buku.levels[musim]?.chapters[bab-1]?.worksheets.map(id=>buku.worksheets[id])
-  return lembar?.length&&lembar.every(Boolean)?lembar:null
+  const kelas=buku.levels[musim],bagian=kelas?.chapters[bab-1],ids=bagian?.worksheets
+  if(buku.edition!=='JA1'||buku.version!==1||kelas?.grade!==musim||bagian?.number!==bab||
+    !Array.isArray(ids)||ids.length!==10)return null
+  const awal=`JA1-${musim?'S'+musim:'TK'}-0${bab}-`,lembar=[]
+  for(let i=0;i<10;i++){
+    const id=ids[i],s=buku.worksheets[id]
+    if(id!==awal+String(i+1).padStart(2,'0')||s?.id!==id||s.grade!==musim||s.chapter!==bab||s.sheet!==i+1||
+      !s.questions?.length)return null
+    lembar.push(s)
+  }
+  return lembar
 }
 
-/**
- * Lembar selesai (`final`) kalau setiap soal sudah diisi dan diperiksa. Jawaban salah tetap selesai
- * dengan nilainya. Ini terpisah dari `done` di catatan, yaitu bintang untuk semua jawaban benar.
- *
- * `kosong` berisi soal yang belum terisi saat diperiksa. Catatan aplikasi lama belum memilikinya, jadi
- * lembar lama yang semua soalnya punya hasil dianggap selesai dan soal kosongnya dihitung salah.
- */
-export function nilaiLembar(lembar,catatan){
-  const soal=lembar.questions.map(q=>q.id),hasil=catatan?.results??{}
-  const kosong=Array.isArray(catatan?.kosong)?catatan.kosong:[]
-  return {
-    id:lembar.id,
-    benar:soal.filter(id=>hasil[id]===true).length,
-    total:soal.length,
-    final:soal.every(id=>typeof hasil[id]==='boolean'&&!kosong.includes(id))
+// Hanya sekali, sebelum menerima jawaban baru. Catatan lama tidak membedakan jawaban kosong
+// dari jawaban salah. Pertahankan semua isian dan bintang, akui hanya nilai sempurna yang utuh.
+export function migrasiNilai(buku,state){
+  if(state.versiNilai!==undefined)return false
+  for(const [id,c] of Object.entries(state.sheets)){
+    const soal=buku.worksheets[id]?.questions
+    if(!soal?.length||c?.done!==true||c.score!==soal.length||c.kosong?.length)continue
+    if(!soal.every(q=>c.results?.[q.id]===true&&c.answers?.[q.id]!=null&&String(c.answers[q.id]).trim()))continue
+    c.revisi=0
+    c.final={benar:c.score,total:soal.length,revisi:0}
   }
+  state.versiNilai=1
+  return true
+}
+
+// Hanya Periksa di akhir lembar atau di papan pasangan yang bisa menghasilkan nilai final.
+// Bintang buku (done) dan pemeriksaan per soal tidak menentukan akses.
+export function nilaiLembar(lembar,catatan){
+  const soal=lembar.questions,hasil=catatan?.results,nilai=catatan?.final
+  const benar=soal.filter(q=>hasil?.[q.id]===true).length,total=soal.length
+  const final=nilai?.total===total&&nilai.benar===benar&&Number.isSafeInteger(nilai.revisi)&&
+    nilai.revisi===catatan.revisi&&(!catatan.kosong||Array.isArray(catatan.kosong)&&!catatan.kosong.length)&&
+    soal.every(q=>typeof hasil?.[q.id]==='boolean')
+  return {id:lembar.id,benar,total,final}
 }
 
 const fpb=(a,b)=>b?fpb(b,a%b):a

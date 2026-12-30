@@ -227,7 +227,7 @@ function mistaken(sheet, q) {
     case 'pick': return other([q.left, q.right], key)
     case 'compare': return other(['<','=','>'], key)
     case 'choice': return other(['A','B','C'], key)
-    case 'match': return other(sheet.options, key)
+    case 'match': return String(sheet.options[(sheet.options.map(String).indexOf(key) + 1) % sheet.options.length])
     case 'order': return [key[1], key[0], ...key.slice(2)]
     case 'sign': return [other(q.options[0], key[0]), ...key.slice(1)]
     case 'judge': return key.valid ? {valid:false,correct:'999999'} : {valid:true}
@@ -321,6 +321,22 @@ test('zero is an answer and the posts a trail fills by itself never count as ski
     const own = submitted(keys[sheet.id][q.id]).map((v, i) => posts.includes(i + 1) ? '' : '1')
     const report = detail(sheet, {[q.id]:own})
     assert.deepEqual([report.total, report.empty], [1, []], sheet.id)
+  }
+})
+
+test('numeric lookalikes and duplicate matches cannot complete a printed choice', () => {
+  for (const kind of ['count', 'pick', 'match', 'order']) {
+    const sheet = everySheet.find(s => s.kind === kind)
+    const [a, b] = sheet.questions
+    const key = submitted(keys[sheet.id][a.id])
+    const unprinted = Array.isArray(key) ? key.map(v => v + '.0') : key + '.0'
+    const report = detail(sheet, {[a.id]: unprinted})
+    assert.equal(report.results[a.id], false, kind)
+    assert.ok(report.empty.includes(a.id), kind)
+    if (kind === 'match') {
+      const duplicate = detail(sheet, {[a.id]:key, [b.id]:key})
+      assert.ok(duplicate.empty.includes(b.id))
+    }
   }
 })
 
