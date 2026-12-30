@@ -40,6 +40,11 @@ export function paketJalur(id){
   const modul=collect(files)
   modul('/jalur/'+type+'.mjs')
   if(type==='final')modul('/jalur/final-dunia.mjs')
+  else{
+    files.add('/jalur/panggung.css')
+    for(const m of ['panggung','alat-ipa',...(type==='tauhid'?['alat-tauhid']:[])])modul('/jalur/'+m+'.mjs')
+  }
+  files.add('/jalur/potret/'+id+'.webp')
   for(const a of rujukan[id.slice(0,2)][0])files.add(audio(rekaman(a).file))
   // Keempat meja satu kelas berbagi percakapan, catatan dan penutup.
   for(const [key,{clip}] of Object.entries(lines)){

@@ -326,18 +326,19 @@ function mejaRem(M,mobil){
 }
 
 export function dunia(canvas,k,hilang){
-  const hemat=pilihMutu()==='hemat'||matchMedia('(pointer:coarse)').matches
+  // Mutu mengikuti perangkat seperti dunia Matematika. Kemudi bergerak terus, jadi batas atasnya sedang.
+  const mutu=pilihMutu()==='hemat'?'hemat':'sedang'
   const query=new URLSearchParams(location.search)
   const uji=query.has('uji')&&query.get('mutu')==='kilat'
-  const M=buatMesin(canvas,{mutu:uji?'kilat':hemat?'hemat':'sedang',diam:matchMedia('(prefers-reduced-motion: reduce)').matches,hilang})
+  const M=buatMesin(canvas,{mutu:uji?'kilat':mutu,diam:matchMedia('(prefers-reduced-motion: reduce)').matches,hilang})
   try{
     const malam=k===4
     M.aturLangit({zenit:malam?'#23195f':'#1664a3',tengah:malam?'#7756bd':'#5bc2eb',ufuk:malam?'#ffc98c':'#ffedc8',awan:.36,bintang:malam?1:.03,
       matahari:{putar:-42,angkat:38,warna:'#ffdebc',kuat:3.9},cahayaLangit:1.19,
       planet:[{putar:21,angkat:14,jari:36,jenis:'gas',warna:['#cd957e','#fae4bb','#966baa'],cincin:{dalam:1.2,luar:1.9,warna:'#edd5bd',miring:.38,guling:-.23},biji:k}],
-      kabut:{jauh:.007,rendah:.022,surut:.2,mulai:15,warna:malam?'#d5bbdf':'#bde2ec'}})
+      kabut:{jauh:.004,rendah:.01,surut:.2,mulai:15,warna:malam?'#b79bd6':'#a9dcec'}})
     M.aturAir({y:k===5?0:malam?-6:-1.22,petak:60,ombak:malam?.23:.7,dalam:malam?'#7d6ab8':'#086879',dangkal:malam?'#cebce1':'#46c4b9'})
-    M.pasca.warna(malam?'nebula':'pagi')
+    M.pasca.warna(malam?{angkat:[.004,-.002,.014],tengah:[1.04,1.01,1.03],terang:[1.07,1.01,.97],jenuh:1.2,kontras:1.07}:{angkat:[0,.001,.006],tengah:[1.05,1.03,1],terang:[1.07,1.03,.97],jenuh:1.22,kontras:1.07},{pajanan:1.08,vinyet:.16})
     kelompok(M,r=>{
       for(let j=0;j<29;j++){
         const a=j*2.4,d=36+11*(1+sin(j*4)),x=d*cos(a),z=d*sin(a),h=3+8*(1+cos(j*7))

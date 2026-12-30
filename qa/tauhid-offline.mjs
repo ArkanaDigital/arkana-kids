@@ -6,7 +6,7 @@ const {chromium}=createRequire(import.meta.url)('playwright')
 const server=createAppServer()
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
-const base='http://127.0.0.1:'+server.address().port+'/'
+const base='http://127.0.0.1:'+server.address().port+'/?uji&mutu=kilat'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 const errors=[]
 try{

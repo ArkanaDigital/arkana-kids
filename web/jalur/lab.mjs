@@ -1,5 +1,6 @@
 import {units,sources} from './lab-data.mjs'
 import {panel} from './lab-art.mjs'
+import {layar} from './layar.mjs'
 import {lesson,initial,restore,evaluate,remaining,report,labels,measure} from './lab-model.mjs'
 
 const word=(n)=>'Langkah '+(n+1)
@@ -42,14 +43,35 @@ export function mount(root,ctx){
     playingTimer=setTimeout(release,30000)
     Promise.resolve(ctx.say(...ns.map(n=>lineId(g,n)))).finally(release)
   }
+  const pentas=layar(root,ctx,{pelajaran:ctx.id[3],muat:()=>import('./alat-ipa.mjs')})
+  const contoh=t=>state.params.map((n,i)=>i?n:(n+1)%(t.knobs[0].length-1))
+  /** Isi meja 3D untuk langkah ini. Datanya sama dengan yang dipakai gambar dan tombolnya. */
+  function meja({alat,urut}){
+    const t=task(),benda=(tool,x,uji,lain,recolor=t.recolor)=>({kunci:[tool,x,recolor].join(),sejenis:tool,keadaan:x,w:alat[tool].w,uji,
+      bangun:K=>alat[tool].bangun(K,x,variant,recolor),...lain})
+    if(demo)return [t.kind==='trial'?benda(t.tool,contoh(t),true):benda('gutter',[0,0],true)]
+    if(t.tap||t.art)return susunan(t).map(i=>{
+      const pilih=t.tap?state.selected.some(x=>x[0]===i):state.selected.includes(i),tool=t.tap?t.tool:t.art
+      return benda(tool,tool==='cover'?[i,Number(!!t.transfer)]:[i],t.tap?pilih:!t.guess,{aksi:'choice-'+i,pilih})
+    })
+    if(t.kind==='trial')return [benda(t.tool,state.params,marked&&!!state.selected.at(-1)?.every((n,i)=>n===state.params[i]),{aksi:'test'})]
+    if(t.kind==='order')return [{kunci:state.step+':'+state.selected+state.ready,sejenis:'urut'+state.step,keadaan:state.selected,w:urut.w,
+      bangun:K=>urut.bangun(K,{kartu:t.options,pilih:state.selected,siklus:t.cycle&&state.ready})}]
+    // Soal pilihan memakai alat yang terakhir dicoba sebagai bukti. Sebelum percobaan pertama, alatnya belum diuji.
+    const lalu=steps.slice(0,state.step).findLastIndex(x=>x.kind==='trial'),a=steps[lalu]||steps.find(x=>x.kind==='trial')
+    if(!a)return [benda('tanya',[],false)]
+    if(a.tap)return a.knobs[0].slice(1).map((_,i)=>benda(a.tool,[i],lalu>=0,null,a.recolor))
+    return [benda(a.tool,lalu<0?a.start||a.knobs.map(()=>0):state.history[lalu].at(-1),lalu>=0,null,a.recolor)]
+  }
   const save=()=>ctx.save(report(steps,state,variant))
   const view=()=>report(steps,state,variant)
   const task=()=>steps[state.step]
+  const pilihan=t=>t.tap?t.knobs[0].slice(1):t.options
+  const susunan=t=>t.fixed||t.reverse||t.cards?pilihan(t).map((_,i)=>t.reverse?pilihan(t).length-i-1:i):
+    permute(pilihan(t).length,(g+5)*47+state.step*29+variant*137)
   function choices(t){
-    const options=t.tap?t.knobs[0].slice(1):t.options
+    const options=pilihan(t),order=susunan(t)
     const art=t.tap?t.tool:t.art
-    const order=t.fixed||t.reverse||t.cards?options.map((_,i)=>t.reverse?options.length-i-1:i):
-      permute(options.length,(g+5)*47+state.step*29+variant*137)
     return '<div class="lab-choices '+(art?'lab-pictures':'')+(art==='ramp'&&t.transfer?' lab-reverse':'')+'">'+order.map(i=>{
       const pos=t.tap?state.selected.findIndex(x=>x[0]===i):state.selected.indexOf(i)
       const checked=pos!==-1,chosen=t.kind==='order'?pos+1:'✓'
@@ -99,8 +121,7 @@ export function mount(root,ctx){
     if(demo){
       // Tunjukkan cara memakai kontrol di papan lain. Tidak menambahkan pengamatan.
       if(t.kind==='trial'){
-        const params=state.params.slice()
-        params[0]=(params[0]+1)%(t.knobs[0].length-1)
+        const params=contoh(t)
         example='<div class="lab-example">'+panel(t.tool,params,true,variant,t.recolor)+'<span>Contoh · '+labels(t,params)+'</span></div>'
       }else{
         example='<div class="lab-example">'+panel('gutter',[0,0],true)+'<span>Contoh · perhatikan tetesnya. '+(t.kind==='order'?'Talang → Cangkir':'Lalu pilih gambar yang cocok.')+'</span></div>'
@@ -129,7 +150,7 @@ export function mount(root,ctx){
       '<p><strong>Adaptasi Arkana</strong> · '+unit.placement+' '+unit.source+'.</p>'+
       unit.refs.map(key=>'<a target="_blank" rel="noopener noreferrer" href="'+sources[key][1]+'">'+sources[key][0]+' ↗</a>').join('')+'</details>'
   }
-  function draw(focus){
+  function draw(focus,ulang){
     const t=task(),i=state.step,last=i===steps.length-1
     const snap=view(),records=snap.records,rows=records.filter(r=>r.step===i)
     const opened=Array.from(root.querySelectorAll('details'),node=>node.open)
@@ -152,17 +173,27 @@ export function mount(root,ctx){
       (ctx.alat?'<small data-bekal>'+ctx.alat.nama+(ctx.alat.punya?' milik tim.':' pinjaman bengkel. Kita kembalikan setelah kegiatan.')+'</small>':'')+
       notebook(report(steps,state,variant,true))+'</section>'
     root.querySelectorAll('details').forEach((node,n)=>node.open=!!opened[n])
+    const terlihat=pentas.tampil(meja,{ulang,langsung:focus===undefined})
     if(focus){
       const hit=focus==='top'?root.querySelector('h2'):root.querySelector('[data-lab="'+focus+'"]')
       hit?.focus({preventScroll:true})
-      if(focus==='top')root.parentNode.scrollTop=0
+      if(focus==='top')root.parentNode.scrollTop=root.scrollTop=0
       else if(hit?.getBoundingClientRect().bottom>innerHeight-10)hit.scrollIntoView({block:'nearest'})
     }
+    return terlihat
   }
-  function patch(next,focus,voice,fx){
+  function patch(next,focus,voice,fx,ulang){
+    const beres=!state.ready&&next.ready
     state={...state,...next}
     save()
-    draw(focus)
+    const terlihat=draw(focus,ulang)
+    if(beres&&!task().guess)terlihat.then(()=>{if(!ctx.signal.aborted)pentas.rayakan()})
+    // Di panggung 3D bunyinya menunggu bola sampai di bel.
+    if(pentas.aktif&&fx&&['knock','bell'].includes(fx)){
+      terlihat.then(()=>{if(!document.hidden&&!ctx.signal.aborted)ctx.fx(fx)})
+      spoken(voice)
+      return
+    }
     const roll=fx&&['knock','bell'].includes(fx)&&root.querySelector('.lab-last .lab-run .lab-board .lab-travel')
     if(roll&&matchMedia('(prefers-reduced-motion:no-preference)').matches){
       roll.addEventListener('animationend',()=>{if(!document.hidden&&roll.isConnected)ctx.fx(fx)},{once:true})
@@ -190,7 +221,7 @@ export function mount(root,ctx){
     const line=t.cards?.[params[0]]||(ready?t.success:feedback&&t.fail)
     marked=true
     patch({params,selected,ready,revisions:state.revisions+Number(!!feedback)},ready?state.step===steps.length-1?'finish':'next':t.tap?'choice-'+params[0]:'test',
-      line?[line]:[],fx)
+      line?[line]:[],fx,t.tap?'choice-'+params[0]:'test')
   }
   function choose(t,index){
     lastTap=index
@@ -272,6 +303,7 @@ export function mount(root,ctx){
   return ()=>{
     clearTimeout(playingTimer)
     root.removeEventListener('click',act)
+    pentas.buang()
     ctx.stop()
   }
 }

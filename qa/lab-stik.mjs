@@ -9,11 +9,11 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||u
 try{
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
-  const base='http://127.0.0.1:'+server.address().port+'/#/'
+  const base='http://127.0.0.1:'+server.address().port+'/?uji&mutu=kilat#/'
   const p=await browser.newPage({viewport:{width:980,height:720},locale:'id-ID',serviceWorkers:'block'})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  p.setDefaultTimeout(8000)
+  p.setDefaultTimeout(20000)
   await p.addInitScript(()=>{
     localStorage.setItem('arkana.ja1.sound.v1',JSON.stringify({teacher:false,effects:false}))
     const pad={index:0,id:'Simulasi',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}

@@ -4,6 +4,15 @@ Buka [peta IPA](https://kids.arkana.app/#/ipa), pilih jenjang, lalu ketuk sebuah
 
 Ada 28 kegiatan mandiri dengan empat jenis ID. F mencakup fisika terapan, B biologi, K bahan dan kimia, E Bumi dan antariksa. Pada `S0-F`, pendamping dapat memilih **Simpan** setelah kancing terpasang. **Coba lagi** melanjutkan ke papan dengan dua kemiringan. Kemajuan IPA, Tauhid dan Matematika terpisah.
 
+## Panggung 3D
+
+Ke-28 kegiatan dimainkan di satu meja kayu di tepi laguna, memakai [mesin 3D](petualangan-3d.md) yang sama dengan Matematika. Alasnya kuning untuk fisika, hijau untuk biologi, ungu untuk bahan dan biru untuk Bumi. Kila dan Tera berdiri di samping meja. Benda di meja dan tombol di kartu menjalankan langkah yang sama.
+
+- [panggung.mjs](../web/jalur/panggung.mjs) membuat meja, kamera dan tokoh. [layar.mjs](../web/jalur/layar.mjs) memasangnya di halaman.
+- [alat-ipa.mjs](../web/jalur/alat-ipa.mjs) berisi satu fungsi bangun untuk tiap alat. Keadaan alat tetap berasal dari `lab-data.mjs`.
+- Tanpa WebGL2, atau bila WebGL terputus, kegiatan kembali ke gambar datar.
+- Setelah mengubah alat, jalankan `npm run potret:jalur` untuk memperbarui gambar kartu di peta, lalu `npm run build:offline`. Perintah potret menerima ID, misalnya `npm run potret:jalur -- S4-F T2`.
+
 ## Dasar penyusunan
 
 | Kode | Sumber primer dan cara menggunakannya |

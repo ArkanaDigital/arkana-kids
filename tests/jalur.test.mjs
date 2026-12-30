@@ -108,7 +108,9 @@ test('Paket memuat adegan, efek dan suara kegiatan, ukuran selalu cocok',()=>{
   for(const id of ids){
     const pack=paketJalur(id)
     assert.deepEqual(manifest[id],pack,id)
-    assert.equal(pack.files.includes('/vendor/papan-3d.mjs'),id.startsWith('F'))
+    // Panggung 3D dan potret kartunya ikut diunduh supaya tampilan offline sama dengan daring.
+    for(const path of ['/vendor/papan-3d.mjs','/jalur/potret/'+id+'.webp',id[0]==='F'?'/jalur/final-dunia.mjs':'/jalur/panggung.mjs'])assert(pack.files.includes(path),id+' '+path)
+    assert.equal(pack.files.includes('/jalur/alat-tauhid.mjs'),id[0]==='T')
     assert(!pack.files.some(p=>/api|kunci|\.json/.test(p)))
     for(const [k,l] of Object.entries(lines))if(k.startsWith(id.slice(0,2)+'-'))assert(pack.files.includes('/assets/'+l.clip+'.mp3'),k)
   }

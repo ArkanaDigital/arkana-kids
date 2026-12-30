@@ -1,0 +1,80 @@
+// Potret kartu peta IPA dan Tauhid, diambil dari meja 3D yang sama dengan kegiatannya: npm run potret:jalur
+import {createRequire} from 'node:module'
+import {execSync} from 'node:child_process'
+import {once} from 'node:events'
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {createAppServer} from '../server/index.mjs'
+import {lesson} from '../web/jalur/lab-model.mjs'
+import {units} from '../web/jalur/lab-data.mjs'
+import {awal} from '../web/jalur/tauhid-model.mjs'
+
+const require=createRequire(import.meta.url)
+let playwright
+try{playwright=require('playwright')}catch{playwright=require(execSync('npm root -g').toString().trim()+'/playwright')}
+const tujuan=new URL('../web/jalur/potret/',import.meta.url),pilih=process.argv.slice(2)
+mkdirSync(tujuan,{recursive:true})
+// Yang tampil hanya keadaan sebelum diuji, supaya kartunya tidak membocorkan hasil percobaan.
+const isi=id=>{
+  // Alat utama kelas ini: yang paling sering dipakai, bukan alat ulangan dari kelas sebelumnya.
+  const uji=lesson(id,0).filter(x=>x.kind==='trial'),kali=t=>uji.filter(x=>x.tool===t.tool).length
+  const t=uji.reduce((a,b)=>kali(b)>kali(a)?b:a)
+  const petak=t.tap?t.knobs[0].slice(1).map((_,i)=>[i]):[t.start||t.goals[0]]
+  return {id,tool:t.tool,petak,uji:['plant','life','supply','body'].includes(t.tool)}
+}
+const daftar=[...Object.keys(units).map(isi),...Array.from({length:7},(_,i)=>({id:'T'+i,s:awal('T'+i,0)}))].filter(x=>!pilih.length||pilih.includes(x.id))
+const kelompok=Object.groupBy(daftar,x=>x.s?'T':x.id[3])
+const server=createAppServer({publicOrigin:''}).listen(0,'127.0.0.1')
+await once(server,'listening')
+const browser=await playwright.chromium.launch(),antre=Object.entries(kelompok)
+await Promise.all([0,1,2].map(async()=>{
+  for(let k;(k=antre.shift());){
+    const page=await browser.newPage({viewport:{width:640,height:400},serviceWorkers:'block'})
+    page.on('pageerror',e=>{throw e})
+    await page.goto('http://127.0.0.1:'+server.address().port+'/?uji&mutu=hemat')
+    await page.evaluate(async pelajaran=>{
+      const [{panggung},ipa,tauhid]=await Promise.all([import('/jalur/panggung.mjs'),import('/jalur/alat-ipa.mjs'),import('/jalur/alat-tauhid.mjs'),document.fonts.load('900 40px Nunito')])
+      const c=document.createElement('canvas')
+      c.style.cssText='position:fixed;inset:0;width:640px;height:400px;z-index:999'
+      document.body.append(c)
+      const P=panggung(c,{pelajaran,potret:true})
+      P.ukur()
+      globalThis.potret=async x=>{
+        P.atur(x.s?[tauhid.meja(x.s)]:x.petak.map(p=>({kunci:p.join(),w:ipa.alat[x.tool].w,uji:x.uji,bangun:K=>ipa.alat[x.tool].bangun(K,p,0,false)})),{langsung:true})
+        for(let i=0;i<4;i++){P.M.maju(.3,1/5);await new Promise(r=>setTimeout(r))}
+        P.M.maju(0)
+        return c.toDataURL('image/webp',.82)
+      }
+    },k[0])
+    for(const x of k[1])writeFileSync(new URL(x.id+'.webp',tujuan),Buffer.from((await page.evaluate(x=>potret(x),x)).split(',')[1],'base64'))
+    await page.close()
+  }
+}))
+// Game akhir dipotret dari dunianya sendiri, tanpa tombol dan tanpa wajah.
+await Promise.all([4,5,6].map(async k=>{
+  const id='F'+k
+  if(pilih.length&&!pilih.includes(id))return
+  const page=await browser.newPage({viewport:{width:1180,height:700},serviceWorkers:'block'})
+  await page.addInitScript(k=>{
+    localStorage.setItem('arkana.ja1.sound.v1',JSON.stringify({teacher:false,effects:false}))
+    for(const x of 'BFEK')localStorage.setItem('arkana.jalur.v1.S'+k+'-'+x,JSON.stringify({v:1,state:{},done:true,variant:0,result:{}}))
+  },k)
+  await page.goto('http://127.0.0.1:'+server.address().port+'/#/jelajah/'+id)
+  await page.locator('[data-polos]').click()
+  await page.locator('[data-fn-utama]').first().click({timeout:60000})
+  await page.addStyleTag({content:'.fn-hud,.fn-input{display:none!important}'})
+  await page.waitForTimeout(5000)
+  const foto=(await page.locator('.fn-dunia').screenshot()).toString('base64')
+  const url=await page.evaluate(async foto=>{
+    const g=new Image()
+    g.src='data:image/png;base64,'+foto
+    await g.decode()
+    const c=document.createElement('canvas'),s=Math.min(g.width/640,g.height/400)
+    c.width=640;c.height=400
+    c.getContext('2d').drawImage(g,(g.width-640*s)/2,(g.height-400*s)/2,640*s,400*s,0,0,640,400)
+    return c.toDataURL('image/webp',.82)
+  },foto)
+  writeFileSync(new URL(id+'.webp',tujuan),Buffer.from(url.split(',')[1],'base64'))
+}))
+await browser.close()
+server.close()
+console.log('Potret tersimpan')

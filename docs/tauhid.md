@@ -94,6 +94,10 @@ penanda hadis. Belum ada matan, terjemahan atau rekaman hadis yang disetujui.
 Periksa seluruh dialog [Al-Bukhari 2856](https://sunnah.com/bukhari:2856) meski judul bab membahas
 penamaan tunggangan. Pertahankan huruf a pada [Muslim 2734a](https://sunnah.com/muslim:2734a) agar variannya tepat.
 
+## Panggung 3D
+
+Tujuh kegiatan T0 sampai T6 memakai [meja 3D yang sama dengan IPA](ipa.md#panggung-3d). [alat-tauhid.mjs](../web/jalur/alat-tauhid.mjs) hanya menampilkan benda sehari-hari seperti kendi, lentera dan stoples. Tidak ada penggambaran Allah, malaikat, nabi, manusia atau hewan. Naskah, dalil dan status telaah tidak berubah.
+
 ## Audit Matematika
 
 Untuk pengamatan E16 dan E33, kristal kecil dan batu hijau menjadi penanda lokasi rumpun dan lumut.

@@ -1,6 +1,7 @@
 import {pulih,meja,langkah,tutup,posisi} from './tauhid-model.mjs'
 import {adegan,benda} from './tauhid-gambar.mjs'
 import {panel} from './tauhid-sumber.mjs'
+import {layar} from './layar.mjs'
 import {aman,ikon} from '../petualangan/hud.mjs'
 export {pelajaran,tanda,suaraTanda} from './tauhid-sumber.mjs'
 
@@ -24,6 +25,7 @@ export function mount(root,ctx){
   const {id,variant=0}=ctx
   let s=pulih(id,variant,ctx.state)
   let aktif=true,baca=0,tunggu=false,riwayat=[],sorot=false,peringatan=''
+  const pentas=layar(root,ctx,{pelajaran:'T',muat:()=>import('./alat-tauhid.mjs')})
   const kode=n=>typeof n==='string'?n:id+'-'+String(n).padStart(2,'0')
   const kalimat=n=>ctx.line(kode(n)).text
   const kunci=nilai=>{
@@ -70,10 +72,13 @@ export function mount(root,ctx){
         ${riwayat.length&&!belajar?`<button type="button" data-th="batal">${ikon('batal')} Batal</button>`:''}
         ${!belajar&&!s.beres?`<button type="button" data-th="ulang">${ikon('dengar')} Dengarkan cara</button>`:''}
       </div></section>`
+    const tampak=pentas.tampil(a=>[a.meja(s)],{langsung:!fokus})
+    pentas.tunjuk(!s.beres&&(sorot||id==='T0')?t.sorot:'')
     if(fokus){
       const target=root.querySelector(`[data-th="${fokus}"]`)||root.querySelector('[data-th]')
       target?.focus({preventScroll:true})
     }
+    return tampak
   }
   function masuk(){
     const n=4*s.tahap,ke=posisi(s)
@@ -85,7 +90,7 @@ export function mount(root,ctx){
   function simpan(baru,fokus=''){
     s=baru
     ctx.save(s)
-    gambar(fokus)
+    return gambar(fokus)
   }
   function tangani(event){
     const aksi=event.target.closest('[data-th]')?.dataset.th
@@ -162,8 +167,9 @@ export function mount(root,ctx){
       peringatan=kalimat(n+3)
       sorot=true
     }
-    simpan(hasil,hasil.beres?'lanjut':aksi)
+    const tampak=simpan(hasil,hasil.beres?'lanjut':aksi)
     if(hasil.beres){
+      tampak.then(()=>{if(aktif)pentas.rayakan()})
       const berhasil=posisi(s)==='T4-0'&&s.varian===2?5:n+4
       ucap([berhasil],false,alat.fx)
     }else if(alat.ucap)ucap([alat.ucap],false,alat.fx)
@@ -186,6 +192,7 @@ export function mount(root,ctx){
   }
   return ()=>{
     aktif=false
+    pentas.buang()
     ctx.stop()
     root.removeEventListener('click',tangani)
     root.removeEventListener('toggle',bukaSumber,true)

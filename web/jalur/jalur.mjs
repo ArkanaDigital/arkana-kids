@@ -90,19 +90,6 @@ function narrator(main,sound,signal){
   signal.addEventListener('abort',stop)
   return {stop,generation:()=>sound.generation,say:(...ids)=>queue(ids.flat()),cue:(...ids)=>queue(ids.flat(),false,true)}
 }
-function drawing(id){
-  const n=+id[1]
-  if(finals[id])return potret('lipat',true)
-  if(pelajaran[id])return potret(['guru','kila','lipat','tera'][n%4],true)
-  const path={
-    B:'M5 20h15M5 16v-5m5 5V7m5 9V4m5 12v-6',
-    K:'M5 4h5M6 4v14a2 2 0 0 0 4 0V4m4 0h5m-4 0v14a2 2 0 0 0 4 0V4M6 11h4m5 3h4',
-    F:'M13 2 5 14h6l-1 8 9-13h-7Z',
-    E:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M4 12C-9 23 28 9 21 8l-2 .5'
-  }
-  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"> <path d="${path[id[3]]}"/></svg>`
-}
-
 export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}){
   let storage
   try{storage=localStorage}catch{}
@@ -169,7 +156,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     const p=get(id),open=canPlay(id,done)
     const hint=fromJournal?'Baca Tanda':p.complete?'Selesai':!open?'Lihat syarat':Object.keys(p.state).length?'Lanjut':'Mulai'
     return `<article class="jl-tile" data-kind="${id[3]||id[0]}">
-      <a href="${fromJournal?card(id):play(id)}"><i>${drawing(id)}</i><div><small>${field(id)} · ${id}</small><h3>${title(id)}</h3>
+      <a href="${fromJournal?card(id):play(id)}"><img src="/jalur/potret/${id}.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><div><small>${field(id)} · ${id}</small><h3>${title(id)}</h3>
       <span>${p.done?icon('check',16):''} ${hint} ${icon('right',15)}</span></div></a>
       ${fromJournal?'':`<a class="jl-paper" href="#/lembar/${id}" aria-label="Lembar dan unduhan ${id}">${icon('book',19)} Lembar &amp; unduhan</a>`}
     </article>`
@@ -184,13 +171,13 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     const go=resume||group.find(id=>!done(id))||entry
     render(book[subject],`${menu(subject,icon)}<section class="jl-book">
       <header class="jl-cover ${subject}">
-        <div><div class="eyebrow">${book[subject]}</div>
+        <div class="jl-judul"><div class="eyebrow">${book[subject]}</div>
         <h1>${tauhid?title(entry):units[entry].story}</h1><p>${hero}</p>
         <div class="jl-actions">${link(play(go),resume?'Lanjut '+resume:progress===group.length?'Buka lagi':progress?'Lanjut belajar':'Mulai belajar',true)}
         ${link('#/jurnal/'+subject,'Jurnal Tanda')}
         ${tauhid?link('#/tilawah','Tilawah'):''}
         ${recent&&!group.includes(recent)?link(play(recent),'Lanjut '+recent):''}</div></div>
-        <div class="jl-art" aria-hidden="true"><img src="/jalur/${tauhid?'lentera':'teluk'}.svg" alt=""></div>
+        <div class="jl-art" aria-hidden="true"><img src="/jalur/potret/${go}.webp" alt="" width="640" height="400"></div>
       </header>
       <div class="jl-title"><h2>Pilih jenjang</h2><small>Pratinjau untuk belajar bersama pendamping</small></div><nav class="jl-grades" aria-label="Pilih jenjang">${Array.from({length:7},(_,i)=>`<a href="#/${subject}/${i}" aria-label="${gradeName(i)}" aria-current="${i===g?'page':'false'}">${i?'<span>Kelas </span>'+i:'PAUD'}</a>`).join('')}</nav>
       <div class="jl-title"><h2>${gradeName(g)}</h2><b>${progress} dari ${group.length} selesai</b></div>
@@ -260,6 +247,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
   const type=finals[id]?'final':units[id]?'lab':'tauhid'
   const plain=()=>main.dataset.faces==='off'
   style(type)
+  if(type!=='final')style('panggung')
   render(title(id),`<div class="jl-head">${back(mapOf(id),'Peta')}<b>${title(id)}</b>
     <a href="#/lembar/${id}" aria-label="Lembar dan unduhan">${icon('download')}</a>
     <button data-polos></button><a href="${journal(id)}" aria-label="Jurnal Tanda">${icon('book')}</a></div>

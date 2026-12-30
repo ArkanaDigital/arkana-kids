@@ -1,13 +1,14 @@
+body[data-view=jalur]:has([data-final-play]) :is(.top,.banner){display:none}
 #ruang-jalur[data-final-play]{min-height:370px;align-self:stretch}
 .fn-game{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(332px,1fr);gap:12px;height:100%;min-height:370px;margin-bottom:12px}
 .fn-dunia,.fn-sisi{position:relative;border-radius:23px;overflow:hidden;isolation:isolate;min-width:0;min-height:0}
 .fn-dunia{background:#194661;box-shadow:0 3px #11334f;touch-action:none;user-select:none;-webkit-user-select:none}
 .fn-dunia canvas,.fn-mini{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.fn-sisi{display:flex;flex-direction:column;background:#fff;border:1px solid #c4dcd4;box-shadow:0 3px #e2e8e4}
+.fn-sisi{display:flex;flex-direction:column;background:#fffaf0;border:0;box-shadow:0 3px #e2e8e4}
 .fn-tools,.fn-alat,.fn-pilih,.fn-setel{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
-.fn-tools{padding:8px;background:#e1f4ee;justify-content:center}
+.fn-tools{padding:8px;background:#f6ecd6;justify-content:center}
 .fn-tools:empty,.fn-nota:empty{display:none}
-.fn-game button{background:#fff;color:var(--deep);font-weight:900;font-size:15px;line-height:1.2;min-height:48px;min-width:48px;border-radius:14px;border:1.5px solid #bfd6d2;padding:7px 12px;box-shadow:0 2px #d6e8e6;flex:1 0 auto;max-width:100%}
+.fn-game button{background:#fff;color:var(--deep);font-weight:900;font-size:15px;line-height:1.2;min-height:48px;min-width:48px;border-radius:14px;border:0;padding:7px 12px;box-shadow:0 3px #d5e3dd,0 0 0 1.5px #d5e3dd;flex:1 0 auto;max-width:100%}
 .fn-game button:hover,.fn-game button:active{background:#ebf8f2}
 .fn-game button.utama{width:100%;background:var(--teal);color:white;border-color:var(--deep);box-shadow:0 3px #004f48;font-size:16px}
 .fn-game button.utama:hover,.fn-game button.utama:active{background:#005853}
@@ -16,7 +17,7 @@
 .fn-game button:active{translate:0 2px;box-shadow:none}
 .fn-alat{overflow:auto;align-content:flex-start;align-items:center;flex:auto;padding:16px 15px 24px;gap:11px 7px;scroll-padding:12px;overscroll-behavior:contain}
 .fn-alat>small{font-size:12px;color:var(--teal);letter-spacing:.1em;font-weight:900}
-.fn-alat h2{width:100%;font:800 clamp(22px,2vw,29px)/1.09 Fraunces,Georgia,serif;letter-spacing:-.033em}
+.fn-alat h2{width:100%;font:900 clamp(20px,1.8vw,26px)/1.15 var(--font);color:#0c5450}
 .fn-alat>p,.fn-data{width:100%;font-size:16px;line-height:1.38}
 .fn-data{background:#ecf6f8;border-radius:14px;padding:11px 13px;color:#264d60;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .fn-data meter{height:19px;vertical-align:middle;width:33%;accent-color:var(--teal)}
@@ -46,7 +47,7 @@
 .fn-mini i{position:absolute;left:var(--belok);bottom:var(--laju);width:23px;height:32px;translate:-50%;background:#ffedac;border-radius:50% 50% 8px 8px;border:2px solid #274d61}
 @media(max-width:790px) and (orientation:portrait){
  #ruang-jalur[data-final-play],.fn-game{min-height:490px}
- .fn-game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,39%) minmax(0,1fr);gap:10px}
+ .fn-game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(200px,50%) minmax(0,1fr);gap:10px}
  [data-fn-scene=jalan] .fn-game{grid-template-rows:minmax(230px,52%) minmax(0,1fr)}
  .fn-alat{padding:12px 10px 16px}
  .fn-dunia,.fn-sisi{border-radius:17px}

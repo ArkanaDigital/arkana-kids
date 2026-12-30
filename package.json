@@ -1,7 +1,7 @@
 {
   "name": "arkana-kids",
   "private": true,
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Arkana Kids, Matematika, IPA dan Tauhid sejak dini hingga kelas 6 SD",
   "engines": {
     "node": ">=22"
@@ -20,6 +20,7 @@
     "test:arena": "node qa/arena.mjs && node qa/eksperimen.mjs",
     "test:neraca": "node qa/neraca.mjs && node qa/dua.mjs",
     "build:offline": "node src/paket.mjs",
+    "potret:jalur": "node qa/potret-jalur.mjs",
     "test:offline": "node qa/paket.mjs",
     "test:jalur": "node qa/jalur.mjs && node qa/lab.mjs && node qa/lab-offline.mjs && node qa/tauhid.mjs && node qa/tauhid-offline.mjs && node qa/lab-lintas.mjs && node qa/lab-stik.mjs && node qa/tilawah.mjs",
     "test:final": "node qa/final.mjs sentuh && node qa/final.mjs stik && node qa/final-pulih.mjs",

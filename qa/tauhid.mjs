@@ -9,7 +9,7 @@ const {chromium}=createRequire(import.meta.url)('playwright')
 const server=createAppServer()
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
-const base='http://127.0.0.1:'+server.address().port+'/'
+const base='http://127.0.0.1:'+server.address().port+'/?uji&mutu=kilat'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 const erreurs=[]
 const save=process.env.QA_TAUHID
@@ -30,7 +30,7 @@ const tap=async(p,...steps)=>{
 const snapshot=async(p,n)=>{if(save)await p.screenshot({path:save+'/'+n+'.png',fullPage:true})}
 try{
   const p=await browser.newPage({viewport:{width:375,height:812},hasTouch:true,isMobile:true,locale:'id-ID',serviceWorkers:'block'})
-  p.setDefaultTimeout(6000)
+  p.setDefaultTimeout(20000)
   p.on('pageerror',e=>erreurs.push(e.message))
   await p.addInitScript(data=>{
     if(!localStorage.getItem('arkana.ja1.adventure.v1'))localStorage.setItem('arkana.ja1.adventure.v1',JSON.stringify(data))

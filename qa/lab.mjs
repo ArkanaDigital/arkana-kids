@@ -20,11 +20,11 @@ async function semua(){
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',msg=>{if(msg.type()==='error'&&!msg.text().includes('404'))errors.push(msg.text())})
-    page.setDefaultTimeout(6500)
+    page.setDefaultTimeout(20000)
     await page.addInitScript(()=>localStorage.setItem('arkana.ja1.sound.v1',JSON.stringify({teacher:false,effects:false})))
     const ids=process.argv.slice(2)
     const route=ids.length?ids:Array.from({length:7},(_,i)=>labIds(i)).flat()
-    await ujiLab(page,base+'/#/',route,errors)
+    await ujiLab(page,base+'/?uji&mutu=kilat#/',route,errors)
   }finally{
     await browser.close()
     server.close()

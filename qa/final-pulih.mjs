@@ -22,7 +22,7 @@ try{
     window.tahan=(n,pressed)=>Object.assign(window.stik.buttons[n],{pressed,value:+pressed})
     window.simpan=()=>JSON.parse(localStorage.getItem('arkana.jalur.v1.F4')).state
   })
-  await page.goto('http://127.0.0.1:'+server.address().port+'/#/ipa/4')
+  await page.goto('http://127.0.0.1:'+server.address().port+'/?uji&mutu=kilat#/ipa/4')
   await page.evaluate(async()=>{
     const {openRecords,labIds}=await import('/jalur/progres.mjs')
     const records=openRecords(localStorage)

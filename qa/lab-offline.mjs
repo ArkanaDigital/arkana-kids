@@ -43,7 +43,7 @@ try{
     }
   },clips)
   const dengar=(id,n=1)=>page.waitForFunction(([id,n])=>window.labSounds.filter(key=>key===id).length>=n,[id,n])
-  await page.goto(base+'/#/lembar/S0-F')
+  await page.goto(base+'/?uji&mutu=kilat#/lembar/S0-F')
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated')
   await page.getByRole('button',{name:'Simpan offline'}).tap()
   await page.waitForFunction(()=>document.querySelector('[data-download]')?.textContent.includes('Siap tanpa internet'))

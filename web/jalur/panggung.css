@@ -1,0 +1,95 @@
+/* Kegiatan IPA dan Tauhid dengan panggung 3D: panggung di atas, kartu perintah di bawah atau di samping. */
+body[data-view=jalur]:has(.tiga) :is(.top,.banner){display:none}
+body[data-view=jalur] main.frame:has(>.tiga){position:fixed;inset:0;width:auto;max-width:none;margin:0;padding:0;overflow:hidden;min-height:0;display:block;background:#4d9fb0;--panggung:clamp(250px,calc(100dvh - 372px),62dvh)}
+/* Tiga pengatur atau lebih memerlukan kartu yang lebih tinggi. */
+body[data-view=jalur] main.frame:has(>.tiga .lab-knobs>:nth-child(4)){--panggung:clamp(230px,calc(100dvh - 432px),62dvh)}
+.jl-tiga{position:absolute;inset:0 0 auto;width:100%;height:calc(var(--panggung) + 24px);display:block;touch-action:none;opacity:0;transition:opacity .45s;background:linear-gradient(#7fc3e6,#ffe3b0 62%,#c8925c 62%)}
+.jl-tiga[data-siap]{opacity:1}
+main:has(>.tiga)>.jl-head{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;padding:0;gap:7px}
+main:has(>.tiga)>.jl-head b{color:#fff;font:900 17px/1.1 var(--font);letter-spacing:0;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance;text-shadow:0 2px 6px #12344acc,0 0 2px #12344a}
+main:has(>.tiga)>.jl-head :is(a,button){border:0;background:#fffaf0ee;box-shadow:0 3px 8px #12344a33;border-radius:16px}
+main:has(>.tiga)>.jl-audio{position:absolute;z-index:3;top:calc(max(8px,env(safe-area-inset-top)) + 55px);left:50%;translate:-50%;width:max-content;max-width:min(560px,calc(100% - 20px));margin:0;background:#fffaf0f0;border:0;box-shadow:0 3px 10px #12344a30;border-radius:18px;padding:3px 5px 3px 12px;font-size:15px}
+main:has(>.tiga)>.jl-audio button{background:none}
+#ruang-jalur.tiga{position:absolute;inset:auto 0 0;top:var(--panggung);height:auto;width:auto;overflow-y:auto;overscroll-behavior:contain;background:#fffaf0;border-radius:26px 26px 0 0;box-shadow:0 -5px 18px #12344a2e;scroll-padding:10px}
+.tiga :is(.lab-wrap,.th-meja){max-width:720px;margin:0 auto;border:0;box-shadow:none;background:none;padding:13px 14px max(18px,env(safe-area-inset-bottom));border-radius:0;gap:10px}
+
+/* IPA */
+.tiga .lab-meta{font-size:12.5px;margin-bottom:-3px}
+.tiga .lab-wrap progress{height:7px;margin-top:-5px}
+.tiga .lab-wrap h2{font:900 19px/1.24 var(--font);letter-spacing:0;color:#0c5450}
+.tiga :is(.lab-choice,.lab-instrument) .lab-art,.tiga .lab-preview,.tiga .lab-example .lab-art{display:none}
+.tiga .lab-bench{grid-template-columns:minmax(0,1fr);gap:9px}
+.tiga .lab-instrument{background:none;padding:0}
+.tiga .lab-instrument :is(output,small){box-shadow:none;background:none;padding:0;font-size:14px;color:#50687a}
+.tiga .lab-instrument output{background:#173551;color:#ffe7ad;padding:7px 14px;border-radius:12px;font-size:16px}
+.tiga .lab-knobs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.tiga .lab-knobs>[role=group]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;background:#e6efe9;border-radius:15px;padding:0;position:relative;margin-top:17px}
+.tiga .lab-knobs>[role=group]:has(>:nth-child(4)){grid-column:1/-1}
+.tiga .lab-knobs>[role=group]:only-of-type{grid-column:1/-1}
+.tiga .lab-knobs b{position:absolute;left:4px;top:-17px;font-size:13px;line-height:1.1;color:#50687a}
+.tiga .lab-option{border:0;background:none;box-shadow:none;padding:4px 5px;font-size:15px;line-height:1.1;border-radius:13px;color:#33505f}
+.tiga .lab-option[aria-pressed=true]{background:var(--teal);color:#fff;box-shadow:0 2px 5px #0c545055}
+.tiga .lab-test{grid-column:1/-1;margin:2px 0 0;position:sticky;bottom:8px;z-index:2;min-height:54px;font-size:18px;border-radius:17px}
+.tiga .lab-choices{gap:9px}
+.tiga .lab-choices:has(>:nth-child(4)):not(.lab-pictures){gap:8px}
+.tiga .lab-choice{min-height:56px!important;grid-auto-flow:column;border:0;background:#fff;box-shadow:0 3px 0 #d5e3dd,0 0 0 1.5px #d5e3dd;border-radius:17px;padding:8px 10px;font-size:16.5px;line-height:1.18}
+.tiga .lab-choices .lab-choice[aria-pressed=true]{background:#d3f8ed;box-shadow:0 3px 0 var(--teal),0 0 0 2px var(--teal)}
+.tiga .lab-pictures .lab-choice{background-image:none}
+.tiga .lab-pictures .lab-choice span{background:none;box-shadow:none;padding:0;font-size:17px;gap:7px;flex-wrap:nowrap}
+.tiga :is(.lab-chain,.lab-affirm,.lab-tip,.lab-notice p,.lab-pair div){padding:8px 12px;font-size:15.5px;line-height:1.28;border-radius:13px}
+.tiga .lab-pair{gap:8px}
+.tiga .lab-pair small{font-size:12.5px}
+.tiga .lab-go .btn{flex:1;min-height:56px;font-size:19px;border-radius:18px}
+.tiga .lab-go{position:sticky;bottom:8px;z-index:2}
+.tiga .lab-tools{gap:4px}
+.tiga .lab-tools button{border:0;background:none;padding:6px 12px}
+.tiga .lab-tools button:first-child{background:#ffefc4}
+.tiga [data-bekal]{text-align:center;color:var(--muted)}
+.tiga .lab-book{background:#fff;border-radius:16px;padding:0 14px}
+
+/* Tauhid */
+.tiga .th-judul h2{font:900 20px/1.2 var(--font);letter-spacing:0;color:#0c5450}
+.tiga .th-pesan{margin:0 0 4px;font-size:17px;color:#33505f;font-weight:700}
+.tiga .th-tepat{color:var(--teal);font-weight:900}
+.tiga .th-bidang{background:none;border:0;padding:0}
+.tiga .th-bidang:after,.tiga .th-bidang svg{display:none}
+.tiga .th-layar p{margin:0;font-size:14.5px;color:#7a5522}
+.tiga .th-benda{padding:8px 0 0;gap:9px}
+.tiga .th-objek{display:flex;justify-content:center;flex:1 1 30%;max-width:none;min-height:52px;padding:8px 10px;background:#fff;border:0;box-shadow:0 3px 0 #e5c598,0 0 0 1.5px #e5c598;font-size:16px}
+.tiga .th-aksi{flex:1 1 40%;min-height:52px;border:0;box-shadow:0 3px 0 #bcdcd3,0 0 0 1.5px #bcdcd3}
+.tiga .th-aksi:is([data-th=uji],[data-th=cocok],[data-th=tutup],[data-th=simpan],[data-th=kirim],[data-th=putar]){box-shadow:0 3px 0 #edbb55,0 0 0 1.5px #edbb55;background:#ffdc82}
+.tiga .th-meja [aria-pressed=true]{background:#d3f8ed;box-shadow:0 3px 0 #00756e,0 0 0 2px #00756e}
+.tiga .th-tombol{margin:9px 0 2px;gap:9px}
+.tiga .th-lanjut{flex:1;min-height:56px;font-size:19px;border-radius:18px}
+.tiga .th-alat{margin-top:4px}
+.tiga :is(.th-tanda,.th-belajar .th-sumber){margin-top:6px;padding:0;border:0;box-shadow:none;background:none}
+.tiga .th-laporan{padding:8px 12px;font-weight:800;box-shadow:0 0 0 1.5px #e5e0cf}
+body[data-view=jalur] main.frame:has(>.tiga .th-belajar){--panggung:clamp(200px,34dvh,340px)}
+
+@media(max-width:380px),(max-height:690px) and (orientation:portrait){
+  body[data-view=jalur] main.frame:has(>.tiga){--panggung:clamp(230px,49dvh,calc(100dvh - 290px))}
+  main:has(>.tiga)>.jl-head b{font-size:14px}
+  .tiga .lab-option{font-size:13px;padding:4px 2px}
+  .tiga .lab-wrap h2{font-size:17.5px}
+}
+@media(max-width:350px){main:has(>.tiga)>.jl-head b{visibility:hidden}}
+@media(min-width:700px) and (orientation:portrait){
+  body[data-view=jalur] main.frame:has(>.tiga){--panggung:clamp(420px,58dvh,calc(100dvh - 420px))}
+}
+/* Layar rebah: panggung di kiri, kartu di kanan. */
+@media(orientation:landscape){
+  body[data-view=jalur] main.frame:has(>.tiga){--kartu:clamp(300px,37vw,470px)}
+  .jl-tiga{inset:0 auto 0 0;width:calc(100% - var(--kartu) + 22px);height:100%}
+  main:has(>.tiga)>.jl-head{right:calc(var(--kartu) + 10px)}
+  main:has(>.tiga)>.jl-audio{left:calc((100% - var(--kartu))/2);max-width:min(560px,calc(100% - var(--kartu) - 24px))}
+  #ruang-jalur.tiga{top:0;left:auto;width:var(--kartu);border-radius:26px 0 0 26px;box-shadow:-5px 0 18px #12344a2e}
+  .tiga :is(.lab-wrap,.th-meja){padding:18px 18px 24px}
+  .tiga .th-meja:not(.th-belajar){display:block}
+  .tiga .th-meja .th-bidang{padding:0!important}
+}
+@media(orientation:landscape) and (max-height:530px){
+  .tiga :is(.lab-wrap,.th-meja){padding:8px 12px 14px;gap:7px}
+  .tiga .lab-wrap h2{font-size:16.5px}
+  .tiga .lab-option{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){.jl-tiga{transition:none}}
