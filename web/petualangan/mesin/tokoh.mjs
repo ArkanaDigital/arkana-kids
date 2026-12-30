@@ -278,7 +278,7 @@ export function buatKila(M,{cahaya=true}={}){
   badan.position.y=0
   const T=hidupkan(M,{nama:'kila',akar,badan,angkat,wajah,anggota:A,tinggi:1.3,
     saatRasa:r=>{terang.tuju=r.terang*kuat},
-    saatPolos:ya=>{badan.position.y=ya?-.17:0},
+    saatPolos:ya=>{badan.position.y=ya?-.17:0;M.benda?.anggota.aturPolos(ya)},
     saatGerak(dt,t){
       const k=terang.maju(dt)*(M.diam?1:1+.03*sin(t*7.1)+.02*sin(t*12.7))
       api.emissiveIntensity=1.2+3.6*k

@@ -1,6 +1,6 @@
 // Model untuk nama `rupa` baku. Setiap model berdiri di y=0 dan kira-kira muat dalam kubus sisi 0.6,
 // kecuali kemasan yang memang harus terlihat lebih besar daripada isinya.
-import {Group,Mesh,Vector3,Box3} from './tiga.mjs'
+import {Group,Mesh,Vector3,Box3,InstancedMesh,SphereGeometry,Matrix4,Color} from './tiga.mjs'
 import {TAU,bintang,bola,bubut,cincin,gerigi,kotak,kristal,lengkungProfil,pahat,papan,perakit,tabung,tali,titikBintang,lingkaran} from './bentuk.mjs'
 
 const {PI,sin,cos,max,min,abs,round,sqrt}=Math
@@ -192,7 +192,77 @@ const model={
 }
 export const namaBenda=Object.keys(model)
 
+// Satu panggilan gambar untuk semua mata, tangan dan kaki. Posisi lokal ikut
+// putaran model, termasuk saat dipindah ke kendaraan atau dipantulkan di air.
+function anggotaBenda(M){
+  const daftar=new Map(),bolaKecil=new SphereGeometry(1,8,5),bahan=M.bahan('polos',{kasar:.45})
+  const matriks=new Matrix4(),tinta=new Color('#191935'),putih=new Color('#fffbef'),merah=new Color('#f67e82'),biru=new Color('#274475')
+  let bagian,polos=false
+  function pasang(g,ukuran,tengah,labelDepan=false){
+    const {x:l,y:t,z:d}=ukuran
+    const s=min(l,max(t,.6*d),.68)
+    // Sisakan pelat nilai di tengah. Pada keping tipis, wajah ada di bibir depan.
+    daftar.set(g,{x:tengah.x,y:tengah.y+t*(labelDepan?.34:.03),z:tengah.z+d/2,
+      lebar:l/2,bawah:tengah.y-t/2,s:labelDepan?min(s,t*.5):s,fase:g.id%31*.2})
+  }
+  function rasa(g,nama,detik=Infinity,arah=0){
+    const a=daftar.get(g)
+    if(a){a.nama=nama;a.sampai=M.waktu+detik;a.arah=arah}
+  }
+  let induk
+  function titik(w,x,y,z,l,t,d){
+    matriks.makeScale(l,t,d).setPosition(x,y,z).premultiply(induk)
+    bagian.setMatrixAt(bagian.count,matriks)
+    bagian.setColorAt(bagian.count++,w)
+  }
+  function gambar(){
+    if(!daftar.size)return
+    const jumlah=18*daftar.size
+    if(!polos&&(!bagian||bagian.instanceMatrix.count<jumlah)){
+      if(bagian){M.adegan.remove(bagian);bagian.dispose()}
+      bagian=new InstancedMesh(bolaKecil,bahan,max(8*18,jumlah*2))
+      bagian.name='anggota benda';bagian.frustumCulled=false;bagian.userData.tanpaPeta=true
+      M.adegan.add(bagian)
+    }
+    if(bagian)bagian.count=0
+    for(const [g,a] of daftar){
+      let o=g,tampak=true
+      while(o&&o!==M.adegan){if(!o.visible)tampak=false;o=o.parent}
+      if(!o){daftar.delete(g);continue}
+      if(polos||!tampak||!a.s)continue
+      g.updateWorldMatrix(true,false)
+      induk=g.matrixWorld
+      const {x,y,z,s,lebar,bawah}=a,r=M.waktu<a.sampai?a.nama:''
+      const angkat=r==='angkat'||r==='dekat',riang=r==='senang'||r==='dekat',heran=r==='tolak'||r==='angkat'
+      const kedip=!M.diam&&!r&&(M.waktu+a.fase)%5<.11
+      const ayun=M.diam?0:sin(10*M.waktu+a.fase),arah=angkat&&!M.diam?a.arah:0
+      for(const k of [-1,1]){
+        const X=x+k*.15*s,Y=y+.07*s,H=s*(kedip?.022:heran?.138:riang?.073:.11)
+        titik(putih,X,Y,z,.105*s,H,.052*s)
+        titik(tinta,X+.029*arah*s,Y,z+.028*s,.078*s,H*.88,.047*s)
+        if(!kedip)titik(putih,X-.022*s,Y+.036*s,z+.073*s,.026*s,.026*s,.014*s)
+        titik(merah,x+k*.23*s,y-.05*s,z,.068*s,.042*s,.031*s)
+        const hx=x+k*lebar,hy=y+s*(riang?.2:angkat?.034*ayun:-.13)
+        titik(tinta,hx,(hy+y)/2,z-.17*s,.038*s,abs(hy-y)/2+.03*s,.04*s)
+        titik(putih,hx+k*.025*s,hy,z-.17*s,.085*s,.092*s,.089*s)
+        const fx=x+s*(k*.15-.08*arah),fy=bawah+s*(angkat?-.12+.045*k*ayun:.04)
+        titik(tinta,fx,(fy+bawah)/2,z-.085*s,.038*s,abs(fy-bawah)/2+.04*s,.038*s)
+        titik(biru,fx,fy,z-.04*s,.094*s,.068*s,.121*s)
+      }
+      titik(tinta,x,y-.108*s,z+.018*s,s*(heran?.048:.092),s*(riang?.084:heran?.06:.044),.046*s)
+      titik(merah,x,y-.127*s,z+.057*s,.042*s,.022*s,.012*s)
+    }
+    if(polos)return
+    bagian.instanceMatrix.needsUpdate=true
+    if(bagian.instanceColor)bagian.instanceColor.needsUpdate=true
+  }
+  const lepas=M.sebelumGambar(gambar)
+  return {pasang,rasa,aturPolos(ya){polos=ya;if(bagian)bagian.visible=!ya;M.bangun(1)},
+    buang(){lepas();daftar.clear();bolaKecil.dispose();bagian?.dispose();bagian?.removeFromParent()}}
+}
+
 export function buatBenda(M){
+  const anggota=anggotaBenda(M)
   const cetakan=new Map()
   const tambahan={}
   function cetak(b){
@@ -224,11 +294,12 @@ export function buatBenda(M){
       g.userData.tulisan=h
     }
     g.traverse(m=>{if(m.isMesh&&!m.userData.tanpaPeta){m.castShadow=m.receiveShadow=true}})
+    anggota.pasang(g,c.ukuran,c.tengah,g.userData.tulisan&&abs(c.tempat[4])<.1)
     return g
   }
   /** Tambah rupa khusus satu musim: daftarkan('jaring',(R,b)=>{R.pasang(…);return tempatTulisan}). */
   return {benda,daftarkan(nama,f){tambahan[nama]=f},ukuran:b=>cetak(b).ukuran,punya:n=>!!(tambahan[n]||model[n]),
-    buang(){cetakan.clear()}}
+    anggota,buang(){anggota.buang();cetakan.clear()}}
 }
 
 /** Alat putar dan tekan. Kembalikan {g,atur(nilai 0..1,nilaiAsli)}. */

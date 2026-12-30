@@ -25,6 +25,7 @@ const vek=p=>p.isVector3?p.clone():new Vector3(...p)
  */
 export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bisu=()=>{}}){
   const {gerak,sentuh:S,kam}=M,grup=new Group(),buang=[]
+  const {anggota}=M.benda
   grup.name='babak'
   M.adegan.add(grup)
   let s=keadaan,r=soal.pembaca?soal.pembaca(s):null,def=soal.susunan?soal.susunan(s):{benda:{},wadah:{},alat:{},tekan:{}}
@@ -90,7 +91,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
   const hadap=q=>{const h=new Quaternion().setFromEuler(new Euler(q.rx||0,q.ry,0,'YXZ'));return q.putar?h.premultiply(q.putar):h}
   const tengah=x=>x.g.localToWorld(new Vector3(0,(x.g.userData.ukuranKotak?.y||.4)*.5,0))
   function hadirkan(id,awal){
-    const b=r.benda(id),g=M.benda.benda({...b,id}),x={id,g,b}
+    const b=r.benda(id),g=M.benda.benda({...b,id}),x={id,g,b,berat:['beban','kubus','kantong'].includes(b.rupa)}
     isi.set(id,x);grup.add(g)
     const q=letak(id)
     g.position.copy(q.p);g.quaternion.copy(hadap(q));g.scale.setScalar(q.W.skala);g.userData.ukuran=g.scale.clone()
@@ -98,7 +99,8 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     const u=g.userData.ukuranKotak
     S.daftar({id:'b:'+id,jenis:'benda',nama:namai(id),titik:()=>tengah(x),jari:max(.24,hypot(u.x,u.y)*.42),utama:1,aktif:()=>!tutup,
       ketuk:()=>pilih===id?bukaAtauLepas(id):pilih&&s.b[id]&&!def.wadah[s.b[id][0]]?.tukar&&soal.aksi(s,{jenis:'pindah',benda:pilih,ke:s.b[id][0]}).state?kirim(pilih,s.b[id][0]):pilih&&def.wadah[s.b[id]?.[0]]?.tukar?kirim(pilih,s.b[id][0],s.b[id][1]):ambil(id),
-      sentuhan:ya=>{if(ya&&!tutup)gerak.dari(.1,k=>{g.scale.setScalar((g.userData.ukuran?.x||1)*(1+.07*k))},{atas:g,saat:'sentuh'}).then(()=>{})
+      sentuhan:ya=>{if(M.diam)return
+        if(ya&&!tutup)gerak.dari(.1,k=>{g.scale.setScalar((g.userData.ukuran?.x||1)*(1+.07*k))},{atas:g,saat:'sentuh'}).then(()=>{})
         else gerak.dari(.12,k=>{g.scale.setScalar((g.userData.ukuran?.x||1)*(1.07-.07*k))},{atas:g,saat:'sentuh'})},
       tarik:{mulai:()=>mulaiTarik(x),gerak:p=>tarik(x,p),lepas:p=>jatuhkan(x,p),batal:()=>kembalikan(x)}})
     return x
@@ -130,14 +132,25 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     }
     return [id,...bawa.filter(i=>i!==id&&isi.has(i))]
   }
-  const pulang=(x,detik)=>{for(const i of x.bawa||[x.id]){const q=s.b[i]&&isi.has(i)&&letak(i);if(q)gerak.ke(isi.get(i).g,{di:q.p,putar:hadap(q)},detik,{ease:'keluar'})}}
+  const pulang=(x,detik)=>{for(const i of x.bawa||[x.id]){
+    const q=s.b[i]&&isi.has(i)&&letak(i)
+    if(q){
+      const {g}=isi.get(i)
+      anggota.rasa(g,'tolak',detik)
+      gerak.ke(g,{di:q.p,putar:hadap(q)},M.diam?.1:detik,{ease:'keluar'})
+    }
+  }}
   function ambil(id){
     if(tutup||!isi.has(id))return
     lepasPilih()
     pilih=id
     const x=isi.get(id)
     x.bawa=rombongan(id)
-    x.bawa.forEach((i,n)=>gerak.ke(isi.get(i).g,{di:letak(i).p.clone().add(new Vector3(0,.32,0))},.18,{ease:'keluar',tunda:n*.02}))
+    x.bawa.forEach((i,n)=>{
+      const {g,berat}=isi.get(i)
+      anggota.rasa(g,'angkat')
+      gerak.ke(g,{di:letak(i).p.clone().add(new Vector3(0,M.diam?.12:berat?.22:.32,0))},M.diam?.08:berat?.24:.18,{ease:'keluar',tunda:n*.02})
+    })
     saat('ambil',{id,b:x.b})
     sorot(id);gelembungkan();S.namai('b:'+id,namai(id))
   }
@@ -163,7 +176,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     const h=lakukan(a)
     if(h?.tolak!==undefined){
       const x=isi.get(a.benda)||alat.get(a.alat)
-      if(x)gerak.goyang(x.g,{kuat:.12,detik:.34})
+      if(x){anggota.rasa(x.g,'tolak',.34);if(!M.diam)gerak.goyang(x.g,{kuat:.12,detik:.34})}
       saat('tolak',{a,alasan:h.tolak})
       if(x&&s.b[a.benda])kembalikan(x)
     }
@@ -180,7 +193,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     const asal=letak(x.id).p
     x.bawa=rombongan(x.id)
     x.jarak=x.bawa.map(i=>letak(i).p.sub(asal))
-    for(const i of x.bawa){const g=isi.get(i).g;gerak.hentikan(g);g.scale.copy(g.userData.ukuran||g.scale)}
+    for(const i of x.bawa){const g=isi.get(i).g;anggota.rasa(g,'angkat');gerak.hentikan(g);g.scale.copy(g.userData.ukuran||g.scale)}
     tinggiTarik=letak(x.id).p.y+.55
     saat('ambil',{id:x.id,b:x.b})
     sorot(x.id);gelembungkan()
@@ -197,9 +210,11 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     // Benda melayang sedikit di atas jari supaya tidak tertutup.
     const py=p.y-(p.sentuh?44:14),q=x.tegak?titikTegak(x,p.x,py):S.bidang(p.x,py,tinggiTarik,v)
     if(!q)return
-    x.g.position.lerp(q,.62)
+    const arah=max(-1,min(1,(q.x-x.g.position.x)*3))
+    x.g.position.lerp(q,M.diam?1:x.berat?.54:.68)
     for(let n=1;n<x.bawa.length;n++){const g=isi.get(x.bawa[n])?.g;if(g)g.position.lerp(q.copy(x.g.position).addScaledVector(x.jarak[n],.94),.5)}
     const d=dekatkan(p.x,py,x.id)
+    anggota.rasa(x.g,d?'dekat':'angkat',Infinity,arah)
     if(d?.W!==x.dekat){x.dekat=d?.W;for(const W of wadah.values())if(W.sorot)for(const t of W.tanda)if(t.visible&&t.material.uniforms.uKuat.value>.1)t.material.uniforms.uKuat.value=W===d?.W?1.9:1.1}
     M.bangun(1)
   }
@@ -256,6 +271,11 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
     grup.add(m.g);m.g.updateMatrixWorld(true)
     const x={id,g:m.g,m,a,jenis,rupa,c,nilai:s.a?.[id],titik:new Vector3(...m.titik).applyMatrix4(m.g.matrixWorld)}
     alat.set(id,x)
+    // Tempelkan di alas, di luar angka jam dan lintasan jarum atau tuas.
+    if(!c.sembunyi){
+      const [l,t,d]=({jam:[.32,.18,.1],roda:[.48,.14,.4],katup:[.36,.16,.36],geser:[.38,.14,.36],tuas:[.5,.2,.36],tombol:[.62,.16,.72]})[rupa]||[.48,.14,.4]
+      anggota.pasang(m.g,new Vector3(l,t,d),new Vector3(0,t/2,0))
+    }
     const f=n=>(n-(a.min??0))/((a.max??1)-(a.min??0)||1)
     x.pecah=f
     if(jenis==='putar')m.atur(f(x.nilai),x.nilai)
@@ -357,6 +377,7 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
   let akibat=Promise.resolve(0)
   function tampil(baru,kejadian=[],{langsung=false}={}){
     const lama=s
+    if(pilih&&isi.has(pilih))for(const id of isi.get(pilih).bawa||[pilih])anggota.rasa(isi.get(id).g,'')
     s=baru
     r=soal.pembaca?soal.pembaca(s):null
     if(soal.susunan)def=soal.susunan(s)
@@ -391,15 +412,18 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
         else if(pindah){
           const dekat=x.g.position.distanceTo(q.p)<.9&&x.g.position.y>q.p.y+.2
           const t=.05*urut++
-          gerak.lompat(x.g,q.p,{putar:hadap(q),ukuran:q.W.skala,tunda:t,detik:dekat?.3:.46,tinggi:dekat?.05:undefined,
-            mendarat:()=>{saat('mendarat',{id,b:x.b,ke:s.b[id]?.[0]});M.percik?.(q.p,{jenis:'debu',jumlah:5,sebar:.8,naik:.35,umur:.45,ukuran:.8,warna:['#e8d9bb','#d9c7a4']})}})
-          lamanya=max(lamanya,t+(dekat?.24:.37))
+          const detik=M.diam?.14:dekat?.3:x.berat?.4:.36
+          anggota.rasa(x.g,'angkat',t+detik)
+          gerak.lompat(x.g,q.p,{putar:hadap(q),ukuran:q.W.skala,tunda:t,detik,tinggi:M.diam?0:dekat?.05:x.berat?.22:undefined,
+            mendarat:()=>{anggota.rasa(x.g,'senang',.26);saat('mendarat',{id,b:x.b,ke:s.b[id]?.[0]});if(!M.diam)M.percik?.(q.p,{jenis:'debu',jumlah:5,sebar:.8,naik:.35,umur:.45,ukuran:.8,warna:['#e8d9bb','#d9c7a4']})}})
+          lamanya=max(lamanya,t+detik*.8)
         }
         x.b=r.benda(id)
         S.namai('b:'+id,namai(id))
       }
     }
     for(const x of alat.values()){
+      if(kejadian.some(k=>k.alat===x.id))anggota.rasa(x.g,'senang',.32)
       if(x.jenis!=='putar'||s.a[x.id]===x.nilai)continue
       const a=x.nilai,b=s.a[x.id]
       x.nilai=b
@@ -514,10 +538,11 @@ export function pajang(M,{soal,keadaan,konfig={},lakukan,saat=()=>{},tokoh={},bi
       for(const id of [...gelembung.keys()])buangGel(id)
       await Promise.all(barisan)
       const semua=[...isi.values()].filter(x=>x.g.visible)
-      semua.slice(0,16).forEach((x,i)=>{gerak.lompat(x.g,x.g.position.clone(),{tinggi:.22,detik:.42,tunda:i*.045})})
+      for(const x of [...semua,...alat.values()])anggota.rasa(x.g,'senang',.75)
+      if(!M.diam)semua.slice(0,16).forEach((x,i)=>{gerak.lompat(x.g,x.g.position.clone(),{tinggi:x.berat?.12:.22,detik:.42,tunda:i*.035})})
       const p=new Vector3()
       for(const W of wadah.values())p.add(W.tengah)
-      if(wadah.size)M.percik?.(p.multiplyScalar(1/wadah.size).add(new Vector3(0,.8,0)),{jumlah:26,sebar:2.6,naik:3.4,umur:1.1})
+      if(wadah.size&&!M.diam)M.percik?.(p.multiplyScalar(1/wadah.size).add(new Vector3(0,.8,0)),{jumlah:26,sebar:2.6,naik:3.4,umur:1.1})
       await khusus?.beres?.()
       await gerak.jeda(.75)
     },
