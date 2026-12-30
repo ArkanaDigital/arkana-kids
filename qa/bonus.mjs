@@ -1,6 +1,6 @@
 // Kado, pintu, permainan bonus, cerita dan Bahasa di browser sungguhan, digeser dengan penunjuk seperti jari anak.
 //   node qa/bonus.mjs                    semua bagian
-//   node qa/bonus.mjs kado permainan     bagian tertentu: kado, permainan, cerita, bahasa, muat
+//   node qa/bonus.mjs kado permainan     bagian tertentu: kado, permainan, cerita, bahasa, muat, luring
 //   node qa/bonus.mjs bahasa:B0-K        satu isi saja
 import assert from 'node:assert/strict'
 import {execSync} from 'node:child_process'
@@ -17,8 +17,8 @@ const server=createAppServer({publicOrigin:''}).listen(0,'127.0.0.1')
 await once(server,'listening')
 const asal='http://127.0.0.1:'+server.address().port,browser=await playwright.chromium.launch()
 
-async function buka(hash,{siap={},l=390,t=844,mutu='kilat'}={}){
-  const context=await browser.newContext({viewport:{width:l,height:t},hasTouch:true,serviceWorkers:'block'})
+async function buka(hash,{siap={},l=390,t=844,mutu='kilat',luring=false}={}){
+  const context=await browser.newContext({viewport:{width:l,height:t},hasTouch:true,serviceWorkers:luring?'allow':'block'})
   await context.addInitScript(s=>{for(const [k,v] of Object.entries(s))if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(v))},siap)
   const page=await context.newPage(),salah=[],klip=[]
   page.on('pageerror',e=>salah.push(e.message))
@@ -140,7 +140,24 @@ async function muat(id){
   return id
 }
 
-const bagian={kado:[['kado'],kado],permainan:[permainan.map(p=>p.id),main],cerita:[cerita.map(c=>c.id),kisah],bahasa:[idBahasa,pelajaran],muat:[idBahasa,muat]}
+/** Bahasa disimpan lewat lembar kegiatannya. Halaman dan cerita cukup pernah dibuka sekali. */
+async function luring(){
+  const p=await buka('#/lembar/B0-K',{siap:terbuka,luring:true}),ke=async h=>{await p.evaluate(h=>{location.hash=h},h);await p.siap()}
+  await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated',null,{timeout:30000})
+  await p.getByRole('button',{name:'Simpan offline'}).click()
+  await p.waitForFunction(()=>document.querySelector('[data-download]')?.textContent.includes('Siap tanpa internet'),null,{timeout:40000})
+  await ke('#/halaman');await ke('#/cerita/C02')
+  const {langkahCerita}=await import('../web/bonus/naskah.mjs'),ujung='/assets/'+langkahCerita('C02').filter(l=>l.clip).at(-1).clip+'.mp3'
+  await tunggu('suara cerita tersimpan',()=>p.evaluate(async u=>!!await caches.match(u),ujung),30000)
+  await p.context().setOffline(true)
+  await p.evaluate(()=>{location.hash='#/jelajah/B0-K'});await p.reload();await p.siap()
+  assert(await p.evaluate(async()=>(await fetch('/assets/voices/jalur-B0-K1.mp3')).ok),'suara Bahasa luring')
+  await ke('#/halaman');await ke('#/cerita/C02')
+  assert(await p.evaluate(async u=>(await fetch(u)).ok,ujung),'suara cerita luring')
+  await p.tutup();return 'B0-K, Halaman dan C02 terbuka tanpa jaringan'
+}
+
+const bagian={luring:[['luring'],luring],kado:[['kado'],kado],permainan:[permainan.map(p=>p.id),main],cerita:[cerita.map(c=>c.id),kisah],bahasa:[idBahasa,pelajaran],muat:[idBahasa,muat]}
 const minta=process.argv.slice(2),antre=(minta.length?minta:Object.keys(bagian)).flatMap(a=>{const [n,isi]=a.split(':');assert(bagian[n],'bagian tidak dikenal: '+n);return (isi?isi.split(','):bagian[n][0]).map(id=>[n,id,bagian[n][1]])})
 const gagal=[],hasil={}
 await Promise.all([0,1,2].map(async()=>{for(let a;(a=antre.shift());)try{(hasil[a[0]]??=[]).push(await a[2](a[1]))}catch(e){gagal.push(a[0]+':'+a[1]+' '+String(e.message).slice(0,400))}}))

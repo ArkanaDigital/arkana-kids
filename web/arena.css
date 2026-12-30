@@ -319,6 +319,7 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
 #gift .btn{min-height:50px;justify-content:center}
 @keyframes gift{from{transform:translateY(-140%)}}
 @media(prefers-reduced-motion:reduce){#gift{animation:none}}
+@media(max-width:374px){.mast nav :is(#gift-link,#progress-link,[data-action=sound]),.mast .mast-tools .plain{width:38px;min-width:38px}}
 @media(max-width:355px){.mast nav #gift-link,.mast nav #progress-link,.mast nav [data-action=sound],.mast .mast-tools .plain{width:34px;min-width:34px}}
 @media(max-width:740px){.mast nav #gift-link span{display:none}#gift-count{top:1px;left:calc(50% + 3px)}}
 @media(max-width:700px){

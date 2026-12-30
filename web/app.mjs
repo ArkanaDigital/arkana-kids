@@ -92,13 +92,13 @@ function menuPanel(){
     <button type="button" role="switch" class="companion" aria-checked="${simpanan.kunci}" aria-describedby="companion-note">
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
-    <p class="sound-note" id="companion-note" role="status">Buka semua episode dan pintu bonus di perangkat ini.</p>
+    <p class="sound-note" id="companion-note" role="status">Buka semua episode dan bonus.</p>
     <small class="note">Arkana Kids · 3.4.0</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)
     key.setAttribute('aria-checked',simpanan.kunci)
-    note.textContent=simpanan.kunci?'Semua episode dan pintu bonus terbuka di perangkat ini.':'Episode terbuka lagi lewat latihan.'
+    note.textContent=simpanan.kunci?'Semua episode dan bonus terbuka.':'Episode terbuka lagi lewat latihan.'
     sound.play('place')
   },()=>{note.textContent='Untuk orang tua dan guru: tahan tombol ini 2 detik.'})
 }
@@ -192,7 +192,7 @@ function save(){
   connection()
   kabarKado()
 }
-let tungguKado
+let tungguKado,tutupKado
 // Kado baru diumumkan sekali, setelah layar hasil sempat terbaca.
 function kabarKado(){
   clearTimeout(tungguKado)
@@ -200,11 +200,14 @@ function kabarKado(){
     const n=hadiah.siap,b=$('#gift-count')
     b.hidden=!n;b.textContent=n
     $('#gift-link').setAttribute('aria-label',n?`Halaman, ${n} kado menunggu`:'Halaman')
-    if(document.body.dataset.view==='bonus'||!hadiah.baru())return
+    // Jangan memotong soal atau permainan. Kabarnya menunggu sampai anak kembali ke peta atau kartu Tanda.
+    if(/^#\/(latihan|pulau|main|petualangan|jelajah|neraca|dua|halaman|pintu|bonus|cerita)(\/|$)/.test(location.hash)||!hadiah.baru())return
     const k=$('#gift')
     k.innerHTML=`<img src="/bonus/potret/kado.webp" width="76" height="76" alt=""><p><strong>Kamu dapat kado!</strong><span>Ada mainan dan kunci di dalamnya.</span></p>
       <a class="btn" href="#/halaman">Buka</a><button class="btn outline">Nanti</button><button class="listen" aria-label="Dengarkan" hidden></button>`
     k.hidden=false
+    // Kabarnya pergi sendiri supaya tidak menutupi tombol di bawahnya. Lencana di tajuk tetap ada.
+    clearTimeout(tutupKado);tutupKado=setTimeout(()=>{k.hidden=true},10000)
     k.querySelector('.outline').onclick=()=>{k.hidden=true}
     if(!sound.reciting&&!panel.open)sound.dialogue(k.querySelector('.listen'),ucapBonus['kado-datang'])
   },900)

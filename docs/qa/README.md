@@ -1,11 +1,12 @@
-# Pemeriksaan Arkana Kids 3.3.0
+# Pemeriksaan Arkana Kids 3.4.0
 
-Diuji pada 30 Desember 2026 di Chrome desktop dengan profil sementara. Seluruh 628 tes otomatis lulus. Untuk mengulangi alur di browser, siapkan [lingkungan pengujian](../../README.md). `npm run test:jalur`, `npm run test:offline` dan `FINAL_GPU=metal npm run test:final` lulus. Bukti per bagian berikut membedakan hasil simulasi dari pengujian perangkat dan telaah manusia.
+Diuji pada 30 Desember 2026 di Chrome desktop dengan profil sementara. Seluruh 637 tes otomatis lulus. Untuk mengulangi alur di browser, siapkan [lingkungan pengujian](../../README.md). `npm run test:jalur`, `npm run test:offline` dan `FINAL_GPU=metal npm run test:final` lulus. Bukti per bagian berikut membedakan hasil simulasi dari pengujian perangkat dan telaah manusia.
 
 - [Matematika dan Arena](matematika.md) mencakup 315 misi, 42 episode dengan dua penyelesaian tiap episode, pemulihan, pengukuran 60 detik dan pembandingan gambar.
 - [IPA](ipa.md) mencakup 28 kegiatan, 42 alat dan perjalanan dari lembar pertama ke permainan akhir, Jurnal dan Main lagi pada tiga kelas. Ukuran paket luring F4, F5 dan F6 berturut-turut 3.298.840, 3.487.178 dan 3.851.845 byte. Sebagian berkas digunakan bersama.
-- [Tauhid dan sumber](tauhid.md) mencakup paket telaah lokal untuk 97 entri. [Tilawah](../../audio/tilawah.md) mencakup 70 rekaman. Pemasangan awal tidak meminta seluruh MP3. Pilih **Simpan offline** di [Tilawah](https://kids.arkana.app/#/tilawah), tunggu **Siap tanpa internet**, matikan jaringan, muat ulang, dengarkan Al-Ikhlas lalu pilih bacaan lain.
+- [Tauhid dan sumber](tauhid.md) mencakup paket telaah lokal untuk 111 entri. [Tilawah](../../audio/tilawah.md) mencakup 70 rekaman. Pemasangan awal tidak meminta seluruh MP3. Pilih **Simpan offline** di [Tilawah](https://kids.arkana.app/#/tilawah), tunggu **Siap tanpa internet**, matikan jaringan, muat ulang, dengarkan Al-Ikhlas lalu pilih bacaan lain.
 - Simulasi peningkatan versi 3.0.1 mempertahankan MP3 kegiatan, memperbarui kode jalur, mesin 3D dan daftar berkas. Buka kembali unduhan lama saat terhubung dan pilih **Simpan offline** jika bacaan barunya belum tersimpan. Unduhan E01 lengkap kini berisi 43 MP3. Perjalanan luring bergantian S6-F, T6 dan E42 mempertahankan ketiga catatan secara terpisah.
+- [Bonus, cerita dan Bahasa](../bonus.md) diperiksa dengan `npm run test:bonus` memakai WebGL perangkat lunak dan penunjuk yang digeser. Yang diuji: pita kado sampai kunci dan pintu, tujuh permainan sampai penutup, 24 cerita sampai tamat dengan pergantian suara Indonesia dan Inggris, 14 kegiatan Bahasa di kedua setnya, tulisan gerbong di 320 × 568 dan 844 × 390, serta pembukaan ulang tanpa jaringan. Jalankan per bagian supaya tiap perintah selesai dalam dua menit, misalnya `node qa/bonus.mjs kado permainan` atau `node qa/bonus.mjs cerita:C01,C02`. Rekaman bonus dicocokkan dengan transkrip mesin, belum didengarkan satu per satu oleh orang.
 
 ## Lembar uji HP dan stik fisik
 

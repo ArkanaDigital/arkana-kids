@@ -24,6 +24,8 @@ const asal='http://127.0.0.1:'+server.address().port,salah=[],angka={}
 const buka=(...args)=>chromium.launch({executablePath:process.env.CHROMIUM_PATH?resolve(process.env.CHROMIUM_PATH):undefined,args})
 async function halamanBaru(b,{galat=true}={}){
   const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,locale:'id-ID',serviceWorkers:'block'}),p=await c.newPage()
+  // Kabar kado diuji di qa/bonus.mjs. Di sini petanya yang diperiksa.
+  await c.addInitScript(()=>localStorage.setItem('arkana.hadiah.v1',JSON.stringify({v:1,dibuka:0,pintu:[],letak:[],lihat:144,malam:false,kenal:[]})))
   await c.addInitScript(s=>{if(!localStorage.getItem('arkana.ja1.adventure.v1'))localStorage.setItem('arkana.ja1.adventure.v1',s)},JSON.stringify(isi))
   p.setDefaultTimeout(60000)
   p.on('pageerror',e=>salah.push('pageerror '+e.message))

@@ -19,7 +19,7 @@ Setelah 48 mainan terkumpul, kado berikutnya berisi mainan yang sama dengan warn
 
 | Adegan | Yang terlihat | Yang dilakukan anak | Yang terdengar |
 | --- | --- | --- | --- |
-| 1. Selesai belajar | Kado kecil turun di atas layar | Ketuk "Buka" atau "Nanti" | Kila memberi tahu ada kado |
+| 1. Selesai belajar | Kado kecil turun di atas layar setelah anak kembali ke peta atau kartu Tanda, lalu pergi sendiri setelah 10 detik. Lencana di tajuk tetap ada | Ketuk "Buka" atau "Nanti" | Kila memberi tahu ada kado |
 | 2. Halaman, kado mendarat | Pulau rumput di tengah teluk, kado berpita di tengah | Tarik pita dengan jari, atau ketuk | Pita terlepas, tutup terbuka |
 | 3. Isi kado | Mainan dan kunci melompat keluar | Ketuk mainannya | Kila menyebut nama dan satu fakta, lalu nama Inggrisnya |
 | 4. Bermain di Halaman | Mainan tetap di pulau, laci koleksi di bawah | Geser untuk memindahkan, ketuk supaya bergerak | Bunyi mainannya |

@@ -60,7 +60,7 @@ test('catatan hadiah yang rusak atau penyimpanan yang tertutup tidak menghentika
 
 test('kado baru diberitahukan sekali saja',()=>{
   const db=toko(),h=bukaHadiah(db)
-  assert.equal(h.baru(),true);assert.equal(h.baru(),false)
+  assert.equal(h.baru(),false,'kado selamat datang tidak menutupi layar pertama')
   db.setItem('arkana.ja1.adventure.v1',JSON.stringify({episode:selesai(1)}))
   assert.equal(h.baru(),true);assert.equal(h.baru(),false)
   assert(h.pertama('halaman')&&!h.pertama('halaman'))

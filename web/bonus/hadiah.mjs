@@ -69,8 +69,8 @@ export function bukaHadiah(storage,{semuaTerbuka=()=>false,jumlahPintu=31}={}){
     },
     get letak(){return d.letak.map(l=>({...l}))},
     tata(letak){d.letak=letak.slice(0,muatHalaman).map(({id,x,z})=>({id,x:+x.toFixed(2),z:+z.toFixed(2)}));simpan()},
-    /** Pemberitahuan kado hanya muncul saat jumlahnya bertambah. */
-    baru(){muat();const k=H.kado,ya=k>d.lihat&&k>d.dibuka;if(ya){d.lihat=k;simpan()}return ya},
+    /** Kabar kado hanya muncul saat jumlahnya bertambah. Kado selamat datang cukup dengan lencana. */
+    baru(){muat();const k=H.kado,ya=k>d.lihat&&k>d.dibuka;if(ya){d.lihat=k;simpan()}return ya&&k>1},
     /** Benar hanya saat pertama kali. Untuk petunjuk yang cukup dibacakan sekali. */
     pertama(x){if(d.kenal.includes(x))return false;d.kenal.push(x);simpan();return true}
   }

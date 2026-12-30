@@ -35,7 +35,7 @@ body .mast{height:55px;min-height:0;gap:10px;flex-wrap:nowrap;padding:0}
  .mast .brand{font-size:17px;gap:4px}
  .mast .brand img{width:29px;height:29px}
 }
-@media(max-width:374px){.mast nav button[data-action=sound] span{display:none}}
+@media(max-width:389px){.mast nav button[data-action=sound] span{display:none}}
 @media(max-width:315px){.mast .brand span{display:none}}
 /* Paginated lists. Oversized fonts stay accessible without clipping. */
 #utama .tiles{
