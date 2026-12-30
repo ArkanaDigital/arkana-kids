@@ -1,3 +1,4 @@
+import {effect} from './jalur/efek.mjs'
 import {ucap} from './ucapan.mjs'
 import {responses} from './guru.mjs'
 import {voiceClips} from './voice-map.mjs'
@@ -157,6 +158,13 @@ export function createSound(env, warn, resolveClips=voiceClips){
       if(!effects||env.document.hidden)idle()
       return false
     }
+    if(!Object.hasOwn(cues,name)){
+      if(data){
+        const buffer=effect(ctx,name)
+        if(buffer){playBuffer(buffer,[0,buffer.duration,1,1],onend);return true}
+      }
+      return false
+    }
     if(data){
       try{playBuffer(data,cues[name],onend);return true}catch{}
     }
@@ -279,7 +287,7 @@ export function createSound(env, warn, resolveClips=voiceClips){
     }catch{fail()}
   }
 
-  function say(button,text,{clip,fallback,follow}={},automatic=false){
+  function say(button,text,{clip,fallback,follow,recording}={},automatic=false){
     // Deep links and QR scans may open before the first user gesture.
     // Keep Dengarkan available until a browser actually starts the audio.
     let ready,done
@@ -345,7 +353,7 @@ export function createSound(env, warn, resolveClips=voiceClips){
       warn('Suara belum tersedia. Coba lagi atau ikuti petunjuk di layar.')
     }
     // Resolve every line before starting. An incomplete card must never skip a sentence.
-    const parts=clip?[['guru/'+clip]]:text.split('\n').map(line=>resolveClips(role||'guru',line))
+    const parts=recording?[[recording]]:clip?[['guru/'+clip]]:text.split('\n').map(line=>resolveClips(role||'guru',line))
     const full=[text,follow].filter(Boolean).join(' ')
     if(parts.some(ids=>!ids.length))return failed(full)
     const ids=parts.flat()
@@ -391,6 +399,13 @@ export function createSound(env, warn, resolveClips=voiceClips){
   }
   return {
     prepare,play,speak,stop,narrate,result,whenStarted,whenDone,
+    // ID berasal dari naskah yang dibundel. Suara mandiri tetap bisa diputar saat Guru otomatis mati.
+    dialogue(button,{role,text,clip},manual=false){
+      stop()
+      button.dataset.oleh=role
+      if(!env.document.hidden&&(manual||teacher))say(button,text,{recording:clip},!manual)
+      return whenDone(button)
+    },
     get generation(){return generation},
     preview(){stop();return play('win',true)},
     get enabled(){return effects},

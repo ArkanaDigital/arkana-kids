@@ -1,15 +1,29 @@
 # Audio Arkana Kids
 
-Sumber audio disimpan di [flow ElevenLabs Arkana Kids](https://elevenlabs.io/app/flows/sJ8GrfDyw1Q3avxyCalV). Akses memerlukan workspace yang sama. Seluruh rekaman sudah ada. Proses build tidak memerlukan text-to-speech, pembuatan ulang atau API key.
+Sumber audio Matematika disimpan di [flow ElevenLabs Arkana Kids](https://elevenlabs.io/app/flows/sJ8GrfDyw1Q3avxyCalV). Akses memerlukan workspace yang sama. Semua klip yang aktif tersedia di repo. Proses build tidak memerlukan text-to-speech, pembuatan ulang atau API key.
 
-- `voices.json` memetakan 47 master, 7.121 klip, posisi dan durasi dalam milidetik serta lokasi MP3 pada web.
+- `voices.json` memetakan 47 master, 7.121 posisi klip, termasuk 51 ID yang ditarik dalam `withdrawn`, waktu mulai dan durasi dalam milidetik serta lokasi MP3 pada web.
 - `sources.json` merekam pilihan take per batch, voice ID dan ID setiap naskah untuk penelusuran. Kila memakai Aiko, Tera memakai Fikry, Lipat memakai Ego, dan Guru memakai Lunetta.
 - `web/voice-map.mjs` memetakan teks dan peran di buku, peta, dan permainan. Kalimat lengkap didahulukan, lalu rangkaian frasa dan bilangan untuk respons yang berubah sesuai kondisi permainan.
 - Master 24–29 memuat satu rekaman per teks untuk 435 kalimat Guru dan 78 kalimat Kila. Pengujian mencakup semua pilihan langkah pertama, tujuh sapaan peta dan sembilan kartu Main bebas. Percakapan yang dihasilkan dari kombinasi langkah berikutnya belum seluruhnya diperiksa.
 - Master 30–47 berisi 3.264 potongan baru untuk soal, koreksi, peta, dan permainan. Dua potongan tambahan untuk variasi angka di E42 memakai kembali rekaman Guru dari master 17. Efek suara dan musik latar tetap terpisah.
 - Sebelum membuat rekaman baru, jalankan audit di bawah dan cocokkan teks serta tokohnya dengan klip yang ada. Gunakan satu versi per teks. Untuk soal yang berubah, periksa juga urutan bilangan dan satuan dengan mendengarkan kalimat lengkap.
 
-## Memperbarui rekaman
+## Rekaman IPA dan Tauhid
+
+[Flow Teluk Pulang dan Titipan di Meja Kila](https://elevenlabs.io/app/flows/ARyQ3elsiKA8iLYI8zrA) memuat 79 take Eleven v4. [Dialog](../web/jalur/dialog.mjs) memetakan 471 baris ke peran dan klip. Ada 462 baris awal dan sembilan tambahan prabaca. S0-01 dan UI-09 memakai kembali klip Kila. Sebanyak 469 klip baru diambil dari rekaman sesuai waktu kata dan batas jeda. Total penggunaan yang dilaporkan Flow 13.590,14 kredit. Ketukan, bel, air, angin dan mesin dibuat secara lokal oleh [efek.mjs](../web/jalur/efek.mjs). Tidak ada rekaman anak.
+
+[Manifes jalur](jalur.json) berisi ID generasi, suara, posisi potong dan pengali volume. Untuk membangun ulang, sediakan sumber MP3 eksternal dengan nama `batch-00.mp3` hingga `batch-78.mp3`. Jalankan dari akar repo.
+
+```sh
+python3 audio/import_jalur.py /path/to/takes
+npm run build:offline
+node --test tests/jalur.test.mjs
+```
+
+Jumlah MP3 publik 7.539, terdiri dari 7.070 klip lama yang aktif dan 469 klip baru. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
+
+## Memperbarui rekaman Matematika
 
 Semua MP3 siap putar sudah ada di `web/assets/voices/` dan `web/assets/guru/`. Impor hanya diperlukan saat memperbarui klip. Siapkan 47 berkas `Arkana-Kids-VO-01.wav` sampai `Arkana-Kids-VO-47.wav` di luar repo. Importer juga menerima berkas bernama sama dengan ekstensi `.mp3`. Paket saat ini memakai sumber MP3 128 kbps dari konektor ElevenLabs dan klip akhir mono 64 kbps.
 
