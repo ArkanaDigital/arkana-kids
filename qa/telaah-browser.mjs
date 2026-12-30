@@ -56,7 +56,7 @@ try{
   const [hasil]=await Promise.all([p.waitForEvent('download'),p.click('#export')])
   const rows=JSON.parse(await readFile(await hasil.path(),'utf8'))
   assert.deepEqual(Object.keys(rows),['skema','tanggal','entri'])
-  assert.equal(rows.entri.length,97)
+  assert.equal(rows.entri.length,132)
   assert.deepEqual(rows.entri[0].cek,{sumber:'revisi'})
   for(const e of rows.entri){
     assert.deepEqual(Object.keys(e),['id','versi','cek'])
@@ -84,7 +84,7 @@ try{
   assert.equal(await daftar.count(),0)
   assert.equal(await suara.count(),0)
   assert.deepEqual(galat,[])
-  console.log('97 entri luring, RTL, pemutaran bergantian, filter, ekspor anonim, impor dan penolakan versi lama lulus.')
+  console.log('132 entri luring, RTL, pemutaran bergantian, filter, ekspor anonim, impor dan penolakan versi lama lulus.')
 }finally{
   await browser.close()
 }

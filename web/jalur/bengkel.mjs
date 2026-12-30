@@ -1,5 +1,5 @@
-import {pulih,meja,langkah,tutup,posisi} from './tauhid-model.mjs'
-import {adegan,benda} from './tauhid-gambar.mjs'
+import {pulih,meja,langkah,tutup,posisi} from './bengkel-model.mjs'
+import {adegan,benda} from './bengkel-gambar.mjs'
 import {panel} from './tauhid-sumber.mjs'
 import {layar} from './layar.mjs'
 import {aman,ikon} from '../petualangan/hud.mjs'
@@ -25,7 +25,7 @@ export function mount(root,ctx){
   const {id,variant=0}=ctx
   let s=pulih(id,variant,ctx.state)
   let aktif=true,baca=0,tunggu=false,riwayat=[],sorot=false,peringatan=''
-  const pentas=layar(root,ctx,{pelajaran:'T',muat:()=>import('./alat-tauhid.mjs')})
+  const pentas=layar(root,ctx,{pelajaran:'T',muat:()=>import('./alat-bengkel.mjs')})
   const kode=n=>typeof n==='string'?n:id+'-'+String(n).padStart(2,'0')
   const kalimat=n=>ctx.line(kode(n)).text
   const kunci=nilai=>{

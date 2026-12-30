@@ -1,9 +1,9 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v3.4.0'
+const VERSION='arkana-kids-ja1-v3.5.0'
 const files = new Set([
   ...['dialog.mjs','efek.mjs','menu.mjs','progres.mjs','jalur.css','jalur.mjs','qr.mjs',
-      'lab-data.mjs','bahasa-isi.mjs','tauhid-sumber.mjs','tauhid.css','unduh.mjs'].map(name=>'/jalur/'+name),
+      'lab-data.mjs','bahasa-isi.mjs','tauhid-sumber.mjs','tauhid-suara.mjs','tauhid-isi.mjs','tauhid-dalil.mjs','tauhid-nas.mjs','tauhid.css','unduh.mjs'].map(name=>'/jalur/'+name),
   '/bonus/hadiah.mjs', '/bonus/ucap.mjs',
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',

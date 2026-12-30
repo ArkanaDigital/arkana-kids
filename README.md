@@ -5,11 +5,13 @@ Pilih pelajaran di [beranda](https://kids.arkana.app/). Anak dapat langsung bela
 | Jalur | Isi | Cara mulai |
 | --- | --- | --- |
 | [Matematika](https://kids.arkana.app/) | Jejak Angka, 420 lembar, sembilan game dan 42 episode | Pilih bab, pindai QR buku, atau ketik kode JA1 |
-| [IPA / Science](https://kids.arkana.app/#/ipa) | Tiga Ketukan di Teluk Pulang, 28 kegiatan sejak PAUD/TK | [Tok dari lereng](https://kids.arkana.app/#/jelajah/S0-F) mengajak anak menggelindingkan benda, mengamati dan membandingkan |
+| [IPA / Science](https://kids.arkana.app/#/ipa) | Tiga Ketukan di Teluk Pulang, 28 kegiatan sejak PAUD/TK dan tujuh cerita Bengkel Kila | [Tok dari lereng](https://kids.arkana.app/#/jelajah/S0-F) mengajak anak menggelindingkan benda, mengamati dan membandingkan |
 | [Bahasa](https://kids.arkana.app/#/bahasa) | Kereta Kata dan Dengar dan Taruh, 14 kegiatan sejak PAUD/TK. Bahasa Indonesia sampai kelas 2, bahasa Inggris mulai kelas 3 | [Kereta suku kata](https://kids.arkana.app/#/jelajah/B0-K) mengajak anak menyambung gerbong suku kata sampai terbaca |
-| [Tauhid](https://kids.arkana.app/#/tauhid) | Titipan di Meja Kila, tujuh cerita sejak PAUD/TK | [Gelas kecil dan air yang cukup](https://kids.arkana.app/#/jelajah/T0) mengajak anak menjaga titipan dan mensyukuri nikmat air |
+| [Tauhid](https://kids.arkana.app/#/tauhid) | Mengenal Allah, tujuh game, tujuh kisah nabi dan tujuh kisah sahabat sejak PAUD/TK | [Hujan yang Ditunggu](https://kids.arkana.app/#/jelajah/A0) mengajak anak menanam, berdoa dan melihat bahwa Allah yang menurunkan hujan |
 
-**IPA dan Tauhid.** Semua kegiatan dimainkan di meja 3D. Geser bendanya dengan jari, atau pakai tombol di kartu. Di setiap jenjang, pilih **Lembar & unduhan** untuk mencetak kegiatan dengan kode dan QR, melihat ukuran paket dan menyimpan suara. Kode seperti `S4-F`, `F5` atau `T0` juga bisa diketik dari menu. Satu paket IPA mencakup suara bersama keempat kegiatan di kelas itu. Tanda dapat dibuka lagi dari jurnal. Aplikasi menyimpan kegiatan, alat dan catatan pengamatan. Renungan tidak dinilai dan tidak meminta jawaban pribadi.
+**Tauhid.** Setiap jenjang punya satu tema dengan tiga kegiatan: game, kisah nabi dan kisah sahabat. Isinya mengikuti Al-Qur’an dan Sunnah dengan pemahaman para salaf. Contohnya Nabi Yunus di tempat gelap, Bilal dan “Ahad”, serta nasihat Rasulullah ﷺ kepada Ibnu Abbas kecil. Nabi dan sahabat tidak digambarkan. Dalilnya tampil di akhir kegiatan. [Naskah lengkapnya](docs/kisah-tauhid.md) menunggu telaah ustaz, dan suaranya belum direkam sehingga ceritanya dibaca dari layar.
+
+**IPA.** Semua kegiatan dimainkan di meja 3D. Geser bendanya dengan jari, atau pakai tombol di kartu. Di setiap jenjang, pilih **Lembar & unduhan** untuk mencetak kegiatan dengan kode dan QR, melihat ukuran paket dan menyimpan suara. Kode seperti `S4-F`, `F5` atau `A0` juga bisa diketik dari menu. Satu paket IPA mencakup suara bersama keempat kegiatan di kelas itu. Tanda dapat dibuka lagi dari jurnal. Aplikasi menyimpan kegiatan, alat dan catatan pengamatan. Renungan tidak dinilai dan tidak meminta jawaban pribadi.
 
 **Game akhir IPA.** Selesaikan empat kegiatan IPA dalam satu kelas untuk memainkan [Penjaga Observatorium](https://kids.arkana.app/#/ipa/4), [Operasi Menara Air](https://kids.arkana.app/#/ipa/5) atau [Konvoi Teluk Pulang](https://kids.arkana.app/#/ipa/6). Latihan kendali bisa dibuka dari awal atau menu jeda. Anak dapat mengetuk tujuan, mengarahkan dengan tuas, atau memakai stik yang terdeteksi browser. Analog kiri mengemudi, analog kanan mengatur kamera, R2 menjalankan kendaraan atau menguji alat, L2 mengerem. Tombol arah memindahkan fokus, × memilih, ○ kembali dan Options menjeda. Dukungan stik fisik masih perlu diuji.
 
@@ -49,7 +51,7 @@ Paket [audio ElevenLabs](audio/README.md) berisi 9.578 MP3. Saat pemasangan, ser
 
 Di layar awal tiap episode, pilih **Simpan offline** untuk melihat ukuran paket sebelum mengunduh. Paket memuat dunia, dialog, jurnal serta rekaman untuk langkah awal dan rute solusi. Unduhan yang terputus bisa dilanjutkan tanpa mengambil ulang berkas yang sudah tersimpan. Klip untuk susunan permainan lain disimpan saat pertama kali diputar. Setelah pembaruan aplikasi, simpan kembali episode yang diinginkan. Pemeriksaan lembar tetap memerlukan internet.
 
-Jalankan `npm run build:offline` setelah mengubah modul, gaya atau rekaman Petualangan agar daftar berkas dan ukuran 42 paket episode dan 52 paket kegiatan tetap sesuai. Uji `npm run test:offline` menyimulasikan koneksi terputus dan membuka kembali E01 tanpa jaringan. Uji `node qa/lintas.mjs` memakai satu profil sementara, nilai sintetis dan varian kedua untuk menuntaskan seluruh musim serta memeriksa pelepasan WebGL setiap kali berpindah.
+Jalankan `npm run build:offline` setelah mengubah modul, gaya atau rekaman Petualangan agar daftar berkas dan ukuran 42 paket episode dan 73 paket kegiatan tetap sesuai. Uji `npm run test:offline` menyimulasikan koneksi terputus dan membuka kembali E01 tanpa jaringan. Uji `node qa/lintas.mjs` memakai satu profil sementara, nilai sintetis dan varian kedua untuk menuntaskan seluruh musim serta memeriksa pelepasan WebGL setiap kali berpindah.
 
 
 Bila rekaman soal, peta, atau jurnal belum tersedia atau gagal diputar, aplikasi mencoba Web Speech API dengan prioritas suara lokal bahasa Indonesia. Beberapa HP memerlukan pemasangan suara bahasa Indonesia untuk cadangan ini. Aplikasi tidak meneruskan nama, jawaban, atau catatan anak ke mesin suara. Pemeriksaan lembar buku memerlukan koneksi ke server.
@@ -96,9 +98,9 @@ Naskah dan aturan tiap percobaan ada di `web/petualangan/musimN/`. [Kontrak petu
 
 ### Tauhid di dalam permainan
 
-Kila dan teman-temannya memulai dengan basmalah, mensyukuri nikmat Allah dan belajar menjaga amanah. Pada akhir kegiatan, pengamatan dan renungan dipisahkan dari teks ayat. Cerita menggunakan tokoh benda. Biologi dipelajari melalui data dan diagram abstrak.
+Kila dan teman-temannya memulai dengan basmalah, mensyukuri nikmat Allah dan belajar menjaga amanah. Pada akhir kegiatan, pengamatan dan renungan dipisahkan dari teks ayat. Pelajaran akidahnya ada di [jalur Tauhid](https://kids.arkana.app/#/tauhid). Cerita menggunakan tokoh benda. Biologi dipelajari melalui data dan diagram abstrak.
 
-[Teks Al-Qur’an dan rujukan Sunnah](docs/tauhid.md) dapat ditelusuri dari panel pendamping. Rekaman terjemahan lama ditarik dari web dan paket offline. [Tilawah Yasser Al-Dosari dari MP3Quran](audio/tilawah.md) bisa diputar luring setelah mengunduh kegiatan. Untuk menyimpan 70 rekaman sekaligus, buka [Tilawah](https://kids.arkana.app/#/tilawah) dan pilih **Simpan offline**. Telaah manusia atas bacaan, materi, terjemahan dan matan hadis masih terbuka.
+[Teks Al-Qur’an dan rujukan Sunnah](docs/tauhid.md) dapat ditelusuri dari panel pendamping. Rekaman terjemahan lama ditarik dari web dan paket offline. [Tilawah Yasser Al-Dosari dari MP3Quran](audio/tilawah.md) bisa diputar luring setelah mengunduh kegiatan. Untuk menyimpan 83 rekaman sekaligus, buka [Tilawah](https://kids.arkana.app/#/tilawah) dan pilih **Simpan offline**. Telaah manusia atas bacaan, materi, terjemahan dan matan hadis masih terbuka.
 
 ### Main bebas
 

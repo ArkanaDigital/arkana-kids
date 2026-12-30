@@ -7,7 +7,7 @@ import {createRequire} from 'node:module'
 import {createAppServer} from '../server/index.mjs'
 import {lesson} from '../web/jalur/lab-model.mjs'
 import {labIds} from '../web/jalur/progres.mjs'
-import {awal,langkah} from '../web/jalur/tauhid-model.mjs'
+import {awal,langkah} from '../web/jalur/bengkel-model.mjs'
 
 const {chromium}=createRequire(import.meta.url)('playwright')
 const pilih=process.argv.slice(2),masuk=id=>!pilih.length||pilih.some(x=>id.startsWith(x))

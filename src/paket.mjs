@@ -13,6 +13,10 @@ import {voiceClips} from '../web/voice-map.mjs'
 import {ids} from '../web/jalur/progres.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
 import {bahasa,kunciKata} from '../web/jalur/bahasa-isi.mjs'
+import {rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
+import {barisTanda} from '../web/jalur/tauhid-suara.mjs'
+import {urai} from '../web/jalur/kisah-langkah.mjs'
+import {bunyiUntuk} from '../web/jalur/kisah-benda.mjs'
 
 const root=new URL('../web/',import.meta.url)
 const audio=file=>'/assets/tilawah/'+file+'.mp3'
@@ -36,21 +40,24 @@ function summary(files){
 
 export function paketJalur(id){
   if(!ids.includes(id))throw Error('Kode tidak dikenal')
-  const type={F:'final',S:'lab',T:'tauhid',B:'bahasa'}[id[0]]
-  const files=new Set(['/assets/naskh.woff2',type==='bahasa'?'/bonus/bonus.css':'/jalur/'+type+'.css'])
+  const type={F:'final',S:'lab',T:'bengkel',B:'bahasa'}[id[0]]||'kisah',penuh=['bahasa','kisah'].includes(type)
+  const files=new Set(['/assets/naskh.woff2',penuh?'/bonus/bonus.css':'/jalur/'+(type==='bengkel'?'tauhid':type)+'.css'])
   const modul=collect(files)
   modul('/jalur/'+type+'.mjs')
   if(type==='final')modul('/jalur/final-dunia.mjs')
-  else if(type==='bahasa'){
-    for(const m of ['bonus','dunia'])modul('/bonus/'+m+'.mjs')
-    for(const n of ['gandeng','kereta','plup','taruh'])files.add('/assets/voices/sfx-'+n+'.mp3')
-  }
+  else if(penuh)for(const m of ['bonus','dunia'])modul('/bonus/'+m+'.mjs')
   else{
     files.add('/jalur/panggung.css')
-    for(const m of ['panggung','alat-ipa',...(type==='tauhid'?['alat-tauhid']:[])])modul('/jalur/'+m+'.mjs')
+    for(const m of ['panggung','alat-ipa',...(type==='bengkel'?['alat-bengkel']:[])])modul('/jalur/'+m+'.mjs')
+  }
+  if(type==='bahasa')for(const n of ['gandeng','kereta','plup','taruh'])files.add('/assets/voices/sfx-'+n+'.mp3')
+  if(type==='kisah'){
+    const {langkah,ucapan}=urai(id)
+    for(const n of new Set(['plup','taruh','klik','balok','pegas',...(langkah.some(l=>l.apa==='hujan')?['hujan']:[]),...langkah.filter(l=>l.jenis==='tambah'||l.jenis==='pilah').flatMap(l=>l.benda?[l.benda]:l.barang.map(b=>b.benda)).map(bunyiUntuk)]))files.add('/assets/voices/sfx-'+n+'.mp3')
+    for(const {clip} of [...ucapan,barisTanda(id+'-pesan'),barisTanda(id+'-tanya')])if(clip)files.add('/assets/'+clip+'.mp3')
   }
   files.add('/jalur/potret/'+id+'.webp')
-  for(const a of rujukan[id.slice(0,2)][0])files.add(audio(rekaman(a).file))
+  for(const a of (rujukanTauhid[id]||rujukan[id.slice(0,2)])[0])files.add(audio(rekaman(a).file))
   const kataB=new Set(type==='bahasa'&&id[3]==='K'?bahasa[id].babak.flatMap(b=>b[0].map(t=>kunciKata(id,t))):[])
   // Keempat meja satu kelas berbagi percakapan, catatan dan penutup.
   for(const [key,{clip}] of Object.entries(lines)){

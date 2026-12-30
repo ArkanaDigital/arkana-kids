@@ -1,5 +1,5 @@
 // Ilustrasi meja. Benda yang bergerak tetap menunjukkan perubahan saat suara dimatikan.
-import {posisi,baru,bocor,salinan,arsip} from './tauhid-model.mjs'
+import {posisi,baru,bocor,salinan,arsip} from './bengkel-model.mjs'
 
 const gambar=(isi,w=320,h=115)=>`<svg aria-hidden="true" viewBox="0 0 ${w} ${h}" fill="none" stroke="#173551" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">${isi}</svg>`
 const tulisan=(x,y,label,ukuran=13,warna='#173551')=>`<text x="${x}" y="${y}" text-anchor="middle" stroke="none" fill="${warna}" font-size="${ukuran}" font-weight="900">${label}</text>`

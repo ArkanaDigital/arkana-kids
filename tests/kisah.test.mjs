@@ -1,0 +1,74 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync} from 'node:fs'
+import {ids} from '../web/jalur/progres.mjs'
+import {semuaUjaran,urai} from '../web/jalur/kisah-langkah.mjs'
+import {punyaBenda} from '../web/jalur/kisah-benda.mjs'
+import {jenisTauhid,temaTauhid,tauhid} from '../web/jalur/tauhid-isi.mjs'
+import {rujukanTauhid,tandaTauhid} from '../web/jalur/tauhid-dalil.mjs'
+import {riwayat,terjemah} from '../web/jalur/tauhid-nas.mjs'
+import {rekaman} from '../web/petualangan/tilawah.mjs'
+import {daftarSuara,dokumen} from '../src/kisah.mjs'
+
+const semua=ids.filter(id=>jenisTauhid[id[0]])
+const baca=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+
+test('Tujuh tema punya game, kisah nabi dan kisah sahabat, lengkap dengan dalil',()=>{
+  assert.equal(temaTauhid.length,7)
+  assert.deepEqual([...semua].sort(),[...'AHN'].flatMap(j=>[0,1,2,3,4,5,6].map(g=>j+g)))
+  for(const id of semua){
+    const t=tauhid[id],[ayat,hadis=[]]=rujukanTauhid[id]
+    assert.ok(t.title&&t.goal&&t.pesan&&t.tanya&&t.home,id)
+    assert.ok(ayat.length,id)
+    for(const a of ayat){
+      assert.ok(rekaman(a),id)
+      const [x,y=x]=a.ayat.split('–').map(Number)
+      for(let i=x;i<=y;i++)assert.ok(terjemah[a.nomorSurah+':'+i],id+' '+i)
+    }
+    for(const k of hadis)assert.ok(riwayat[k].kitab&&riwayat[k].perawi&&riwayat[k].derajat&&(riwayat[k].arti||riwayat[k].inti),k)
+    assert.doesNotMatch(tandaTauhid(id),/undefined|null/)
+  }
+})
+
+test('Setiap naskah bisa dimainkan: bendanya ada, sasarannya tampil, jawabannya jelas',()=>{
+  for(const id of semua){
+    const {langkah,babak}=urai(id),ada=new Set()
+    assert.ok(babak.length>=3,id)
+    let main=0,tokoh=[]
+    for(const [i,l] of langkah.entries()){
+      const di=id+' langkah '+i
+      if(l.jenis==='tokoh')tokoh=l.siapa
+      if(['ketuk','antar','tuju','geser','gerak','bolak','tahap'].includes(l.jenis))for(const b of [l.benda,...l.barang||[],...l.tujuan||[],l.dari,l.ke].filter(b=>typeof b==='string'))assert.ok(ada.has(b)||tokoh.includes(b),di+' '+b+' belum tampil')
+      if(l.jenis==='tambah'){assert.ok(punyaBenda(l.benda.split(':')[0]),di+' '+l.benda);ada.add(l.benda)}
+      else if(l.jenis==='hapus')assert.ok(ada.delete(l.benda),di+' '+l.benda)
+      else if(l.jenis==='pilih'){
+        main++
+        assert.ok(l.pilihan.some(p=>p.benar)&&l.pilihan.some(p=>!p.benar),di)
+        assert.ok(l.pilihan.length>1&&l.pilihan.every(p=>p.jawab.text&&p.umpan.text),di)
+      }
+      else if(l.jenis==='pilah')main++,assert.ok(l.barang.every(b=>punyaBenda(b.benda.split(':')[0])&&l.zona.some(z=>b.zona[z.kode].ya)&&l.zona.every(z=>b.zona[z.kode].umpan.text)),di)
+      else if(l.ajakan||l.jenis==='susun')main++
+    }
+    // Anak ikut mengerjakan ceritanya, bukan hanya mendengar.
+    assert.ok(main>=4,id+' hanya '+main+' permainan')
+  }
+})
+
+test('Bahasa anak: kalimat pendek, tanpa teks Arab yang dibacakan mesin, nama para nabi dan sahabat disertai doa',()=>{
+  for(const {kode,role,text} of semuaUjaran()){
+    assert.ok(['guru','kila','tera','lipat'].includes(role),kode)
+    assert.doesNotMatch(text,/[\u0600-\u06ff]/,kode)
+    for(const k of text.split(/(?<=[.!?])\s/))assert.ok(k.split(/\s+/).length<=24,kode+': '+k)
+  }
+  const pembuka=id=>semuaUjaran().find(u=>u.kode.startsWith(id)).text
+  for(let g=0;g<7;g++){
+    assert.match(pembuka('N'+g),/^Bismillah\. .*(‘alai|ﷺ)/,'N'+g)
+    assert.match(pembuka('H'+g),/^Bismillah\./,'H'+g)
+  }
+})
+
+test('Daftar rekaman dan dokumen telaah sama dengan naskah aplikasi',()=>{
+  assert.deepEqual(JSON.parse(baca('audio/tauhid.json')),daftarSuara())
+  assert.equal(baca('docs/kisah-tauhid.md'),dokumen())
+  for(const {clip} of semuaUjaran())if(clip)assert.ok(existsSync(new URL('../web/assets/'+clip+'.mp3',import.meta.url)),clip)
+})

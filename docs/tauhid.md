@@ -4,13 +4,36 @@
 ahli agama untuk pemilihan dalil, renungan, nama Allah dan bahasa anak masih diperlukan. Kecocokan model IPA
 juga membutuhkan telaah guru sains. Tidak ada persetujuan ahli yang disimpulkan dari hasil tes perangkat lunak.
 
+## Game dan kisah
+
+Jalur [Mengenal Allah](https://kids.arkana.app/#/tauhid) punya satu tema untuk tiap jenjang. Setiap tema berisi satu game, satu kisah nabi dan satu kisah sahabat. Pemahamannya mengikuti Al-Qur’an dan Sunnah dengan pemahaman para salaf: nama dan sifat Allah ditetapkan seperti dalam nas, tanpa mengubah maknanya, menolaknya, menanyakan hakikatnya atau menyerupakannya dengan makhluk.
+
+| Jenjang | Tema | Game | Kisah nabi | Kisah sahabat |
+|---|---|---|---|---|
+| PAUD/TK | Semua nikmat dari Allah | A0 menanam dan menunggu hujan | N0 Nabi Nuh dan bahtera | H0 adab makan bersama Rasulullah ﷺ |
+| 1 | Allah yang menciptakan | A1 siapa yang membuat dan siapa yang menciptakan | N1 Nabi Ibrahim, bintang, bulan dan matahari | H1 Bilal dan “Ahad” |
+| 2 | Bersyukur kepada Allah | A2 menghitung nikmat, syukur hati, ucapan dan perbuatan | N2 Hajar, Ismail dan zamzam | H2 Utsman dan sumur Rumah |
+| 3 | Berdoa hanya kepada Allah | A3 doa, minta bantuan biasa dan jimat | N3 Nabi Yunus dalam gelap | H3 Ibnu Abbas kecil di belakang Rasulullah ﷺ |
+| 4 | Mengenal nama dan sifat Allah | A4 nama Allah dan tidak menyerupakan-Nya | N4 Nabi Musa dan laut | H4 Khaulah, suara yang paling pelan |
+| 5 | Ikhlas karena Allah | A5 berbuat baik tanpa pujian | N5 Nabi Yusuf memaafkan | H5 tamu Anshar dan lampu yang dipadamkan |
+| 6 | Bertawakal kepada Allah | A6 mengikat, berusaha lalu bertawakal | N6 hijrah dan Gua Tsur | H6 Salman mencari kebenaran |
+
+- [tauhid-naskah.mjs](../web/jalur/tauhid-naskah.mjs) berisi seluruh naskah, satu baris satu langkah. Keterangan tandanya ada di kepala berkas. [kisah-langkah.mjs](../web/jalur/kisah-langkah.mjs) menguraikannya, [kisah.mjs](../web/jalur/kisah.mjs) memutarnya.
+- Anak menggeser, mengetuk, menyiram, memilah, menyusun dan memilih jawaban. Tombol **Bantu** mengerjakan satu langkah bila anak kesulitan. Tidak ada nilai atau batas waktu.
+- Guru hanya bercerita. Nabi dan sahabat tidak digambarkan, tidak disuarakan oleh tokoh dan tidak diwakili benda. Yang tampak hanya tempat dan benda, misalnya kapal, sumur, tongkat dan sandal. Patung dalam cerita berupa tiang batu tanpa wajah.
+- [Naskah telaah](kisah-tauhid.md) memuat semua kalimat, jawaban, ayat dan riwayat untuk dibaca ustaz. Setelah naskah berubah, jalankan `node src/kisah.mjs`.
+- Suara kisah belum direkam. Aplikasi menampilkan tulisannya dengan waktu baca. [Daftar rekaman](../audio/tauhid.json) mencatat kalimat dan jumlah hurufnya.
+
 ## Pendampingan
 
 Anak dapat langsung memilih kelas. Meja Kila menyajikan kegiatan dengan benda biasa. Anak dapat mencoba lagi,
 membatalkan tindakan atau membuka petunjuk. Pengamatan, penjelasan dan pertanyaan ada pada kartu yang terpisah
 dari alat permainan. Anak tidak perlu menjawab atau mengucapkan apa pun. Hanya kemajuan pekerjaan yang dicatat.
-Peta dan jurnal Tauhid memakai T0–T6. Jurnal IPA memakai S0–S6 beserta cabangnya dan F4–F6. Koleksi Matematika
+Peta dan jurnal Tauhid memakai A0–A6, N0–N6 dan H0–H6. Jurnal IPA memakai S0–S6 beserta cabangnya, F4–F6 dan
+Bengkel Kila (T0–T6), kegiatan Meja Kila yang dulu berada di jalur Tauhid. Catatan lama anak tetap terbaca. Koleksi Matematika
 tetap memakai nama dan kunci penyimpanan lama.
+
+### Bengkel Kila di peta IPA
 
 | Kegiatan | Yang dilakukan anak | Lanjutan bersama pendamping |
 |---|---|---|
@@ -34,8 +57,8 @@ tetap memakai nama dan kunci penyimpanan lama.
   Tanda Matematika dibatasi 12 kata per kalimat untuk TK, kelas 1 dan Main bebas, 16 kata untuk kelas 2–3,
   22 kata untuk kelas 4–6. Pastikan pengamatan sesuai tahap misi, terutama E25, E26 dan E28.
 - Kila adalah lentera, Tera kompas dan Lipat kapal. Pertahankan bentuk benda dan mode polos.
-  Alat, pengukur, kotak, grafik dan panah boleh digunakan. Jangan tampilkan manusia, hewan, tumbuhan,
-  siluet atau figur makhluk hidup, termasuk hiasan dan pantulan. Untuk biologi gunakan laporan atau bagan abstrak.
+  Alat, pengukur, kotak, grafik, panah dan tumbuhan boleh digunakan. Jangan tampilkan manusia, hewan,
+  siluet atau figur makhluk bernyawa, termasuk hiasan dan pantulan. Untuk biologi gunakan laporan atau bagan abstrak.
 - Jangan menggambarkan atau memerankan Allah, nabi, sahabat, malaikat atau perkara gaib.
   Jangan jadikan alat, warna, ikon, cahaya, bunyi atau tokoh sebagai perlambang Allah atau sifat-Nya.
   Tidak ada kemampuan gaib, jimat, skor keimanan, pengakuan pribadi, atau doa sebagai tombol kekuatan.
@@ -52,15 +75,16 @@ tautan dan pemberitahuan hak cipta di `web/petualangan/tanda-ayat.mjs`. Untuk pe
 Atribut basmalah pembuka surah tidak digabungkan dengan ayat pertama. Gunakan 1:1 untuk basmalah tersendiri.
 
 Lima puluh satu Tanda lama memakai 64 ayat utama yang berbeda. Sesudah menambahkan basmalah dan ayat
-tentang perjalanan jumlahnya 65. Bila rujukan nama Allah, IPA dan Tauhid ikut dihitung ada 86 ayat unik.
-Sebanyak 20 ayat pengiring ikut ditampilkan agar pembaca dapat mengikuti rekaman tanpa memutus bacaan.
-Seluruh 106 teks Arab cocok persis dengan XML di atas. Teks tersedia luring. Seluruh terjemahan lama
-beserta 51 rekaman artinya ditarik.
+tentang perjalanan jumlahnya 65. Bila rujukan nama Allah, IPA dan Tauhid ikut dihitung ada 106 ayat unik.
+Sebanyak 25 ayat pengiring ikut ditampilkan agar pembaca dapat mengikuti rekaman tanpa memutus bacaan.
+Seluruh 131 teks Arab cocok persis dengan XML di atas. Teks tersedia luring. Seluruh terjemahan lama
+beserta 51 rekaman artinya ditarik. Game Tauhid dan kisah menampilkan terjemahan Kementerian Agama RI dari
+[QuranEnc.com](https://quranenc.com/id/browse/indonesian_affairs), tanpa diubah selain nomor catatan kaki yang tidak ditampilkan.
 Untuk pengamatan dan renungan, 102 klip dengan pasangan teks lama yang sama tetap dipetakan.
 `audio/voices.json` menandai klip yang ditarik dalam `withdrawn` agar asal dan durasi rekaman tetap dapat dilacak.
 Cocokkan suara per klip secara manual sebelum mencatat persetujuan.
 
-**Rekaman nas.** Paket memuat 70 potongan dari 41 surah [Yasser Al-Dosari di MP3Quran](https://mp3quran.org/eng/yasser).
+**Rekaman nas.** Paket memuat 83 potongan dari 48 surah [Yasser Al-Dosari di MP3Quran](https://mp3quran.org/eng/yasser).
 [Ketentuan MP3Quran](https://mp3quran.org/eng/privacy) mengizinkan pengembang menyalin materi situs.
 [Halaman kontak MP3Quran](https://mp3quran.org/ar/contact-us) juga mencantumkan penggunaan komersial.
 [Catatan rekaman](../audio/tilawah.md) dan [daftar sumber](../audio/tilawah.json) memuat rincian pengolahan dan batas klip.
@@ -70,17 +94,18 @@ Pertahankan nada dan tempo asli, tanpa TTS atau tiruan suara. Untuk hadis,
 periksa dahulu matan lengkap, harakat dan pembaca fusha bersama penelaah Arab. Gunakan Guru Lunetta untuk
 terjemahan Indonesia yang telah ditelaah. Beri jeda hening antarbahasa. Simpan bukti izin pribadi di luar Git.
 
-**Setiap revisi.** Buat [paket telaah lokal](qa/tauhid.md) untuk memeriksa naskah dan memutar rekaman per entri.
+**Setiap revisi.** Buat [paket telaah lokal](qa/bengkel.md) untuk memeriksa naskah dan memutar rekaman per entri.
 Catat penanda naskah, sumber, bahasa, pengisi suara, batas klip, hak pakai, tanggal telaah
 dan hasil perbaikan. Bila ada perubahan isi atau suara, buka kembali pemeriksaan terkait. Jalankan
 `node --test tests/tanda*.test.mjs tests/tauhid*.test.mjs tests/suara.test.mjs tests/voice-map.test.mjs`,
-`node qa/voice-flow.mjs --real-map`, `node qa/tauhid.mjs` dan `node qa/tauhid-offline.mjs`. Cocokkan kembali nas terhadap XML sebelum
+`node qa/voice-flow.mjs --real-map`, `node qa/bengkel.mjs` dan `node qa/bengkel-offline.mjs`. Cocokkan kembali nas terhadap XML sebelum
 memperbarui sidik di tes, buat ulang paket luring dan naikkan versi cache.
 
 ## Rujukan hadis
 
-Nomor mengikuti indeks Sunnah.com. Tautan digunakan untuk memeriksa sumber. Aplikasi menampilkan topik dan
-penanda hadis. Belum ada matan, terjemahan atau rekaman hadis yang disetujui.
+Tabel ini untuk IPA dan Bengkel Kila. Riwayat pada game Tauhid dan kisah tercantum per kegiatan di
+[naskah telaah](kisah-tauhid.md). Nomor mengikuti indeks Sunnah.com. Tautan digunakan untuk memeriksa sumber.
+Belum ada matan, terjemahan atau rekaman hadis yang disetujui penelaah.
 
 | Rujukan sahih | Kitab | Bab | Urutan dalam kitab | Perawi | Dipakai di |
 |---|---|---|---|---|---|
@@ -96,7 +121,7 @@ penamaan tunggangan. Pertahankan huruf a pada [Muslim 2734a](https://sunnah.com/
 
 ## Panggung 3D
 
-Tujuh kegiatan T0 sampai T6 memakai [meja 3D yang sama dengan IPA](ipa.md#panggung-3d). [alat-tauhid.mjs](../web/jalur/alat-tauhid.mjs) menampilkan benda yang bisa digeser dengan jari. Isinya hanya benda sehari-hari seperti kendi, lentera dan stoples. Tidak ada penggambaran Allah, malaikat, nabi, manusia atau hewan. Naskah, dalil dan status telaah tidak berubah.
+Tujuh kegiatan Bengkel Kila, T0 sampai T6, memakai [meja 3D yang sama dengan IPA](ipa.md#panggung-3d). [alat-bengkel.mjs](../web/jalur/alat-bengkel.mjs) menampilkan benda yang bisa digeser dengan jari. Isinya hanya benda sehari-hari seperti kendi, lentera dan stoples. Tidak ada penggambaran Allah, malaikat, nabi, manusia atau hewan. Naskah, dalil dan status telaah tidak berubah.
 
 ## Audit Matematika
 

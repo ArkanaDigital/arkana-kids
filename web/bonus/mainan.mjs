@@ -437,11 +437,13 @@ export const punyaModel=id=>!!model[id]
  * Buat satu mainan. warna: 0-2 untuk variasi koleksi, atau nama warna ('merah', 'biru', …).
  * Mengembalikan Group dengan userData {id, aksi(), nyala(ya)?, tutup?, selesai()}.
  */
-export function buatMainan(M,id,{warna=0,besar=1}={}){
+export const buatMainan=(M,id,o)=>rakitMainan(M,id,model[id],o)
+/** Rakit benda dari model(T) milik modul lain dengan alat dan gerak yang sama. */
+export function rakitMainan(M,id,model,{warna=0,besar=1}={}){
   const g=new Group(),isi=new Group(),v=typeof warna==='number'?warna%3:0,S=perakitBersih(M),D=perakitBersih(M),hidup=[],lepas=[]
   g.add(isi)
   let main=null
-  const T={M,g,isi,v,p(...a){S.pasang(...a);return T},d(...a){D.pasang(...a);return T},s(f){f(S);return T},
+  const T={M,g,isi,v,S,p(...a){S.pasang(...a);return T},d(...a){D.pasang(...a);return T},s(f){f(S);return T},
     b(f,{x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1}={}){const q=new Group(),r=perakitBersih(M);f(r,q);r.jadi(q,{diam:false,nama:id});q.position.set(x,y,z);q.rotation.set(rx,ry,rz);q.scale.setScalar(s);isi.add(q);return q},
     m(detik,fn,{utama,...o}={}){const h=M.gerak.dari(detik,fn,{ease:'halus',...o});hidup.push(h);return h},
     t:detik=>{const h=M.gerak.dari(detik,()=>{});hidup.push(h);return h},
@@ -453,11 +455,11 @@ export function buatMainan(M,id,{warna=0,besar=1}={}){
   const [a,b,c,h]=palet[v]
   Object.assign(T,{u:a,k:b,c,h})
   if(typeof warna==='string'){T.u=warnaBenda[warna]||warna;T.k=warna==='kuning'?'#e2553d':'#f3b83a'}
-  const aksi=model[id](T)
+  const aksi=model(T)
   S.jadi(isi,{diam:false,nama:id});D.jadi(g,{diam:false,nama:id})
   g.traverse(x=>{if(x.isMesh&&x.material.transparent&&!x.renderOrder)x.renderOrder=4})
   g.scale.setScalar(besar)
-  Object.assign(g.userData,{id,besar,tutup:T.tutup,nyala:T.nyala,
+  Object.assign(g.userData,{id,besar,tutup:T.tutup,nyala:T.nyala,atur:T.atur,slot:T.slot,
     aksi(){if(main)return main;main=Promise.resolve(aksi()).catch(()=>{}).then(()=>{main=null;isi.position.set(0,0,0);isi.rotation.set(0,0,0)});return main},
     selesai(){for(const x of hidup)x.stop?.();for(const x of lepas)x()}})
   return g

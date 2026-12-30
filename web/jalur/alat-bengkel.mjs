@@ -1,11 +1,11 @@
-// Benda di meja Tauhid. Setiap tahap dibangun dari keadaan yang sama dengan tauhid-model. Benda yang bisa dipakai
+// Benda di meja Tauhid. Setiap tahap dibangun dari keadaan yang sama dengan bengkel-model. Benda yang bisa dipakai
 // membawa `aksi` milik tombolnya, jadi menyentuh benda sama dengan menekan tombol itu. K.geser membuat bendanya bisa
 // dipindahkan dengan tangan. Meletakkannya menekan tombol yang sama.
 import {Mesh,Quaternion} from '../petualangan/mesin/tiga.mjs'
 import {TAU,kotak,tabung,bubut,bola,cincin,pahat,gerigi,tali,bintang} from '../petualangan/mesin/bentuk.mjs'
 import {krat,lentera,rumah} from '../petualangan/mesin/perabot.mjs'
 import {gelas,kacaGelas} from './alat-ipa.mjs'
-import {posisi,baru,bocor,salinan,segel,arsip,aman,meja as tugas} from './tauhid-model.mjs'
+import {posisi,baru,bocor,salinan,segel,arsip,aman,meja as tugas} from './bengkel-model.mjs'
 
 const {PI,sin,cos,min,max,atan2}=Math
 const bata='#e2553d',kuning='#f3b83a',teal='#2b9a9b',laut='#3f83cf',krem='#f6eedd',hijau='#58ab62',tua='#24384c'

@@ -51,8 +51,8 @@ Rekaman tanpa suara memakai Chrome 159, WebGL melalui Metal dan simulasi sentuh 
 | `node qa/lab.mjs` | Seluruh 28 kegiatan dan 158 langkah sampai Tanda, termasuk pemulihan alat kelas 4. |
 | Perjalanan dari lembar ke jurnal | Urutan aksi uji lab dan final juga dijalankan bersama untuk kelas 4, 5 dan 6. Masing-masing menuntaskan empat kegiatan pada layar lalu masuk ke final, kembali ke jurnal dan main ulang. Tanpa mengisi progres awal. |
 | `node qa/jalur.mjs` | Profil buatan dari versi 2.7, cache lama tanpa klip yang dicabut, perpindahan suara, kode, jurnal, unduhan terputus, lima paket dan pemulihan luring F4–F6 lulus. |
-| `node qa/lab-offline.mjs` dan `node qa/tauhid-offline.mjs` | Audio MP3 dan pemulihan luring S0-F serta T0 lulus. |
-| `node qa/tauhid.mjs` | T0–T6, dua akhir T6, tumpahan air, mode polos, RTL, jurnal lama dan pemulihan progres lulus. |
+| `node qa/lab-offline.mjs` dan `node qa/bengkel-offline.mjs` | Audio MP3 dan pemulihan luring S0-F serta T0 lulus. |
+| `node qa/bengkel.mjs` | T0–T6, dua akhir T6, tumpahan air, mode polos, RTL, jurnal lama dan pemulihan progres lulus. |
 | WebKit desktop, 375 × 750 | Tampilan awal Matematika, IPA kelas 4, S0-F, T0 dan F4 dibuka dan diperiksa. |
 
 ## Matematika, suara dan data

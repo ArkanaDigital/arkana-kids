@@ -7,6 +7,7 @@ import {ayat,ayatAsma} from '../web/petualangan/tanda-ayat.mjs'
 import {tanda,tandaMain,bismillah} from '../web/petualangan/tanda.mjs'
 import {ayatHtml} from '../web/petualangan/kartu.mjs'
 import {rujukan} from '../web/jalur/tauhid-sumber.mjs'
+import {rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url))
 const manifest=JSON.parse(read('audio/tilawah.json'))
@@ -15,7 +16,7 @@ const {Y89:paket,integrity}=JSON.parse(read('web/petualangan/tilawah.json'))
 test('Tilawah Yasser Al-Dosari · satu salinan asli per rentang, sumber dan durasi tercatat',()=>{
   assert.equal(manifest.reciter,'yasser-dosari/r1')
   assert.equal(manifest.recitation,89)
-  assert.equal(Object.keys(manifest.surahs).length,41)
+  assert.equal(Object.keys(manifest.surahs).length,48)
   let bytes=0
   const files=[]
   for(const [n,{source,sha256,clips}] of Object.entries(manifest.surahs)){
@@ -34,7 +35,7 @@ test('Tilawah Yasser Al-Dosari · satu salinan asli per rentang, sumber dan dura
       bytes+=data.length
     }
   }
-  assert.equal(files.length,70)
+  assert.equal(files.length,83)
   assert.deepEqual({bytes,files:files.sort()},paket)
   assert.deepEqual(readdirSync(new URL('../web'+base,import.meta.url)).filter(f=>f.endsWith('.mp3')).map(f=>base+f).sort(),files)
 })
@@ -62,9 +63,9 @@ test('Semua rujukan, ayat pengiring, paket episode dan paket tiga jalur memakai 
     if(t.asma)cek(ayatAsma(t.asma),packs[id])
   }
   for(const [id,p] of Object.entries(JSON.parse(read('web/jalur/paket.json')))){
-    for(const a of rujukan[id.slice(0,2)][0])cek(a,p)
+    for(const a of (rujukanTauhid[id]||rujukan[id.slice(0,2)])[0])cek(a,p)
   }
-  assert.deepEqual([utama.size,cakupan.size,dipakai.size],[86,106,70])
+  assert.deepEqual([utama.size,cakupan.size,dipakai.size],[106,131,83])
   assert.equal(rekaman({nomorSurah:112,ayat:'1–4'}).file,'112-1-4')
   assert.equal(rekaman({nomorSurah:112,ayat:'1'}).file,'112-1-4')
   assert.equal(rekaman({nomorSurah:1,ayat:'7'}),undefined)

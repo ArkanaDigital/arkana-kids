@@ -2,10 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {awal,langkah,meja,pulih,tutup} from '../web/jalur/tauhid-model.mjs'
-import {adegan,benda} from '../web/jalur/tauhid-gambar.mjs'
+import {awal,langkah,meja,pulih,tutup} from '../web/jalur/bengkel-model.mjs'
+import {adegan,benda} from '../web/jalur/bengkel-gambar.mjs'
 import {tanda,suaraTanda,pelajaran,rujukan,hadis} from '../web/jalur/tauhid-sumber.mjs'
 import {ids} from '../web/jalur/progres.mjs'
+import {jenisTauhid} from '../web/jalur/tauhid-isi.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
 import {rekaman} from '../web/petualangan/tilawah.mjs'
 
@@ -119,9 +120,11 @@ test('T6 dua gangguan dan dua status dermaga dapat diselesaikan dari pos dengan 
 })
 
 test('52 Tanda setelah kegiatan, sumber pendamping dapat dibaca luring tanpa penilaian atau tilawah sintetis',()=>{
-  assert.equal(ids.length,52)
+  // Game Tauhid dan kisah memakai kartunya sendiri, diuji di kisah.test.mjs.
+  const lama=ids.filter(id=>!jenisTauhid[id[0]])
+  assert.equal(lama.length,52)
   assert.equal(Object.keys(pelajaran).length,7)
-  for(const id of ids){
+  for(const id of lama){
     const html=tanda(id)
     assert.match(html,/lang="ar" dir="rtl"/)
     assert.match(html,/https:\/\/quran.com\/reciters\/174/)

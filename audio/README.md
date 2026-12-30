@@ -23,6 +23,10 @@ node --test tests/jalur.test.mjs
 
 Jumlah MP3 publik 9.648, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA dan Tauhid, 2.040 klip bonus, cerita dan Bahasa, serta 70 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
 
+## Kisah Tauhid, belum direkam
+
+[Daftar rekaman](tauhid.json) memuat 749 kalimat untuk 7 game dan 14 kisah, total 43.160 huruf. Rekaman bonus sebelumnya memakai rata-rata 0,52 kredit per huruf dengan Eleven v4, jadi kebutuhannya sekitar 22.500 kredit. Siapkan 25.000 supaya cukup untuk mengulang beberapa kalimat. Buat ulang daftarnya dengan `node src/kisah.mjs` setelah naskah berubah. Rekam setelah naskah disetujui ustaz supaya tidak perlu merekam dua kali.
+
 ## Rekaman bonus, cerita dan Bahasa
 
 [Flow bonus](https://elevenlabs.io/app/flows/3e1zuOS6s2aOrYoS5JKB) memuat 96 take Eleven v4 dan efek suara, total 54.660 kredit. [Manifes bonus](bonus.json) memotongnya menjadi 2.040 klip:

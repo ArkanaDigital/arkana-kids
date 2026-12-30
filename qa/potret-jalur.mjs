@@ -1,4 +1,4 @@
-// Potret kartu peta IPA dan Tauhid, diambil dari meja 3D yang sama dengan kegiatannya: npm run potret:jalur
+// Potret kartu peta IPA dan Tauhid, diambil dari meja atau panggung 3D yang sama dengan kegiatannya: npm run potret:jalur
 import {createRequire} from 'node:module'
 import {execSync} from 'node:child_process'
 import {once} from 'node:events'
@@ -6,7 +6,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {createAppServer} from '../server/index.mjs'
 import {lesson} from '../web/jalur/lab-model.mjs'
 import {units} from '../web/jalur/lab-data.mjs'
-import {awal} from '../web/jalur/tauhid-model.mjs'
+import {awal} from '../web/jalur/bengkel-model.mjs'
 
 const require=createRequire(import.meta.url)
 let playwright
@@ -32,7 +32,7 @@ await Promise.all([0,1,2].map(async()=>{
     page.on('pageerror',e=>{throw e})
     await page.goto('http://127.0.0.1:'+server.address().port+'/?uji&mutu=hemat')
     await page.evaluate(async pelajaran=>{
-      const [{panggung},ipa,tauhid]=await Promise.all([import('/jalur/panggung.mjs'),import('/jalur/alat-ipa.mjs'),import('/jalur/alat-tauhid.mjs'),document.fonts.load('900 40px Nunito')])
+      const [{panggung},ipa,tauhid]=await Promise.all([import('/jalur/panggung.mjs'),import('/jalur/alat-ipa.mjs'),import('/jalur/alat-bengkel.mjs'),document.fonts.load('900 40px Nunito')])
       const c=document.createElement('canvas')
       c.style.cssText='position:fixed;inset:0;width:640px;height:400px;z-index:999'
       document.body.append(c)
@@ -74,6 +74,30 @@ await Promise.all([4,5,6].map(async k=>{
     return c.toDataURL('image/webp',.82)
   },foto)
   writeFileSync(new URL(id+'.webp',tujuan),Buffer.from(url.split(',')[1],'base64'))
+}))
+// Game Tauhid dan kisah dipotret dari panggungnya sendiri. Angkanya nomor langkah naskah yang panggungnya paling bercerita.
+const saat={A0:47,N0:33,H0:8,A1:16,N1:26,H1:36,A2:14,N2:38,H2:28,A3:19,N3:8,H3:13,A4:9,N4:25,H4:18,A5:22,N5:29,H5:25,A6:22,N6:23,H6:41}
+const kisah=Object.keys(saat).filter(id=>!pilih.length||pilih.includes(id))
+await Promise.all([0,1,2].map(async()=>{
+  for(let id;(id=kisah.shift());){
+    const page=await browser.newPage({viewport:{width:640,height:400},deviceScaleFactor:1.5,serviceWorkers:'block'})
+    page.on('pageerror',e=>{throw e})
+    await page.goto('http://127.0.0.1:'+server.address().port+'/?uji&mutu=sedang#/jelajah/'+id)
+    await page.waitForFunction(()=>document.querySelector('.bn canvas')?.bonus?.game&&!document.querySelector('.bn-tunggu'),null,{timeout:60000})
+    const url=await page.evaluate(async ke=>{
+      const k=document.querySelector('.bn canvas'),{game,M,bingkai}=k.bonus
+      game.jeda();game.susunSampai(ke)
+      bingkai([[-1.9,0,1.3],[1.9,0,1.3],[-1.9,1.5,-.8],[1.9,1.5,-.8]],{},true)
+      for(let i=0;i<8;i++){M.maju(.3,1/5);await new Promise(r=>setTimeout(r))}
+      M.maju(0)
+      const c=document.createElement('canvas')
+      c.width=640;c.height=400
+      c.getContext('2d').drawImage(k,0,0,640,400)
+      return c.toDataURL('image/webp',.82)
+    },saat[id])
+    writeFileSync(new URL(id+'.webp',tujuan),Buffer.from(url.split(',')[1],'base64'))
+    await page.close()
+  }
 }))
 await browser.close()
 server.close()

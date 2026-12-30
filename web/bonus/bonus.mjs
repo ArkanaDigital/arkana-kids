@@ -23,12 +23,12 @@ function rangka(alat,{judul,pulang='#/halaman',labelPulang='Halaman',mode}){
   main.innerHTML=`<section class="bn" data-mode="${mode}">
     <canvas class="tiga" aria-label="${judul}" role="img"></canvas>
     <header class="bn-atas"><a class="bn-bulat" href="${pulang}" aria-label="Kembali ke ${labelPulang}">${ikon('kiri')}</a><h1>${judul}</h1><div class="bn-alat"></div></header>
-    <div class="bn-kata" role="status" aria-live="polite" hidden><button class="bn-ulang" aria-label="Dengar lagi">${ikon('suara',20)}</button><p></p>${/^(bahasa|cerita)$/.test(mode)?'':'<button class="bn-lidah"></button>'}</div>
+    <div class="bn-kata" role="status" aria-live="polite" hidden><button class="bn-ulang" aria-label="Dengar lagi">${ikon('suara',20)}</button><p></p>${/^(bahasa|cerita|kisah)$/.test(mode)?'':'<button class="bn-lidah"></button>'}</div>
     <div class="bn-bawah"></div><div class="bn-tutup" hidden></div>
     <p class="loading bn-tunggu">Menyiapkan…</p></section>`
   main.focus({preventScroll:true})
   const el=main.querySelector('.bn'),q=s=>el.querySelector(s),kata=q('.bn-kata'),tombol=q('.bn-ulang')
-  let D=null,giliran=0,terakhir=null
+  let D=null,giliran=0,terakhir=null,sudahi=()=>{}
   const tidur=ms=>new Promise(r=>{const t=setTimeout(r,ms);signal.addEventListener('abort',()=>{clearTimeout(t);r()},{once:true})})
   const L={el,q,kanvas:q('canvas'),alat:q('.bn-alat'),bawah:q('.bn-bawah'),tutup:q('.bn-tutup'),tidur,
     pakai(d){D=d;q('.bn-tunggu')?.remove();el.style.setProperty('--alat',q('.bn-alat').children.length)},
@@ -41,18 +41,19 @@ function rangka(alat,{judul,pulang='#/halaman',labelPulang='Halaman',mode}){
       kata.hidden=false;kata.dataset.oleh=baris.role
       kata.querySelector('p').innerHTML=(nama[baris.role]?`<b>${nama[baris.role]}</b> `:'')+alat.escapeText(baris.text)
       D?.bicara(baris.role)
-      const mulai=performance.now(),baca=Math.min(6500,900+baris.text.length*52)
-      if(!document.hidden)await sound.dialogue(tombol,baris,manual)
+      // Baris tanpa rekaman tetap diberi waktu membaca yang lebih panjang.
+      const mulai=performance.now(),baca=baris.clip?Math.min(6500,900+baris.text.length*52):Math.min(9000,1200+baris.text.length*62)
+      if(baris.clip&&!document.hidden)await sound.dialogue(tombol,baris,manual)
       if(g!==giliran||signal.aborted)return false
       const lama=performance.now()-mulai
       // Suara mati atau diblokir: beri waktu membaca.
-      if(lama<350)await tidur(baca)
+      if(lama<350)await Promise.race([tidur(baca),new Promise(r=>{sudahi=r})])
       if(g!==giliran||signal.aborted)return false
       D?.bicara(null)
       return true
     },
     kata:(k,o)=>L.ucap(()=>ucapan(k),o),
-    diam(){giliran++;sound.stop();D?.bicara(null)},
+    diam(){giliran++;sudahi();sound.stop();D?.bicara(null)},
     sembunyi(){kata.hidden=true},
     /** Layar penutup bonus: main lagi atau kembali. */
     async usai({judul:j='Hebat!',lagi,teks=''}={}){
@@ -102,8 +103,8 @@ export function openBonus(o){
     if(signal.aborted)return
     const game=path.match(/^\/bonus\/([a-z]+)$/)?.[1],kisah=path.match(/^\/cerita\/(C\d\d)$/)?.[1]
     if(o.pelajaran){
-      const {mount}=await import('../jalur/bahasa.mjs'),{judul,pulang}=o.pelajaran
-      if(!signal.aborted)lepas=await mount(alat,alat.rangka({judul,pulang,labelPulang:'Peta',mode:'bahasa'}),o.pelajaran)||lepas
+      const {judul,pulang,mode='bahasa'}=o.pelajaran,{mount}=await (mode==='kisah'?import('../jalur/kisah.mjs'):import('../jalur/bahasa.mjs'))
+      if(!signal.aborted)lepas=await mount(alat,alat.rangka({judul,pulang,labelPulang:'Peta',mode}),o.pelajaran)||lepas
       return
     }
     if(path==='/halaman'){const {halaman}=await import('./halaman.mjs');if(!signal.aborted)lepas=await halaman(alat)||lepas;return}

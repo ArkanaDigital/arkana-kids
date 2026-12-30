@@ -1,5 +1,5 @@
 // Satu meja 3D untuk semua kegiatan IPA dan Tauhid. Dunianya sama, benda di atas mejanya berganti mengikuti keadaan
-// kegiatan. Modul ini hanya menggambar: aturan, jawaban, suara dan simpanan tetap di lab-model dan tauhid-model.
+// kegiatan. Modul ini hanya menggambar: aturan, jawaban, suara dan simpanan tetap di lab-model dan bengkel-model.
 import {Box3,Group,Mesh,Plane,PlaneGeometry,Raycaster,Vector2,Vector3} from '../petualangan/mesin/tiga.mjs'
 import {buatMesin,pilihMutu} from '../petualangan/mesin/inti.mjs'
 import {buatKamera} from '../petualangan/mesin/kamera.mjs'

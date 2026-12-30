@@ -177,5 +177,7 @@ export function buatAir(M,o={}){
   return {muka,y:o.y,ukur,pantulkan,petakan,u,
     /** Lingkaran riak, misalnya saat benda jatuh atau kapal merapat. */
     riak(x,z,kuat=1){riak[riakKe++%8].set(x,z,U.uWaktu.value,kuat);M.bangun(5)},
-    aturPantulan(n){u.uPantul.value=n}}
+    aturPantulan(n){u.uPantul.value=n},
+    /** Naik atau turunkan muka air. Panggil petakan lagi sesudahnya supaya tepinya ikut. */
+    aturY(y){o.y=muka.position.y=y;U.uAir.value=y}}
 }

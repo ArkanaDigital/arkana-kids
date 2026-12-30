@@ -139,3 +139,48 @@ body[data-view=bonus] main.frame:has(>.bn){position:fixed;inset:0;max-width:none
 .bh-arti{margin:0 auto 8px;width:max-content;max-width:100%;padding:6px 15px;background:#fffaf0f0;border-radius:15px;font-size:17px;font-weight:800;line-height:1.2;text-align:center;color:#33505f}
 .bn-pilihan.bh-satu button{flex:0 1 auto;min-width:150px;min-height:54px;grid-auto-flow:column;align-items:center;gap:9px;padding:6px 18px}
 .bn-pilihan .bh-lanjut{background:var(--teal);color:#fff;box-shadow:0 4px 0 #0a504b,0 6px 14px #12344a44}
+
+/* Game Tauhid dan kisah */
+.ks-babak{position:absolute;z-index:5;left:50%;top:44%;translate:-50% -50%;margin:0;width:max-content;max-width:calc(100% - 40px);background:#0c5450e6;color:#fffaf0;border-radius:24px;padding:14px 26px;font:900 clamp(22px,5.4vw,34px)/1.12 var(--font);text-align:center;text-wrap:balance;pointer-events:none;opacity:0}
+.ks-babak.ks-lewat{animation:ks-lewat 2.4s ease-in-out}
+@keyframes ks-lewat{from{opacity:0;scale:.86}14%,74%{opacity:1;scale:1}to{opacity:0;scale:1.03}}
+.bn-putar .track{position:relative}
+.bn-putar .track i{position:absolute;top:0;width:3px;height:100%;background:#fffaf0;border-radius:2px}
+.bn-putar button:disabled{opacity:.4}
+.bn-putar button.ks-bantu{display:flex;gap:6px;align-items:center;background:#ffefc4;color:#6a4a08}
+.ks-jari{position:absolute;left:0;top:0;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 6px #12344a66)}
+.ks-jari{opacity:0}
+.ks-panel{max-width:680px;margin:0 auto 10px}
+.ks-panel[hidden]{display:none}
+.ks-pilih{display:grid;gap:9px}
+.ks-pilih button{min-height:58px;border:0;border-radius:22px;background:#fffaf0fa;color:#0f3d4a;font:900 18px/1.2 var(--font);padding:11px 18px;text-align:left;text-wrap:pretty;box-shadow:0 4px 0 #cfdcd2,0 7px 16px #12344a33;cursor:pointer;transition:opacity .3s,background .2s;animation:bn-naik .34s backwards cubic-bezier(.3,1.4,.5,1)}
+.ks-pilih button:nth-child(2){animation-delay:.08s}.ks-pilih button:nth-child(3){animation-delay:.16s}
+.ks-pilih button:active{translate:0 3px;box-shadow:0 1px 0 #cfdcd2}
+.ks-panel .ks-baca,.ks-zona.ks-baca{outline:4px solid #f2a72c;outline-offset:2px}
+.ks-pilih .ks-petunjuk{background:#fff0bd;box-shadow:0 4px 0 #e5b84c,0 7px 16px #12344a33}
+.ks-pilih .ks-ya{background:#0c7a6b;color:#fff;box-shadow:0 4px 0 #07544a}
+.ks-pilih .ks-bukan{background:#efe7dc;color:#6a6258;box-shadow:0 2px 0 #d8cdbd}
+.ks-pilih button:disabled{opacity:.55;text-decoration:line-through}
+.ks-reda button:not(.ks-ya){opacity:.25}
+.ks-susun{display:grid;gap:9px;background:#fffaf0f7;border-radius:26px;padding:12px;box-shadow:0 5px 16px #12344a33}
+.ks-baris,.ks-potong{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ks-baris span{min-width:76px;min-height:48px;border:2.5px dashed #a9c4ba;border-radius:16px;padding:9px 13px;font:900 18px/1.2 var(--font);color:#0c5450;text-align:center}
+.ks-baris .isi{border:0;background:#d6f3e8;animation:ks-pasang .3s cubic-bezier(.3,1.6,.5,1)}
+.ks-ya .ks-baris .isi{background:#0c7a6b;color:#fff}
+.ks-potong button{border:0;min-height:50px;border-radius:16px;background:#ffdc82;color:#4a3505;box-shadow:0 4px 0 #dba63a;font:900 18px/1.2 var(--font);padding:9px 15px;cursor:pointer}
+.ks-potong button:disabled{visibility:hidden}
+.ks-goyang{animation:ks-goyang .35s}
+@keyframes ks-pasang{from{scale:.7}}
+@keyframes ks-goyang{25%{translate:-6px 0}50%{translate:5px 0}75%{translate:-3px 0}}
+.ks-zona{position:absolute;left:0;top:0;z-index:3;transform:translateX(-50%);max-width:min(31vw,190px);min-height:44px;border:0;border-radius:16px;color:#fff;font:900 16px/1.15 var(--font);padding:7px 13px;text-wrap:balance;box-shadow:0 4px 10px #12344a44;cursor:pointer}
+@media(orientation:landscape) and (max-height:500px){
+  .bn[data-mode=kisah] .bn-kata{top:8px;max-width:min(560px,calc(100% - 150px))}
+  .bn[data-mode=kisah] .bn-atas h1{visibility:hidden}
+  .bn[data-mode=kisah] .bn-kata p{font-size:16px}
+  .ks-pilih{grid-auto-flow:column;grid-auto-columns:1fr;max-width:900px}
+  .ks-pilih button{min-height:52px;font-size:16px;padding:8px 13px}
+  .ks-panel{margin-bottom:7px}
+  .ks-susun{padding:8px;gap:6px;grid-template-columns:1fr 1fr;align-items:center;max-width:900px}
+  .bn[data-mode=kisah] .bn-putar{padding:4px 7px;max-width:560px}
+}
+@media(prefers-reduced-motion:reduce){.ks-babak.ks-lewat{animation-timing-function:step-end}.ks-pilih button,.ks-baris .isi{animation:none}}

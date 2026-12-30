@@ -4,6 +4,8 @@ Buka [peta IPA](https://kids.arkana.app/#/ipa), pilih jenjang, lalu ketuk sebuah
 
 Ada 28 kegiatan mandiri dengan empat jenis ID. F mencakup fisika terapan, B biologi, K bahan dan kimia, E Bumi dan antariksa. Pada `S0-F`, pendamping dapat memilih **Simpan** setelah kancing terpasang. **Coba lagi** melanjutkan ke papan dengan dua kemiringan. Kemajuan IPA, Tauhid dan Matematika terpisah.
 
+**Bengkel Kila** berisi tujuh cerita T0–T6 yang dulu berada di jalur Tauhid: menuang air, menyusun lentera, membaca kompas dan mengantar peti. Letaknya di bawah empat kegiatan IPA pada tiap jenjang. Catatan lama anak tetap terbaca. [Dalil dan rujukannya](tauhid.md) tidak berubah.
+
 ## Panggung 3D
 
 Ke-28 kegiatan dimainkan di satu meja kayu di tepi laguna, memakai [mesin 3D](petualangan-3d.md) yang sama dengan Matematika. Alasnya kuning untuk fisika, hijau untuk biologi, ungu untuk bahan dan biru untuk Bumi. Kila dan Tera berdiri di samping meja. Di tiap percobaan dan urutan kartu, anak menggeser bendanya dengan jari, misalnya memindahkan lampu ke kanan peti. Benda yang dilepas di luar tempatnya kembali sendiri. Tombol di kartu tetap ada dan menjalankan langkah yang sama.

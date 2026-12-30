@@ -12,7 +12,7 @@ import jsQR from '../web/vendor/jsQR.js'
 const file=path=>new URL('..'+path,import.meta.url)
 const json=path=>JSON.parse(readFileSync(file(path),'utf8'))
 test('Setiap QR dan kode membuka tepat satu kegiatan. Tidak bisa membuka alamat sembarang',()=>{
-  assert.equal(new Set(ids).size,52)
+  assert.equal(new Set(ids).size,73)
   assert.deepEqual(Object.keys(codes),ids)
   for(const id of ids){
     const bytes=Buffer.from(codes[id],'base64')
@@ -55,9 +55,13 @@ test('Profil lama, kelas langsung, catatan rusak, ulang tanpa hadiah ganda, tanp
     assert.equal(get(f).variant,1)
     assert.equal(load(f).scene,'selesai')
   }
+  // Kegiatan Meja Kila pindah ke IPA. Catatan lamanya tetap terbaca.
   save('T0',{tahap:1})
-  assert.equal(last('tauhid'),'T0')
-  assert.equal(last('ipa'),'F5')
+  assert.equal(last('ipa'),'T0')
+  assert.ok(!last('tauhid'))
+  save('N3',{babak:1})
+  assert.equal(last('tauhid'),'N3')
+  assert.equal(last('ipa'),'T0')
   store.set('arkana.jalur.v1.S6-B','{')
   assert.equal(get('S6-B').damaged,true)
   assert.equal(get('T0').state.tahap,1)
@@ -119,10 +123,10 @@ test('Paket memuat adegan, efek dan suara kegiatan, ukuran selalu cocok',()=>{
     const pack=paketJalur(id)
     assert.deepEqual(manifest[id],pack,id)
     // Panggung 3D dan potret kartunya ikut diunduh supaya tampilan offline sama dengan daring.
-    for(const path of ['/vendor/papan-3d.mjs','/jalur/potret/'+id+'.webp',{F:'/jalur/final-dunia.mjs',B:'/bonus/dunia.mjs'}[id[0]]||'/jalur/panggung.mjs'])assert(pack.files.includes(path),id+' '+path)
-    assert.equal(pack.files.includes('/jalur/alat-tauhid.mjs'),id[0]==='T')
-    // Nama rekaman suku kata boleh memuat "kunci" atau "api".
-    assert(!pack.files.some(p=>/api|kunci|\.json/.test(p)&&!p.startsWith('/assets/voices/jalur-')))
+    for(const path of ['/vendor/papan-3d.mjs','/jalur/potret/'+id+'.webp',{F:'/jalur/final-dunia.mjs',B:'/bonus/dunia.mjs',A:'/bonus/dunia.mjs',N:'/bonus/dunia.mjs',H:'/bonus/dunia.mjs'}[id[0]]||'/jalur/panggung.mjs'])assert(pack.files.includes(path),id+' '+path)
+    assert.equal(pack.files.includes('/jalur/alat-bengkel.mjs'),id[0]==='T')
+    // Nama rekaman suku kata dan efek boleh memuat "kunci" atau "api".
+    assert(!pack.files.some(p=>/api|kunci|\.json/.test(p)&&!p.startsWith('/assets/voices/')))
     for(const [k,l] of Object.entries(lines))if(k.startsWith(id.slice(0,2)+'-'))assert(pack.files.includes('/assets/'+l.clip+'.mp3'),k)
   }
   for(const key of ['knock','double','bell','water','engine','wind']){

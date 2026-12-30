@@ -19,8 +19,8 @@ Dari akar repo, gunakan Node.js dan [XML Uthmani 1.1 dari Tanzil](https://tanzil
 node qa/telaah.mjs /lokasi/tanzil.xml
 node --test tests/tanda*.test.mjs tests/tauhid*.test.mjs
 node qa/telaah-browser.mjs
-node qa/tauhid.mjs
-node qa/tauhid-offline.mjs
+node qa/bengkel.mjs
+node qa/bengkel-offline.mjs
 ```
 
 Tanpa argumen XML, generator tetap membuat paket dengan penanda belum dicocokkan. Bila XML berubah, generator menolak sumber sampai versi baru diperiksa. Uji peramban memakai Playwright dengan Chromium atau Chrome melalui `CHROMIUM_PATH`. Template `qa/telaah.html` memerlukan generator. Hasil `test-results/telaah.html` sekitar 46 MB, di luar paket aplikasi dan Git.

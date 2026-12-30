@@ -93,7 +93,7 @@ function menuPanel(){
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
     <p class="sound-note" id="companion-note" role="status">Buka semua episode dan bonus.</p>
-    <small class="note">Arkana Kids · 3.4.0</small>`)
+    <small class="note">Arkana Kids · 3.5.0</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)
@@ -717,7 +717,7 @@ function scanPanel(useCamera){
     <button class="btn" id="pick-photo">${icon('photo',18)} Pilih foto</button>
     <input id="file" type="file" hidden accept="image/*">
   </div>
-  <p class="note">Foto diproses di perangkat ini.</p><hr>`:'<p>Kode latihan ada di samping QR di bagian bawah lembar. Kamu juga bisa mengetik nomor halaman, kode IPA seperti S4-F, atau kode Tauhid seperti T0.</p>'}
+  <p class="note">Foto diproses di perangkat ini.</p><hr>`:'<p>Kode latihan ada di samping QR di bagian bawah lembar. Kamu juga bisa mengetik nomor halaman, kode IPA seperti S4-F, atau kode Tauhid seperti A0.</p>'}
   <form id="manual">
   <label for="code">Kode atau nomor halaman</label>
   <input id="code" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="JA1-TK-01-01 atau 11" spellcheck="false" required>

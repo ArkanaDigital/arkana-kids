@@ -9,6 +9,8 @@ import {ucapanTanda,amatiHtml,catatanSafar} from '../web/petualangan/kartu.mjs'
 import {voiceClips} from '../web/voice-map.mjs'
 import {ids} from '../web/jalur/progres.mjs'
 import {hadis,pelajaran,rujukan,suaraTanda,panel} from '../web/jalur/tauhid-sumber.mjs'
+import {jenisTauhid,tauhid} from '../web/jalur/tauhid-isi.mjs'
+import {namaRiwayat,rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
 import {units} from '../web/jalur/lab-data.mjs'
 import {bahasa} from '../web/jalur/bahasa-isi.mjs'
@@ -117,6 +119,12 @@ export function inventaris(){
   tambah('bismillah','Doa','Basmalah',{ayat:[bismillah]})
   tambah('doa.safar','Doa','Ayat tentang perjalanan',{ayat:[doa.safar],pendamping:teks(catatanSafar)})
   for(const id of ids){
+    // Naskah lengkap kisah ada di docs/kisah-tauhid.md. Suaranya belum direkam.
+    if(tauhid[id]){
+      const t=tauhid[id],[ayat,riwayat=[]]=rujukanTauhid[id]
+      tambah(id,jenisTauhid[id[0]],t.title,{ayat,pendamping:[t.pesan,t.tanya,t.home,riwayat.length&&'Riwayat: '+riwayat.map(namaRiwayat).join(', ')+'.'].filter(Boolean).join(' ')})
+      continue
+    }
     const [ayat,refs=[]]=rujukan[id.slice(0,2)]
     const audio=suaraTanda(id).map(k=>{
       const {clip,role,text}=lines[k]
@@ -126,7 +134,7 @@ export function inventaris(){
     const info=pelajaran[id]||units[id]||bahasa[id]
     const pendamping=Array.from(panel(id).split('<details>')[0].matchAll(/<p>(.*?)<\/p>/g),m=>teks(m[1])).join(' ')
     if(!pendamping)throw Error('Keterangan pendamping tidak ditemukan '+id)
-    tambah(id,pelajaran[id]?'Tauhid':bahasa[id]?'Bahasa':'IPA',info?.title||'Akhir kelas '+id[1],
+    tambah(id,pelajaran[id]?'Bengkel Kila':bahasa[id]?'Bahasa':'IPA',info?.title||'Akhir kelas '+id[1],
       {ayat,hadits,audio,amati:audio.length===2?info.effect:undefined,pendamping})
   }
   for(const [key,data] of Object.entries(hadis)){

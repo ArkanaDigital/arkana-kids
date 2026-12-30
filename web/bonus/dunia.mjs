@@ -13,7 +13,7 @@ import {ingatLuring,modeUji} from '../petualangan/lingkungan.mjs'
 import {bidang,bidangTegak,buatMainan,perakitBersih} from './mainan.mjs'
 
 const {PI,sin,cos,min,max,hypot,abs}=Math
-const suasana={
+export const suasana={
   pagi:{langit:{zenit:'#2b7fce',tengah:'#74c2ec',ufuk:'#cdeaf4',bawah:'#3f97a0',awan:.22,bintang:0,cahayaLangit:1.3,nebula:['#ffffff','#bfe6ff'],matahari:{putar:-42,angkat:50,warna:'#fff0d2',kuat:3.4}},
     kabut:{warna:'#bfe3f0',cahaya:'#fff3dc'},air:['#4fc4bb','#1c6f8c'],rona:{angkat:[0,.001,.006],tengah:[1.05,1.03,1],terang:[1.07,1.03,.97],jenuh:1.22,kontras:1.07}},
   sore:{langit:{zenit:'#2b4f94',tengah:'#c98fae',ufuk:'#ffc887',bawah:'#4b7d92',awan:.3,bintang:.25,cahayaLangit:1.15,nebula:['#ff9f8a','#8f7fe0'],matahari:{putar:-56,angkat:30,warna:'#ffd59a',kuat:3.9}},
@@ -61,15 +61,16 @@ function bangunHalaman(M,S,{hias=true}={}){
 
 /**
  * dunia(kanvas,{suasana,tokoh,titik,angkat,longgar,aman,polos,hilang,hias}) menyiapkan panggung.
+ * suasana: nama di atas atau isinya. latar: false tanpa daratan, atau fungsi (M,S) yang membangun tempat lain.
  * titik: titik yang harus selalu terlihat. aman(l,t): bagian layar yang tertutup tombol.
  */
 export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[-2.5,0,1.3],[2.5,0,1.3],[-2.6,1.7,-1.4],[2.6,1.7,-1.4]],angkat=24,longgar=1.04,rebah,aman=()=>({}),polos=false,hilang,hias=true,latar=true,kilat=false}={}){
-  const uji=modeUji(),S=suasana[nama],diam=matchMedia('(prefers-reduced-motion:reduce)').matches
+  const uji=modeUji(),S=suasana[nama]||nama,diam=matchMedia('(prefers-reduced-motion:reduce)').matches
   const M=buatMesin(canvas,{mutu:uji?.mutu||pilihMutu(),uji,diam,hilang})
   try{
     const kam=buatKamera(M),angka=buatAngka(M)
     M.kam=kam;M.angka=angka;M.percik=buatPercik(M)
-    if(latar)bangunHalaman(M,S,{hias});else latarPolos(M,S)
+    if(typeof latar==='function')latar(M,S);else if(latar)bangunHalaman(M,S,{hias});else latarPolos(M,S)
     const isi=new Group();M.adegan.add(isi)
     const tokoh={},lepas=[]
     if(perluTokoh){
@@ -84,11 +85,11 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
       const teduh=[]
       M.adegan.traverse(x=>{if(x.isMesh&&x.geometry.attributes?.ao&&!x.userData.tanpaTeduh)teduh.push(x)})
       if(M.mutu.arahTeduh&&teduh.length)M.teduhkan(teduh,{jari:7})
-      M.air.petakan()
+      M.air?.petakan()
     }
     M.pasca.warna(S.rona,{pajanan:nama==='malam'?1.18:1.1,vinyet:.14})
     // Lampu halaman benar-benar menerangi rumput saat malam.
-    if(nama==='malam'&&latar)for(const x of [-3.65,3.65])for(const [y,r,k,tegak] of [[.03,1.7,.55,false],[1.52,.62,.9,true]])lepas.push(pendar(x,y,-.7,r,{kuat:k,tegak}))
+    if(nama==='malam'&&latar===true)for(const x of [-3.65,3.65])for(const [y,r,k,tegak] of [[.03,1.7,.55,false],[1.52,.62,.9,true]])lepas.push(pendar(x,y,-.7,r,{kuat:k,tegak}))
 
     const benda=new Map(),v=new Vector3(),kotakBenda=new Box3(),sinar=new Raycaster()
     sinar.layers.enableAll()
@@ -135,6 +136,7 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
 
     function mulaiTarik(){
       const {g,o,titik}=pegang,t=o.tarik
+      if(!g.parent)return void(pegang=null)
       pegang.jalan=true;pegang.awal=g.position.clone()
       if(t.bidang==='layar')muka.setFromNormalAndCoplanarPoint(M.kamera.getWorldDirection(new Vector3()).negate(),titik)
       else muka.set(new Vector3(0,1,0),-titik.y)
@@ -145,7 +147,8 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
     }
     function bawa(e){
       const {g,o,awal,selisih}=pegang,t=o.tarik,q=bidik(e).intersectPlane(muka,new Vector3())
-      if(!q)return
+      // Benda bisa sudah diambil dari panggung sementara jari masih menempel.
+      if(!q||!g.parent)return
       q.add(selisih)
       g.parent.worldToLocal(q)
       const p=t.batas?t.batas(q,awal)||q:q
@@ -158,6 +161,7 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
     function lepasTarik(e){
       const {g,o,awal,p}=pegang,t=o.tarik
       lepasCincin()
+      if(!g.parent)return
       const kembali=()=>M.gerak.dari(.35,k=>g.position.lerpVectors(p||awal,awal,k),{ease:'halus',atas:g})
       const turun=()=>{const a=g.position.clone();return M.gerak.dari(.28,k=>{g.position.y=a.y+(awal.y-a.y)*k},{ease:'pantul',atas:g})}
       if(t.lepas)t.lepas(g.position,{kembali,turun,awal,e})
@@ -178,7 +182,7 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
       jauh=max(jauh,hypot(e.clientX-mula.x,e.clientY-mula.y));kini.set(e.clientX,e.clientY)
       if(usap){usap.gerak?.(e,bidik(e),dx,dy);M.bangun(1.5);return}
       if(jauh<=9)return
-      if(pegang?.o.tarik){if(!pegang.jalan)mulaiTarik();bawa(e)}
+      if(pegang?.o.tarik){if(!pegang.jalan)mulaiTarik();if(pegang)bawa(e)}
       else if(!D.kunciKamera)kam.putar(dx,dy)
     }
     const naik=e=>{
