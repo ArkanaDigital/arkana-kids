@@ -194,8 +194,23 @@ export function playGame(game,g,n,api){
       target.focus({preventScroll:true})
     }
   }
+  function cancelReminder(){
+    clearTimeout(reminder)
+    reminder=null
+  }
+  // Keep the subtitle through the entire response. A new move can invalidate
+  // the timer even after it has fired and is waiting for a long line.
+  function restorePrompt(delay=4300,pending){
+    cancelReminder()
+    const timer=reminder=setTimeout(async()=>{
+      await pending
+      if(!live||timer!==reminder)return
+      await sound.whenDone(speech)
+      if(live&&timer===reminder)say(won?'Misi selesai!':mission.prompt)
+    },delay)
+  }
   function cancel(){
-    clearTimeout(reminder);clearTimeout(spoken)
+    cancelReminder();clearTimeout(spoken)
     clearHint()
     sound.stop()
   }
@@ -203,9 +218,7 @@ export function playGame(game,g,n,api){
     clearTimeout(spoken)
     say(message,tone)
     mood('heavy')
-    clearTimeout(reminder)
-    reminder=setTimeout(()=>say(mission.prompt),4300)
-    sound.result(speech,{cue:'retry',clip:'coba',follow:message})
+    restorePrompt(4300,sound.result(speech,{cue:'retry',clip:'coba',follow:message}))
   }
   function choose(id){
     if(won)return
@@ -230,7 +243,7 @@ export function playGame(game,g,n,api){
         sound.narrate(speech,{fallback:'soal'})
       }else if(answer.message){
         spoken=setTimeout(()=>sound.narrate(speech),320)
-        reminder=setTimeout(()=>say(mission.prompt),4300)
+        restorePrompt()
       }
     }
   }
@@ -276,7 +289,7 @@ export function playGame(game,g,n,api){
       'Tersimpan! Coba cara lain, lalu ketuk Tukar untuk membandingkan.','hint')
     sound.play('place')
     sound.narrate(speech)
-    reminder=setTimeout(()=>say(won?'Misi selesai!':mission.prompt),4700)
+    restorePrompt(4700)
   }
   undo.onclick=()=>reset(false)
   // A quiet invitation after the win. It never opens by itself and never blocks the next mission.
@@ -293,7 +306,7 @@ export function playGame(game,g,n,api){
   $('[data-do=reset]').onclick=()=>reset(true)
   ask.onclick=()=>{
     if(won)return
-    clearTimeout(reminder);clearTimeout(spoken)
+    cancelReminder();clearTimeout(spoken)
     level=level%3+1
     hint=mission.guide(level)
     say(hint.text,'hint')
