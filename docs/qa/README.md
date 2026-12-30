@@ -1,4 +1,33 @@
-# Pemeriksaan Arkana Kids 3.0
+# Pemeriksaan Arkana Kids 3.1.0
+
+Diuji pada 30 Desember 2026 di Chrome desktop dengan profil sementara. Seluruh 628 tes otomatis lulus. Untuk mengulangi alur di browser, siapkan [lingkungan pengujian](../../README.md). `npm run test:jalur`, `npm run test:offline` dan `FINAL_GPU=metal npm run test:final` lulus. Bukti per bagian berikut membedakan hasil simulasi dari pengujian perangkat dan telaah manusia.
+
+- [Matematika dan Arena](matematika.md) mencakup 315 misi, 42 episode dengan dua penyelesaian tiap episode, pemulihan, pengukuran 60 detik dan pembandingan gambar.
+- [IPA](ipa.md) mencakup 28 kegiatan, 42 alat dan perjalanan dari lembar pertama ke permainan akhir, Jurnal dan Main lagi pada tiga kelas. Ukuran paket luring F4, F5 dan F6 berturut-turut 3.298.840, 3.487.178 dan 3.851.845 byte. Sebagian berkas digunakan bersama.
+- [Tauhid dan sumber](tauhid.md) mencakup paket telaah lokal untuk 97 entri. [Tilawah](../../audio/tilawah.md) mencakup 70 rekaman. Pemasangan awal tidak meminta seluruh MP3. Pilih **Simpan offline** di [Tilawah](https://kids.arkana.app/#/tilawah), tunggu **Siap tanpa internet**, matikan jaringan, muat ulang, dengarkan Al-Ikhlas lalu pilih bacaan lain.
+- Simulasi peningkatan versi 3.0.1 mempertahankan MP3 kegiatan, memperbarui kode jalur, mesin 3D dan daftar berkas. Buka kembali unduhan lama saat terhubung dan pilih **Simpan offline** jika bacaan barunya belum tersimpan. Unduhan E01 lengkap kini berisi 43 MP3. Perjalanan luring bergantian S6-F, T6 dan E42 mempertahankan ketiga catatan secara terpisah.
+
+## Lembar uji HP dan stik fisik
+
+Mulai dari [pengukuran E01](https://kids.arkana.app/?ukur=1#/petualangan/0/1). Pilih **Ukur → Mulai 60 dtk**, mainkan secara aktif, lalu **Salin**. Ulangi setelah muat ulang. Lihat [metode dan batas pengukuran](matematika.md). Pakai profil uji tersendiri agar progres anak tetap aman.
+
+Empat kegiatan IPA pada jenjang yang sama membuka permainan akhir. Untuk tiap kolom, coba dari menu sampai penutup, buka Jurnal dan main ulang. Tabel ini masih kosong. Salin satu tabel per perangkat. Catat model, versi OS dan browser, jenis sambungan, pemetaan, varian, hasil, kendala dan langkah pemulihan. Jangan sertakan identitas atau jawaban anak.
+
+| Kegiatan kelas dan permainan | Sentuh | DualShock 4 | DualSense |
+| --- | --- | --- | --- |
+| [Kelas 4](https://kids.arkana.app/?ukur=1#/ipa/4) · [Observatorium](https://kids.arkana.app/?ukur=1#/jelajah/F4) | — | — | — |
+| [Kelas 5](https://kids.arkana.app/?ukur=1#/ipa/5) · [Menara Air](https://kids.arkana.app/?ukur=1#/jelajah/F5) | — | — | — |
+| [Kelas 6](https://kids.arkana.app/?ukur=1#/ipa/6) · [Konvoi](https://kids.arkana.app/?ukur=1#/jelajah/F6) | — | — | — |
+
+Uji terpisah saat stik dilepas, sambungkan kembali atau lanjutkan dengan sentuhan. Putar layar, pindah aplikasi dan kembali. Pastikan suara berhenti saat tidak aktif dan tidak bertumpuk saat kembali. Coba juga tanpa jaringan sesudah mengunduh paket. Cek hasil, pinjaman alat dan jurnal setelah muat ulang.
+
+## Pemulihan versi
+
+Untuk mematikan pengukur, hapus `?ukur=1` dan muat ulang. Untuk beralih dari tampilan 3D yang bermasalah, gunakan pilihan pemulihan atau tampilan peta jika tersedia. Jika rilis harus dikembalikan, aktifkan kembali kontainer dan penunjuk rilis sebelumnya (`fc3c84e` untuk 3.0.1), periksa versi publik `sw.js` dan buka ulang aplikasi saat daring. Uji satu profil lama dan satu profil baru. Pertahankan penyimpanan lokal. Aset luring khusus versi baru mungkin perlu diunduh ulang saat kembali ke versi lebih lama.
+
+---
+
+# Arsip pemeriksaan 3.0 dan 3.0.1
 
 Rekaman awal memakai kode `99c36a1`. Pemeriksaan pembaruan 3.0.1 memakai `db17935`, 30 Desember 2026. Data permainan memakai profil uji. Semua uji browser di sini memakai komputer macOS. Belum ada bukti pada perangkat anak, iPhone, Android atau stik fisik.
 
@@ -50,4 +79,4 @@ Pada `npm run bench:3d` di Chrome macOS, kanvas Pulau Kubus 868 × 690 dengan 48
 
 ## Pemeriksaan yang masih terbuka
 
-Lakukan pengukuran dingin dan hangat di HP fisik, ukur p95 gambar dan respons sentuh serta penggunaan memori. Ulangi dengan DualShock 4 dan DualSense fisik. Lakukan uji prabaca dengan pendamping. Audit ilustrasi cetak seluruh edisi sebelumnya masih terbuka. [Matriks IPA](../ipa.md) serta [rujukan dan status pemeriksaan agama](../tauhid.md) menandai bagian yang menunggu guru sains dan penelaah agama. Belum ada izin distribusi ulang tilawah. Tidak ada tilawah sintetis atau rekaman terjemahan lama di aplikasi.
+Lakukan pengukuran dingin dan hangat di HP fisik, ukur p95 gambar dan respons sentuh serta penggunaan memori. Ulangi dengan DualShock 4 dan DualSense fisik. Lakukan uji prabaca dengan pendamping. Audit ilustrasi cetak seluruh edisi sebelumnya masih terbuka. [Matriks IPA](../ipa.md) serta [rujukan dan status pemeriksaan agama](../tauhid.md) menandai bagian yang menunggu guru sains dan penelaah agama. Dasar penggunaan rekaman MP3Quran untuk versi 3.1.0 tercantum di [catatan tilawah](../../audio/tilawah.md). Pemeriksaan dengar dan persetujuan naskah masih terbuka.

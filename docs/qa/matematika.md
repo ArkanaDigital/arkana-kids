@@ -39,9 +39,9 @@ Sebelum perbaikan, tekstur pencahayaan bersama `DFG_LUT` pada Three.js r182 memp
 
 Angka tabel memakai perintah Chrome DevTools Protocol setelah GC. Nilai heap pada panel HP dapat tertunda dan hanya mencakup JavaScript. Sesudah perbaikan, tes menunggu 900 ms untuk memberi waktu transisi selesai, memeriksa hilangnya setiap konteks WebGL dan memastikan seluruh referensi lemah ke kanvas yang ditinggalkan telah kosong.
 
-`node qa/unduh.mjs` memakai profil baru dengan service worker aktif, URL pengukur dan suara mati. Server lokal menghitung semua byte keluar termasuk header HTTP hingga kartu E01 tampil. Kunjungan pertama memakai **6.722.090 B** termasuk pemasangan PWA, muat ulang **3.433 B**, lalu muat ulang tanpa internet **0 B**. Angka ini berbeda dari ukuran paket episode yang disimpan melalui tombol **Simpan offline**.
+`node qa/unduh.mjs` memakai profil baru dengan service worker aktif, URL pengukur dan suara mati. Server lokal menghitung semua byte keluar termasuk header HTTP hingga kartu E01 tampil. Kunjungan pertama memakai **6.731.602 B** termasuk pemasangan PWA, muat ulang **3.433 B**, lalu muat ulang tanpa internet **0 B**. Angka ini berbeda dari ukuran paket episode yang disimpan melalui tombol **Simpan offline**.
 
-`npm run bench:3d` pada Pulau Kubus memakai kanvas 868 × 690 dengan 48 kubus, 73 sampel putaran dan 20 ketukan. P95 interval pengiriman gambar 17,5 ms, penanganan input di CPU 0,7 ms dan input ke pengiriman gambar 16,2 ms. Bundle Three.js terkompresi 147.026 B dari batas 160 KiB. Pengujian ini memakai bundle yang tersedia di repo.
+`npm run bench:3d` pada Pulau Kubus memakai kanvas 868 × 690 dengan 48 kubus, 73 sampel putaran dan 20 ketukan. P95 interval pengiriman gambar 17,5 ms, penanganan input di CPU 0,7 ms dan input ke pengiriman gambar 16,2 ms. Bundle Three.js terkompresi 147.026 B dari batas 160 KiB. Hasil `npm run build:3d` di ubuntu-build dengan Node 24.21.0 sama persis dengan keempat berkas di repo, termasuk atlas WebP.
 
 ## Regresi
 
@@ -60,6 +60,10 @@ Angka tabel memakai perintah Chrome DevTools Protocol setelah GC. Nilai heap pad
 | `node qa/final-pulih.mjs` | F4, stik sintetis putus, beralih ke sentuh, jurnal, orientasi, putus WebGL, polos, muat ulang dan hilang fokus. |
 
 [Bandingkan sembilan teknik di dermaga E01](E01-sembilan.jpg). `node qa/petualangan.mjs E01 sembilan` memotret acuan lengkap dan sembilan variasi setelah tirai pembuka hilang. Geometri disederhanakan, variasi hiasan mematikan kelompok objek berulang. Perbedaan halus lebih jelas pada PNG ukuran asli di `test-results/petualangan/`.
+
+## Contoh suara
+
+Dengarkan tiga baris pembuka [E01 di TK](E01.webm) dan [E42 di kelas 6](E42.webm). Durasi berturut-turut 15,84 dan 20,64 detik. Keduanya berformat WebM Opus stereo 48 kHz. `node qa/sampel-dialog.mjs DIREKTORI_KOSONG` merekam keluaran Web Audio game di Chrome pada laju asli. Gunakan direktori yang sudah dibuat. Mikrofon dan suara aplikasi lain tidak direkam. Pemeriksaan enam baris ini tidak mencakup seluruh dialog. Untuk menguji pemilihan berkas, `node qa/voice-flow.mjs --real-map` mencocokkan 1.014 pemutaran dengan rekaman pada 42 episode, termasuk 84 panel narasi dan 42 panel ayat yang tidak diputar otomatis.
 
 ## Menjalankan ulang
 
