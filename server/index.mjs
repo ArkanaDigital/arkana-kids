@@ -37,7 +37,7 @@ function indexAssets(dir, prefix = '', assets = new Map()) {
     }
     if (!entry.isFile()) continue
     const ext = extname(entry.name).toLowerCase()
-    if (ext === '.json' && !['/buku.json','/percobaan.json'].includes(route)) continue
+    if (ext === '.json' && !['/buku.json','/percobaan.json','/petualangan/paket.json'].includes(route)) continue
     const type = contentTypes.get(ext)
     if (!type) continue
     const body = readFileSync(path)

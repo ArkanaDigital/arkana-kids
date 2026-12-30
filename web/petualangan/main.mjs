@@ -53,7 +53,8 @@ export function mainkan(id,api){
     }catch(e){
       if(mati||kini!==tiket)return
       console.error(e)
-      hud.tirai(navigator.onLine?'Dunianya belum bisa dibuka.':'Dunia ini belum tersimpan. Sambungkan internet, lalu coba lagi.',{gagal:true,tombol:[{aksi:'lagi',teks:'Coba lagi',utama:true,klik:()=>muat(titik)},{teks:'Kembali ke peta',ke:peta}]})
+      // A failed module import stays failed for the life of this document.
+      hud.tirai(navigator.onLine?'Dunianya belum bisa dibuka.':'Dunia ini belum tersimpan. Sambungkan internet, lalu coba lagi.',{gagal:true,tombol:[{aksi:'lagi',teks:'Coba lagi',utama:true,klik:()=>location.reload()},{teks:'Kembali ke peta',ke:peta}]})
       return
     }
     if(mati||kini!==tiket)return
@@ -97,7 +98,8 @@ export function mainkan(id,api){
       console.error(e)
       if(mati||kini!==tiket)return
       bersihkan()
-      hud.tirai('Perangkat ini belum bisa menampilkan dunia 3D.',{gagal:true,tombol:[{aksi:'lagi',teks:'Coba lagi',utama:true,klik:()=>muat(titik)},{teks:'Kembali ke peta',ke:peta}]})
+      const putus=!navigator.onLine||/dynamic.*import|module script|importing a module/i.test(e.message)
+      hud.tirai(putus?'Dunia ini belum tersimpan lengkap. Sambungkan internet, lalu coba lagi.':'Perangkat ini belum bisa menampilkan dunia 3D.',{gagal:true,tombol:[{aksi:'lagi',teks:'Coba lagi',utama:true,klik:()=>putus?location.reload():muat(titik)},{teks:'Kembali ke peta',ke:peta}]})
       return
     }
     if(mati||kini!==tiket)return bersihkan()
@@ -127,11 +129,48 @@ export function mainkan(id,api){
     const rangkuman=()=>hud.tirai(ceritaMusim(musim,simpanan),{tajuk:tentang.judul,tombol:[mulai,{aksi:'kembali',teks:'Kembali',klik:awal}]})
     const tanya=()=>hud.tirai('Posisi terakhir di episode ini akan hilang. Bintang dan episode yang sudah kamu selesaikan tetap tersimpan.',{
       tajuk:'Mulai lagi dari awal?',tombol:[{aksi:'batal',teks:'Batal',utama:true,klik:awal},{aksi:'ulangi',teks:'Ya, mulai lagi',klik:baru}]})
+    function luring(download=false){
+      const {port1,port2}=new MessageChannel()
+      const tajuk='Simpan offline',kembali={aksi:'kembali',teks:'Kembali',klik:awal}
+      let timer,selesai=false
+      const aktif=()=>!selesai&&!mati&&kini===tiket
+      const tunggu=()=>{
+        clearTimeout(timer)
+        timer=setTimeout(()=>terima({error:'incomplete'}),30000)
+      }
+      function terima({progress,bytes,error,ready}){
+        clearTimeout(timer)
+        if(progress!==undefined&&aktif()){
+          hud.tirai('Menyimpan episode dan suara… '+progress+'%',{tajuk,persen:progress})
+          return tunggu()
+        }
+        port1.close()
+        if(!aktif())return
+        selesai=true
+        if(ready)return hud.tirai('Episode ini sudah siap dimainkan tanpa internet.',{tajuk,tombol:[mulai,kembali]})
+        if(error){
+          const pesan=error==='quota'?'Ruang penyimpanan penuh. Kosongkan sebagian ruang, lalu coba lagi.':
+            'Paket belum lengkap. Periksa internet dan ruang penyimpanan, lalu coba lagi.'
+          return hud.tirai(pesan,{tajuk,gagal:true,tombol:[{aksi:'lagi',teks:'Coba lagi',utama:true,klik:()=>luring()},kembali]})
+        }
+        const ukuran=(bytes/1e6).toFixed(1).replace('.',',')
+        const hemat=navigator.connection?.saveData?' Penghemat data aktif. Gunakan Wi-Fi jika tersedia.':''
+        hud.tirai('Episode ini beserta suara membutuhkan sekitar '+ukuran+' MB.'+hemat,{tajuk,tombol:[
+          {aksi:'unduh',teks:'Simpan',utama:true,klik:()=>luring(true)},kembali]})
+      }
+      hud.tirai('Memeriksa berkas…',{tajuk,persen:0})
+      port1.onmessage=e=>terima(e.data)
+      tunggu()
+      navigator.serviceWorker.ready.then(reg=>{
+        if(aktif())reg.active.postMessage({episode:id,download},[port2])
+      }).catch(()=>terima({error:'incomplete'}))
+    }
     function awal(){
       if(lanjut&&!naskah.alur[simpan.langkah])return hud.tirai('Posisi terakhir tidak dikenali. Kamu bisa mulai lagi atau kembali ke peta.',{
         tombol:[{teks:'Kembali ke peta',ke:peta,utama:true},{aksi:'baru',teks:'Dari awal',klik:tanya}]})
       const tombol=[mulai,{aksi:'rangkuman',teks:'Cerita musim ini',klik:rangkuman}]
       if(lanjut)tombol.push({aksi:'baru',teks:'Dari awal',klik:tanya})
+      if(navigator.serviceWorker)tombol.push({aksi:'offline',teks:'Simpan offline',klik:()=>luring()})
       hud.tirai(lanjut?'Perjalananmu masih menunggu.':info.tujuan,{tombol})
     }
     awal()

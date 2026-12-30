@@ -255,3 +255,56 @@ test('adventure files are remembered on first use, and only those', async () => 
   assert.deepEqual([...store.keys()],[world,'/petualangan/main.mjs'])
   for (const data of [null,undefined,'lain',{},{remember:'semua'}])handlers.get('message')({data,waitUntil(){assert.fail('Nothing to remember')}})
 })
+
+test('42 offline packs match the deployed world, cue files and byte sizes',async()=>{
+  const {paket}=await import('../src/paket.mjs')
+  const {episode}=await import('../web/petualangan/naskah.mjs')
+  const manifest=await (await fetch(origin+'/petualangan/paket.json')).json()
+  assert.deepEqual(Object.keys(manifest),Object.keys(episode))
+  for(const id in episode){
+    assert.deepEqual(manifest[id],await paket(id),id)
+    const {files}=manifest[id]
+    const scene=files.filter(p=>/\/dunia\/e\d+\.mjs$/.test(p))
+    assert.deepEqual(scene,['/petualangan/musim'+episode[id].musim+'/dunia/'+id.toLowerCase()+'.mjs'])
+    assert(files.includes('/vendor/papan-3d.mjs'))
+    assert(files.some(p=>p.startsWith('/assets/voices/')))
+    assert(!files.some(p=>/api|kunci|\.json$/.test(p)))
+  }
+})
+
+test('an episode never reports success after a quota failure, and a retry reuses saved files',async()=>{
+  const paths=['/petualangan/main.mjs','/assets/voices/vo-001.mp3']
+  const store=new Map(),asked=[],handlers=new Map()
+  let full=true
+  const cache={
+    match:async path=>store.get(path)?.clone(),
+    async put(path,response){
+      if(full&&path===paths[1])throw new DOMException('Full','QuotaExceededError')
+      store.set(path,response)
+    }
+  }
+  const self={location:{origin},ASSETS_JA1:[],addEventListener:(kind,fn)=>handlers.set(kind,fn)}
+  runInNewContext(await (await fetch(origin+'/sw.js')).text(),{
+    self,URL,importScripts(){},caches:{async open(){return cache}},
+    async fetch(path){
+      asked.push(path)
+      if(path==='/petualangan/paket.json')return Response.json({E01:{bytes:2,files:paths}})
+      return new Response('x',{headers:{'content-type':path.endsWith('mp3')?'audio/mpeg':'text/javascript'}})
+    }
+  })
+  async function send(download){
+    let pending,last
+    const port={postMessage:data=>{last=data},close(){}}
+    handlers.get('message')({data:{episode:'E01',download},ports:[port],waitUntil:t=>{pending=t}})
+    await pending
+    return last
+  }
+  assert.equal((await send(false)).ready,false)
+  assert.deepEqual(asked,['/petualangan/paket.json'])
+  assert.equal((await send(true)).error,'quota')
+  assert.equal((await send(false)).ready,false)
+  full=false
+  assert.equal((await send(true)).ready,true)
+  assert.equal((await send(false)).ready,true)
+  assert.deepEqual(asked,['/petualangan/paket.json',...paths,paths[1]])
+})
