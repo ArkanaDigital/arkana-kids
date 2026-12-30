@@ -48,6 +48,11 @@ try{
     assert.equal(await p.locator('.th-sumber a[href="https://quran.com/reciters/174"]').count(),1)
     await check(p)
   }
+  // Saat suara otomatis mati, takarir menunjukkan baris terakhir beserta potretnya.
+  const cekPotret=async(nama,polos)=>{
+    assert.equal(await p.locator('[data-caption] b').textContent(),nama)
+    assert.equal(await p.locator('[data-caption] svg circle').count(),polos?0:2)
+  }
   // Akses T6 tanpa mengerjakan IPA. Dua akhir dan pemulihan saat tanda padam.
   await buka('T6')
   await tap(p,'tanda','bekal','rute0','pos','lanjut','ukur')
@@ -56,6 +61,7 @@ try{
   await snapshot(p,'T6')
   await tap(p,'rute0','rute1','lanjut','izin','titip','antar','kirim','lanjut')
   await kartu('T6')
+  await cekPotret('Kila',false)
   await p.locator('[data-again]').tap()
   await tap(p,'bekal','tanda','rute1','pos','lanjut','ukur','rute0','lanjut','izin','titip','alat','kirim','lanjut')
   await kartu('T6')
@@ -74,6 +80,13 @@ try{
   await tap(p,'balik','tegak','lanjut','gelas1','tuang','tegak','lanjut')
   await kartu('T0')
   await snapshot(p,'T0-tanda')
+  await cekPotret('Lipat',true)
+  await p.reload()
+  await p.locator('.th-tanda').waitFor()
+  await cekPotret('Lipat',true)
+  await p.goto(base+'#/ipa')
+  await p.locator('.jl-cover.ipa').waitFor()
+  await cekPotret('Kila',true)
   await p.setViewportSize({width:320,height:690})
   await buka('T1')
   await tap(p,'uji','kabel','batal','daya','kabel','uji','lanjut','buka','roda','putar','lanjut')
@@ -105,6 +118,13 @@ try{
   await p.locator('.jl-actions [data-action=journal]').tap()
   await p.locator('.jurnal [data-tanda=E01]').tap()
   await p.locator('.jurnal .pt-ayat [dir=rtl]').waitFor()
+  await p.locator('.jurnal [data-ucap]').tap()
+  await p.locator('.jurnal [data-speaking=true]').waitFor()
+  await p.locator('.jurnal a[href="https://quran.com/reciters/174"]').evaluate(a=>{
+    a.addEventListener('click',e=>e.preventDefault(),{once:true})
+    a.click()
+  })
+  assert.equal(await p.locator('.jurnal [data-ucap]').getAttribute('data-speaking'),'false')
   await p.locator('.jurnal [data-bagian=doa]').tap()
   assert.equal(await p.locator('.jurnal .pt-ayat [dir=rtl]').count(),3)
   await p.locator('.jurnal [data-bagian=pendamping]').tap()

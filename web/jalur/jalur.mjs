@@ -4,7 +4,7 @@ import {lines} from './dialog.mjs'
 import {units} from './lab-data.mjs'
 import {tanda,pelajaran,suaraTanda,rujukan} from './tauhid-sumber.mjs'
 import {potret} from '../petualangan/potret.mjs'
-import {initFaces} from '../wajah.mjs'
+import {facesVisible,initFaces} from '../wajah.mjs'
 import {codes} from './qr.mjs'
 
 const finals={F4:'Penjaga Observatorium',F5:'Operasi Menara Air',F6:'Konvoi Teluk Pulang'}
@@ -114,9 +114,14 @@ function narrator(main,sound,signal){
   if(speaker){
     speaker.onclick=()=>queue(last,true)
     skip.onclick=stop
+    // Dua jendela bisa tetap terlihat berdampingan saat pendamping membuka sumber.
+    window.addEventListener('blur',stop,{signal})
+    main.addEventListener('click',event=>{
+      if(event.target.closest('.th-sumber a'))stop()
+    },{signal})
   }
   signal.addEventListener('abort',stop)
-  return {stop,say:(...ids)=>queue(ids.flat()),cue:(...ids)=>queue(ids.flat(),false,true)}
+  return {stop,generation:()=>sound.generation,say:(...ids)=>queue(ids.flat()),cue:(...ids)=>queue(ids.flat(),false,true)}
 }
 function drawing(id){
   const n=+id[1]
@@ -156,6 +161,10 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
   const audioBar=`<div class="jl-audio"><div data-caption aria-live="polite"></div><button data-ulang aria-label="Dengarkan lagi">${icon('sound')}</button><button data-skip hidden>Lewati</button></div>`
   const render=(name,content)=>{
     page(name,content)
+    // Peta dan Tanda juga menampilkan potret pembicara, tanpa tombol ganti mode.
+    const button=main.querySelector('[data-polos]')
+    if(button)detach=initFaces(main,button,()=>openLesson(play(key)))
+    else main.dataset.faces=facesVisible()?'on':'off'
     voice=narrator(main,sound,signal)
   }
   const tile=(id,fromJournal=false)=>{
@@ -254,7 +263,6 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     <a href="#/lembar/${id}" aria-label="Lembar dan unduhan">${icon('download')}</a>
     <button data-polos></button><a href="${journal(id)}" aria-label="Jurnal Tanda">${icon('book')}</a></div>
     ${audioBar}<div id="ruang-jalur" data-kind="${type}" tabindex="-1"></div>`)
-  detach=initFaces(main,main.querySelector('[data-polos]'),()=>openLesson(play(id)))
   const root=main.querySelector('#ruang-jalur')
   const start=async()=>{
     try{

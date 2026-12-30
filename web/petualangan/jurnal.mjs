@@ -70,6 +70,7 @@ export async function bukaJurnal(api,g=0,{langsung}={}){
     wadah.closest('dialog').scrollTop=0
   }
   wadah.addEventListener('click',e=>{
+    if(e.target.closest('a'))sound.stop()
     const b=e.target.closest('button')
     if(!b)return
     const {bagian:ke,geser,tanda:id}=b.dataset

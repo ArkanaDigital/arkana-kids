@@ -31,16 +31,18 @@ export function mount(root,ctx){
     for(const b of root.querySelectorAll('[data-th]'))b.disabled=nilai
   }
   async function ucap(daftar,kunciAksi=false,bunyi=''){
-    const nomor=++baca
+    const nomor=++baca,baris=daftar.map(kode)
     kunci(kunciAksi)
     try{
       // Suara berikutnya menghentikan efek. Beri waktu air dan bel berbunyi lebih dulu.
       if(bunyi){
+        ctx.cue?.(...baris)
+        const awal=ctx.generation?.()
         const mulai=await ctx.fx(bunyi)
         if(mulai)await new Promise(resolve=>setTimeout(resolve,bunyi==='bell'?740:480))
-        if(!aktif||nomor!==baca||document.hidden)return
+        if(!aktif||nomor!==baca||document.hidden||awal!==ctx.generation?.())return
       }
-      await ctx.say(...daftar.map(kode))
+      await ctx.say(...baris)
     }
     finally{if(aktif&&baca===nomor)kunci(false)}
   }
