@@ -19,6 +19,10 @@ Jalankan dari akar repo dengan Playwright tersedia untuk Node. Bila perlu, arahk
 
 Sembilan perjalanan lengkap di atas menggunakan tiga skenario Chrome. Safari iPhone, Chrome Android, DualShock 4 dan DualSense fisik tetap berstatus **belum diuji**.
 
+## Panggung 3D, versi 3.2.0
+
+Diulang 30 Desember 2026 di kontainer Linux tanpa GPU, Node 22.24.0 dan Chromium bawaan Playwright, dengan mutu `kilat`. Kedua puluh delapan lab lewat sentuhan, tujuh cerita Tauhid, unduhan S0-F, S6-F, T0, T6 dan E42, stik sintetis, pemulihan, serta ketiga game akhir dijalankan lagi memakai panggung baru. Tabel di atas adalah hasil sebelum perubahan tampilan. **Laju gambar di HP fisik belum diukur.** Periksa terutama waktu panggung pertama kali muncul dan suhu HP setelah sepuluh menit.
+
 ## Suara luring S0-F
 
 `qa/lab-offline.mjs` mengikuti URL MP3 dari hasil unduhan ke penyangga suara dan mencatat hanya klip berisi suara yang sudah dimulai oleh Web Audio. Urutan yang teramati pada jalur pendek sampai baris pertama Tanda adalah

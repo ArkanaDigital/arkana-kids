@@ -42,7 +42,7 @@ try{
     await check(p)
   }
   const kartu=async id=>{
-    await p.waitForURL('**/#/tanda/'+id)
+    await p.waitForURL('**#/tanda/'+id)
     await p.locator('.th-tanda').waitFor()
     await p.locator('.th-sumber summary').tap()
     await p.locator('.th-tanda [dir=rtl]').first().waitFor()
