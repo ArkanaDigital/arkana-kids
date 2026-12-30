@@ -1,0 +1,1307 @@
+{
+  "catalogue": 116,
+  "recitation": 89,
+  "reciter": "yasser-dosari/r1",
+  "url": "https://mp3quran.org/eng/yasser",
+  "sourcePolicy": "https://mp3quran.org/eng/privacy",
+  "commercial": "https://mp3quran.org/ar/contact-us",
+  "checked": "2026-12-30",
+  "surahs": {
+    "1": {
+      "source": "https://server11.mp3quran.net/yasser/001.mp3",
+      "sha256": "08237b30a2fcdabe9df6633208442395b5bbb0cd0e612f15bb43de5d0ed72a33",
+      "clips": [
+        {
+          "file": "001-1",
+          "first": 1,
+          "last": 1,
+          "startMs": 0.0,
+          "endMs": 3265.306,
+          "timings": [
+            169,
+            3200
+          ],
+          "offset": 0,
+          "bytes": 58931,
+          "sha256": "dd58dec56a0ae3d20f843a2ea3fccf3f1613ea26908cb6e740a029da24ad88fa",
+          "words": 4
+        },
+        {
+          "file": "001-5",
+          "first": 5,
+          "last": 5,
+          "startMs": 22177.959,
+          "endMs": 29257.143,
+          "timings": [
+            22300,
+            29090
+          ],
+          "offset": 361534,
+          "bytes": 113267,
+          "sha256": "f696c4a68929dc6401c8102549b1b5cde19f88af168aa86e0ff0148d74f06aab",
+          "words": 4
+        }
+      ]
+    },
+    "2": {
+      "source": "https://server11.mp3quran.net/yasser/002.mp3",
+      "sha256": "d390ae18bf320e6073e4736a72e8dd4a24ea363a80ab4696281e2b990d2aeb25",
+      "clips": [
+        {
+          "file": "002-21",
+          "first": 21,
+          "last": 21,
+          "startMs": 307435.102,
+          "endMs": 322011.429,
+          "timings": [
+            307660,
+            321782
+          ],
+          "offset": 4925648,
+          "bytes": 233221,
+          "sha256": "1a52f5446b47d6b276f785957f02fcac038ffa1176a5c1a7e25799b8a2574791",
+          "words": 11
+        },
+        {
+          "file": "002-186",
+          "first": 186,
+          "last": 186,
+          "startMs": 4071967.347,
+          "endMs": 4098115.918,
+          "timings": [
+            4072110,
+            4098038
+          ],
+          "offset": 65158164,
+          "bytes": 418377,
+          "sha256": "24c1e8e4d23fd63d65774f3381e650a0a828d4cbedd751861007394f54aa5e1e",
+          "words": 19
+        },
+        {
+          "file": "002-261-262",
+          "first": 261,
+          "last": 262,
+          "startMs": 6355800.816,
+          "endMs": 6409874.286,
+          "timings": [
+            6355980,
+            6409756
+          ],
+          "offset": 101699500,
+          "bytes": 865175,
+          "sha256": "a521c45be74194b93b9474065beea09ac4799f13ab87e138308d263cf4532282",
+          "words": 50
+        }
+      ]
+    },
+    "3": {
+      "source": "https://server11.mp3quran.net/yasser/003.mp3",
+      "sha256": "c11f9be3807af64503f84ab3ed85a68513cd253aa346522faeb7787c550469d4",
+      "clips": [
+        {
+          "file": "003-159",
+          "first": 159,
+          "last": 159,
+          "startMs": 3408666.122,
+          "endMs": 3437897.143,
+          "timings": [
+            3408810,
+            3437817
+          ],
+          "offset": 54545342,
+          "bytes": 467697,
+          "sha256": "38a6b1f0780c26da8dc3ab7fb6c5bf61185b505d2148b5a3f752a7bab9e09e13",
+          "words": 30
+        }
+      ]
+    },
+    "4": {
+      "source": "https://server11.mp3quran.net/yasser/004.mp3",
+      "sha256": "1c7f63838cf665b7fcc8a2533c75de126b4c6cd4ae7838fbef6791c0f9592449",
+      "clips": [
+        {
+          "file": "004-57-58",
+          "first": 57,
+          "last": 58,
+          "startMs": 1541736.0,
+          "endMs": 1610460.0,
+          "timings": [
+            1541890,
+            1610219
+          ],
+          "offset": 5262270,
+          "bytes": 233208,
+          "sha256": "d83d60ec5fa3857f3dbcdc640295d286aca5b74078041ee90442f2073dbe3ab5",
+          "words": 51
+        }
+      ]
+    },
+    "5": {
+      "source": "https://server11.mp3quran.net/yasser/005.mp3",
+      "sha256": "48332d99dea45700384c918707361c33162fdb5f31941fd6e3950935cb7139c3",
+      "clips": [
+        {
+          "file": "005-2",
+          "first": 2,
+          "last": 2,
+          "startMs": 29257.143,
+          "endMs": 88111.02,
+          "timings": [
+            29490,
+            87905
+          ],
+          "offset": 474801,
+          "bytes": 941662,
+          "sha256": "4bc1da524f4a1d566c0d3dac87c0f3ef8958acd90fdcc77acf00fc394513dd78",
+          "words": 54
+        }
+      ]
+    },
+    "6": {
+      "source": "https://server11.mp3quran.net/yasser/006.mp3",
+      "sha256": "e0922de8edaa959c56be5488f515219007559bd030308cf7fae991a793a0bf35",
+      "clips": [
+        {
+          "file": "006-59-60",
+          "first": 59,
+          "last": 60,
+          "startMs": 1114253.061,
+          "endMs": 1178096.327,
+          "timings": [
+            1114330,
+            1178023
+          ],
+          "offset": 17834734,
+          "bytes": 1021492,
+          "sha256": "1d32339ec149d9c675635109d86b8886a786ceb38cc01d02ffa79e01e13b7692",
+          "words": 60
+        },
+        {
+          "file": "006-65",
+          "first": 65,
+          "last": 65,
+          "startMs": 1242174.694,
+          "endMs": 1285198.367,
+          "timings": [
+            1242350,
+            1285103
+          ],
+          "offset": 19881480,
+          "bytes": 688378,
+          "sha256": "6503aa7b71f1e035bd4bc23348b0a51df53ebf74dcb9628e440617029cf19427",
+          "words": 43
+        },
+        {
+          "file": "006-96-98",
+          "first": 96,
+          "last": 98,
+          "startMs": 1979637.551,
+          "endMs": 2026109.388,
+          "timings": [
+            1979780,
+            2026021
+          ],
+          "offset": 31680885,
+          "bytes": 743550,
+          "sha256": "6afedfc20f8f4846a2609ec18a88afa7f6572f5bd63ec9ed1ea25bd48e497b8e",
+          "words": 41
+        },
+        {
+          "file": "006-160",
+          "first": 160,
+          "last": 160,
+          "startMs": 3502367.347,
+          "endMs": 3522690.612,
+          "timings": [
+            3502540,
+            3522579
+          ],
+          "offset": 56044562,
+          "bytes": 325172,
+          "sha256": "dc17a59af2745655ebab5a7781a81bab29d186ffaf42704011f52a2d085b5445",
+          "words": 16
+        },
+        {
+          "file": "006-162",
+          "first": 162,
+          "last": 162,
+          "startMs": 3542256.327,
+          "endMs": 3552052.245,
+          "timings": [
+            3542460,
+            3552019
+          ],
+          "offset": 56682786,
+          "bytes": 156734,
+          "sha256": "9308d477f8e1568cc27bc5cd65cd658130f35ad3119e2ba423b05585025d1158",
+          "words": 9
+        }
+      ]
+    },
+    "7": {
+      "source": "https://server11.mp3quran.net/yasser/007.mp3",
+      "sha256": "137b9939e8c2f4fbefcf19a5bf21c486fa2bb05d2dc4c21f82e7a246d14cbaad",
+      "clips": [
+        {
+          "file": "007-179-181",
+          "first": 179,
+          "last": 181,
+          "startMs": 3779657.143,
+          "endMs": 3854210.612,
+          "timings": [
+            3779750,
+            3854120
+          ],
+          "offset": 60481199,
+          "bytes": 1192855,
+          "sha256": "67e440386f54edd9f6dee2273e1acc6a20170b3543e8e873813d6ca1c13ce92a",
+          "words": 62
+        }
+      ]
+    },
+    "9": {
+      "source": "https://server11.mp3quran.net/yasser/009.mp3",
+      "sha256": "0a5a17ad52805b5afe97ba5306ad422f571e3bd44a2fce25a7e7d09ba9bc207b",
+      "clips": [
+        {
+          "file": "009-36",
+          "first": 36,
+          "last": 36,
+          "startMs": 872698.776,
+          "endMs": 923977.143,
+          "timings": [
+            872900,
+            923798
+          ],
+          "offset": 13969866,
+          "bytes": 820454,
+          "sha256": "87a7ae0865abe299768bd292306260a1422dd9f3665cc17467d840ed2ad05cf5",
+          "words": 39
+        }
+      ]
+    },
+    "10": {
+      "source": "https://server11.mp3quran.net/yasser/010.mp3",
+      "sha256": "485ef78c4733891fb9dd8ec9b6d0d14ba58c862b184ae278c449aa9579e5c2f5",
+      "clips": [
+        {
+          "file": "010-5",
+          "first": 5,
+          "last": 5,
+          "startMs": 109583.673,
+          "endMs": 136646.531,
+          "timings": [
+            109840,
+            136586
+          ],
+          "offset": 1760020,
+          "bytes": 433006,
+          "sha256": "9583bf98ea346281f37a5d2a8fea109e79fc53617166972b8f53c03d00c32b67",
+          "words": 25
+        }
+      ]
+    },
+    "13": {
+      "source": "https://server11.mp3quran.net/yasser/013.mp3",
+      "sha256": "002028305f6af4e8190d8d86471e2671d50d9689b7f6f9f0eeefa33df34c0d91",
+      "clips": [
+        {
+          "file": "013-2",
+          "first": 2,
+          "last": 2,
+          "startMs": 30902.857,
+          "endMs": 58671.02,
+          "timings": [
+            31130,
+            58546
+          ],
+          "offset": 501129,
+          "bytes": 444291,
+          "sha256": "5d1f77eeebf8c2e0e0da261fd27dab016f3dba4dad4234c7dc8e67972c66143f",
+          "words": 26
+        },
+        {
+          "file": "013-4",
+          "first": 4,
+          "last": 4,
+          "startMs": 82860.408,
+          "endMs": 117942.857,
+          "timings": [
+            82990,
+            117826
+          ],
+          "offset": 1332450,
+          "bytes": 561319,
+          "sha256": "4f7d4e539b59c168c848f27a38bd8cee7d346f97b2dcc3278e680fabf37c5ff7",
+          "words": 30
+        },
+        {
+          "file": "013-17",
+          "first": 17,
+          "last": 17,
+          "startMs": 389877.551,
+          "endMs": 436401.633,
+          "timings": [
+            390110,
+            436270
+          ],
+          "offset": 6244724,
+          "bytes": 744386,
+          "sha256": "78850b5e8df3843df17883e2da50988b7b5b5f767cd5f1512bc81d2f72ee1c98",
+          "words": 42
+        }
+      ]
+    },
+    "15": {
+      "source": "https://server11.mp3quran.net/yasser/015.mp3",
+      "sha256": "cb060bb9aecab5168b35da70dbde4065e89b7f75cc26905b26847349c70b43d8",
+      "clips": [
+        {
+          "file": "015-16-17",
+          "first": 16,
+          "last": 17,
+          "startMs": 134321.633,
+          "endMs": 152528.98,
+          "timings": [
+            134500,
+            152426
+          ],
+          "offset": 2155830,
+          "bytes": 291317,
+          "sha256": "8f7a4f0bcc77a5c21a8dbcf2ef5357ec2e01591f7bd8160fd91660d7581ec1c7",
+          "words": 13
+        },
+        {
+          "file": "015-19",
+          "first": 19,
+          "last": 19,
+          "startMs": 159399.184,
+          "endMs": 172094.694,
+          "timings": [
+            159510,
+            171986
+          ],
+          "offset": 2557070,
+          "bytes": 203129,
+          "sha256": "7a3e324fc8ce19593bdd97bddc0be51ba9493783c2310dfd9557efdb22cb8aae",
+          "words": 11
+        },
+        {
+          "file": "015-21",
+          "first": 21,
+          "last": 21,
+          "startMs": 179226.122,
+          "endMs": 195813.878,
+          "timings": [
+            179350,
+            195706
+          ],
+          "offset": 2874301,
+          "bytes": 265405,
+          "sha256": "09352e506fed980d1ab213eff6a155334de258b7d6cde2614ebd690652abc5b1",
+          "words": 11
+        }
+      ]
+    },
+    "16": {
+      "source": "https://server11.mp3quran.net/yasser/016.mp3",
+      "sha256": "79d5b2a398aafe7a131d41bcf67702811d0009a3ed1389e5a4ad3425b8ab9d0e",
+      "clips": [
+        {
+          "file": "016-16",
+          "first": 16,
+          "last": 16,
+          "startMs": 206158.367,
+          "endMs": 212845.714,
+          "timings": [
+            206270,
+            212787
+          ],
+          "offset": 3305217,
+          "bytes": 106998,
+          "sha256": "6f13367a7e25138f14ac0dd69af4cc9faa2fb97122ee38c754cc068754c26178",
+          "words": 4
+        },
+        {
+          "file": "016-18",
+          "first": 18,
+          "last": 18,
+          "startMs": 219480.816,
+          "endMs": 230452.245,
+          "timings": [
+            219620,
+            230267
+          ],
+          "offset": 3518377,
+          "bytes": 175542,
+          "sha256": "90aa7a354b5efaf8a5a3902a9318b85114e49b4c656d6dd3b678479aabc6f25e",
+          "words": 10
+        },
+        {
+          "file": "016-53",
+          "first": 53,
+          "last": 53,
+          "startMs": 788897.959,
+          "endMs": 802586.122,
+          "timings": [
+            789040,
+            802471
+          ],
+          "offset": 12629051,
+          "bytes": 219010,
+          "sha256": "6a4a706ff2938ca8767b35b2eaba77207d585ed709e0065293705aa12a619bb8",
+          "words": 12
+        },
+        {
+          "file": "016-78",
+          "first": 78,
+          "last": 78,
+          "startMs": 1257351.837,
+          "endMs": 1275010.612,
+          "timings": [
+            1257490,
+            1274914
+          ],
+          "offset": 20124313,
+          "bytes": 282540,
+          "sha256": "f16e1baf5b6863db4b6b889df600aa027bd30d0d738c75a4510288bc848e3776",
+          "words": 15
+        },
+        {
+          "file": "016-90",
+          "first": 90,
+          "last": 90,
+          "startMs": 1470902.857,
+          "endMs": 1488195.918,
+          "timings": [
+            1471150,
+            1488116
+          ],
+          "offset": 23541129,
+          "bytes": 276689,
+          "sha256": "f19a3c133b921fcaf5fb1e2ddb981ef876edcf7c0d8f0b3aaa9bc368f9135971",
+          "words": 16
+        }
+      ]
+    },
+    "17": {
+      "source": "https://server11.mp3quran.net/yasser/017.mp3",
+      "sha256": "dc0738346941c3c3544dd223bb56e79fdcc7c272913f2834f6fe874a935da17b",
+      "clips": [
+        {
+          "file": "017-35",
+          "first": 35,
+          "last": 35,
+          "startMs": 594024.49,
+          "endMs": 605701.224,
+          "timings": [
+            594170,
+            605541
+          ],
+          "offset": 9511075,
+          "bytes": 186828,
+          "sha256": "c61b1105759d2b2117026e7ad7701a3e6761eeb5a49f83a1d05e1a51fff04839",
+          "words": 11
+        },
+        {
+          "file": "017-36",
+          "first": 36,
+          "last": 36,
+          "startMs": 605701.224,
+          "endMs": 618971.429,
+          "timings": [
+            605880,
+            618861
+          ],
+          "offset": 9697903,
+          "bytes": 212323,
+          "sha256": "d2a628d6f7fe2912a149b32f6123aa0cd294d62e7bd1e7569a8190efe6fd58b9",
+          "words": 16
+        }
+      ]
+    },
+    "21": {
+      "source": "https://server11.mp3quran.net/yasser/021.mp3",
+      "sha256": "1125338d1deb1c461e2879d684ed474a579bd93fd873fc55fd9792d7f378bb39",
+      "clips": [
+        {
+          "file": "021-33",
+          "first": 33,
+          "last": 33,
+          "startMs": 383399.184,
+          "endMs": 394370.612,
+          "timings": [
+            383470,
+            394305
+          ],
+          "offset": 6141073,
+          "bytes": 175543,
+          "sha256": "c4218ec5cbbb6381408c4964788ab7598330ac0d931c8139879403ffba9f9b93",
+          "words": 11
+        }
+      ]
+    },
+    "22": {
+      "source": "https://server11.mp3quran.net/yasser/022.mp3",
+      "sha256": "5deeed0999dadf6a11e86a758b75a8e7f4fd39a31b5cf366df84af46603c0c0d",
+      "clips": [
+        {
+          "file": "022-63",
+          "first": 63,
+          "last": 63,
+          "startMs": 1160280.816,
+          "endMs": 1186063.673,
+          "timings": [
+            1160470,
+            1185971
+          ],
+          "offset": 18571177,
+          "bytes": 412525,
+          "sha256": "ff5cb016a4543e7b25ca5b5f458815486d40ce8df5291f268278905c3b0a323a",
+          "words": 23
+        }
+      ]
+    },
+    "23": {
+      "source": "https://server11.mp3quran.net/yasser/023.mp3",
+      "sha256": "e660249183bde43366f1e9c125bea6356a9487dc3c9b5812783863cc04f01f44",
+      "clips": [
+        {
+          "file": "023-18",
+          "first": 18,
+          "last": 18,
+          "startMs": 132545.306,
+          "endMs": 150413.061,
+          "timings": [
+            132610,
+            150305
+          ],
+          "offset": 2127412,
+          "bytes": 285885,
+          "sha256": "af8003abb7a109d5e1c1776432d79581650b6b13256db6ff2d1ae0d59c734ab9",
+          "words": 13
+        }
+      ]
+    },
+    "24": {
+      "source": "https://server11.mp3quran.net/yasser/024.mp3",
+      "sha256": "aa3b7e4192581c92bd811bb5a5ed04fb5d5e64985828a532cb7b5a0e63b4271a",
+      "clips": [
+        {
+          "file": "024-35",
+          "first": 35,
+          "last": 35,
+          "startMs": 718158.367,
+          "endMs": 786024.49,
+          "timings": [
+            718364,
+            785896
+          ],
+          "offset": 11497216,
+          "bytes": 1085858,
+          "sha256": "ae0f79c3eb88e113c5d3bffa6a800444a201f596751e29dbe93d3f8151a483b9",
+          "words": 52
+        },
+        {
+          "file": "024-43",
+          "first": 43,
+          "last": 43,
+          "startMs": 954044.082,
+          "endMs": 995604.898,
+          "timings": [
+            954230,
+            995494
+          ],
+          "offset": 15271388,
+          "bytes": 664973,
+          "sha256": "bd9cb3e81d03f799cf755bb75f253edf435f0ac7aa76a13305f76e79d8d9402d",
+          "words": 38
+        },
+        {
+          "file": "024-44",
+          "first": 44,
+          "last": 44,
+          "startMs": 995604.898,
+          "endMs": 1008431.02,
+          "timings": [
+            995770,
+            1008294
+          ],
+          "offset": 15936361,
+          "bytes": 205218,
+          "sha256": "e40bb5941104baf9ec6ea59b3ec10a7374020d8ff2ff66178d4711c23f049881",
+          "words": 10
+        }
+      ]
+    },
+    "25": {
+      "source": "https://server11.mp3quran.net/yasser/025.mp3",
+      "sha256": "b0819779bd9e02181859fdabab550c775890406f790d7a2c432b527e3eb71885",
+      "clips": [
+        {
+          "file": "025-2",
+          "first": 2,
+          "last": 2,
+          "startMs": 12016.327,
+          "endMs": 28734.694,
+          "timings": [
+            12120,
+            28625
+          ],
+          "offset": 198947,
+          "bytes": 267494,
+          "sha256": "1e2071d236de93aba99cf4e5aebd9ecc3a62ffdb399398d52df739579837210e",
+          "words": 19
+        },
+        {
+          "file": "025-31",
+          "first": 31,
+          "last": 31,
+          "startMs": 437733.878,
+          "endMs": 451709.388,
+          "timings": [
+            437930,
+            451505
+          ],
+          "offset": 7010428,
+          "bytes": 223608,
+          "sha256": "a68a4454ba70690a58c3dadc13276af51dace234d8b9066a6fad60a7032244dc",
+          "words": 11
+        },
+        {
+          "file": "025-44-46",
+          "first": 44,
+          "last": 46,
+          "startMs": 598517.551,
+          "endMs": 631536.327,
+          "timings": [
+            598700,
+            631345
+          ],
+          "offset": 9582966,
+          "bytes": 528301,
+          "sha256": "dbc147d9222fc01646262f70a5f12e33d5be17ba8bcc0ea8093502fc8f8cda9a",
+          "words": 36
+        },
+        {
+          "file": "025-67",
+          "first": 67,
+          "last": 67,
+          "startMs": 880195.918,
+          "endMs": 891585.306,
+          "timings": [
+            880360,
+            891384
+          ],
+          "offset": 14089820,
+          "bytes": 182230,
+          "sha256": "db0a8ff3adf4b06b1f3c76e40b4a5e0ebb39a329f09db90e2cedd7aad0d88729",
+          "words": 11
+        }
+      ]
+    },
+    "26": {
+      "source": "https://server11.mp3quran.net/yasser/026.mp3",
+      "sha256": "140b8e188fbeb7ee902e68737a1745845915e5d6c7f648bdcd7a0d0ae04b9827",
+      "clips": [
+        {
+          "file": "026-180-183",
+          "first": 180,
+          "last": 183,
+          "startMs": 1234076.735,
+          "endMs": 1264222.041,
+          "timings": [
+            1234180,
+            1264095
+          ],
+          "offset": 19751916,
+          "bytes": 482325,
+          "sha256": "f305b649a62329c4a8078c0a228fad9cb9c5c89b617abb62f1a2d0725ece3fd7",
+          "words": 29
+        }
+      ]
+    },
+    "30": {
+      "source": "https://server11.mp3quran.net/yasser/030.mp3",
+      "sha256": "5af5247bbe5a2118d740c98d6ff59312efeb78f02a1f87825a85e5526734be7d",
+      "clips": [
+        {
+          "file": "030-45-46",
+          "first": 45,
+          "last": 46,
+          "startMs": 709067.755,
+          "endMs": 743314.286,
+          "timings": [
+            709170,
+            743200
+          ],
+          "offset": 11351767,
+          "bytes": 547944,
+          "sha256": "ae64dd78bdd2a3fee6ea0541460ebff06586ecf23598d2c1b61d1bec681bdb5d",
+          "words": 31
+        }
+      ]
+    },
+    "31": {
+      "source": "https://server11.mp3quran.net/yasser/031.mp3",
+      "sha256": "149da07184798a7fb0f5f017d1787b1133cc90e95476c9b59cef2fd89db93250",
+      "clips": [
+        {
+          "file": "031-13-14",
+          "first": 13,
+          "last": 14,
+          "startMs": 175908.571,
+          "endMs": 205714.286,
+          "timings": [
+            176050,
+            205587
+          ],
+          "offset": 2821220,
+          "bytes": 476891,
+          "sha256": "0bc4a1ce88691fadff15963c36ea3e65cd27558d05ab72db275e6fa356912dc4",
+          "words": 31
+        },
+        {
+          "file": "031-16",
+          "first": 16,
+          "last": 16,
+          "startMs": 233560.816,
+          "endMs": 265926.531,
+          "timings": [
+            233690,
+            265868
+          ],
+          "offset": 3743656,
+          "bytes": 517851,
+          "sha256": "108260d6088987d8c3af5171a2f5f55dd9771f9b53b14cfff13c688faf142a75",
+          "words": 33
+        }
+      ]
+    },
+    "35": {
+      "source": "https://server11.mp3quran.net/yasser/035.mp3",
+      "sha256": "7ec9a9db9646d9d5f934d0b2253d36124cf9708ade34f1a6ec4cbb15443683e2",
+      "clips": [
+        {
+          "file": "035-30",
+          "first": 30,
+          "last": 30,
+          "startMs": 588460.408,
+          "endMs": 601260.408,
+          "timings": [
+            588610,
+            601141
+          ],
+          "offset": 9422048,
+          "bytes": 204800,
+          "sha256": "84e891e774d3686f4d27f74cfdd1fa07b36d961d0280590be752ce0db5ed7f87",
+          "words": 8
+        }
+      ]
+    },
+    "36": {
+      "source": "https://server11.mp3quran.net/yasser/036.mp3",
+      "sha256": "6765bb5fbaef1330842f446a6d7209aa31d3abbc453ce91d4117f4906c42233e",
+      "clips": [
+        {
+          "file": "036-36",
+          "first": 36,
+          "last": 36,
+          "startMs": 368666.122,
+          "endMs": 385776.327,
+          "timings": [
+            368924,
+            385664
+          ],
+          "offset": 5905339,
+          "bytes": 273764,
+          "sha256": "bdc4f1064afe78bd295d332663ad5c0e3751355a3bef76f1f44071d8d888ce2f",
+          "words": 15
+        },
+        {
+          "file": "036-38-39",
+          "first": 38,
+          "last": 39,
+          "startMs": 394318.367,
+          "endMs": 409965.714,
+          "timings": [
+            394430,
+            409824
+          ],
+          "offset": 6315775,
+          "bytes": 250358,
+          "sha256": "bdb5af535166143f23b7f690086d60bbfe76407b484ff0ef93eb9beafc9612f0",
+          "words": 15
+        },
+        {
+          "file": "036-40",
+          "first": 40,
+          "last": 40,
+          "startMs": 409965.714,
+          "endMs": 427859.592,
+          "timings": [
+            410140,
+            427784
+          ],
+          "offset": 6566133,
+          "bytes": 286302,
+          "sha256": "e2a0f42f60a0cc5c3798dce8ec13f1d11d1c311de88721dc8302878c1a2569be",
+          "words": 15
+        }
+      ]
+    },
+    "39": {
+      "source": "https://server11.mp3quran.net/yasser/039.mp3",
+      "sha256": "894ca114abffe89c5f76c443a543aa085ca119747cb929527681425cd5a025fe",
+      "clips": [
+        {
+          "file": "039-62",
+          "first": 62,
+          "last": 62,
+          "startMs": 1105968.0,
+          "endMs": 1114584.0,
+          "timings": [
+            1106090,
+            1114511
+          ],
+          "offset": 17702199,
+          "bytes": 137856,
+          "sha256": "0dfbe6f537da5b49e7e1ef8b18c8761ec9f1fcfeceb2726015be6d4c7f06e17e",
+          "words": 9
+        }
+      ]
+    },
+    "42": {
+      "source": "https://server11.mp3quran.net/yasser/042.mp3",
+      "sha256": "14b97ffe652fdf1b163ba73bccfe1a57176a36b04c3dd1139ecaaab779423969",
+      "clips": [
+        {
+          "file": "042-11",
+          "first": 11,
+          "last": 11,
+          "startMs": 160391.837,
+          "endMs": 180480.0,
+          "timings": [
+            160600,
+            180385
+          ],
+          "offset": 2572955,
+          "bytes": 321411,
+          "sha256": "4d146a340b7149272c48e2a75b9c7b824a4f74b2b0886cd5d636a78304f9ffe3",
+          "words": 19
+        }
+      ]
+    },
+    "43": {
+      "source": "https://server11.mp3quran.net/yasser/043.mp3",
+      "sha256": "ceeba0b9c7ff763ac58847334ac48bffac585e1e3de988726ac78e4a186193e7",
+      "clips": [
+        {
+          "file": "043-13-16",
+          "first": 13,
+          "last": 16,
+          "startMs": 106631.837,
+          "endMs": 150569.796,
+          "timings": [
+            106710,
+            150465
+          ],
+          "offset": 1712796,
+          "bytes": 703007,
+          "sha256": "fe06d7133850a34e3c40027f9f5e1de9d5a21431bc5af33507dffdf03d8d2641",
+          "words": 41
+        }
+      ]
+    },
+    "50": {
+      "source": "https://server11.mp3quran.net/yasser/050.mp3",
+      "sha256": "a9f52ac0bdac1ca11c92e3837afedde5423c755fc8b75dd686353cf326fe56e3",
+      "clips": [
+        {
+          "file": "050-6",
+          "first": 6,
+          "last": 6,
+          "startMs": 46008.0,
+          "endMs": 68592.0,
+          "timings": [
+            46250,
+            68385
+          ],
+          "offset": 759602,
+          "bytes": 361344,
+          "sha256": "264128049ca69febcb61b61d553fd5e82f562311e22acee1162758f42f4d409e",
+          "words": 19
+        }
+      ]
+    },
+    "51": {
+      "source": "https://server11.mp3quran.net/yasser/051.mp3",
+      "sha256": "209ba9cf7dd751a8cef7ab0b0108ea84837899cf6a56c22d47a15ccf33d7fd9c",
+      "clips": [
+        {
+          "file": "051-18-19",
+          "first": 18,
+          "last": 19,
+          "startMs": 75650.612,
+          "endMs": 88215.51,
+          "timings": [
+            75740,
+            87988
+          ],
+          "offset": 1217096,
+          "bytes": 201039,
+          "sha256": "2b6cabadcb9780d48802f91e70a15b0ec174837a2a1e03c48459f38e93da2585",
+          "words": 8
+        },
+        {
+          "file": "051-49",
+          "first": 49,
+          "last": 49,
+          "startMs": 297299.592,
+          "endMs": 304039.184,
+          "timings": [
+            297360,
+            303916
+          ],
+          "offset": 4763480,
+          "bytes": 107833,
+          "sha256": "27af19e96d40d23cbfb5e0c2a32ed4b0eba4e8100e68ca6cb8ecb10823bd796f",
+          "words": 7
+        },
+        {
+          "file": "051-58-59",
+          "first": 58,
+          "last": 59,
+          "startMs": 379010.612,
+          "endMs": 396564.898,
+          "timings": [
+            379130,
+            396479
+          ],
+          "offset": 6070856,
+          "bytes": 280869,
+          "sha256": "6bd93659f50173e11af25320fb27b196aaaa2afcc277408fe2c0825241097b11",
+          "words": 16
+        }
+      ]
+    },
+    "54": {
+      "source": "https://server11.mp3quran.net/yasser/054.mp3",
+      "sha256": "81fccd39d40444969d987adc5c1303f90b5a686d0b379f9a8cc0595e8a88f99d",
+      "clips": [
+        {
+          "file": "054-49",
+          "first": 49,
+          "last": 49,
+          "startMs": 355761.633,
+          "endMs": 360437.551,
+          "timings": [
+            355960,
+            360289
+          ],
+          "offset": 5698871,
+          "bytes": 74814,
+          "sha256": "1eff591989ae7d77198ffe4264b16409192566716d955460abb07d73195b6466",
+          "words": 5
+        }
+      ]
+    },
+    "55": {
+      "source": "https://server11.mp3quran.net/yasser/055.mp3",
+      "sha256": "897ed216746b3ce5ee6ab7f30a140ebd6b74342f3abacbfc40c59e011648ac3e",
+      "clips": [
+        {
+          "file": "055-5",
+          "first": 5,
+          "last": 5,
+          "startMs": 18364.082,
+          "endMs": 22465.306,
+          "timings": [
+            18530,
+            22384
+          ],
+          "offset": 300511,
+          "bytes": 65619,
+          "sha256": "6a7828e949c197263794ed20a4a52e7131037fa56a14f1a2d084d520aa4e27ce",
+          "words": 3
+        },
+        {
+          "file": "055-7-9",
+          "first": 7,
+          "last": 9,
+          "startMs": 27245.714,
+          "endMs": 44512.653,
+          "timings": [
+            27350,
+            44424
+          ],
+          "offset": 442617,
+          "bytes": 276271,
+          "sha256": "b63e43ee022f069e509e351e00cac6aa81791ef508b7694cc664525501ff2c33",
+          "words": 14
+        }
+      ]
+    },
+    "57": {
+      "source": "https://server11.mp3quran.net/yasser/057.mp3",
+      "sha256": "690e6a2bd2a1b5f3587a7b7ad2ec013dea05cdaa2ecb468d93beaa4871af340f",
+      "clips": [
+        {
+          "file": "057-3",
+          "first": 3,
+          "last": 3,
+          "startMs": 20871.837,
+          "endMs": 34977.959,
+          "timings": [
+            21120,
+            34905
+          ],
+          "offset": 340634,
+          "bytes": 225698,
+          "sha256": "d786e96f4f4014fad066209e6ca8ba2e11632033d9409593dc348008062394df",
+          "words": 14
+        },
+        {
+          "file": "057-6",
+          "first": 6,
+          "last": 6,
+          "startMs": 78419.592,
+          "endMs": 91010.612,
+          "timings": [
+            78590,
+            90905
+          ],
+          "offset": 1261398,
+          "bytes": 201456,
+          "sha256": "0e14f762bba722c8554b679d0547b57ad27b1738495373fab08c0492ebd4decb",
+          "words": 12
+        }
+      ]
+    },
+    "59": {
+      "source": "https://server11.mp3quran.net/yasser/059.mp3",
+      "sha256": "583e663d569778b9ecdf66592f2efbf4c6f65407313bdde526799d1f8163469e",
+      "clips": [
+        {
+          "file": "059-22",
+          "first": 22,
+          "last": 22,
+          "startMs": 493975.51,
+          "endMs": 510902.857,
+          "timings": [
+            494110,
+            510851
+          ],
+          "offset": 7910293,
+          "bytes": 270837,
+          "sha256": "a7d06dc5ea728a0379d0910d36e457f54e5e3426aed2623989f714e0805517ae",
+          "words": 16
+        },
+        {
+          "file": "059-24",
+          "first": 24,
+          "last": 24,
+          "startMs": 536502.857,
+          "endMs": 562703.673,
+          "timings": [
+            536600,
+            562198
+          ],
+          "offset": 8590730,
+          "bytes": 419213,
+          "sha256": "394bad4db654427b4f1d9b23de29ff414e0aaf3b76c63428c22d3f487178062f",
+          "words": 19
+        }
+      ]
+    },
+    "67": {
+      "source": "https://server11.mp3quran.net/yasser/067.mp3",
+      "sha256": "a5f4312a63c77c9f831a9a1afb741c6a1d6197fdbb32908e2135ef3408fe9911",
+      "clips": [
+        {
+          "file": "067-3",
+          "first": 3,
+          "last": 3,
+          "startMs": 26749.388,
+          "endMs": 43154.286,
+          "timings": [
+            26940,
+            42943
+          ],
+          "offset": 434674,
+          "bytes": 262478,
+          "sha256": "5c424c0350e8aadd6dbf048fc8a6c838af99cb13a04701f35901bb283fb64a2f",
+          "words": 18
+        }
+      ]
+    },
+    "71": {
+      "source": "https://server11.mp3quran.net/yasser/071.mp3",
+      "sha256": "c8b01f1fd605139f0b9b96995309ce484d9357b1d3942148cecc7e0970467a3c",
+      "clips": [
+        {
+          "file": "071-18-20",
+          "first": 18,
+          "last": 20,
+          "startMs": 155193.469,
+          "endMs": 172617.143,
+          "timings": [
+            155330,
+            172400
+          ],
+          "offset": 2489776,
+          "bytes": 278779,
+          "sha256": "5f5032b38d3bf8f41c6257fe4c95d307c344800b97f6baed829a457008eb7487",
+          "words": 14
+        }
+      ]
+    },
+    "73": {
+      "source": "https://server11.mp3quran.net/yasser/073.mp3",
+      "sha256": "81b20d4e8d9cb7e918d1d28d9d655099a589ca593de5a40a453c54edf4b74ed5",
+      "clips": [
+        {
+          "file": "073-20",
+          "first": 20,
+          "last": 20,
+          "startMs": 139180.408,
+          "endMs": 224391.836,
+          "timings": [
+            139420,
+            224150
+          ],
+          "offset": 2233575,
+          "bytes": 1363383,
+          "sha256": "c49a986a1cefec632869957d2e5a4b0c3259589e32f0254f8dc9f876e78dc71e",
+          "words": 86
+        }
+      ]
+    },
+    "80": {
+      "source": "https://server11.mp3quran.net/yasser/080.mp3",
+      "sha256": "59ff0f7a2af63262e6fbeac35ff0bf6255c83b7940dab95d7fa747f3cc9b9f08",
+      "clips": [
+        {
+          "file": "080-24-27",
+          "first": 24,
+          "last": 27,
+          "startMs": 88528.98,
+          "endMs": 108277.551,
+          "timings": [
+            88680,
+            108142
+          ],
+          "offset": 1423146,
+          "bytes": 315977,
+          "sha256": "7c1900fcae263ac443da0730d2ecc3de1e3b1557f45c4ee3a8c038d732a19ee3",
+          "words": 15
+        }
+      ]
+    },
+    "89": {
+      "source": "https://server11.mp3quran.net/yasser/089.mp3",
+      "sha256": "1929b4e8ecfb510ab47810021e39486faa29295889d5762e05d99209c6e70bfc",
+      "clips": [
+        {
+          "file": "089-1-4",
+          "first": 1,
+          "last": 4,
+          "startMs": 0.0,
+          "endMs": 8071.837,
+          "timings": [
+            9,
+            7904
+          ],
+          "offset": 0,
+          "bytes": 135833,
+          "sha256": "669544c39b7ed0c921550e831e7831e7db4fafc8478dcb06550703e0c8c9ace4",
+          "words": 8
+        }
+      ]
+    },
+    "97": {
+      "source": "https://server11.mp3quran.net/yasser/097.mp3",
+      "sha256": "b172d26d9f9ca68998e772424134b841446bc58d33f0112613e1c6905570939c",
+      "clips": [
+        {
+          "file": "097-3",
+          "first": 3,
+          "last": 3,
+          "startMs": 12982.857,
+          "endMs": 17580.408,
+          "timings": [
+            13170,
+            17470
+          ],
+          "offset": 214409,
+          "bytes": 73561,
+          "sha256": "b4a5f808dc61732b387b06f68550a401eedbc7d3a89fd4834852e80ac315a124",
+          "words": 6
+        }
+      ]
+    },
+    "99": {
+      "source": "https://server11.mp3quran.net/yasser/099.mp3",
+      "sha256": "d65adad13aecfc991641691f3a19cd8fa281a35a278b2368c59879d291e89613",
+      "clips": [
+        {
+          "file": "099-7",
+          "first": 7,
+          "last": 7,
+          "startMs": 39758.367,
+          "endMs": 47046.531,
+          "timings": [
+            39960,
+            46880
+          ],
+          "offset": 642821,
+          "bytes": 116611,
+          "sha256": "3035ec3f5086525b83f6df0b210be61ae905061892e6b6a297e9749f965009f1",
+          "words": 6
+        }
+      ]
+    },
+    "103": {
+      "source": "https://server11.mp3quran.net/yasser/103.mp3",
+      "sha256": "fdbfa7dd04bed3af630ef4aa2644373c2fcbd2f447cd45a517a06875aebf069f",
+      "clips": [
+        {
+          "file": "103-1-3",
+          "first": 1,
+          "last": 3,
+          "startMs": 0.0,
+          "endMs": 17110.204,
+          "timings": [
+            30,
+            17110
+          ],
+          "offset": 0,
+          "bytes": 280447,
+          "sha256": "fdbfa7dd04bed3af630ef4aa2644373c2fcbd2f447cd45a517a06875aebf069f",
+          "words": 16
+        }
+      ]
+    },
+    "112": {
+      "source": "https://server11.mp3quran.net/yasser/112.mp3",
+      "sha256": "34888ed503996c7a6d97a95f3c35e793aaf3e856f482682e66bd98c7b661eddd",
+      "clips": [
+        {
+          "file": "112-1-4",
+          "first": 1,
+          "last": 4,
+          "startMs": 0.0,
+          "endMs": 11415.51,
+          "timings": [
+            0,
+            11416
+          ],
+          "offset": 0,
+          "bytes": 189334,
+          "sha256": "34888ed503996c7a6d97a95f3c35e793aaf3e856f482682e66bd98c7b661eddd",
+          "words": 15
+        }
+      ]
+    }
+  }
+}
