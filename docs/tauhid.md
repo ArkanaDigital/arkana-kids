@@ -1,186 +1,227 @@
-# Tauhid di dalam permainan
+# Tauhid dan Tanda di Arkana Kids
 
-Panduan untuk siapa pun yang menulis atau mengubah isi keislaman di “Kila dan Tujuh Cahaya”. Isinya ada di
-`web/petualangan/tanda.mjs` dan dijaga `tests/tanda.test.mjs`. Aturan cerita ada di [petualangan.md](petualangan.md).
+**Versi 1 · 30 Desember 2026.** Rujukan Al-Qur’an dan enam riwayat sahih di bawah telah dicatat. Penelaahan
+ahli agama untuk pemilihan dalil, renungan, nama Allah dan bahasa anak masih diperlukan. Kecocokan model IPA
+juga membutuhkan telaah guru sains. Tidak ada persetujuan ahli yang disimpulkan dari hasil tes perangkat lunak.
 
-> **Belum diperiksa ahli agama.** Teks ayat sudah dicocokkan dengan sumbernya, tetapi pilihan ayat, renungan,
-> dan Asmaul Husna disusun oleh AI. Sebelum terbit, minta ustaz, ustazah, atau guru agama sekolah membaca
-> semuanya. Mulai dari bagian [Yang perlu dilihat ahli](#yang-perlu-dilihat-ahli).
+## Pendampingan
 
-## Yang eksplisit dan yang terasa
+Anak dapat langsung memilih kelas. Meja Kila menyajikan kegiatan dengan benda biasa. Anak dapat mencoba lagi,
+membatalkan tindakan atau membuka petunjuk. Pengamatan, penjelasan dan pertanyaan ada pada kartu yang terpisah
+dari alat permainan. Anak tidak perlu menjawab atau mengucapkan apa pun. Hanya kemajuan pekerjaan yang dicatat.
+Peta dan jurnal Tauhid memakai T0–T6. Jurnal IPA memakai S0–S6 beserta cabangnya dan F4–F6. Koleksi Matematika
+tetap memakai nama dan kunci penyimpanan lama.
 
-| Eksplisit: didengar dan dilihat anak | Terasa: tidak diterangkan kepada anak |
-|---|---|
-| Bismillah, alhamdulillah, salam, insya Allah, masya Allah, subhanallah | Satu matahari, jadi semua bayangan searah. Bulan dan planet beredar di jalurnya |
-| Satu tanda per episode: amati, renungan, pertanyaan, ayat | Cahaya Kila adalah titipan, dan titipan dipakai untuk menolong |
-| Doa naik kendaraan sebelum kapal atau kereta berangkat | Timbangan jujur, pinjaman kembali, air tidak terbuang |
-| Satu Asmaul Husna, hanya bila maknanya pas | Yang paling akhir pulang tetap ditunggu |
+| Kegiatan | Yang dilakukan anak | Lanjutan bersama pendamping |
+|---|---|---|
+| T0 | Menuang dua takaran air dan memulihkan tumpahan | Mencontohkan syukur setelah minum |
+| T1 | Melengkapi rangkaian lentera dan roda jam mekanis | Membicarakan Allah sebagai Pencipta dan batas kegunaan alat |
+| T2 | Memisahkan bekal tersegel dari wadah kosong | Menyiapkan bekal dan belajar adab makan |
+| T3 | Memeriksa tanggal peta, arah jarum dan tanda pantul | Membedakan berdoa kepada Allah dengan meminta bantuan biasa |
+| T4 | Mencocokkan arsip dan mengakui data yang belum diketahui | Menelusuri nama Allah dari nas dan bertanya kepada guru |
+| T5 | Memperbaiki aliran dan memeriksa dua laporan | Menjaga niat sendiri tanpa menghakimi niat orang lain |
+| T6 | Memeriksa jalur dan menitipkan atau mengantar peti | Berusaha dan bertawakal saat rencana berubah |
 
-Kedua lapis dijelaskan terbuka kepada orang tua dan guru lewat `pendamping`, jadi halaman itu harus tampil di
-aplikasi. Jangan pernah menambahkan pesan tersembunyi atau tulisan yang dikilatkan.
+## Pedoman naskah
 
-## Menulis satu tanda
+- Gunakan Al-Qur’an dan Sunnah sahih. Setiap ayat wajib memiliki surah, nomor dan teks utuh.
+  Setiap hadis perlu kitab, bab, nomor, perawi, derajat dan penanda edisi yang dapat diperiksa.
+  Tahan matan dan terjemahan sampai redaksi, konteks, hak pakai serta suara ditelaah.
+- Tampilkan nas di halaman baca yang tenang dan hormati arah kanan ke kiri. Pisahkan penjelasan sendiri,
+  cerita dan terjemahan makna. Hindari ayat sajdah di dalam permainan. Pengamatan IPA dinilai dari bukti.
+  Hindari penggunaan ayat sebagai pembuktian teori. Jangan menebak nama atau sifat Allah dari ciptaan.
+- Satu Tanda memuat pengamatan, pengingat dan satu pertanyaan terbuka. Gunakan kalimat pendek.
+  Tanda Matematika dibatasi 12 kata per kalimat untuk TK, kelas 1 dan Main bebas, 16 kata untuk kelas 2–3,
+  22 kata untuk kelas 4–6. Pastikan pengamatan sesuai tahap misi, terutama E25, E26 dan E28.
+- Kila adalah lentera, Tera kompas dan Lipat kapal. Pertahankan bentuk benda dan mode polos.
+  Alat, pengukur, kotak, grafik dan panah boleh digunakan. Jangan tampilkan manusia, hewan, tumbuhan,
+  siluet atau figur makhluk hidup, termasuk hiasan dan pantulan. Untuk biologi gunakan laporan atau bagan abstrak.
+- Jangan menggambarkan atau memerankan Allah, nabi, sahabat, malaikat atau perkara gaib.
+  Jangan jadikan alat, warna, ikon, cahaya, bunyi atau tokoh sebagai perlambang Allah atau sifat-Nya.
+  Tidak ada kemampuan gaib, jimat, skor keimanan, pengakuan pribadi, atau doa sebagai tombol kekuatan.
+  Semua tujuan pembelajaran terbuka bagi pendamping.
 
-1. `amati`: satu kalimat tentang hal biasa yang benar-benar tampak saat itu.
-2. `renungan`: satu atau dua kalimat, dari matematika episode ke ciptaan, lalu ke Allah. Pakai arti lugas
-   ayatnya. Jangan menafsirkan, dan jangan memakai ayat sebagai bukti teori ilmiah.
-3. `tanya`: satu pertanyaan terbuka tanpa jawaban benar atau salah.
-4. `ayat`: pilih yang arti lugasnya cocok dengan matematikanya, lalu salin menurut cara di bawah.
-5. `asma`: hanya bila artinya ada di terjemahan Kemenag dan pas dengan isinya. Kalau ragu, `null`.
+## Sumber dan cara pemeriksaan
 
-Satu kalimat paling banyak 12 kata untuk TK, kelas 1, dan main bebas, 16 untuk kelas 2–3, 22 untuk kelas 4–6.
-Lihat letak langkah `tanda` di naskahnya. Tulis hanya yang sudah terjadi di titik itu, dan jangan menyebut jawaban
-bila masih ada percobaan sesudahnya (E25, E26, E28).
+[Unduhan Tanzil Project](https://tanzil.net/download/) menyediakan teks Arab [Uthmani versi 1.1](https://tanzil.net/).
+Berkas yang dipakai ialah [XML dengan tanda baca, tanda sajdah dan tatweel](https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&tatweel=true&quranType=uthmani&outType=xml&agree=true).
+SHA-256 berkas sumber saat diunduh adalah `8c5aeae20363a98f6963720d29fce040ca8b56a8e75f8b564c257fce7f6d0417`.
+Menurut [ketentuan Tanzil](https://tanzil.net/docs/Text_License), pertahankan teks apa adanya, nama sumber,
+tautan dan pemberitahuan hak cipta di `web/petualangan/tanda-ayat.mjs`. Untuk pembaruan ambil nilai
+`aya/@text` berdasarkan `sura/@index` dan `aya/@index`, satu paragraf per ayat. Jangan menyunting huruf atau harakat.
+Atribut basmalah pembuka surah tidak digabungkan dengan ayat pertama. Gunakan 1:1 untuk basmalah tersendiri.
 
-## Pagar
+Versi ini memuat 81 ayat unik. Lima puluh satu Tanda lama memakai 64 ayat unik. Basmalah dan ayat tentang
+perjalanan menjadikan jumlahnya 65. Konteks 43:13–14 di Jurnal sekarang utuh. Bacaan pada kartu menampilkan
+rujukan yang tetap dapat dibaca luring. Seluruh terjemahan lama beserta 51 rekaman artinya ditarik.
+Untuk pengamatan dan renungan, 102 klip dengan pasangan teks lama yang sama tetap dipetakan.
+`audio/voices.json` menandai klip yang ditarik dalam `withdrawn` agar asal dan durasi rekaman tetap dapat dilacak.
+Cocokkan suara per klip secara manual sebelum mencatat persetujuan.
 
-- Tidak ada yang menggambarkan atau melambangkan Allah, malaikat, nabi, atau sahabat. Karena itu jangan
-  menyandingkan nama An-Nur dengan lampu, atau nama yang berarti Maha Tinggi dengan ketinggian.
-- Bintang menunjukkan arah, bukan nasib. Hasil datang dari usaha, ukuran yang tepat, dan pertolongan Allah.
-- Tidak ada hadis, fatwa, ancaman, atau kalimat yang membuat anak merasa bersalah. Ayat sajdah dihindari.
-- Suara komputer hanya membacakan terjemahan, tidak pernah teks Arab.
-- **“Kami” punya dua arti.** Di ayat, “Kami” berarti Allah. Di surat penutup cerita, “Kami” berarti teman-teman di
-  Kota Balok. Naskah E42 harus menyebut penulis suratnya dengan jelas.
+**Rekaman nas.** Tilawah belum dikemas. Buka [Yasser Ad Dussary di Quran.com](https://quran.com/reciters/174)
+bersama pendamping saat daring. [Keterangan tim Quran.com](https://feedback.quran.com/reciters-request/p/permission-to-use-quran-recitations-by-mishary-alafasy-and-yasser-al-dosari-on-y)
+menjelaskan perlunya izin pemilik rekaman. Pastikan cakupan pemotongan per ayat, distribusi web dan penyimpanan
+luring sebelum memakai aset. Pertahankan nada dan tempo asli, tanpa TTS atau tiruan suara. Untuk hadis,
+periksa dahulu matan lengkap, harakat dan pembaca fusha bersama penelaah Arab. Gunakan Guru Lunetta untuk
+terjemahan Indonesia yang telah ditelaah. Beri jeda hening antarbahasa. Simpan bukti izin pribadi di luar Git.
 
-## Yang harus tampak di layar
+**Setiap revisi.** Catat penanda naskah, sumber, bahasa, pengisi suara, batas klip, hak pakai, tanggal telaah
+dan hasil perbaikan. Bila ada perubahan isi atau suara, buka kembali pemeriksaan terkait. Jalankan
+`node --test tests/tanda.test.mjs tests/tauhid.test.mjs tests/suara.test.mjs tests/voice-map.test.mjs`,
+`node qa/voice-flow.mjs --real-map`, `node qa/tauhid.mjs` dan `node qa/tauhid-offline.mjs`. Cocokkan kembali nas terhadap XML sebelum
+memperbarui sidik di tes, buat ulang paket luring dan naikkan versi cache.
 
-`amati` hanya jujur kalau bendanya terlihat dari tempat tandanya. Arahkan kamera lewat `titik.<tempat>.tanda`
-([petualangan-3d.md](petualangan-3d.md)). Kalau dunianya tidak bisa menampilkannya, ubah kalimatnya. Yang tidak
-disebut di sini sudah tampak dari percobaannya sendiri.
+## Rujukan hadis
 
-- **Bulan:** E04, E07 dan E18 (mengitari planet), E23 (sisi terang dan gelap), E27 (dua bulan berbeda laju di celah
-  kubah).
-- **Langit lain:** planet bersisi terang dan gelap di E02, tepi langit yang masih terang di E03, cincin planet di E08,
-  banyak bintang di E06, E13, E19, dan E39 (susunannya tidak berubah).
-- **Cahaya:** bayangan di E01, E09, E10, dan E22 (bergeser saat jam berjalan), cermin yang membelokkan sinar di E05,
-  semua peron kena matahari di E17, rak menyala di sepanjang rel di E19, serbuk kaca berkilau di E20, lembah terang di
-  E30, jejak cahaya di laut di E37, suar terlihat dari ruang mesin di E40.
-- **Air:** hujan ke beberapa saluran di E31, genangan di tepi rel di E34, tiga saluran rata dilihat dari menara di
-  E36, ombak di mulut teluk di E42.
-- **Darat dan awan:** pita di celah dilihat dari menara di E12, rumput berumpun di E16, kristal safir di E24, awan di
-  bawah kaki di E25, E26, dan E29, lumut dan rumput di tepi kolam di E33.
-- **Huruf Arab:** 44 dari 53 teks Arab di sini memakai tanda mushaf yang tidak dimuat banyak fon bawaan, dan huruf yang
-  membawa tandanya bisa **ikut hilang**: ر pada وَالْفَجْرِۙ, ن pada اَنْۢبَتَتْ. Karena itu aplikasi membawa fon Naskh sendiri
-  (`web/assets/naskh.woff2`, lisensi di `OFL.txt`), juga saat luring. Sudah dilihat di Chromium. Periksa lagi di Android,
-  iPhone, dan Windows sebelum terbit.
-- **Tanda petik:** terjemahan 112:1, 31:16, dan 43:13–14 sudah membawa petiknya sendiri, jadi kartu sebaiknya tidak
-  menambah petik lagi.
+Nomor mengikuti indeks Sunnah.com. Tautan digunakan untuk memeriksa sumber. Aplikasi menampilkan topik dan
+penanda hadis. Belum ada matan, terjemahan atau rekaman hadis yang disetujui.
 
-## Sumber dan pemeriksaan
-
-- **Sumber utama:** [Qur’an Kemenag](https://quran.kemenag.go.id/) dari Lajnah Pentashihan Mushaf Al-Qur’an (LPMQ),
-  dibaca 29 Desember 2026 oleh skrip yang membuka halaman publiknya satu per satu di peramban. Yang disalin adalah data
-  yang dimuat halaman itu, lalu dibandingkan dengan teks yang tampil. Permintaan langsung ke API situs ditolak (403).
-- **Edisi:** situs tidak menuliskannya. Redaksinya lebih baru daripada edisi Kemenag di api.quran.com (24:35 dulu
-  “(kepada) langit dan bumi”, sekarang “(pada) langit dan bumi”). Kemungkinan besar ini edisi penyempurnaan 2019,
-  tetapi belum dipastikan ke LPMQ.
-- **equran.id:** Arab dan terjemahan sama persis di 64 dari 64 ayat. Situs ini juga memakai teks Kemenag, jadi ini
-  membuktikan salinannya benar, bukan adanya terjemahan kedua.
-- **api.quran.com:** huruf Arab sama di 62 dari 64 ayat. Dua sisanya, 30:46 dan 59:22, hanya berbeda ejaan satu alif.
-  Harakatnya juga sama, kecuali cara menulis tanda di 1:1, 13:4, dan 73:20. Terjemahan di sana edisi lama: 3 ayat sama
-  kata demi kata, sisanya berbeda redaksi tetapi sejalan maknanya.
-- **Yang dilepas:** tanda ۞, tanda ruku‘, nomor catatan kaki, dan akhiran “(i).” pada tulisan Latin bismillah.
-  **Yang ditambahkan:** nomor akhir ayat bila lebih dari satu ayat, dan “…” bila hanya sebagian yang tampil. Kurung
-  penerjemah tidak diubah. Petik di 112:1 dan 31:16 tidak tertutup karena kutipannya berlanjut ke ayat berikutnya.
-- **Hak cipta:** situs mencantumkan “All Rights Reserved - LPMQ”. Pastikan izin pemakaiannya sebelum terbit, dan
-  pertimbangkan meminta pentashihan LPMQ.
-
-**Mengganti ayat.** Salin Arab dan terjemahannya dari situs Kemenag tanpa mengetik ulang, lalu bandingkan dengan
-equran.id. Potong hanya di batas kalimat atau anak kalimat, dan jangan sampai maknanya berubah. Jalankan
-`node --test tests/tanda.test.mjs`. Sidik baru yang disebut tes hanya boleh dipakai sesudah teksnya benar-benar
-dicocokkan. Terakhir, perbarui tabel di bawah.
-
-## Yang perlu dilihat ahli
-
-- **E28 (73:20):** ayat tentang salat malam dipakai untuk mengenalkan pecahan.
-- **E30 (17:36):** “diminta pertanggungjawabannya” disampaikan kepada anak sebagai “titipan Allah”.
-- **kastel (50:6):** aslinya pertanyaan untuk orang yang mengingkari, di sini menjadi ajakan mengamati langit.
-- **E24 (15:19) dan E29 (71:19–20):** “menghamparkan bumi”. Siapkan jawaban kalau anak bertanya tentang bentuk bumi.
-- **E35 (23:18):** ayatnya ditutup dengan kuasa Allah melenyapkan air. Renungan hanya membahas bagian awalnya.
-- **E36 (25:67):** kata “memuji” diambil dari rangkaian 25:63–67, bukan dari ayat itu sendiri.
-- **E41 (103:1–3):** hubungannya dengan debit dan jarak longgar, hanya lewat waktu dan kesabaran.
-- **E42 (43:13–14):** tanda muncul di dermaga, sesudah surat dibaca dan semua sudah pulang. Pastikan “kembali kepada
-  Allah” tidak menakutkan bagi anak yang sedang kehilangan seseorang.
-- **Asmaul Husna** yang tidak ada di ayat yang tampil: E09, E11, E13, E15, E24, E33, E39, dan angkasa.
-
-## Tabel ayat
-
-Semua halaman dibaca di quran.kemenag.go.id pada 29 Desember 2026. “Sama” berarti sama persis dengan yang tampil di
-permainan, sesudah hal di kolom catatan dilepas.
-
-| Kunci | Ayat dan halaman resminya | Surah | Tampil | equran.id, Arab dan terjemah | api.quran.com, huruf Arab | Catatan |
-|---|---|---|---|---|---|---|
-| E01 | [112:1](https://quran.kemenag.go.id/quran/per-ayat/surah/112?from=1&to=1) | Al-Ikhlas | utuh | sama | sama | – |
-| E02 | [51:49](https://quran.kemenag.go.id/quran/per-ayat/surah/51?from=49&to=49) | Az-Zariyat | utuh | sama | sama | – |
-| E03 | [57:6](https://quran.kemenag.go.id/quran/per-ayat/surah/57?from=6&to=6) | Al-Hadid | utuh | sama | sama | – |
-| E04 | [9:36](https://quran.kemenag.go.id/quran/per-ayat/surah/9?from=36&to=36) | At-Taubah | bagian awal | sama | sama | nomor catatan kaki 326 dilepas |
-| E05 | [24:35](https://quran.kemenag.go.id/quran/per-ayat/surah/24?from=35&to=35) | An-Nur | bagian awal | sama | sama | tanda ۞ dilepas |
-| E06 | [16:18](https://quran.kemenag.go.id/quran/per-ayat/surah/16?from=18&to=18) | An-Nahl | utuh | sama | sama | – |
-| E07 | [36:40](https://quran.kemenag.go.id/quran/per-ayat/surah/36?from=40&to=40) | Yasin | utuh | sama | sama | – |
-| E08 | [99:7](https://quran.kemenag.go.id/quran/per-ayat/surah/99?from=7&to=7) | Az-Zalzalah | utuh | sama | sama | – |
-| E09 | [6:59](https://quran.kemenag.go.id/quran/per-ayat/surah/6?from=59&to=59) | Al-An‘am | bagian tengah | sama | sama | – |
-| E10 | [89:1–4](https://quran.kemenag.go.id/quran/per-ayat/surah/89?from=1&to=4) | Al-Fajr | utuh | sama | sama | nomor catatan kaki 754 dilepas |
-| E11 | [6:160](https://quran.kemenag.go.id/quran/per-ayat/surah/6?from=160&to=160) | Al-An‘am | bagian awal | sama | sama | – |
-| E12 | [17:35](https://quran.kemenag.go.id/quran/per-ayat/surah/17?from=35&to=35) | Al-Isra' | utuh | sama | sama | – |
-| E13 | [15:16](https://quran.kemenag.go.id/quran/per-ayat/surah/15?from=16&to=16) | Al-Hijr | utuh | sama | sama | – |
-| E14 | [5:2](https://quran.kemenag.go.id/quran/per-ayat/surah/5?from=2&to=2) | Al-Ma'idah | bagian tengah | sama | sama | – |
-| E15 | [15:21](https://quran.kemenag.go.id/quran/per-ayat/surah/15?from=21&to=21) | Al-Hijr | utuh | sama | sama | nomor catatan kaki 395 dilepas |
-| E16 | [2:261](https://quran.kemenag.go.id/quran/per-ayat/surah/2?from=261&to=261) | Al-Baqarah | utuh | sama | sama | – |
-| E17 | [16:90](https://quran.kemenag.go.id/quran/per-ayat/surah/16?from=90&to=90) | An-Nahl | bagian awal | sama | sama | tanda ۞ dilepas |
-| E18 | [10:5](https://quran.kemenag.go.id/quran/per-ayat/surah/10?from=5&to=5) | Yunus | bagian awal | sama | sama | nomor catatan kaki 343, 344 dilepas |
-| E19 | [97:3](https://quran.kemenag.go.id/quran/per-ayat/surah/97?from=3&to=3) | Al-Qadr | utuh | sama | sama | – |
-| E20 | [31:16](https://quran.kemenag.go.id/quran/per-ayat/surah/31?from=16&to=16) | Luqman | utuh | sama | sama | nomor catatan kaki 599 dilepas |
-| E21 | [67:3](https://quran.kemenag.go.id/quran/per-ayat/surah/67?from=3&to=3) | Al-Mulk | utuh | sama | sama | – |
-| E22 | [25:45](https://quran.kemenag.go.id/quran/per-ayat/surah/25?from=45&to=45) | Al-Furqan | utuh | sama | sama | – |
-| E23 | [36:39](https://quran.kemenag.go.id/quran/per-ayat/surah/36?from=39&to=39) | Yasin | utuh | sama | sama | nomor catatan kaki 641 dilepas |
-| E24 | [15:19](https://quran.kemenag.go.id/quran/per-ayat/surah/15?from=19&to=19) | Al-Hijr | utuh | sama | sama | – |
-| E25 | [13:2](https://quran.kemenag.go.id/quran/per-ayat/surah/13?from=2&to=2) | Ar-Ra‘d | bagian awal | sama | sama | – |
-| E26 | [24:43](https://quran.kemenag.go.id/quran/per-ayat/surah/24?from=43&to=43) | An-Nur | bagian awal | sama | sama | – |
-| E27 | [21:33](https://quran.kemenag.go.id/quran/per-ayat/surah/21?from=33&to=33) | Al-Anbiya' | utuh | sama | sama | – |
-| E28 | [73:20](https://quran.kemenag.go.id/quran/per-ayat/surah/73?from=20&to=20) | Al-Muzzammil | bagian awal | sama | sama | tanda ۞ dilepas |
-| E29 | [71:19–20](https://quran.kemenag.go.id/quran/per-ayat/surah/71?from=19&to=20) | Nuh | utuh | sama | sama | tanda ruku‘ dilepas |
-| E30 | [17:36](https://quran.kemenag.go.id/quran/per-ayat/surah/17?from=36&to=36) | Al-Isra' | utuh | sama | sama | – |
-| E31 | [13:17](https://quran.kemenag.go.id/quran/per-ayat/surah/13?from=17&to=17) | Ar-Ra‘d | bagian awal | sama | sama | – |
-| E32 | [55:5](https://quran.kemenag.go.id/quran/per-ayat/surah/55?from=5&to=5) | Ar-Rahman | utuh | sama | sama | – |
-| E33 | [13:4](https://quran.kemenag.go.id/quran/per-ayat/surah/13?from=4&to=4) | Ar-Ra‘d | bagian awal | sama | sama | – |
-| E34 | [54:49](https://quran.kemenag.go.id/quran/per-ayat/surah/54?from=49&to=49) | Al-Qamar | utuh | sama | sama | – |
-| E35 | [23:18](https://quran.kemenag.go.id/quran/per-ayat/surah/23?from=18&to=18) | Al-Mu'minun | utuh | sama | sama | – |
-| E36 | [25:67](https://quran.kemenag.go.id/quran/per-ayat/surah/25?from=67&to=67) | Al-Furqan | utuh | sama | sama | – |
-| E37 | [57:3](https://quran.kemenag.go.id/quran/per-ayat/surah/57?from=3&to=3) | Al-Hadid | utuh | sama | sama | nomor catatan kaki 709 dilepas |
-| E38 | [30:46](https://quran.kemenag.go.id/quran/per-ayat/surah/30?from=46&to=46) | Ar-Rum | utuh | sama | ejaan satu alif berbeda | nomor catatan kaki 592 dilepas |
-| E39 | [6:97](https://quran.kemenag.go.id/quran/per-ayat/surah/6?from=97&to=97) | Al-An‘am | utuh | sama | sama | – |
-| E40 | [51:19](https://quran.kemenag.go.id/quran/per-ayat/surah/51?from=19&to=19) | Az-Zariyat | utuh | sama | sama | – |
-| E41 | [103:1–3](https://quran.kemenag.go.id/quran/per-ayat/surah/103?from=1&to=3) | Al-‘Asr | utuh | sama | sama | tanda ruku‘ dilepas |
-| E42 | [43:13–14](https://quran.kemenag.go.id/quran/per-ayat/surah/43?from=13&to=14) | Az-Zukhruf | bagian akhir ayat 13, lalu ayat 14 utuh | sama | sama | – |
-| laut | [16:16](https://quran.kemenag.go.id/quran/per-ayat/surah/16?from=16&to=16) | An-Nahl | utuh | sama | sama | – |
-| angkasa | [25:2](https://quran.kemenag.go.id/quran/per-ayat/surah/25?from=2&to=2) | Al-Furqan | bagian akhir | sama | sama | – |
-| pasar | [26:181–182](https://quran.kemenag.go.id/quran/per-ayat/surah/26?from=181&to=182) | Asy-Syu‘ara' | utuh | sama | sama | tanda ۞ dilepas |
-| kereta | [80:24–27](https://quran.kemenag.go.id/quran/per-ayat/surah/80?from=24&to=27) | ‘Abasa | utuh, kalimat berlanjut ke ayat 28 | sama | sama | – |
-| ingatan | [36:36](https://quran.kemenag.go.id/quran/per-ayat/surah/36?from=36&to=36) | Yasin | utuh | sama | sama | – |
-| kastel | [50:6](https://quran.kemenag.go.id/quran/per-ayat/surah/50?from=6&to=6) | Qaf | utuh | sama | sama | – |
-| timbang | [55:7–9](https://quran.kemenag.go.id/quran/per-ayat/surah/55?from=7&to=9) | Ar-Rahman | utuh | sama | sama | – |
-| pola | [24:44](https://quran.kemenag.go.id/quran/per-ayat/surah/24?from=44&to=44) | An-Nur | utuh | sama | sama | – |
-| pulau | [59:22](https://quran.kemenag.go.id/quran/per-ayat/surah/59?from=22&to=22) | Al-Hasyr | utuh | sama | ejaan satu alif berbeda | – |
-| bismillah | [1:1](https://quran.kemenag.go.id/quran/per-ayat/surah/1?from=1&to=1) | Al-Fatihah | utuh | sama | sama | – |
-| doa.safar | [43:13–14](https://quran.kemenag.go.id/quran/per-ayat/surah/43?from=13&to=14) | Az-Zukhruf | sama dengan E42 | sama | sama | tanpa nomor akhir ayat |
-
-## Asmaul Husna
-
-Ejaan Latinnya mengikuti cara situs Kemenag menulis nama surah.
-
-| Nama | Arti | Dipakai di | Bukti di terjemahan Kemenag |
+| Rujukan sahih | Kitab dan bab | Perawi | Dipakai di |
 |---|---|---|---|
-| Al-Ahad | Yang Maha Esa | E01 | 112:1 |
-| Ar-Rahim | Maha Penyayang | E06 | 16:18 |
-| Al-‘Alim | Maha Mengetahui | E09 | 57:6 |
-| Asy-Syakur | Maha Mensyukuri | E11 | 35:30 |
-| Al-Khaliq | Maha Pencipta | E13, angkasa | 59:24 |
-| Ar-Razzaq | Maha Pemberi Rezeki | E15 | 51:58 |
-| Al-Wasi‘ | Maha Luas | E16 | 2:261 |
-| Al-Khabir | Maha Teliti | E20 | 31:16 |
-| Ar-Rahman | Maha Pengasih | E21 | 67:3 |
-| Al-Musawwir | Yang Membentuk rupa | E24 | 59:24 |
-| Al-Latif | Maha Lembut | E33 | 22:63 |
-| Al-Qadir | Maha Kuasa | E35 | 23:18 |
-| Al-Awwal | Maha Awal | E37 | 57:3 |
-| Al-Hadi | Pemberi petunjuk | E39 | 25:31 |
+| [Al-Bukhari 1](https://sunnah.com/bukhari:1) | 1 / 1 | Umar bin Al-Khattab | T5 |
+| [Al-Bukhari 2856](https://sunnah.com/bukhari:2856) | 56 / 46 | Muadz bin Jabal | T1, T3 |
+| [Al-Bukhari 5376](https://sunnah.com/bukhari:5376) | 70 / 2 | Umar bin Abi Salamah | T2 |
+| [Al-Bukhari 6410](https://sunnah.com/bukhari:6410) | 80 / 68 | Abu Hurairah | T4 |
+| [Muslim 2664](https://sunnah.com/muslim:2664) | 46 / 8 | Abu Hurairah | T6, F4, F6 |
+| [Muslim 2734a](https://sunnah.com/muslim:2734a) | 48 / 24 | Anas bin Malik | T0, T2 |
+
+## Audit Matematika
+
+Untuk pengamatan E16 dan E33, kristal kecil dan batu hijau menjadi penanda lokasi rumpun dan lumut.
+Kartu menerangkan batas model. Peta dan dunia 3D menggunakan gugus kristal pada letak pohon lama.
+Potongan kertas menunjukkan arah angin. Permainan ingatan dan pola memakai pensil di posisi pohon lama.
+Slot pohon di atlas lama tetap dicadangkan agar urutan gambar tidak berubah. Uji `tests/arena.test.mjs`
+memastikan slot itu tidak muncul di papan. Aset latar prarender dan lembar cetak perlu audit visual tersendiri.
+
+Seluruh baris berstatus **menunggu telaah ahli**. Kolom suara mencantumkan dua rekaman narasi dalam urutan
+putar, diikuti nama rekaman arti yang ditarik. Semua berasal dari `web/assets/voices/` dengan akhiran `.mp3`.
+Redaksi pengamatan, renungan dan pertanyaan per ID tersedia di `web/petualangan/tanda.mjs`. Semua ayat utuh.
+Tidak ada redaksi terjemahan Indonesia pengganti yang disetujui.
+
+| Kunci | Ayat | Judul | Narasi 1 dan 2 | Ditarik |
+|---|---|---|---|---|
+| E01 | [112:1](https://tanzil.net/#112:1) | Allah Maha Esa | E01-tanda-1, E01-tanda-2 | E01-tanda-3 |
+| E02 | [51:49](https://tanzil.net/#51:49) | Semua Punya Pasangan | E02-tanda-1, E02-tanda-2 | E02-tanda-3 |
+| E03 | [57:6](https://tanzil.net/#57:6) | Siang Berganti Malam | E03-tanda-1, E03-tanda-2 | E03-tanda-3 |
+| E04 | [9:36](https://tanzil.net/#9:36) | Dua Belas Bulan | E04-tanda-1, E04-tanda-2 | E04-tanda-3 |
+| E05 | [24:35](https://tanzil.net/#24:35) | Allah Pemberi Cahaya | E05-tanda-1, E05-tanda-2 | E05-tanda-3 |
+| E06 | [16:18](https://tanzil.net/#16:18) | Nikmat Tak Terhitung | E06-tanda-1, E06-tanda-2 | E06-tanda-3 |
+| E07 | [36:40](https://tanzil.net/#36:40) | Jalur Masing-Masing | E07-tanda-1, E07-tanda-2 | E07-tanda-3 |
+| E08 | [99:7](https://tanzil.net/#99:7) | Kebaikan Sekecil Apa Pun | E08-tanda-1, E08-tanda-2 | E08-tanda-3 |
+| E09 | [6:59](https://tanzil.net/#6:59) | Allah Tahu Setiap Daun | E09-tanda-1, E09-tanda-2 | E09-tanda-3 |
+| E10 | [89:1–4](https://tanzil.net/#89:1) | Genap dan Ganjil | E10-tanda-1, E10-tanda-2 | E10-tanda-3 |
+| E11 | [6:160](https://tanzil.net/#6:160) | Satu Jadi Sepuluh | E11-tanda-1, E11-tanda-2 | E11-tanda-3 |
+| E12 | [17:35](https://tanzil.net/#17:35) | Ukuran yang Jujur | E12-tanda-1, E12-tanda-2 | E12-tanda-3 |
+| E13 | [15:16](https://tanzil.net/#15:16) | Gugusan Bintang | E13-tanda-1, E13-tanda-2 | E13-tanda-3 |
+| E14 | [5:2](https://tanzil.net/#5:2) | Ringan Karena Bersama | E14-tanda-1, E14-tanda-2 | E14-tanda-3 |
+| E15 | [15:21](https://tanzil.net/#15:21) | Dengan Ukuran Tertentu | E15-tanda-1, E15-tanda-2 | E15-tanda-3 |
+| E16 | [2:261](https://tanzil.net/#2:261) | Satu Biji, Tujuh Tangkai | E16-tanda-1, E16-tanda-2 | E16-tanda-3 |
+| E17 | [16:90](https://tanzil.net/#16:90) | Adil untuk Semua | E17-tanda-1, E17-tanda-2 | E17-tanda-3 |
+| E18 | [10:5](https://tanzil.net/#10:5) | Matahari, Bulan, dan Waktu | E18-tanda-1, E18-tanda-2 | E18-tanda-3 |
+| E19 | [97:3](https://tanzil.net/#97:3) | Lebih dari Seribu Bulan | E19-tanda-1, E19-tanda-2 | E19-tanda-3 |
+| E20 | [31:16](https://tanzil.net/#31:16) | Sekecil Biji Sawi | E20-tanda-1, E20-tanda-2 | E20-tanda-3 |
+| E21 | [67:3](https://tanzil.net/#67:3) | Langit yang Seimbang | E21-tanda-1, E21-tanda-2 | E21-tanda-3 |
+| E22 | [25:45](https://tanzil.net/#25:45) | Bayangan yang Bergeser | E22-tanda-1, E22-tanda-2 | E22-tanda-3 |
+| E23 | [36:39](https://tanzil.net/#36:39) | Bulan Separuh, Bulan Penuh | E23-tanda-1, E23-tanda-2 | E23-tanda-3 |
+| E24 | [15:19](https://tanzil.net/#15:19) | Tumbuh Menurut Ukuran | E24-tanda-1, E24-tanda-2 | E24-tanda-3 |
+| E25 | [13:2](https://tanzil.net/#13:2) | Langit Tanpa Tiang | E25-tanda-1, E25-tanda-2 | E25-tanda-3 |
+| E26 | [24:43](https://tanzil.net/#24:43) | Awan, Lalu Hujan | E26-tanda-1, E26-tanda-2 | E26-tanda-3 |
+| E27 | [21:33](https://tanzil.net/#21:33) | Garis Edar | E27-tanda-1, E27-tanda-2 | E27-tanda-3 |
+| E28 | [73:20](https://tanzil.net/#73:20) | Ukuran Malam dan Siang | E28-tanda-1, E28-tanda-2 | E28-tanda-3 |
+| E29 | [71:19–20](https://tanzil.net/#71:19) | Bumi yang Terhampar | E29-tanda-1, E29-tanda-2 | E29-tanda-3 |
+| E30 | [17:36](https://tanzil.net/#17:36) | Periksa Dulu, Baru Percaya | E30-tanda-1, E30-tanda-2 | E30-tanda-3 |
+| E31 | [13:17](https://tanzil.net/#13:17) | Mengalir Sesuai Ukurannya | E31-tanda-1, E31-tanda-2 | E31-tanda-3 |
+| E32 | [55:5](https://tanzil.net/#55:5) | Beredar dengan Perhitungan | E32-tanda-1, E32-tanda-2 | E32-tanda-3 |
+| E33 | [13:4](https://tanzil.net/#13:4) | Disiram Air yang Sama | E33-tanda-1, E33-tanda-2 | E33-tanda-3 |
+| E34 | [54:49](https://tanzil.net/#54:49) | Semua Ada Ukurannya | E34-tanda-1, E34-tanda-2 | E34-tanda-3 |
+| E35 | [23:18](https://tanzil.net/#23:18) | Air yang Menetap | E35-tanda-1, E35-tanda-2 | E35-tanda-3 |
+| E36 | [25:67](https://tanzil.net/#25:67) | Bertemu di Tengah | E36-tanda-1, E36-tanda-2 | E36-tanda-3 |
+| E37 | [57:3](https://tanzil.net/#57:3) | Yang Maha Awal | E37-tanda-1, E37-tanda-2 | E37-tanda-3 |
+| E38 | [30:46](https://tanzil.net/#30:46) | Sebagian dari Rahmat-Nya | E38-tanda-1, E38-tanda-2 | E38-tanda-3 |
+| E39 | [6:97](https://tanzil.net/#6:97) | Bintang Penunjuk Arah | E39-tanda-1, E39-tanda-2 | E39-tanda-3 |
+| E40 | [51:19](https://tanzil.net/#51:19) | Ada Hak Orang Lain | E40-tanda-1, E40-tanda-2 | E40-tanda-3 |
+| E41 | [103:1–3](https://tanzil.net/#103:1) | Demi Masa | E41-tanda-1, E41-tanda-2 | E41-tanda-3 |
+| E42 | [43:13–14](https://tanzil.net/#43:13) | Kita Akan Kembali | E42-tanda-1, E42-tanda-2 | E42-tanda-3 |
+| laut | [16:16](https://tanzil.net/#16:16) | Petunjuk dari Bintang | vo-480, vo-481 | vo-482 |
+| angkasa | [25:2](https://tanzil.net/#25:2) | Ukuran yang Tepat | vo-483, vo-484 | vo-485 |
+| pasar | [26:181–182](https://tanzil.net/#26:181) | Takaran yang Jujur | vo-486, vo-487 | vo-488 |
+| kereta | [80:24–27](https://tanzil.net/#80:24) | Dari Hujan Menjadi Makanan | vo-489, vo-490 | vo-491 |
+| ingatan | [36:36](https://tanzil.net/#36:36) | Pasangan yang Tersembunyi | vo-492, vo-493 | vo-494 |
+| kastel | [50:6](https://tanzil.net/#50:6) | Langit yang Dibangun Allah | vo-495, vo-496 | vo-497 |
+| timbang | [55:7–9](https://tanzil.net/#55:7) | Timbangan yang Adil | vo-498, vo-499 | vo-500 |
+| pola | [24:44](https://tanzil.net/#24:44) | Malam dan Siang Bergantian | vo-501, vo-502 | vo-503 |
+| pulau | [59:22](https://tanzil.net/#59:22) | Yang Tampak dan Tersembunyi | vo-504, vo-505 | vo-506 |
+| bismillah | [1:1](https://tanzil.net/#1:1) | Pembuka | — | — |
+| doa.safar | [43:13–14](https://tanzil.net/#43:13) | Perjalanan | — | — |
+
+### Nama yang perlu ditelaah
+
+Lima belas kartu memuat 14 nama. Periksa khususnya bentuk kata dan konteks dalil, termasuk Al-Hadi, bersama ahli agama.
+
+| Nama | Rujukan pemeriksaan | Kartu |
+|---|---|---|
+| Al-Ahad | [112:1](https://tanzil.net/#112:1) | E01 |
+| Ar-Rahim | [16:18](https://tanzil.net/#16:18) | E06 |
+| Al-‘Alim | [57:6](https://tanzil.net/#57:6) | E09 |
+| Asy-Syakur | [35:30](https://tanzil.net/#35:30) | E11 |
+| Al-Khaliq | [59:24](https://tanzil.net/#59:24) | E13, angkasa |
+| Ar-Razzaq | [51:58](https://tanzil.net/#51:58) | E15 |
+| Al-Wasi‘ | [2:261](https://tanzil.net/#2:261) | E16 |
+| Al-Khabir | [31:16](https://tanzil.net/#31:16) | E20 |
+| Ar-Rahman | [67:3](https://tanzil.net/#67:3) | E21 |
+| Al-Musawwir | [59:24](https://tanzil.net/#59:24) | E24 |
+| Al-Latif | [22:63](https://tanzil.net/#22:63) | E33 |
+| Al-Qadir | [6:65](https://tanzil.net/#6:65) | E35 |
+| Al-Awwal | [57:3](https://tanzil.net/#57:3) | E37 |
+| Al-Hadi | [25:31](https://tanzil.net/#25:31) | E39 |
+
+### Catatan khusus untuk penelaah
+
+- Tinjau kesesuaian E28 dengan konteks salat malam di 73:20, E30 dengan tanggung jawab dalam 17:36 dan kastel dengan pertanyaan dalam 50:6.
+- E24 dan E29 memerlukan bahasa yang tepat saat anak menanyakan bentuk bumi. Periksa konteks penuh E35, hubungan E36 dengan 25:63–67, E41 dengan waktu dan kesabaran, serta penutup E42.
+- Periksa pengamatan tentang kehidupan di E16 dan E33 bersama aturan visual benda mati. Pastikan teks sesuai apa yang benar-benar terlihat di layar.
+
+## Kaitan Tanda baru
+
+Setiap baris masih menunggu telaah. Satu tindakan membuka Tanda hanya setelah akibat terlihat. Pertanyaan tidak diberi nilai. Tujuan, kasus baru serta kaitan Matematika tersedia di `web/jalur/tauhid-sumber.mjs`.
+
+| ID | Rujukan | Bukti dan keputusan | Renungan |
+|---|---|---|---|
+| S0-F | [16:53](https://tanzil.net/#16:53) | Pindahkan lampu lalu kunci bola di koper. Kancing terkunci. Koper kini tenang. | Allah memberi kita banyak nikmat untuk belajar. |
+| S0-B | [16:53](https://tanzil.net/#16:53) | Cocokkan pita meski letaknya ditukar. Kedua pita tersimpan untuk pengukuran berikutnya. | Allah memberi kita banyak nikmat untuk belajar. |
+| S0-K | [16:53](https://tanzil.net/#16:53) | Tampung lagi air yang masih bisa dipakai. Meja kering dan air kembali ke gelas. | Allah memberi kita banyak nikmat untuk belajar. |
+| S0-E | [16:53](https://tanzil.net/#16:53) | Pasangkan laporan saat awan datang. Laporan tersimpan sesuai waktu pengamatan. | Allah memberi kita banyak nikmat untuk belajar. |
+| S1-F | [16:78](https://tanzil.net/#16:78) | Alihkan air saat letak cangkir berubah. Air masuk cangkir. Surat tetap kering. | Allah memberi kita kemampuan untuk mengamati dan belajar. |
+| S1-K | [16:78](https://tanzil.net/#16:78) | Uji enam tetes dengan bahan kering berwarna baru. Surat terlindungi. Bahan lain dikembalikan ke rak. | Allah memberi kita kemampuan untuk mengamati dan belajar. |
+| S1-B | [16:78](https://tanzil.net/#16:78) | Pasang kembali catatan yang tertukar. Empat catatan berurutan kembali ke koper. | Allah memberi kita kemampuan untuk mengamati dan belajar. |
+| S1-E | [16:78](https://tanzil.net/#16:78) | Pilih laporan yang diperlukan sebelum berangkat. Pelindung dibawa untuk perjalanan berikut. | Allah memberi kita kemampuan untuk mengamati dan belajar. |
+| S2-B | [16:53](https://tanzil.net/#16:53) | Perbaiki uji yang tidak adil lalu cocokkan kebutuhan dengan tempat. Alamat ketiga laporan kembali lengkap. | Merawat titipan adalah cara mensyukuri nikmat Allah. |
+| S2-F | [16:53](https://tanzil.net/#16:53) | Uji ulang saat kedua beban berpindah. Penyangga terpasang. Atap tetap di atas baki. | Merawat titipan adalah cara mensyukuri nikmat Allah. |
+| S2-K | [16:53](https://tanzil.net/#16:53) | Atur atap untuk hujan dan terang. Baki terlindung saat hujan dan mendapat cahaya sesudahnya. | Merawat titipan adalah cara mensyukuri nikmat Allah. |
+| S2-E | [16:53](https://tanzil.net/#16:53) | Bagi persediaan tanpa menghabiskannya di satu baki. Dua baki mendapat bagian dari air yang tertampung. | Merawat titipan adalah cara mensyukuri nikmat Allah. |
+| S3-B | [17:36](https://tanzil.net/#17:36) | Susun dua siklus dari titik awal berbeda. Panah arsip tersambung dan catatan yang kurang ditandai. | Allah memberi kita pendengaran dan penglihatan. Catatlah dengan jujur. |
+| S3-K | [17:36](https://tanzil.net/#17:36) | Pilih alat untuk sampel baru yang mirip logam. Tiga bahan kembali ke wadah masing-masing. | Allah memberi kita pendengaran dan penglihatan. Catatlah dengan jujur. |
+| S3-E | [17:36](https://tanzil.net/#17:36) | Tentukan apakah laporan baru bisa dibandingkan. Laporan yang belum lengkap disimpan untuk diuji ulang. | Allah memberi kita pendengaran dan penglihatan. Catatlah dengan jujur. |
+| S3-F | [17:36](https://tanzil.net/#17:36) | Periksa komponen baru yang catatan jaraknya hilang. Pengganjal terlepas. Rak terbuka dan undangan ditemukan. | Allah memberi kita pendengaran dan penglihatan. Catatlah dengan jujur. |
+| S4-F | [17:36](https://tanzil.net/#17:36) | Uji lagi saat jarak lampu berubah sebelum melindungi titipan. Pelat memuat lintasan cahaya dan kenaikan suhu. Segel tetap utuh. | Allah memberi kita kemampuan untuk belajar. Gunakanlah untuk menjaga amanah. |
+| S4-K | [17:36](https://tanzil.net/#17:36) | Bedakan udara yang keluar dari udara yang terkurung. Massa, volume dan ruang udara tercatat tanpa membuka peti. | Allah memberi kita kemampuan untuk belajar. Gunakanlah untuk menjaga amanah. |
+| S4-E | [17:36](https://tanzil.net/#17:36) | Cocokkan tanda yang kehilangan label waktu. Catatan waktu pelataran terpasang di peti. | Allah memberi kita kemampuan untuk belajar. Gunakanlah untuk menjaga amanah. |
+| S4-B | [17:36](https://tanzil.net/#17:36) | Perbaiki label yang keliru di bagan pasokan. Dua fungsi berbeda terpasang pada pelat yang tepat. | Allah memberi kita kemampuan untuk belajar. Gunakanlah untuk menjaga amanah. |
+| F4 | [4:58](https://tanzil.net/#4:58) | Dua penanda menyala. Kapal yang tadi menunggu sekarang sudah merapat. | Allah menciptakan cahaya. Kita bisa mensyukuri nikmat Allah dengan membantu yang lain menemukan jalan. |
+| S5-K | [16:53](https://tanzil.net/#16:53) | Pisahkan garam dari air di alat simulasi. Seluruh air tercatat dan garam tertinggal di wadah asal. | Air adalah nikmat dari Allah. Kita bisa menjaganya dengan memeriksa saluran. |
+| S5-F | [16:53](https://tanzil.net/#16:53) | Telusuri selisih aliran sebelum menuduh ada kebocoran. Sumbatan terangkat. Aliran hilir kembali terukur. | Air adalah nikmat dari Allah. Kita bisa menjaganya dengan memeriksa saluran. |
+| S5-B | [16:53](https://tanzil.net/#16:53) | Pisahkan laporan jaringan dari laporan perkembangbiakan. Pita tersusun sesuai fungsi dan urutan kejadian. | Air adalah nikmat dari Allah. Kita bisa menjaganya dengan memeriksa saluran. |
+| S5-E | [16:53](https://tanzil.net/#16:53) | Baca jam stasiun untuk mengirim jadwal air. Jadwal kebutuhan kebun masuk ke tabung hilir. | Air adalah nikmat dari Allah. Kita bisa menjaganya dengan memeriksa saluran. |
+| F5 | [16:53](https://tanzil.net/#16:53) | Dua bak sudah penuh. Air juga mengalir ke hilir sepanjang empat giliran. | Air adalah nikmat dari Allah. Kita bersyukur kepada-Nya dengan menjaga air dan memperhatikan kebutuhan yang lain. |
+| S6-F | [3:159](https://tanzil.net/#3:159) | Periksa laporan energi untuk pekerjaan yang sama. Tanda rem terpasang dan laporan janggal masuk antrean uji ulang. | Kita berusaha sebaik mungkin, lalu bertawakal kepada Allah. |
+| S6-K | [3:159](https://tanzil.net/#3:159) | Pilih perlindungan saat udara lembap. Lapisan pelindung terpasang pada keping baja kapal. | Kita berusaha sebaik mungkin, lalu bertawakal kepada Allah. |
+| S6-B | [3:159](https://tanzil.net/#3:159) | Cari penjelasan lain untuk perubahan jumlah konsumen. Berkas habitat ditandai untuk survei tambahan. | Kita berusaha sebaik mungkin, lalu bertawakal kepada Allah. |
+| S6-E | [3:159](https://tanzil.net/#3:159) | Ubah jalur saat sensor tepian berubah dan tetap jemput Bak. Tepi terlindung dan cadangan untuk menjemput Bak cukup. | Kita berusaha sebaik mungkin, lalu bertawakal kepada Allah. |
+| F6 | [3:159](https://tanzil.net/#3:159) | Ketiga kapal sudah bersandar. Tanda pengukur di tepi teluk masih berada dalam batas aman. | Kita berikhtiar, meminta pertolongan kepada Allah, dan bertawakal kepada-Nya. Menjaga ciptaan Allah juga bagian dari amanah kita. |
+| T0 | [112:1–4](https://tanzil.net/#112:1), [16:53](https://tanzil.net/#16:53) | Kedua gelas sudah terisi. | Allah Maha Esa. Air ini nikmat dari Allah. |
+| T1 | [39:62](https://tanzil.net/#39:62), [2:21](https://tanzil.net/#2:21) | Tadi kita merakit alat dari bagian yang sudah tersedia. | Allah menciptakan segala sesuatu. Hanya Allah yang kita sembah. |
+| T2 | [16:53](https://tanzil.net/#16:53), [16:78](https://tanzil.net/#16:78) | Tadi kamu menjaga bekal yang masih bisa digunakan. | Kita menyebut nama Allah sebelum makan dan memuji-Nya setelah makan. |
+| T3 | [1:5](https://tanzil.net/#1:5), [2:186](https://tanzil.net/#2:186), [31:13](https://tanzil.net/#31:13) | Kila membantu menerangi peta. Kompas menunjukkan arah. | Kita beribadah dan berdoa hanya kepada Allah. |
+| T4 | [59:24](https://tanzil.net/#59:24), [42:11](https://tanzil.net/#42:11), [7:180](https://tanzil.net/#7:180) | Tadi ada bagian yang belum kita ketahui. | Kita mengenal nama dan sifat Allah mengikuti keterangan dalam Al-Qur’an dan Sunnah. |
+| T5 | [6:162](https://tanzil.net/#6:162), [1:5](https://tanzil.net/#1:5) | Kedua pekerjaan tadi terlihat berbeda, padahal airnya sama-sama sampai. | Kita beribadah hanya kepada Allah. Mari menjaga niat agar ikhlas karena-Nya. |
+| T6 | [3:159](https://tanzil.net/#3:159), [31:13](https://tanzil.net/#31:13), [1:5](https://tanzil.net/#1:5) | Kita memeriksa keadaan dan menyesuaikan langkah saat rencana berubah. | Kita berusaha, memohon pertolongan Allah dan bertawakal kepada-Nya. |
