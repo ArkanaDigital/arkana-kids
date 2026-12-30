@@ -1,14 +1,16 @@
 # Pemeriksaan Arkana Kids 3.0
 
-Kode aplikasi pada `99c36a1`, 30 Desember 2026. Data permainan memakai profil uji. Semua uji browser di sini memakai komputer macOS. Belum ada bukti pada perangkat anak, iPhone, Android atau stik fisik.
+Rekaman awal memakai kode `99c36a1`. Pemeriksaan pembaruan 3.0.1 memakai `db17935`, 30 Desember 2026. Data permainan memakai profil uji. Semua uji browser di sini memakai komputer macOS. Belum ada bukti pada perangkat anak, iPhone, Android atau stik fisik.
 
 ## Permainan IPA
 
 | Kelas | Rekaman sentuh di Chrome | Hasil akhir | Paket offline | Klip dalam paket |
 | --- | --- | --- | ---: | ---: |
-| 4 | [Penjaga Observatorium](final-F4.mp4) | Prisma | 3.064.578 byte | 70 |
-| 5 | [Operasi Menara Air](final-F5.mp4) | Peta | 3.267.114 byte | 78 |
-| 6 | [Konvoi Teluk Pulang](final-F6.mp4) | Tiga cap | 3.383.094 byte | 74 |
+| 4 | [Penjaga Observatorium](final-F4.mp4) | Prisma | 3.065.183 byte | 70 |
+| 5 | [Operasi Menara Air](final-F5.mp4) | Peta | 3.267.719 byte | 78 |
+| 6 | [Konvoi Teluk Pulang](final-F6.mp4) | Tiga cap | 3.383.699 byte | 74 |
+
+Ukuran mengikuti manifest 3.0.1. Jika ada aset bersama yang telah disimpan, sisa unduhan bisa lebih kecil.
 
 Rekaman tanpa suara memakai Chrome 159, WebGL melalui Metal dan simulasi sentuh di 390 × 844. Video dimulai dengan empat catatan IPA buatan agar uji dapat diulangi dari menu game. Video F4 dan F6 berakhir pada ringkasan perjalanan. Sesudah itu skrip memeriksa penyimpanan dan main ulang. Untuk merekam ulang, siapkan folder kosong lalu jalankan `FINAL_RECORD=/path/to/folder FINAL_GPU=metal node qa/final.mjs sentuh` dengan FFmpeg. Chrome dapat dipilih lewat `CHROMIUM_PATH`.
 
@@ -30,6 +32,21 @@ Rekaman tanpa suara memakai Chrome 159, WebGL melalui Metal dan simulasi sentuh 
 - `node qa/lintas.mjs` menjalankan E01–E42 pada profil yang sama dengan nilai sintetis. Semua episode tamat sekali dan konteks WebGL lama dilepas.
 - `node qa/voice-flow.mjs --real-map` mencocokkan 1.014 pemutaran pada 42 episode, termasuk 84 panel Tanda bersuara dan 42 panel ayat tanpa suara sintetis. `node qa/voice-buku.mjs` dan `node qa/voice-bebas.mjs` tidak menemukan teks wajib yang kehilangan rekaman.
 - Sampel dengar dialog tambahan mencakup UI-01, S4-21, T0-10, F4-01, F4-13, F5-11, F5-28 dan PS-06. Belum ada pemeriksaan pendengaran manusia atas seluruh pustaka.
+
+## Uji ulang versi 3.0.1
+
+| Pemeriksaan | Hasil | Cakupan |
+| --- | --- | --- |
+| `npm test` | Lulus | 574 tes tanpa ada yang dilewati. Model 315 misi Main bebas mencakup 140 di `rute.test.mjs`, 140 di `target.test.mjs` dan 35 di `misi.test.mjs`. |
+| `npm run test:jalur` | Lulus | Hasil benar disusul percobaan keliru perlu dikoreksi. Tanda dan peta menjaga mode polos. Jurnal E01 dan Laut terbuka pertama kali tanpa jaringan. Profil 3.0.0 memakai ulang audio dan menerima model serta daftar paket baru. |
+| `npm run test:offline` | Lulus | Paket E01 berisi 42 MP3. Uji mencakup hemat data, jaringan putus, melanjutkan unduhan dan main luring. |
+| Konvoi F6 | Lulus | Pindahkan satu peti ke depan, pilih pengemudi yang sama dua kali dan ulangi pemindahan. Total tetap tiga. Dengan sela dua meter, kenaikan dari 2 ke 4 m/s ditolak. Ulangi pada sela lima meter dan kenaikan diterima. |
+| Sentuhan iPhone dan Android, DualShock 4 serta DualSense fisik di F4, F5 dan F6 | Belum diuji | Catat model perangkat, OS, browser, sambungan, pemetaan, nomor varian, hasil dan pemulihan di setiap perjalanan. |
+| Anak prabaca, guru sains, penelaah agama dan pendengar bahasa Arab | Belum diuji | Telaah per kegiatan dan per rujukan. Simpan catatan tanpa identitas anak. |
+
+Pada pemeriksaan 3.0.0, `npm run test:arena` lulus untuk delapan game, dua misi per game pada empat ukuran, beserta eksperimen. `npm run test:3d` lulus termasuk 35 misi Pulau Kubus luring di lebar 320 dan 1366 piksel. `npm run test:neraca` lulus untuk Buat 5 dan Dua Piring.
+
+Pada `npm run bench:3d` di Chrome macOS, kanvas Pulau Kubus 868 × 690 dengan 48 kubus menghasilkan 73 sampel putaran dan 20 ketukan. P95 interval pengiriman gambar tercatat 17 ms, p95 waktu penanganan ketukan 0,8 ms dan p95 dari masukan hingga pengiriman gambar 15,7 ms. Pengukuran tersebut berakhir sebelum GPU dan layar menyelesaikan tampilan. Target perangkat fisik masih perlu diukur terpisah.
 
 ## Pemeriksaan yang masih terbuka
 
