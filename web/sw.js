@@ -1,7 +1,9 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v2.7.0'
+const VERSION='arkana-kids-ja1-v3.0.0'
 const files = new Set([
+  ...['teluk.svg','lentera.svg','dialog.mjs','efek.mjs','menu.mjs','progres.mjs','jalur.css','jalur.mjs','qr.mjs',
+      'lab-data.mjs','tauhid-sumber.mjs','tauhid.css'].map(name=>'/jalur/'+name),
   '/', '/index.html', '/app.css', '/latihan.css', '/app.mjs', '/kode.mjs',
   '/scan.mjs', '/latihan.mjs', '/buku.json', '/manifest.webmanifest', '/vendor/jsQR.js',
   ...['icon-180.png','icon-192.png','icon-512.png','mark.svg','objek.webp','pulau.webp',
@@ -12,7 +14,7 @@ const files = new Set([
   '/arena.mjs', '/gerak.mjs', '/adegan.mjs', '/assets/taman.webp', '/assets/taman-tegak.webp', '/arena.css', '/rute.mjs', '/target.mjs',
   '/objek.mjs', '/vendor/benda.mjs', '/assets/arena.webp', '/assets/mainan.webp',
  '/halaman.mjs', '/halaman.css', '/papan-fit.css',
- ...['naskah.mjs','nilai.mjs','akses.mjs','simpan.mjs','pintu.css','lingkungan.mjs','hud.mjs','potret.mjs',
+ ...['naskah.mjs','nilai.mjs','akses.mjs','simpan.mjs','pintu.css','tanda-ayat.mjs','kartu.mjs','lingkungan.mjs','hud.mjs','potret.mjs',
    'peta.mjs','peta.css','peta/tata.mjs','peta/gambar.mjs'].map(file=>'/petualangan/'+file),
   '/guru.mjs', '/narasi.mjs',
   ...['banding','coba','hitung','isi','kosong','kubus','lanjut','misi','panah','pasangan',
@@ -28,7 +30,25 @@ self.addEventListener('install', event=>{
     for(let i=0;i<paths.length;i+=24){
       await cache.addAll(paths.slice(i,i+24).map(path=>new Request(path,{cache:'reload'})))
     }
-    // This release keeps the same URLs, storage and API for already open tabs.
+    // Bawa paket matematika yang sudah dipilih pengguna. Ambil ulang kode yang
+    // berubah, dan jangan bawa rekaman terjemahan yang ditarik dari v2.7.
+    const previous='arkana-kids-ja1-v2.7.0'
+    if((await caches.keys()).includes(previous)){
+      const old=await caches.open(previous)
+      const changed=new Set(['tanda.mjs','jurnal.mjs','cerita.mjs','paket.json','mesin/perabot.mjs',
+        'mesin/bentuk.mjs','mesin/hias.mjs','peta/mini.mjs','musim0/tenda.mjs','musim2/dunia.mjs',
+        'musim4/dunia.mjs','musim5/dunia.mjs'].map(name=>'/petualangan/'+name))
+      const paths=(await old.keys()).map(r=>new URL(r.url).pathname)
+      for(let i=0;i<paths.length;i+=8){
+        await Promise.all(paths.slice(i,i+8).map(async path=>{
+          if(files.has(path))return
+          if(changed.has(path))return cache.add(new Request(path,{cache:'reload'}))
+          if(!later(path)||withdrawn(path))return
+          const response=await old.match(path)
+          if(response)await cache.put(path,response)
+        }))
+      }
+    }
     await self.skipWaiting()
   })())
 })
@@ -56,9 +76,14 @@ self.addEventListener('fetch', event=>{
   event.respondWith(caches.open(VERSION).then(async cache=>(await cache.match(url.pathname))||fetch(request)))
 })
 
+function withdrawn(path){
+  if(/^\/assets\/voices\/E\d\d-tanda-3\.mp3$/.test(path))return true
+  const n=Number(path.match(/^\/assets\/voices\/vo-(\d+)\.mp3$/)?.[1])
+  return n>=482&&n<=506&&(n-482)%3===0
+}
 const renderer='/vendor/papan-3d.mjs'
 // Everything a child has opened once keeps working offline. All 42 episodes together are never fetched in advance.
-const later=path=>/^\/assets\/voices\/[\w-]+\.mp3$/.test(path)||path===renderer||path==='/assets/naskh.woff2'||/^\/petualangan\/[\w/-]+\.(?:mjs|css)$/.test(path)
+const later=path=>/^\/assets\/voices\/[\w-]+\.mp3$/.test(path)||path===renderer||path==='/assets/naskh.woff2'||/^\/(?:petualangan|jalur)\/[\w/-]+\.(?:mjs|css)$/.test(path)
 async function remember(path,required=false){
   const cache=await caches.open(VERSION).catch(()=>null)
   const saved=await cache?.match(path).catch(()=>null)
@@ -74,7 +99,7 @@ async function remember(path,required=false){
 // interruption, then verify every entry before reporting the pack as ready.
 async function episode(id,download,port){
   try{
-    const manifest=await remember('/petualangan/paket.json',true)
+    const manifest=await remember(id.startsWith('E')?'/petualangan/paket.json':'/jalur/paket.json',true)
     await manifest.write
     const {bytes,files:paths}=(await manifest.response.json())[id]
     if(!paths.length||!paths.every(later))throw Error('Paket tidak dikenal')
@@ -100,7 +125,7 @@ async function episode(id,download,port){
 // On the very first visit a page loads its modules before this worker controls it.
 self.addEventListener('message',event=>{
   const {data}=event
-  if(/^E(?:0[1-9]|[1-3]\d|4[0-2])$/.test(data?.episode)&&event.ports?.[0]){
+  if(/^(?:E(?:0[1-9]|[1-3]\d|4[0-2])|S[0-6]-[FBKE]|F[4-6]|T[0-6])$/.test(data?.episode)&&event.ports?.[0]){
     event.waitUntil(episode(data.episode,data.download===true,event.ports[0]))
     return
   }

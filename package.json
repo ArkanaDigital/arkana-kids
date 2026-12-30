@@ -1,8 +1,8 @@
 {
   "name": "arkana-kids",
   "private": true,
-  "version": "2.7.0",
-  "description": "Pendamping buku Jejak Angka, TK B sampai kelas 6 SD",
+  "version": "3.0.0",
+  "description": "Arkana Kids, Matematika, IPA dan Tauhid sejak dini hingga kelas 6 SD",
   "engines": {
     "node": ">=22"
   },
@@ -21,6 +21,8 @@
     "test:neraca": "node qa/neraca.mjs && node qa/dua.mjs",
     "build:offline": "node src/paket.mjs",
     "test:offline": "node qa/paket.mjs",
+    "test:jalur": "node qa/jalur.mjs && node qa/lab.mjs && node qa/lab-offline.mjs && node qa/tauhid.mjs && node qa/tauhid-offline.mjs",
+    "test:final": "node qa/final.mjs sentuh && node qa/final.mjs stik && node qa/final-pulih.mjs",
     "test:adventure": "node qa/peta.mjs && node qa/pintu.mjs && node qa/bunyi.mjs && node qa/petualangan.mjs semua main && node qa/petualangan.mjs semua jari && node qa/petualangan.mjs semua pulih",
     "test:places": "node qa/bebas.mjs semua main jenjang=0,3,6 misi=1,5"
   },

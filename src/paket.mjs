@@ -7,20 +7,47 @@ import {tanda} from '../web/petualangan/tanda.mjs'
 import {ucapanTanda} from '../web/petualangan/kartu.mjs'
 import {voiceClips} from '../web/voice-map.mjs'
 
+import {ids} from '../web/jalur/progres.mjs'
+import {lines} from '../web/jalur/dialog.mjs'
+
 const root=new URL('../web/',import.meta.url)
-export async function paket(id){
-  const {musim,alur}=await muatEpisode(id)
-  const dasar='/petualangan/',folder=dasar+'musim'+musim+'/',nama=id.toLowerCase()+'.mjs'
-  const files=new Set([dasar+'petualangan.css','/assets/naskh.woff2'])
+function collect(files){
   // Titik masuk dinamis. Ikuti semua impor statis, termasuk mesin dan Three bersama.
-  function modul(path){
-    if(files.has(path)||(!path.startsWith(dasar)&&path!=='/vendor/papan-3d.mjs'))return
+  return function modul(path){
+    if(files.has(path)||(!path.startsWith('/petualangan/')&&!path.startsWith('/jalur/')&&path!=='/vendor/papan-3d.mjs'))return
     files.add(path)
     const source=readFileSync(new URL(path.slice(1),root),'utf8')
     for(const [,name] of source.matchAll(/^\s*(?:import|export)\b[^;'"()]*?['"](\.{1,2}\/[^'"]+\.mjs)['"]/gm)){
       modul(resolve(dirname(path),name))
     }
   }
+}
+
+function summary(files){
+  let bytes=0
+  for(const path of files)bytes+=statSync(new URL(path.slice(1),root)).size
+  return {bytes,files:[...files].sort()}
+}
+
+export function paketJalur(id){
+  if(!ids.includes(id))throw Error('Kode tidak dikenal')
+  const type={F:'final',S:'lab',T:'tauhid'}[id[0]]
+  const files=new Set(['/assets/naskh.woff2','/jalur/'+type+'.css'])
+  const modul=collect(files)
+  modul('/jalur/'+type+'.mjs')
+  if(type==='final')modul('/jalur/final-dunia.mjs')
+  // Keempat meja satu kelas berbagi percakapan, catatan dan penutup.
+  for(const [key,{clip}] of Object.entries(lines)){
+    const code=key.slice(0,2)
+    if(code===id.slice(0,2)||code==='UI'||(type==='final'&&code==='PS'))files.add('/assets/'+clip+'.mp3')
+  }
+  return summary(files)
+}
+export async function paket(id){
+  const {musim,alur}=await muatEpisode(id)
+  const dasar='/petualangan/',folder=dasar+'musim'+musim+'/',nama=id.toLowerCase()+'.mjs'
+  const files=new Set([dasar+'petualangan.css','/assets/naskh.woff2'])
+  const modul=collect(files)
   for(const m of ['main','mesin/dunia','mesin/tokoh','tanda','cerita'])modul(dasar+m+'.mjs')
   for(const m of [nama,'dunia.mjs','dunia/'+nama])modul(folder+m)
   function rekam(peran,teks){
@@ -57,11 +84,11 @@ export async function paket(id){
       }
     }
   }
-  let bytes=0
-  for(const path of files)bytes+=statSync(new URL(path.slice(1),root)).size
-  return {bytes,files:[...files].sort()}
+  return summary(files)
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
+  const jalur=Object.fromEntries(ids.map(id=>[id,paketJalur(id)]))
+  writeFileSync(new URL('jalur/paket.json',root),JSON.stringify(jalur)+'\n')
   const daftar={}
   for(const id in episode)daftar[id]=await paket(id)
   writeFileSync(new URL('petualangan/paket.json',root),JSON.stringify(daftar)+'\n')

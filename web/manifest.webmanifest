@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Jejak Angka · Arkana Kids",
-  "short_name": "Jejak Angka",
-  "description": "420 lembar matematika dan 315 misi di 9 game dari TK B sampai kelas 6 SD.",
+  "name": "Arkana Kids · Belajar dan bermain",
+  "short_name": "Arkana Kids",
+  "description": "Matematika, IPA dan Tauhid dari usia dini sampai kelas 6 SD.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fffcf5",

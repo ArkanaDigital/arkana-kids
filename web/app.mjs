@@ -1,3 +1,4 @@
+import {menu,listenMenu,menusWithGamepad,codeId} from './jalur/menu.mjs'
 import { tracks } from './misi.mjs'
 import { images } from './ilustrasi.mjs'
 import { cariLembar } from './kode.mjs'
@@ -79,7 +80,7 @@ function menuPanel(){
     <a href="#/arena/${state.grade}">${icon('cube')} Arena 3D</a>
     <a href="#/dua">${icon('star')} Timbang Tepat · Dua Piring</a>
     <a href="#/neraca">${icon('star')} Timbang Tepat · Buat 5</a>
-    <button data-action="journal">${icon('book')} Jurnal tanda</button>
+    <button data-action="journal">${icon('book')} Jurnal Matematika</button>
     <button data-action="code">${icon('hash')} Masukkan kode buku</button>
     <button data-action="scan">${icon('scan')} Pindai QR</button>
     <button data-action="help">${icon('help')} Cara menggunakan</button>
@@ -89,7 +90,7 @@ function menuPanel(){
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
     <p class="sound-note" id="companion-note" role="status">Buka semua episode di perangkat ini.</p>
-    <small class="note">Arkana Kids · Jejak Angka 2.4.0</small>`)
+    <small class="note">Arkana Kids · 3.0.0</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)
@@ -253,6 +254,7 @@ function home(){
   const startLabel=n===60?'Berlatih lagi':begun?'Lanjut belajar':'Mulai belajar'
   const row=book.worksheets[next]
   page('Jejak Angka',`
+    ${menu('math',icon)}
     <section class="hero">
       <div class="intro">
         <div class="eyebrow hero-kicker"><span></span> Matematika · ${level.name}</div>
@@ -317,7 +319,7 @@ function progress(){
   const ids=Object.keys(book.worksheets),all=countDone(ids)
   const active=ids.filter(id=>state.sheets[id]?.updated&&!completed(id)).sort((a,b)=>state.sheets[b].updated-state.sheets[a].updated)
   page('Kemajuanku',`<section class="narrow progress-page">
-    ${back('#/','Peta belajar')}
+    <div class="jl-progress">${back('#/','Peta belajar')}<a href="#/jurnal/ipa">Jurnal IPA</a><a href="#/jurnal/tauhid">Jurnal Tauhid</a></div>
     <div class="scene">${art(6)}<div><div class="eyebrow">Di perangkat ini</div>
     <h1>Kemajuanku</h1>
     <p>${all} dari 420 lembar selesai · ${active.length} sedang dikerjakan</p></div></div>
@@ -655,6 +657,8 @@ function experiment(index,step=0){
 }
 function useCode(raw){
   const code=String(raw).trim()
+  const id=codeId(code)
+  if(id){hideDialog();openLesson('#/jelajah/'+id);return true}
   if(/^\d{3}$/.test(code)&&experiments[Number(code)-487]){
     experiment(Number(code)-487)
     return true
@@ -684,7 +688,7 @@ function scanPanel(useCamera){
     <button class="btn" id="pick-photo">${icon('photo',18)} Pilih foto</button>
     <input id="file" type="file" hidden accept="image/*">
   </div>
-  <p class="note">Foto diproses di perangkat ini.</p><hr>`:'<p>Kode latihan ada di samping QR di bagian bawah lembar. Kamu juga bisa mengetik nomor halaman.</p>'}
+  <p class="note">Foto diproses di perangkat ini.</p><hr>`:'<p>Kode latihan ada di samping QR di bagian bawah lembar. Kamu juga bisa mengetik nomor halaman, kode IPA seperti S4-F, atau kode Tauhid seperti T0.</p>'}
   <form id="manual">
   <label for="code">Kode atau nomor halaman</label>
   <input id="code" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="JA1-TK-01-01 atau 11" spellcheck="false" required>
@@ -760,10 +764,11 @@ async function adventure(g,c,turn){
 // Everything the Arena and the journal borrow from this page.
 const services=()=>({book,cubes:cubeRecords,page,icon,pager,paginate,sound,listen,showDialog,toast,simpanan,catatan:state.sheets,akses})
 async function journalPanel(){
+  const turn=navigation
   if(!book)return
   try{
     const {bukaJurnal}=await import('./petualangan/jurnal.mjs')
-    if(panel.open)await bukaJurnal(services(),state.grade)
+    if(navigation===turn)await bukaJurnal(services(),state.grade)
   }catch(error){
     console.error(error)
     toast('Jurnal belum bisa dibuka. Coba lagi saat tersambung internet.')
@@ -789,7 +794,21 @@ async function route(){
   const sheet=path.startsWith('/latihan/')&&cariLembar(book,path.slice(9))
   document.body.dataset.view=buatLima||dual?'neraca':hub||game?'arena':play?'island':trip?'petualangan':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
   $('#home-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
-  if(buatLima||dual){
+  if(path==='/jurnal'){
+    home()
+    await journalPanel()
+  }else if(/^\/(ipa|tauhid|jelajah|lembar|tanda|jurnal)(\/|$)/.test(path)){
+    document.body.dataset.view='jalur'
+    page('Arkana Kids','<p class="loading">Membuka peta…</p>')
+    try{
+      const {openPath}=await import('./jalur/jalur.mjs')
+      if(turn!==navigation)return
+      arena=openPath({path,main,page,icon,sound,toast,openLesson,escapeText})
+    }catch(error){
+      console.error(error)
+      if(turn===navigation)page('Arkana Kids','<p class="loading">Peta belum tersedia. Coba lagi saat online. <a class="back" href="#/">Kembali</a></p>')
+    }
+  }else if(buatLima||dual){
     try{
       const {balanceGame}=dual?await import('./dua.mjs'):await import('./neraca.mjs')
       if(turn!==navigation)return
@@ -847,22 +866,23 @@ panel.addEventListener('click', e=>{
   if(e.target===panel && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom))hideDialog()
 })
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
-window.addEventListener('appinstalled',()=>{$('#install').hidden=true;installEvent=null;toast('Jejak Angka terpasang.')})
+window.addEventListener('appinstalled',()=>{$('#install').hidden=true;installEvent=null;toast('Arkana Kids terpasang.')})
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#install').hidden=true
 document.addEventListener('click',async event=>{
   const btn=event.target.closest('button')
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
-    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan)\//.test(link.hash))&&!event.defaultPrevented&&
+    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid)\//.test(link.hash))&&!event.defaultPrevented&&
         !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){
       event.preventDefault()
-      if(['#/neraca','#/dua'].includes(link.hash)||link.hash.startsWith('#/petualangan/'))sound.prepare()
+      sound.prepare()
       openLesson(link.hash)
       return
     }
     if(link){sound.stop();sound.play('tap');if(panel.open)hideDialog()}
     return
   }
+  if(btn.hasAttribute('data-jalur-menu'))return listenMenu(btn,sound)
   const {action,grade,level}=btn.dataset
   if(btn.hasAttribute('data-ucap')){
     if(panel.open&&$('#sound-error'))$('#sound-error').textContent=''
@@ -952,4 +972,5 @@ async function start(){
     main.innerHTML='<div class="loading"><p>Buku belum bisa dibuka. Periksa koneksi internetmu.</p><button class="btn" data-action="reload">Coba lagi</button></div>'
   }
 }
+menusWithGamepad()
 start()

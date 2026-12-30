@@ -1,4 +1,20 @@
-# Arkana Kids · Jejak Angka
+# Arkana Kids
+
+Pilih pelajaran di [beranda](https://kids.arkana.app/). Anak dapat langsung belajar di jenjangnya. Setiap jalur menyimpan kemajuannya sendiri di perangkat ini. IPA dan Tauhid tersedia sebagai pratinjau untuk kegiatan bersama pendamping. Materi dan percobaan masih menunggu telaah ahli.
+
+| Jalur | Isi | Cara mulai |
+| --- | --- | --- |
+| [Matematika](https://kids.arkana.app/) | Jejak Angka, 420 lembar, sembilan game dan 42 episode | Pilih bab, pindai QR buku, atau ketik kode JA1 |
+| [IPA / Science](https://kids.arkana.app/#/ipa) | Tiga Ketukan di Teluk Pulang, 28 kegiatan sejak PAUD/TK | [Tok dari lereng](https://kids.arkana.app/#/jelajah/S0-F) mengajak anak menggelindingkan benda, mengamati dan membandingkan |
+| [Tauhid](https://kids.arkana.app/#/tauhid) | Titipan di Meja Kila, tujuh cerita sejak PAUD/TK | [Gelas kecil dan air yang cukup](https://kids.arkana.app/#/jelajah/T0) mengajak anak menjaga titipan dan mensyukuri nikmat air |
+
+**IPA dan Tauhid.** Di setiap jenjang, pilih **Lembar & unduhan** untuk mencetak kegiatan dengan kode dan QR, melihat ukuran paket dan menyimpan suara. Kode seperti `S4-F`, `F5` atau `T0` juga bisa diketik dari menu. Satu paket IPA mencakup suara bersama keempat kegiatan di kelas itu. Tanda dapat dibuka lagi dari jurnal. Aplikasi menyimpan kegiatan, alat dan catatan pengamatan. Renungan tidak dinilai dan tidak meminta jawaban pribadi.
+
+**Game akhir IPA.** Selesaikan empat kegiatan IPA dalam satu kelas untuk memainkan [Penjaga Observatorium](https://kids.arkana.app/#/ipa/4), [Operasi Menara Air](https://kids.arkana.app/#/ipa/5) atau [Konvoi Teluk Pulang](https://kids.arkana.app/#/ipa/6). Latihan kendali bisa dibuka dari awal atau menu jeda. Anak dapat mengetuk tujuan, mengarahkan dengan tuas, atau memakai stik yang terdeteksi browser. Analog kiri mengemudi, analog kanan mengatur kamera, R2 menjalankan kendaraan atau menguji alat, L2 mengerem. Tombol arah memindahkan fokus, × memilih, ○ kembali dan Options menjeda. Dukungan stik fisik masih perlu diuji.
+
+Lihat [matriks IPA dan batas simulasi](docs/ipa.md), [rujukan Tauhid dan status telaah](docs/tauhid.md) dan [daftar rekaman](audio/README.md).
+
+## Matematika · Jejak Angka
 
 Buku latihan matematika dan PWA pendamping untuk TK B hingga kelas 6 SD. Setiap jenjang memiliki enam bab, masing-masing berisi 10 lembar. Ada 420 lembar, 1.838 soal atau rangkaian, dan 22 model latihan. Buku memakai benda, geometri, serta pemandangan tanpa manusia, hewan, wajah, atau personifikasi. Di game, benda yang dimainkan dan pendamping dapat berekspresi. Tombol wajah menyembunyikan wajah, tangan, dan kaki keduanya. Pilihan berlaku di semua game pada perangkat itu.
 
@@ -26,11 +42,11 @@ Di [Membuka kantong](https://kids.arkana.app/#/latihan/JA1-TK-06-01) serta halam
 
 Di menu **Suara**, **Mode guru** dan **Efek suara** bisa diatur terpisah. Tombol baca manual tetap berfungsi saat mode otomatis dimatikan. Pilih kecepatan **Pelan** atau **Biasa**. Uji dengan **Coba suara** dan **Coba efek**. Pengaturan tersimpan di browser. Periksa volume media dan sambungan earphone bila belum terdengar.
 
-Paket [audio ElevenLabs](audio/README.md) berisi 7.121 MP3. Saat pemasangan, service worker menyimpan 15 respons guru dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Rekaman mengikuti tokoh pada dialog, petunjuk misi, peta, dan kartu Tanda. Guru membacakan soal, petunjuk serta koreksi di 420 lembar. Frasa dan bilangan yang berulang memakai kembali rekaman yang sama.
+Paket [audio ElevenLabs](audio/README.md) berisi 7.539 MP3. Saat pemasangan, service worker menyimpan 15 respons guru dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Rekaman mengikuti tokoh pada dialog, petunjuk misi, peta, dan kartu Tanda. Guru membacakan soal, petunjuk serta koreksi di 420 lembar. Frasa dan bilangan yang berulang memakai kembali rekaman yang sama.
 
 Di layar awal tiap episode, pilih **Simpan offline** untuk melihat ukuran paket sebelum mengunduh. Paket memuat dunia, dialog, jurnal serta rekaman untuk langkah awal dan rute solusi. Unduhan yang terputus bisa dilanjutkan tanpa mengambil ulang berkas yang sudah tersimpan. Klip untuk susunan permainan lain disimpan saat pertama kali diputar. Setelah pembaruan aplikasi, simpan kembali episode yang diinginkan. Pemeriksaan lembar tetap memerlukan internet.
 
-Jalankan `npm run build:offline` setelah mengubah modul, gaya atau rekaman Petualangan agar daftar berkas dan ukuran 42 paket tetap sesuai. Uji `npm run test:offline` menyimulasikan koneksi terputus dan membuka kembali E01 tanpa jaringan. Uji `node qa/lintas.mjs` memakai satu profil sementara, nilai sintetis dan varian kedua untuk menuntaskan seluruh musim serta memeriksa pelepasan WebGL setiap kali berpindah.
+Jalankan `npm run build:offline` setelah mengubah modul, gaya atau rekaman Petualangan agar daftar berkas dan ukuran 42 paket episode dan 38 paket kegiatan tetap sesuai. Uji `npm run test:offline` menyimulasikan koneksi terputus dan membuka kembali E01 tanpa jaringan. Uji `node qa/lintas.mjs` memakai satu profil sementara, nilai sintetis dan varian kedua untuk menuntaskan seluruh musim serta memeriksa pelepasan WebGL setiap kali berpindah.
 
 
 Bila rekaman soal, peta, atau jurnal belum tersedia atau gagal diputar, aplikasi mencoba Web Speech API dengan prioritas suara lokal bahasa Indonesia. Beberapa HP memerlukan pemasangan suara bahasa Indonesia untuk cadangan ini. Aplikasi tidak meneruskan nama, jawaban, atau catatan anak ke mesin suara. Pemeriksaan lembar buku memerlukan koneksi ke server.
@@ -77,9 +93,9 @@ Naskah dan aturan tiap percobaan ada di `web/petualangan/musimN/`. [Kontrak petu
 
 ### Tauhid di dalam permainan
 
-Yang diucapkan: tokoh memulai dengan bismillah, bersyukur dengan alhamdulillah, dan setiap episode ditutup satu tanda kebesaran Allah beserta ayat, terjemah Kemenag, dan renungannya. Yang dirasakan: dunia yang teratur, satu matahari untuk semua, cahaya yang dititipkan, amanah, dan saling menolong. Tidak ada kilatan atau pesan tersembunyi. Semuanya dijelaskan terbuka kepada orang tua di Jurnal.
+Kila dan teman-temannya memulai dengan basmalah, mensyukuri nikmat Allah dan belajar menjaga amanah. Pada akhir kegiatan, pengamatan dan renungan dipisahkan dari teks ayat. Cerita menggunakan tokoh benda. Biologi dipelajari melalui data dan diagram abstrak.
 
-[Sumber dan alasan pemilihannya](docs/tauhid.md) sudah dicocokkan dengan situs Qur'an Kemenag. Sebelum diterbitkan, materi ini masih perlu ditinjau ustaz atau guru agama, dan pemakaian terjemahnya memerlukan izin LPMQ.
+[Teks Al-Qur’an dan rujukan Sunnah](docs/tauhid.md) dapat ditelusuri dari panel pendamping. Rekaman terjemahan lama ditarik dari web dan paket offline. Akses bacaan Yasser Ad Dussary saat ini melalui tautan Quran.com. Izin distribusi rekaman, telaah bahasa dan materi, serta persetujuan terjemahan dan bacaan hadis belum tersedia.
 
 ### Main bebas
 
@@ -184,6 +200,8 @@ npm run verify:qr
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 npm run test:browser
+npm run test:jalur
+npm run test:final
 node qa/illustrations.cjs
 npm run test:3d
 npm run test:arena

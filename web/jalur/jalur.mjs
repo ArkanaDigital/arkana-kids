@@ -1,0 +1,282 @@
+import {menu} from './menu.mjs'
+import {openRecords,ids,gradeName,subjectOf,activityIds,labIds,mapOf,canPlay} from './progres.mjs'
+import {lines} from './dialog.mjs'
+import {units} from './lab-data.mjs'
+import {tanda,pelajaran,suaraTanda,rujukan} from './tauhid-sumber.mjs'
+import {potret} from '../petualangan/potret.mjs'
+import {initFaces} from '../wajah.mjs'
+import {codes} from './qr.mjs'
+
+const finals={F4:'Penjaga Observatorium',F5:'Operasi Menara Air',F6:'Konvoi Teluk Pulang'}
+const fields={B:'Biologi',F:'Fisika',E:'Bumi dan antariksa',K:'Bahan dan kimia'}
+const book={ipa:'Tiga Ketukan di Teluk Pulang',tauhid:'Titipan di Meja Kila'}
+const title=id=>units[id]?.title||pelajaran[id]?.title||finals[id]
+const field=id=>fields[id[3]]||(finals[id]?'Game akhir kelas':'Tauhid')
+const play=id=>'#/jelajah/'+id
+const card=id=>'#/tanda/'+id
+const journal=id=>'#/jurnal/'+subjectOf(id)+'/'+id
+let records
+const style=name=>{
+  if(document.querySelector('link[data-jalur="'+name+'"]'))return
+  const link=document.createElement('link')
+  link.rel='stylesheet';link.href='/jalur/'+name+'.css';link.dataset.jalur=name
+  document.head.append(link)
+}
+function qr(id){
+  const bytes=atob(codes[id])
+  let d=''
+  for(let n=0;n<1089;n++)if(bytes.charCodeAt(n>>3)&(128>>(n%8)))d+='M'+(n%33)+' '+Math.floor(n/33)+'h1v1h-1z'
+  return `<svg viewBox="-4 -4 41 41" width="132" height="132" shape-rendering="crispEdges" role="img" aria-label="QR ${id}"><rect x="-4" y="-4" width="41" height="41" fill="white"/><path d="${d}"/></svg>`
+}
+function sheet(id){
+  const info=units[id]||pelajaran[id]
+  const [verses,reports=[]]=rujukan[id.slice(0,2)]
+  const refs=verses.map(a=>'QS '+a.surah+' '+a.nomorSurah+':'+a.ayat).concat(
+    reports.map(r=>r.replace('bukhari:','Sahih Bukhari ').replace('muslim:','Sahih Muslim ')))
+  return `<section class="jl-sheet">
+    <div><div class="eyebrow">${gradeName(+id[1])} · ${field(id)}</div><h1>${title(id)}</h1>
+    <p>${info?.question||info?.goal||'Apa yang berubah setelah kamu mencoba dua cara?'}</p></div>
+    <figure>${qr(id)}<figcaption>${id}</figcaption></figure>
+    <div><h3>Bersama pendamping</h3><p>${info?.home||'Coba dua rute. Bandingkan apa yang berubah pada alat ukur.'}</p></div>
+    ${(pelajaran[id]?['Gambarkan benda yang kamu pakai','Apa yang dapat kita lakukan di rumah?']:['Dugaanku sebelum mencoba','Dua hasil yang aku amati','Apa yang akan kuubah?']).map(s=>`<div class="jl-write">${s}</div>`).join('')}
+    <small>Rujukan pendamping · ${refs.join(' · ')}<br>Bahan belajar ini masih menunggu telaah ahli.</small>
+  </section>`
+}
+function usePack(parent,id,signal,onBreak){
+  const button=parent.querySelector('[data-pack]'),status=parent.querySelector('[data-download]')
+  let channel,timer
+  function close(){clearTimeout(timer);channel?.port1.close()}
+  function fail(message){
+    close()
+    button.disabled=false;button.textContent='Coba lagi'
+    status.textContent=message
+    button.onclick=()=>request(false)
+  }
+  function request(download){
+    close()
+    const sw=navigator.serviceWorker?.controller
+    if(!sw)return fail('Buka sekali saat online untuk menyiapkan unduhan.')
+    button.disabled=true
+    channel=new MessageChannel()
+    const expire=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Unduhan terhenti. Lanjutkan saat online.'),35000)}
+    expire()
+    channel.port1.onmessage=({data})=>{
+      if(data.progress!=null){expire();status.textContent='Menyimpan '+data.progress+'%';return}
+      close()
+      if(data.error){
+        if(download)onBreak()
+        return fail(data.error==='quota'?'Ruang tidak cukup. Kosongkan ruang perangkat.':'Paket belum lengkap. Berkas yang sudah ada tetap disimpan.')
+      }
+      button.disabled=false
+      button.hidden=data.ready
+      button.textContent='Simpan offline'
+      status.textContent=(data.bytes/1e6).toFixed(2).replace('.',',')+' MB · '+(data.ready?'Siap tanpa internet':'Termasuk suara')
+      button.onclick=()=>request(true)
+    }
+    sw.postMessage({episode:id,download},[channel.port2])
+  }
+  signal.addEventListener('abort',close)
+  navigator.serviceWorker?.addEventListener('controllerchange',()=>request(false),{signal})
+  request(false)
+}
+function narrator(main,sound,signal){
+  let last=[],token=0
+  const output=main.querySelector('[data-caption]'),speaker=main.querySelector('[data-ulang]'),skip=main.querySelector('[data-skip]')
+  function stop(){
+    token++
+    sound.stop()
+    if(skip)skip.hidden=true
+  }
+  function caption(line){
+    return potret(line.role,main.dataset.faces==='off')+'<span><b>'+line.role[0].toUpperCase()+line.role.slice(1)+'</b> '+line.text+'</span>'
+  }
+  async function queue(ids,manual=false,silent=false){
+    if(signal.aborted||!speaker||!ids.length)return
+    stop()
+    last=ids
+    const current=token
+    if(silent||(!manual&&(!sound.teacher||navigator.userActivation?.hasBeenActive===false))){
+      output.innerHTML=caption(lines[ids.at(-1)])
+      return
+    }
+    for(const key of ids){
+      const line=lines[key]
+      if(!line)throw Error('Baris dialog tidak dikenal '+key)
+      output.innerHTML=caption(line)
+      skip.hidden=false
+      const pending=sound.dialogue(speaker,line,manual),stamp=sound.generation
+      await pending
+      if(current!==token||signal.aborted)return
+      if(stamp!==sound.generation||document.hidden)break
+    }
+    skip.hidden=true
+  }
+  if(speaker){
+    speaker.onclick=()=>queue(last,true)
+    skip.onclick=stop
+  }
+  signal.addEventListener('abort',stop)
+  return {stop,say:(...ids)=>queue(ids.flat()),cue:(...ids)=>queue(ids.flat(),false,true)}
+}
+function drawing(id){
+  const n=+id[1]
+  if(finals[id])return potret('lipat',true)
+  if(pelajaran[id])return potret(['guru','kila','lipat','tera'][n%4],true)
+  const path={
+    B:'M5 20h15M5 16v-5m5 5V7m5 9V4m5 12v-6',
+    K:'M5 4h5M6 4v14a2 2 0 0 0 4 0V4m4 0h5m-4 0v14a2 2 0 0 0 4 0V4M6 11h4m5 3h4',
+    F:'M13 2 5 14h6l-1 8 9-13h-7Z',
+    E:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M4 12C-9 23 28 9 21 8l-2 .5'
+  }
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"> <path d="${path[id[3]]}"/></svg>`
+}
+
+export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}){
+  let storage
+  try{storage=localStorage}catch{}
+  records??=openRecords(storage,()=>toast('Progres tersimpan selama halaman ini terbuka.'))
+  const {done,load,get,last}=records
+  const controller=new AbortController(),{signal}=controller
+  const [,mode,key,sub]=path.split('/')
+  const isMap=mode==='ipa'||mode==='tauhid'
+  const isJournal=mode==='jurnal'
+  const subject=isMap?mode:isJournal?key:subjectOf(key||'')
+  const valid=Object.hasOwn(book,subject)&&(
+    isMap?/^\/(ipa|tauhid)(\/[0-6])?$/.test(path):
+    isJournal?(!sub||(ids.includes(sub)&&subjectOf(sub)===subject))&&path.split('/').length<=4:
+    ids.includes(key)&&sub===undefined)
+  let cleanup,detach,voice
+  const api={destroy(){controller.abort();cleanup?.();detach?.();delete main.dataset.faces}}
+  const link=(url,label,primary=false)=>`<a href="${url}" class="btn${primary?'':' outline'}">${label}</a>`
+  const back=(href,label='Kembali')=>`<a class="back" data-jalur-back href="${href}">${icon('back',17)} ${label}</a>`
+  if(!valid){
+    page('Kode tidak dikenal','<div class="loading">Kode tidak ditemukan. '+back('#/','Pilih pelajaran')+'</div>')
+    return api
+  }
+  const audioBar=`<div class="jl-audio"><div data-caption aria-live="polite"></div><button data-ulang aria-label="Dengarkan lagi">${icon('sound')}</button><button data-skip hidden>Lewati</button></div>`
+  const render=(name,content)=>{
+    page(name,content)
+    voice=narrator(main,sound,signal)
+  }
+  const tile=(id,fromJournal=false)=>{
+    const p=get(id),open=canPlay(id,done)
+    const hint=fromJournal?'Baca Tanda':p.complete?'Selesai':!open?'Lihat syarat':Object.keys(p.state).length?'Lanjut':'Mulai'
+    return `<article class="jl-tile" data-kind="${id[3]||id[0]}">
+      <a href="${fromJournal?card(id):play(id)}"><i>${drawing(id)}</i><div><small>${field(id)} · ${id}</small><h3>${title(id)}</h3>
+      <span>${p.done?icon('check',16):''} ${hint} ${icon('right',15)}</span></div></a>
+      ${fromJournal?'':`<a class="jl-paper" href="#/lembar/${id}" aria-label="Lembar dan unduhan ${id}">${icon('book',19)} Lembar &amp; unduhan</a>`}
+    </article>`
+  }
+  style('tauhid')
+  if(isMap){
+    const recent=last(subject),g=+(key??recent?.[1]??0)
+    const tauhid=subject==='tauhid',group=activityIds(subject,g),entry=group[0]
+    const hero=tauhid?pelajaran[entry].goal:units[entry].intro
+    const progress=group.filter(done).length
+    const resume=recent&&group.includes(recent)&&!get(recent).complete?recent:null
+    const go=resume||group.find(id=>!done(id))||entry
+    render(book[subject],`${menu(subject,icon)}<section class="jl-book">
+      <header class="jl-cover ${subject}">
+        <div><div class="eyebrow">${book[subject]}</div>
+        <h1>${tauhid?title(entry):units[entry].story}</h1><p>${hero}</p>
+        <div class="jl-actions">${link(play(go),resume?'Lanjut '+resume:progress===group.length?'Buka lagi':progress?'Lanjut belajar':'Mulai belajar',true)}
+        ${link('#/jurnal/'+subject,'Jurnal Tanda')}
+        ${recent&&!group.includes(recent)?link(play(recent),'Lanjut '+recent):''}</div></div>
+        <div class="jl-art" aria-hidden="true"><img src="/jalur/${tauhid?'lentera':'teluk'}.svg" alt=""></div>
+      </header>
+      <div class="jl-title"><h2>Pilih jenjang</h2><small>Pratinjau untuk belajar bersama pendamping</small></div><nav class="jl-grades" aria-label="Pilih jenjang">${Array.from({length:7},(_,i)=>`<a href="#/${subject}/${i}" aria-label="${gradeName(i)}" aria-current="${i===g?'page':'false'}">${i?'<span>Kelas </span>'+i:'PAUD'}</a>`).join('')}</nav>
+      <div class="jl-title"><h2>${gradeName(g)}</h2><b>${progress} dari ${group.length} selesai</b></div>
+      <div class="jl-list">${group.map(id=>tile(id)).join('')}</div>${audioBar}
+    </section>`)
+    voice.say(tauhid?'UI-03':'UI-02')
+    return api
+  }
+  if(isJournal){
+    const found=ids.filter(id=>subjectOf(id)===subject&&done(id))
+    render('Jurnal Tanda',`<section class="jl-book">${back(sub?play(sub):'#/'+subject)}
+      <h1>Jurnal Tanda</h1>
+      <div class="jl-actions"><button class="btn outline" data-action="journal">Matematika</button>
+      ${link('#/jurnal/ipa','IPA',subject==='ipa')}${link('#/jurnal/tauhid','Tauhid',subject==='tauhid')}</div>
+      <p>${found.length?'Buka kembali pengamatan dan renunganmu.':'Setelah satu kegiatan selesai, Tandanya bisa dibuka di sini.'}</p>
+      <div class="jl-list">${found.map(id=>tile(id,true)).join('')}</div></section>`)
+    return api
+  }
+  const id=key,g=+key[1],p=get(id),group=activityIds(subject,g)
+  const exit=()=>openLesson(mapOf(id))
+  if(mode==='lembar'){
+    render(title(id),`<section class="jl-book">${back(mapOf(id),'Peta')}
+      <div class="jl-actions">${link(play(id),'Buka kegiatan',true)}<button class="btn outline" data-print>Cetak</button><button class="btn outline" data-pack disabled>Periksa paket</button><span role="status" data-download></span></div>
+      ${sheet(id)}${audioBar}</section>`)
+    main.querySelector('[data-print]').onclick=()=>window.print()
+    usePack(main,id,signal,()=>voice.say('UI-14'))
+    voice.cue('UI-06')
+    return api
+  }
+  if(!canPlay(id,done)){
+    render(title(id),`<section class="jl-book">${back(mapOf(id),'Peta')}<h1>${title(id)}</h1>
+      <p>Lengkapi empat kegiatan IPA ${gradeName(g)} untuk membuka garasi. Yang masih perlu dicoba</p>
+      <div class="jl-list">${labIds(g).filter(k=>!done(k)).map(k=>tile(k)).join('')}</div></section>`)
+    return api
+  }
+  if((mode==='tanda'&&p.done)||p.complete){
+    const next=group.find(k=>!done(k))||(g<6?activityIds(subject,g+1)[0]:null)
+    const ready=next&&finals[next]&&canPlay(next,done)
+    const result=load(id)
+    render('Tanda · '+title(id),`<section class="jl-book jl-read">
+      ${back(mapOf(id),'Peta')}<div class="eyebrow">Tanda · ${gradeName(g)}</div><h1>${title(id)}</h1>
+      ${audioBar}
+      <div class="jl-actions">
+        ${next?link(play(next),ready?'Main '+title(next):'Lanjut · '+title(next),true):''}
+        ${link('#/jurnal/'+subject,'Jurnal Tanda')}
+        <button class="btn outline" data-again>Main lagi</button>
+      </div>
+      ${units[id]&&typeof result.evidence==='string'?'<p class="jl-evidence">Catatanku · '+escapeText(result.evidence)+'</p>':''}
+      ${tanda(id,result)}
+    </section>`)
+    main.querySelector('[data-again]').onclick=()=>{
+      records.save(id,{},false,true)
+      openLesson(play(id))
+    }
+    main.querySelector('.th-sumber details')?.addEventListener('toggle',event=>{
+      if(event.target.open)voice.stop()
+    },{signal})
+    const end=suaraTanda(id)
+    if(units[id]&&labIds(g).every(done))end.push('S'+g+'-'+(g<4?16:20))
+    if(ready)end.push('UI-'+(11+g))
+    if(finals[id])voice.cue(...end)
+    else voice.say(...end)
+    return api
+  }
+  const type=finals[id]?'final':units[id]?'lab':'tauhid'
+  const plain=()=>main.dataset.faces==='off'
+  style(type)
+  render(title(id),`<div class="jl-head">${back(mapOf(id),'Peta')}<b>${title(id)}</b>
+    <a href="#/lembar/${id}" aria-label="Lembar dan unduhan">${icon('download')}</a>
+    <button data-polos></button><a href="${journal(id)}" aria-label="Jurnal Tanda">${icon('book')}</a></div>
+    ${audioBar}<div id="ruang-jalur" data-kind="${type}" tabindex="-1"></div>`)
+  detach=initFaces(main,main.querySelector('[data-polos]'),()=>openLesson(play(id)))
+  const root=main.querySelector('#ruang-jalur')
+  const start=async()=>{
+    try{
+      const {mount}=await (type==='lab'?import('./lab.mjs'):type==='tauhid'?import('./tauhid.mjs'):import('./final.mjs'))
+      if(signal.aborted)return
+      const context={id,signal,state:p.state,plain:plain(),variant:p.variant,exit,done,load,
+        journal:()=>openLesson(journal(id)),line:key=>lines[key],...voice,
+        fx:key=>!signal.aborted&&sound.play(key),
+        save:state=>{if(!signal.aborted)records.save(id,state)},
+        finish:state=>{
+          if(signal.aborted)return
+          records.save(id,state??get(id).state,true)
+          openLesson(card(id))
+        }}
+      if(!p.damaged)records.save(id,p.state)
+      cleanup=mount(root,context)
+      if(p.damaged)toast('Catatan ini tidak terbaca. Kita mulai dari titik aman.')
+    }catch(error){
+      console.error(error)
+      if(!signal.aborted)root.innerHTML=`<p class="loading">Kegiatan belum bisa dibuka. Coba sambungkan internet dan muat ulang.</p>`
+    }
+  }
+  start()
+  return api
+}
