@@ -95,7 +95,7 @@ function menuPanel(){
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
     <p class="sound-note" id="companion-note" role="status">Buka semua episode dan bonus.</p>
-    <small class="note">Arkana Kids · 3.6.0</small>`)
+    <small class="note">Arkana Kids · 3.6.1</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)
@@ -672,6 +672,16 @@ function useCode(raw){
 }
 // Keep the first utterance in the tap handler for mobile audio policies.
 // Back/forward and external QR links still enter through the regular router.
+// Gambar laut dan gayanya dimuat bersamaan dengan kode peta, supaya pulau, awan dan namanya tampil sekaligus.
+// Kalau gambarnya macet, peta tetap terbuka setelah 4 detik dan pulaunya menyusul.
+const lautPeta={}
+function gambarPeta(){
+  try{if(JSON.parse(journal.getItem('arkana.peta.v1'))?.mode==='daftar')return}catch{/* catatan rusak dianggap kosong */}
+  const src=innerWidth/(innerHeight-175)>1.2?'/assets/peta.webp':'/assets/peta-tegak.webp'
+  const gambar=lautPeta[src]??=Object.assign(new Image(),{src})
+  return Promise.race([gambar.decode().catch(()=>{delete lautPeta[src]}),new Promise(ok=>setTimeout(ok,4000))])
+}
+const gayaPeta=()=>import('./petualangan/lingkungan.mjs').then(m=>m.muatGaya('/peta/peta.css'))
 function openLesson(path){
   if(location.hash!==path)history.pushState(null,'',path)
   route()
@@ -823,7 +833,7 @@ async function route(){
     if(kila[1]&&kila[1]!=='semua'){state.grade=Number(kila[1]);save()}
     page('Peta','<p class="loading">Menyalakan helikopter…</p>')
     try{
-      const {openPeta}=await import('./peta/peta.mjs')
+      const [{openPeta}]=await Promise.all([import('./peta/peta.mjs'),gayaPeta(),kila[1]!=='semua'&&gambarPeta()])
       if(turn!==navigation)return
       arena=openPeta({...services(),main,g:state.grade,semua:kila[1]==='semua',sheets:state.sheets,storage:journal,openLesson,escapeText})
     }catch(error){

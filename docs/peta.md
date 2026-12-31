@@ -48,6 +48,8 @@ Tidak ada persen, nilai merah, atau peringkat. Kunci pendamping membuka gembok, 
 | [ucap.mjs](../web/peta/ucap.mjs) | 16 kalimat Kila |
 | [permainan.mjs](../web/permainan.mjs) | Daftar sembilan Main bebas, dipakai bersama Arena |
 
+Gambar laut dimuat bersamaan dengan kodenya, lalu pulau, awan dan nama tampil sekaligus. Kalau gambarnya belum datang dalam 4 detik, peta tetap terbuka dan gambarnya menyusul.
+
 Peta tidak memuat Three.js. Gambarnya dipotret dari model 3D permainan dengan `npm run potret:peta`. Jalankan lagi kalau bentuk bangunan, tempat episode atau permainan Main bebas berubah. Pilihan `--coba=<folder>` menulis ke folder lain tanpa mengganti hasil sekarang.
 
 `arkana.peta.v1` di penyimpanan browser mencatat mode, jumlah kunjungan dan lampu yang sudah pernah dilihat. `arkana.hadiah.v1` mendapat isian `main` untuk permainan bonus dan cerita yang benar-benar dimainkan. Simpanan sebelum 3.6.0 belum punya isian itu, jadi pintu yang sudah terbuka dianggap pernah dimainkan.

@@ -1,5 +1,5 @@
 // Peta Kila di browser sungguhan: tata letak empat ukuran, terbang ke pulau lalu main, lampu baru, saringan, luring.
-//   node qa/peta-kila.mjs [tata alur saring luring]   --foto=<folder> menyimpan tangkapan layar
+//   node qa/peta-kila.mjs [tata alur saring lambat luring]   --foto=<folder> menyimpan tangkapan layar
 import assert from 'node:assert/strict'
 import {execSync} from 'node:child_process'
 import {once} from 'node:events'
@@ -122,6 +122,26 @@ const bagian={
     assert.deepEqual(page.salah,[]);await page.context().close()
     return 'jumlah tiap keadaan cocok, mode dan kelas diingat'
   },
+  async lambat(){
+    // Internet lambat: pulau, awan dan nama tampil sekaligus, tidak ada laut kosong.
+    const coba=async(l,t,urus)=>{
+      const page=await buka('#/',{l,t}),minta=[]
+      await page.waitForSelector('[data-grade]')
+      await page.route(/assets\/peta(-tegak)?\.webp/,r=>{minta.push(r.request().url().split('/').pop());return urus(r)})
+      const mulai=Date.now();await page.click('#progress-link');await page.waitForSelector('.pk-pulau')
+      const hasil=[Date.now()-mulai,await page.evaluate(()=>{const f=document.querySelector('.pk-gambar');return f.complete&&f.naturalWidth>0}),minta]
+      await page.click('[data-pulau=ipa]');await page.waitForSelector('.pk-lembar .pk-kartu')
+      await page.context().close();return hasil
+    }
+    const tunda=async r=>{await new Promise(ok=>setTimeout(ok,1500));await r.continue()}
+    for(const [l,t,f] of [[390,844,'peta-tegak.webp'],[320,568,'peta-tegak.webp'],[768,1024,'peta-tegak.webp'],[844,390,'peta.webp'],[1366,768,'peta.webp']]){
+      const [ms,siap,minta]=await coba(l,t,tunda)
+      assert.ok(siap&&ms>=1400,`${l}×${t} gambar ${siap} ${ms} ms`);assert.deepEqual(minta,[f],`${l}×${t} hanya mengunduh satu gambar`)
+    }
+    const [putus,ada]=await coba(390,844,r=>r.abort());assert.ok(!ada&&putus<3000,'gambar gagal tidak menahan peta')
+    const [macet]=await coba(390,844,()=>{});assert.ok(macet>=3900&&macet<6500,`gambar macet: ${macet} ms`)
+    return 'tampil sekaligus, dan gambar yang gagal tidak menahan peta'
+  },
   async luring(){
     const page=await buka('#/',{luring:true,isi:separuh})
     await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:45000})
@@ -134,20 +154,20 @@ const bagian={
     await potret(page,'luring')
     assert.equal(await page.locator('.pk-foto:not(.kosong) img').evaluateAll(a=>a.filter(i=>i.complete&&!i.naturalWidth).length),0,'gambar yang belum terunduh tidak tampil rusak')
     assert.deepEqual(page.salah,[]);await page.context().close()
-    // Naik dari 3.5.0: rekaman yang sudah diunduh dipertahankan, kode bonus yang berubah diambil ulang.
+    // Naik dari versi lama: rekaman yang sudah diunduh dipertahankan, kode bonus yang berubah diambil ulang.
     const lama=await buka('#/',{luring:true})
     await lama.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:45000})
     await lama.goto(asal+'/manifest.webmanifest')
     await lama.evaluate(async()=>{
       for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()
       for(const n of await caches.keys())await caches.delete(n)
-      const c=await caches.open('arkana-kids-ja1-v3.5.0')
+      const c=await caches.open('arkana-kids-ja1-v3.6.0')
       await c.put('/bonus/bonus.mjs',new Response('lama'));await c.put('/assets/voices/bonus-kado-kunci.mp3',new Response('rekaman'))
     })
     await lama.goto(asal+'/?uji#/peta');await lama.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:45000})
-    const isi=await lama.evaluate(async()=>[await caches.has('arkana-kids-ja1-v3.5.0'),(await (await caches.match('/bonus/bonus.mjs')).text()).includes('catatMain'),await (await caches.match('/assets/voices/bonus-kado-kunci.mp3')).text()])
+    const isi=await lama.evaluate(async()=>[await caches.has('arkana-kids-ja1-v3.6.0'),(await (await caches.match('/bonus/bonus.mjs')).text()).includes('catatMain'),await (await caches.match('/assets/voices/bonus-kado-kunci.mp3')).text()])
     assert.deepEqual(isi,[false,true,'rekaman']);await lama.context().close()
-    return 'peta, gambar dan suaranya jalan tanpa internet, unduhan 3.5.0 selamat'
+    return 'peta, gambar dan suaranya jalan tanpa internet, unduhan versi lama selamat'
   }
 }
 try{
