@@ -131,7 +131,9 @@ try{
   await play('right')
   await page.waitForTimeout(390)
   await page.emulateMedia({reducedMotion:'reduce'})
-  const before=await draws()
+  // Animasi selesai bisa masih berjalan di mesin lambat. Hitung setelah papan benar-benar diam.
+  let before
+  do{before=await draws();await page.waitForTimeout(300)}while(await draws()!==before)
   await play('left')
   await nextFrame()
   const turnDraws=(await draws())-before
