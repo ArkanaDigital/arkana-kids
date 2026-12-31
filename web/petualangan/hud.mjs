@@ -1,6 +1,7 @@
 // Tulisan dan tombol di atas dunia 3D. Hanya DOM: bisa dibaca pembaca layar dan dipakai papan ketik.
 import {ayat} from './tanda-ayat.mjs'
 import {potret} from './potret.mjs'
+import {aturBilah,bilah} from '../muat.mjs'
 const gambar={
   keluar:'M6 6l12 12M18 6 6 18',
   atur:'M4 7h9m4 0h3M4 17h3m4 0h9M15 4.6v4.8M9 14.6v4.8',
@@ -34,7 +35,7 @@ export function buatHud(wadah,{judul,bab,langkah=1,keluar='#/arena'}){
       <div class="pt-tombol"></div>
       <button type="button" class="pt-dengar" aria-label="Dengarkan" aria-pressed="false"><span>${ikon('dengar',20)}</span><span>${ikon('henti',20)}</span></button>
     </div>
-    <div class="pt-tirai"><div class="pt-muat"><p class="pt-bismillah" lang="ar" dir="rtl">${ayat('Al-Fatihah',1,'1').arab[0]}</p><h2>${aman(judul)}</h2><p class="pt-pesan" role="status">Menyiapkan dunia…</p><span class="pt-bilah"><i></i></span><div class="pt-muat-tombol"></div></div></div>`
+    <div class="pt-tirai"><div class="pt-muat"><p class="pt-bismillah" lang="ar" dir="rtl">${ayat('Al-Fatihah',1,'1').arab[0]}</p><h2>${aman(judul)}</h2><p class="pt-pesan" role="status">Menyiapkan dunia…</p><span class="pt-bilah">${bilah()}</span><div class="pt-muat-tombol"></div></div></div>`
   const $=q=>wadah.querySelector(q),kartu=$('.pt-kartu'),dengar=$('.pt-dengar'),tirai=$('.pt-tirai')
   let klik=new Map(),modeKini='',polos=false,tergambar=''
   const gambarPotret=oleh=>{const k=oleh+polos;if(tergambar!==k){$('.pt-potret').innerHTML=potret(oleh,polos);tergambar=k}}
@@ -92,7 +93,7 @@ export function buatHud(wadah,{judul,bab,langkah=1,keluar='#/arena'}){
       tirai.classList.toggle('pt-gagal',gagal)
       $('.pt-muat h2').textContent=tajuk
       if(pesan!==undefined)$('.pt-pesan').textContent=pesan
-      if(persen!==undefined)$('.pt-bilah i').style.width=persen+'%'
+      if(persen!==undefined){const b=$('.pt-bilah .muat');b.removeAttribute('data-muat');aturBilah(b,persen)}
       $('.pt-bilah').hidden=!!tombol||gagal
       const T=$('.pt-muat-tombol')
       T.innerHTML=(tombol||[]).map(t=>t.ke?`<a class="${t.utama?'pt-utama':'pt-kecil'}" href="${t.ke}">${aman(t.teks)}</a>`:`<button type="button" class="${t.utama?'pt-utama':'pt-kecil'}" data-aksi="${t.aksi}">${aman(t.teks)}</button>`).join('')

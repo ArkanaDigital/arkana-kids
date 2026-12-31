@@ -1,6 +1,6 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v3.6.1'
+const VERSION='arkana-kids-ja1-v3.6.2'
 const files = new Set([
   ...['dialog.mjs','efek.mjs','menu.mjs','progres.mjs','jalur.css','jalur.mjs','qr.mjs',
       'lab-data.mjs','bahasa-isi.mjs','tauhid-sumber.mjs','tauhid-suara.mjs','tauhid-isi.mjs','tauhid-dalil.mjs','tauhid-nas.mjs','tauhid.css','unduh.mjs'].map(name=>'/jalur/'+name),
@@ -17,7 +17,7 @@ const files = new Set([
   '/amati.mjs', '/amati.css', '/roket.mjs', '/roket.css', '/jejak.mjs', '/jejak.css', '/percobaan.json',
   '/arena.mjs', '/gerak.mjs', '/adegan.mjs', '/assets/taman.webp', '/assets/taman-tegak.webp', '/arena.css', '/rute.mjs', '/target.mjs',
   '/objek.mjs', '/vendor/benda.mjs', '/assets/arena.webp', '/assets/mainan.webp',
- '/halaman.mjs', '/halaman.css', '/papan-fit.css',
+ '/muat.mjs', '/muat-daftar.mjs', '/halaman.mjs', '/halaman.css', '/papan-fit.css',
  ...['naskah.mjs','nilai.mjs','akses.mjs','simpan.mjs','pintu.css','tanda-ayat.mjs','kartu.mjs','lingkungan.mjs','hud.mjs','potret.mjs',
    'jurnal.mjs','jurnal.css','tanda.mjs','tilawah.mjs','tilawah.json','peta.mjs','peta.css','peta/tata.mjs','peta/gambar.mjs'].map(file=>'/petualangan/'+file),
   '/guru.mjs', '/narasi.mjs',
@@ -37,10 +37,10 @@ self.addEventListener('install', event=>{
     // Pertahankan unduhan dari versi aktif. Ambil ulang kode yang berubah,
     // tanpa menyalin rekaman terjemahan yang ditarik dari v2.7.
     const saved=await caches.keys()
-    const previous=['arkana-kids-ja1-v3.6.0','arkana-kids-ja1-v3.5.0','arkana-kids-ja1-v3.4.0','arkana-kids-ja1-v3.3.0','arkana-kids-ja1-v3.2.0','arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
+    const previous=['arkana-kids-ja1-v3.6.1','arkana-kids-ja1-v3.6.0','arkana-kids-ja1-v3.5.0','arkana-kids-ja1-v3.4.0','arkana-kids-ja1-v3.3.0','arkana-kids-ja1-v3.2.0','arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
     if(previous){
       const old=await caches.open(previous)
-      const changed=new Set(['cerita.mjs','main.mjs','paket.json','mesin/inti.mjs','mesin/air.mjs','mesin/bahan.mjs','mesin/perabot.mjs',
+      const changed=new Set(['cerita.mjs','main.mjs','petualangan.css','paket.json','mesin/inti.mjs','mesin/air.mjs','mesin/bahan.mjs','mesin/perabot.mjs',
         'mesin/bentuk.mjs','mesin/hias.mjs','peta/mini.mjs','musim0/tenda.mjs','musim2/dunia.mjs',
         'musim4/dunia.mjs','musim5/dunia.mjs'].map(name=>'/petualangan/'+name))
       const paths=(await old.keys()).map(r=>new URL(r.url).pathname)

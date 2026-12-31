@@ -8,6 +8,7 @@ import {jenisTauhid,temaTauhid,tauhid} from './tauhid-isi.mjs'
 import {namaRiwayat,rujukanTauhid,tandaTauhid} from './tauhid-dalil.mjs'
 import {barisTanda} from './tauhid-suara.mjs'
 import {potret} from '../petualangan/potret.mjs'
+import {tunggu} from '../muat.mjs'
 import {ayatHtml,rujukan as labelAyat} from '../petualangan/kartu.mjs'
 import {ayat,nama} from '../petualangan/tanda-ayat.mjs'
 import {daftar} from '../petualangan/tilawah.mjs'
@@ -254,7 +255,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     // Bahasa, game Tauhid dan kisah memakai rangka layar penuh yang sama dengan Halaman dan bonus.
     let layar
     cleanup=()=>layar?.destroy()
-    page(title(id),`<p class="loading">${bahasa[id]?'Menyiapkan kereta…':'Menyiapkan tempatnya…'}</p>`)
+    page(title(id),tunggu(bahasa[id]?'Menyiapkan kereta…':'Menyiapkan tempatnya…'))
     import('../bonus/bonus.mjs').then(({openBonus})=>{
       if(signal.aborted)return
       if(!p.damaged)records.save(id,p.state)
@@ -276,6 +277,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     <button data-polos></button><a href="${journal(id)}" aria-label="Jurnal Tanda">${icon('book')}</a></div>
     ${audioBar}<div id="ruang-jalur" data-kind="${type}" tabindex="-1"></div>`)
   const root=main.querySelector('#ruang-jalur')
+  root.innerHTML=tunggu('Menyiapkan mejanya…')
   const start=async()=>{
     try{
       const {mount}=await (type==='lab'?import('./lab.mjs'):type==='tauhid'?import('./bengkel.mjs'):import('./final.mjs'))

@@ -12,6 +12,7 @@ import { episode,idEpisode } from './petualangan/naskah.mjs'
 import { migrasiNilai,nilaiLembar } from './petualangan/nilai.mjs'
 import { aksesEpisode } from './petualangan/akses.mjs'
 import { bukaSimpanan } from './petualangan/simpan.mjs'
+import { akarRute,muatkan,tunggu } from './muat.mjs'
 import { bukaHadiah } from './bonus/hadiah.mjs'
 import { ucap as ucapBonus } from './bonus/ucap.mjs'
 
@@ -95,7 +96,7 @@ function menuPanel(){
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
     <p class="sound-note" id="companion-note" role="status">Buka semua episode dan bonus.</p>
-    <small class="note">Arkana Kids · 3.6.1</small>`)
+    <small class="note">Arkana Kids · 3.6.2</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)
@@ -675,9 +676,13 @@ function useCode(raw){
 // Gambar laut dan gayanya dimuat bersamaan dengan kode peta, supaya pulau, awan dan namanya tampil sekaligus.
 // Kalau gambarnya macet, peta tetap terbuka setelah 4 detik dan pulaunya menyusul.
 const lautPeta={}
-function gambarPeta(){
+function alamatLaut(semua){
+  if(semua)return
   try{if(JSON.parse(journal.getItem('arkana.peta.v1'))?.mode==='daftar')return}catch{/* catatan rusak dianggap kosong */}
-  const src=innerWidth/(innerHeight-175)>1.2?'/assets/peta.webp':'/assets/peta-tegak.webp'
+  return innerWidth/(innerHeight-175)>1.2?'/assets/peta.webp':'/assets/peta-tegak.webp'
+}
+function gambarPeta(src){
+  if(!src)return
   const gambar=lautPeta[src]??=Object.assign(new Image(),{src})
   return Promise.race([gambar.decode().catch(()=>{delete lautPeta[src]}),new Promise(ok=>setTimeout(ok,4000))])
 }
@@ -754,7 +759,7 @@ async function adventure(g,c,turn){
   state.grade=g
   save()
   if(!akses(g,c).boleh)return door(g,c)
-  page(episode[idEpisode(g,c)].judul,'<p class="loading">Menyiapkan perjalanan…</p>')
+  page(episode[idEpisode(g,c)].judul,tunggu('Menyiapkan perjalanan…'))
   try{
     const {mainkan}=await import('./petualangan/main.mjs')
     if(turn!==navigation)return
@@ -781,6 +786,11 @@ async function journalPanel(){
     toast('Jurnal belum bisa dibuka. Coba lagi saat tersambung internet.')
   }
 }
+// Arena membaca halaman sebelumnya untuk memilih modenya, jadi layar tunggunya menutupi, bukan mengganti.
+function tutup(teks){
+  main.insertAdjacentHTML('beforeend',tunggu(teks,'muat-tutup'))
+  main.lastElementChild.style.top=Math.max(0,$('.top').getBoundingClientRect().bottom)+'px'
+}
 async function route(){
   if(!book)return
   hideDialog()
@@ -804,12 +814,16 @@ async function route(){
   const sheet=path.startsWith('/latihan/')&&cariLembar(book,path.slice(9))
   document.body.dataset.view=buatLima||dual?'neraca':hub||game?'arena':play?'island':trip?'petualangan':chapterMatch?'chapter':sheet?'task':kila?'kila':'home'
   $('#home-link').setAttribute('aria-current',kila?'false':'page')
+  const laut=kila&&alamatLaut(kila[1]==='semua')
+  if(!trip||akses(Number(trip[1]),Number(trip[2])).boleh){
+    muatkan([...akarRute(path,id=>hadiah.terbuka(id)),...(buatLima?['/neraca.mjs']:dual?['/dua.mjs']:[]),...(laut?[laut]:[])],trip?70:92)
+  }
   if(path==='/jurnal'){
     home()
     await journalPanel()
   }else if(/^\/(ipa|tauhid|bahasa|tilawah|jelajah|lembar|tanda|jurnal)(\/|$)/.test(path)){
     document.body.dataset.view='jalur'
-    page('Arkana Kids','<p class="loading">Membuka peta…</p>')
+    page('Arkana Kids',tunggu('Membuka peta…'))
     try{
       const {openPath}=await import('./jalur/jalur.mjs')
       if(turn!==navigation)return
@@ -820,7 +834,7 @@ async function route(){
     }
   }else if(/^\/(halaman|pintu|bonus|cerita)(\/|$)/.test(path)){
     document.body.dataset.view='bonus'
-    page('Halaman','<p class="loading">Menyiapkan halaman…</p>')
+    page('Halaman',tunggu('Menyiapkan halaman…'))
     try{
       const {openBonus}=await import('./bonus/bonus.mjs')
       if(turn!==navigation)return
@@ -831,9 +845,9 @@ async function route(){
     }
   }else if(kila){
     if(kila[1]&&kila[1]!=='semua'){state.grade=Number(kila[1]);save()}
-    page('Peta','<p class="loading">Menyalakan helikopter…</p>')
+    page('Peta',tunggu('Menyalakan helikopter…'))
     try{
-      const [{openPeta}]=await Promise.all([import('./peta/peta.mjs'),gayaPeta(),kila[1]!=='semua'&&gambarPeta()])
+      const [{openPeta}]=await Promise.all([import('./peta/peta.mjs'),gayaPeta(),gambarPeta(laut)])
       if(turn!==navigation)return
       arena=openPeta({...services(),main,g:state.grade,semua:kila[1]==='semua',sheets:state.sheets,storage:journal,openLesson,escapeText})
     }catch(error){
@@ -842,6 +856,7 @@ async function route(){
     }
   }else if(buatLima||dual){
     try{
+      tutup('Menyiapkan timbangan…')
       const {balanceGame}=dual?await import('./dua.mjs'):await import('./neraca.mjs')
       if(turn!==navigation)return
       arena=balanceGame({page,icon,sound,grade:state.grade})
@@ -854,6 +869,7 @@ async function route(){
     state.grade=g
     save()
     try{
+      tutup('Menyiapkan arena…')
       const {lobby,playGame}=await import('./arena.mjs')
       if(turn!==navigation)return
       arena=hub?lobby(g,services()):playGame(game[1],g,Number(game[3]),services())
@@ -867,7 +883,7 @@ async function route(){
     save()
     if(!island){
       const fromArena=!!main.querySelector('.lobby')
-      page('Pulau Kubus','<section id="island"><p class="loading">Menyiapkan papan…</p></section>')
+      page('Pulau Kubus','<section id="island">'+tunggu('Menyiapkan papan…')+'</section>')
       try{
         const {openIsland}=await import('./pulau.mjs')
         if(turn!==navigation)return

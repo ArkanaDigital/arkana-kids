@@ -214,6 +214,7 @@ node qa/illustrations.cjs
 npm run test:3d
 npm run test:arena
 npm run test:peta
+npm run test:muat
 npm run test:adventure
 node qa/lintas.mjs
 npm run test:offline

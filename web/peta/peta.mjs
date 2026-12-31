@@ -4,7 +4,7 @@ import {rekap,saran,bukaCatatanPeta,keadaan,namaKeadaan} from './rekap.mjs'
 import {letak,ukuranPeta} from './letak.mjs'
 import {klipPeta} from './ucap.mjs'
 import {muatGaya} from '../petualangan/lingkungan.mjs'
-import {potret} from '../petualangan/potret.mjs'
+import {helikopter} from '../muat.mjs'
 import {facesVisible} from '../wajah.mjs'
 
 const {min,max}=Math
@@ -18,13 +18,6 @@ const lampu={
 }
 const gumpal=[[30,46,20],[52,34,24],[76,40,21],[92,50,15],[14,54,13],[58,54,22]]
 const awan=n=>`<svg class="pk-awan" data-n="${n}" viewBox="0 0 108 76" aria-hidden="true"><g fill="#c9deec">${gumpal.map(([x,y,r])=>`<circle cx="${x}" cy="${y+5}" r="${r}"/>`).join('')}</g><g fill="#fff">${gumpal.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r-1}"/>`).join('')}</g></svg>`
-const helikopter=polos=>`<svg viewBox="0 0 132 92" aria-hidden="true">
-  <path d="M74 44 120 32l3 8-44 20Z" fill="#e2553d"/><path d="M114 20h9l2 22h-7Z" fill="#c8432d"/><g class="pk-ekor"><path d="M121 19v24" stroke="#33485c" stroke-width="3.4" stroke-linecap="round"/><circle cx="121" cy="31" r="3" fill="#f3b83a"/></g>
-  <path d="M30 80h50M40 68v12M68 68v12" stroke="#33485c" stroke-width="4" stroke-linecap="round" fill="none"/>
-  <path d="M52 22c22 0 36 11 36 26S74 72 52 72 14 64 14 50s16-28 38-28Z" fill="#ef6a4c"/><path d="M15 54c4 12 18 18 37 18 20 0 33-8 36-20-10 6-22 8-36 8s-28-1-37-6Z" fill="#d94f36"/>
-  <path d="M20 48c0-12 13-20 30-20v26H26c-4 0-6-2-6-6Z" fill="#bfeaf7" stroke="#fff3da" stroke-width="3"/><g transform="translate(23 26) scale(1.16)">${potret('kila',polos).replace(/<\/?svg[^>]*>/g,'')}</g>
-  <rect x="58" y="32" width="19" height="17" rx="6" fill="#bfeaf7" stroke="#fff3da" stroke-width="3"/><path d="M52 22v-9" stroke="#33485c" stroke-width="4"/>
-  <g class="pk-baling"><rect x="2" y="7" width="100" height="6" rx="3" fill="#33485c"/></g><circle cx="52" cy="10" r="5" fill="#f3b83a"/></svg>`
 
 let pulangKe={}
 export function openPeta(o){

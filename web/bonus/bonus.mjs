@@ -3,6 +3,7 @@ import {alamatPintu,cerita,infoMainan,permainan,pintu,rakCerita} from './daftar.
 import {inggrisKah,pilihBahasa,ucapan} from './bahasa.mjs'
 import {buatBunyi} from './bunyi.mjs'
 import {muatGaya} from '../petualangan/lingkungan.mjs'
+import {tunggu} from '../muat.mjs'
 
 const nama={kila:'Kila',tera:'Tera',lipat:'Lipat',guru:''}
 const gambar={
@@ -25,7 +26,7 @@ function rangka(alat,{judul,pulang='#/halaman',labelPulang='Halaman',mode}){
     <header class="bn-atas"><a class="bn-bulat" href="${pulang}" aria-label="Kembali ke ${labelPulang}">${ikon('kiri')}</a><h1>${judul}</h1><div class="bn-alat"></div></header>
     <div class="bn-kata" role="status" aria-live="polite" hidden><button class="bn-ulang" aria-label="Dengar lagi">${ikon('suara',20)}</button><p></p>${/^(bahasa|cerita|kisah)$/.test(mode)?'':'<button class="bn-lidah"></button>'}</div>
     <div class="bn-bawah"></div><div class="bn-tutup" hidden></div>
-    <p class="loading bn-tunggu">Menyiapkan…</p></section>`
+    ${tunggu('Menyiapkan…','bn-tunggu')}</section>`
   main.focus({preventScroll:true})
   const el=main.querySelector('.bn'),q=s=>el.querySelector(s),kata=q('.bn-kata'),tombol=q('.bn-ulang')
   let D=null,giliran=0,terakhir=null,sudahi=()=>{}

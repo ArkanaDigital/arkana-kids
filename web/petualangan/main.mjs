@@ -58,7 +58,7 @@ export function mainkan(id,api){
       hud.tirai(a.alasan,{tombol:[{teks:a.tombol,ke:a.ke,utama:true},{teks:'Peta',ke:peta}]})
       return
     }
-    hud.tirai('Menyiapkan dunia…',{persen:12})
+    hud.tirai('Menyiapkan dunia…')
     let naskah,dunia,mesin,isiTanda,Tokoh
     try{
       ;[naskah,dunia,mesin,Tokoh,isiTanda]=await Promise.all([
@@ -71,7 +71,7 @@ export function mainkan(id,api){
       return
     }
     if(mati||kini!==tiket)return
-    hud.tirai('Menata cahaya…',{persen:46})
+    hud.tirai('Menata cahaya…',{persen:74})
     await new Promise(r=>setTimeout(r,30))
     let D,tokoh
     const catat=[],cap=n=>catat.push([n,Math.round(performance.now())])
@@ -87,7 +87,7 @@ export function mainkan(id,api){
       D=await dunia.default(M,{episode:id,selesai})
       M.D=D
       cap('dunia')
-      hud.tirai('Memanggil Kila…',{persen:78})
+      hud.tirai('Memanggil Kila…',{persen:84})
       await new Promise(r=>setTimeout(r,16))
       if(mati||kini!==tiket)return bersihkan()
       tokoh={kila:Tokoh.buatKila(M),tera:Tokoh.buatTera(M),lipat:D.lipat===false?null:Tokoh.buatLipat(M)}
@@ -103,7 +103,7 @@ export function mainkan(id,api){
       mulaiCerita=()=>cerita=buatCerita(bekal)
       mulaiCerita()
       if(!uji){
-        hud.tirai('Menyalakan lentera…',{persen:90})
+        hud.tirai('Menyalakan lentera…',{persen:93})
         await M.hangatkan()
         cap('hangat')
       }

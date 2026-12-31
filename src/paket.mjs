@@ -16,6 +16,8 @@ import {bahasa,kunciKata} from '../web/jalur/bahasa-isi.mjs'
 import {rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
 import {barisTanda} from '../web/jalur/tauhid-suara.mjs'
 import {urai} from '../web/jalur/kisah-langkah.mjs'
+import {pintu} from '../web/bonus/daftar.mjs'
+import {akarRute} from '../web/muat.mjs'
 import {bunyiUntuk} from '../web/jalur/kisah-benda.mjs'
 
 const root=new URL('../web/',import.meta.url)
@@ -112,7 +114,34 @@ export async function paket(id){
   }
   return summary(files)
 }
+/** Graf impor statis untuk bilah muat: berkas -> [bobot, nomor impornya]. Bobot kira-kira KB terkompres ditambah ongkos satu permintaan. */
+export function daftarMuat(){
+  const graf=new Map(),berat=f=>statSync(new URL(f.slice(1),root)).size
+  const modul=f=>{
+    if(graf.has(f))return
+    const impor=[...readFileSync(new URL(f.slice(1),root),'utf8').matchAll(/^\s*(?:import|export)\b[^;'"()]*?['"](\.{1,2}\/[^'"]+\.mjs)['"]/gm)].map(([,n])=>resolve(dirname(f),n))
+    // Berkas daftar ini ikut terdaftar, jadi bobotnya tetap supaya tidak bergantung pada dirinya sendiri.
+    graf.set(f,[f==='/muat-daftar.mjs'?6:4+Math.round(berat(f)/4096),impor])
+    impor.forEach(modul)
+  }
+  modul('/app.mjs')
+  const awal=[...graf.keys()]
+  for(const a of ['peta/0','halaman','pulau/0/1','arena/0',...pintu.map(id=>(id[0]==='C'&&/\d/.test(id)?'cerita/':'bonus/')+id),...ids.map(id=>'jelajah/'+id),...Object.keys(episode).map((_,i)=>`petualangan/${Math.floor(i/6)}/${i%6+1}`)]){
+    for(const f of akarRute('/'+a))if(f.endsWith('.mjs'))modul(f)
+  }
+  for(const f of ['/neraca.mjs','/dua.mjs'])modul(f)
+  for(const f of ['/buku.json','/percobaan.json','/peta/peta.css','/bonus/bonus.css','/petualangan/petualangan.css'])graf.set(f,[4+Math.round(berat(f)/4096),[]])
+  for(const f of ['/assets/peta.webp','/assets/peta-tegak.webp'])graf.set(f,[4+Math.round(berat(f)/1024),[]])
+  const nomor=new Map([...graf.keys()].map((f,i)=>[f,i]))
+  return {berkas:Object.fromEntries([...graf].map(([f,[b,i]])=>[f,i.length?[b,i.map(n=>nomor.get(n))]:[b]])),awal}
+}
+/** Baris <head> yang meminta semua modul layar pertama sekaligus. */
+export const tautanMuat=awal=>awal.map(f=>`<link rel="modulepreload" href="${f}">`).join('\n')
+
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
+  const muat=daftarMuat(),laman=new URL('index.html',root)
+  writeFileSync(new URL('muat-daftar.mjs',root),'// Ditulis oleh node src/paket.mjs. Berkas -> [bobot, nomor impornya].\nconst berkas='+JSON.stringify(muat.berkas)+'\nexport {berkas}\n')
+  writeFileSync(laman,readFileSync(laman,'utf8').replace(/(<!-- muat: .*? -->)[^]*?(<!-- \/muat -->)/,(_,a,b)=>a+'\n'+tautanMuat(muat.awal)+'\n<link rel="preload" href="/buku.json" as="fetch" crossorigin>\n'+b))
   const semua=summary(Object.keys(sidik).map(audio))
   const integrity=Object.fromEntries(Object.entries(sidik).map(([file,hex])=>[audio(file),'sha256-'+Buffer.from(hex,'hex').toString('base64')]))
   writeFileSync(new URL('petualangan/tilawah.json',root),JSON.stringify({Y89:semua,integrity})+'\n')

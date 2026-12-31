@@ -71,9 +71,9 @@ body[data-view=petualangan] main.frame{position:fixed;inset:0;max-width:none;wid
 .pt-bismillah{margin:0 0 20px;font:400 clamp(23px,6.4vw,32px)/1.8 Naskh,"Geeza Pro","Traditional Arabic",serif;color:#ffe6b8}
 .pt-muat h2{margin:0;font:700 clamp(25px,7vw,38px)/1.12 var(--display)}
 #petualangan .pt-pesan{color:#fff;margin:12px 0 18px;font:800 17px/1.4 var(--font);opacity:.94}
-.pt-bilah{display:block;height:10px;width:min(260px,70vw);margin:auto;border-radius:6px;background:#ffffff38;overflow:hidden}
+.pt-bilah{display:block}
+.pt-bilah .muat-heli [stroke="#33485c"]{stroke:#dfeaf2}.pt-bilah .pk-baling rect{fill:#dfeaf2}
 .pt-bilah[hidden]{display:none}
-.pt-bilah i{display:block;height:100%;width:6%;border-radius:6px;background:#ffca54;transition:width .35s}
 .pt-muat-tombol{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .pt-tirai .pt-utama{background:#ffca54;color:#173551;box-shadow:0 5px 0 #b9822a}
 

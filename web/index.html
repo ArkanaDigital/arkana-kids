@@ -17,6 +17,39 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/neraca.css">
 <link rel="stylesheet" href="/jalur/jalur.css">
+<!-- muat: ditulis oleh node src/paket.mjs -->
+<link rel="modulepreload" href="/app.mjs">
+<link rel="modulepreload" href="/jalur/menu.mjs">
+<link rel="modulepreload" href="/jalur/progres.mjs">
+<link rel="modulepreload" href="/jalur/dialog.mjs">
+<link rel="modulepreload" href="/jalur/bahasa-isi.mjs">
+<link rel="modulepreload" href="/misi.mjs">
+<link rel="modulepreload" href="/ilustrasi.mjs">
+<link rel="modulepreload" href="/kode.mjs">
+<link rel="modulepreload" href="/latihan.mjs">
+<link rel="modulepreload" href="/narasi.mjs">
+<link rel="modulepreload" href="/scan.mjs">
+<link rel="modulepreload" href="/suara.mjs">
+<link rel="modulepreload" href="/jalur/efek.mjs">
+<link rel="modulepreload" href="/ucapan.mjs">
+<link rel="modulepreload" href="/guru.mjs">
+<link rel="modulepreload" href="/voice-map.mjs">
+<link rel="modulepreload" href="/frasa.mjs">
+<link rel="modulepreload" href="/petualangan/tilawah.mjs">
+<link rel="modulepreload" href="/halaman.mjs">
+<link rel="modulepreload" href="/petualangan/naskah.mjs">
+<link rel="modulepreload" href="/petualangan/nilai.mjs">
+<link rel="modulepreload" href="/petualangan/akses.mjs">
+<link rel="modulepreload" href="/petualangan/simpan.mjs">
+<link rel="modulepreload" href="/muat.mjs">
+<link rel="modulepreload" href="/petualangan/potret.mjs">
+<link rel="modulepreload" href="/wajah.mjs">
+<link rel="modulepreload" href="/muat-daftar.mjs">
+<link rel="modulepreload" href="/bonus/hadiah.mjs">
+<link rel="modulepreload" href="/bonus/ucap.mjs">
+<link rel="preload" href="/buku.json" as="fetch" crossorigin>
+<!-- /muat -->
+<script type="module" async src="/muat.mjs"></script>
 <script defer src="/vendor/jsQR.js"></script>
 <script type="module" src="/app.mjs"></script>
 </head>
@@ -35,7 +68,7 @@
 <button data-action="menu" class="plain" aria-haspopup="dialog" aria-label="Menu lainnya"><i data-icon="menu"></i></button></div>
 </div></header>
 <div class="banner" role="status" id="network" hidden></div>
-<main id="utama" tabindex="-1" class="frame"><p class="loading">Menyiapkan latihan…</p>
+<main id="utama" tabindex="-1" class="frame"><div class="loading muat-tunggu"><span class="muat" data-muat role="progressbar" aria-label="Memuat" aria-valuemin="0" aria-valuemax="100"></span><p role="status">Menyiapkan latihan…</p></div>
 <noscript>Aktifkan JavaScript untuk membuka latihan interaktif.</noscript></main>
 <dialog id="panel" aria-labelledby="panel-title"></dialog>
 <aside id="gift" role="status" hidden></aside>
