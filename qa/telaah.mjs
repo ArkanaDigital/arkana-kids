@@ -10,6 +10,7 @@ import {voiceClips} from '../web/voice-map.mjs'
 import {ids} from '../web/jalur/progres.mjs'
 import {hadis,pelajaran,rujukan,suaraTanda,panel} from '../web/jalur/tauhid-sumber.mjs'
 import {jenisTauhid,tauhid} from '../web/jalur/tauhid-isi.mjs'
+import {barisTanda} from '../web/jalur/tauhid-suara.mjs'
 import {namaRiwayat,rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
 import {units} from '../web/jalur/lab-data.mjs'
@@ -59,6 +60,7 @@ function daftarKlip(){
     sumber.set('jalur-'+id,{master:t.file,dari,sampai,peran:t.role})
   }
   for(const t of bonus)for(const [id,dari,sampai] of t.cuts)if(id.startsWith('jalur-'))sumber.set(id,{master:t.file,dari,sampai,peran:t.role})
+  for(const t of audio('tauhid-rekaman').takes)for(const [id,dari,sampai] of t.cuts)sumber.set('tauhid-'+id,{master:t.file,dari,sampai,peran:t.role})
   const berkas={}
   const {surahs,...asal}=audio('tilawah')
   const bacaan=a=>{
@@ -119,10 +121,11 @@ export function inventaris(){
   tambah('bismillah','Doa','Basmalah',{ayat:[bismillah]})
   tambah('doa.safar','Doa','Ayat tentang perjalanan',{ayat:[doa.safar],pendamping:teks(catatanSafar)})
   for(const id of ids){
-    // Naskah lengkap kisah ada di docs/kisah-tauhid.md. Suaranya belum direkam.
+    // Naskah lengkap kisah ada di docs/kisah-tauhid.md.
     if(tauhid[id]){
       const t=tauhid[id],[ayat,riwayat=[]]=rujukanTauhid[id]
-      tambah(id,jenisTauhid[id[0]],t.title,{ayat,pendamping:[t.pesan,t.tanya,t.home,riwayat.length&&'Riwayat: '+riwayat.map(namaRiwayat).join(', ')+'.'].filter(Boolean).join(' ')})
+      const audio=['pesan','tanya'].map(k=>barisTanda(id+'-'+k)).filter(b=>b.clip).map(({clip,role,text})=>klip(clip.replace(/^voices\//,''),role,text))
+      tambah(id,jenisTauhid[id[0]],t.title,{ayat,audio,pendamping:[t.pesan,t.tanya,t.home,riwayat.length&&'Riwayat: '+riwayat.map(namaRiwayat).join(', ')+'.'].filter(Boolean).join(' ')})
       continue
     }
     const [ayat,refs=[]]=rujukan[id.slice(0,2)]

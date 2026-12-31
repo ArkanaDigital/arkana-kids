@@ -21,11 +21,21 @@ npm run build:offline
 node --test tests/jalur.test.mjs
 ```
 
-Jumlah MP3 publik 9.648, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA dan Tauhid, 2.040 klip bonus, cerita dan Bahasa, serta 70 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
+Jumlah MP3 publik 10.395, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA dan Bengkel Kila, 2.040 klip bonus, cerita dan Bahasa, 747 klip Tauhid, serta 70 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
 
-## Kisah Tauhid, belum direkam
+## Rekaman Tauhid
 
-[Daftar rekaman](tauhid.json) memuat 747 kalimat untuk 7 game dan 14 kisah, total 43.199 huruf. Rekaman bonus sebelumnya memakai rata-rata 0,52 kredit per huruf dengan Eleven v4, jadi kebutuhannya sekitar 22.500 kredit. Siapkan 25.000 supaya cukup untuk mengulang beberapa kalimat. Buat ulang daftarnya dengan `node src/kisah.mjs` setelah naskah berubah. Rekam setelah naskah disetujui ustaz supaya tidak perlu merekam dua kali.
+[Flow Tauhid](https://elevenlabs.io/app/flows/x65ISIRgvUyYZ1zvQA88) memuat 21 take Eleven v4 untuk 7 game dan 14 kisah, total 22.401 kredit. [Manifes rekaman](tauhid-rekaman.json) memotongnya menjadi 747 klip `tauhid-<kode>.mp3` dan mencatat kalimat yang dibaca. [Daftar kalimat](tauhid.json) dibuat dari naskah aplikasi dengan `node src/kisah.mjs`. Delapan kalimat yang sama persis memakai klip yang sudah ada.
+
+Guru membacakan cerita, ayat terjemahan dan ringkasan hadis. Tidak ada tokoh yang menyuarakan nabi atau sahabat. Tilawah tetap dari MP3Quran.
+
+```sh
+python3 audio/import_jalur.py /path/to/masters tauhid-rekaman.json
+npm run build:offline
+node --test tests/kisah.test.mjs
+```
+
+Kalau telaah ustaz mengubah sebuah kalimat, tes di atas akan gagal. Tulis kodenya di `belum` pada `web/jalur/tauhid-suara.mjs` supaya kalimat baru tampil sebagai teks sampai direkam ulang.
 
 ## Rekaman bonus, cerita dan Bahasa
 

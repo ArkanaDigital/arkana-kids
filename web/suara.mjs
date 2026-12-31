@@ -448,6 +448,7 @@ export function createSound(env, warn, resolveClips=voiceClips){
       return whenDone(button)
     },
     get reciting(){return !!reading?.tilawah},
+    get speaking(){return !!reading},
     // ID berasal dari naskah yang dibundel. Suara mandiri tetap bisa diputar saat Guru otomatis mati.
     dialogue(button,{role,text,clip},manual=false){
       stop()

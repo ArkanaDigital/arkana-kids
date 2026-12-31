@@ -22,7 +22,7 @@ Jalur [Mengenal Allah](https://kids.arkana.app/#/tauhid) punya satu tema untuk t
 - Anak menggeser, mengetuk, menyiram, memilah, menyusun dan memilih jawaban. Tombol **Bantu** mengerjakan satu langkah bila anak kesulitan. Tidak ada nilai atau batas waktu.
 - Guru hanya bercerita. Nabi dan sahabat tidak digambarkan, tidak disuarakan oleh tokoh dan tidak diwakili benda. Yang tampak hanya tempat dan benda, misalnya kapal, sumur, tongkat dan sandal. Patung dalam cerita berupa tiang batu tanpa wajah.
 - [Naskah telaah](kisah-tauhid.md) memuat semua kalimat, jawaban, ayat dan riwayat untuk dibaca ustaz. Setelah naskah berubah, jalankan `node src/kisah.mjs`.
-- Suara kisah belum direkam. Aplikasi menampilkan tulisannya dengan waktu baca. [Daftar rekaman](../audio/tauhid.json) mencatat kalimat dan jumlah hurufnya.
+- Semua kalimat sudah direkam. [Catatan audio](../audio/README.md#rekaman-tauhid) menjelaskan sumbernya dan cara menangani kalimat yang berubah setelah telaah.
 
 ## Pendampingan
 

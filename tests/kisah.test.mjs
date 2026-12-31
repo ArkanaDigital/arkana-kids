@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,existsSync} from 'node:fs'
+import {readFileSync,readdirSync,statSync} from 'node:fs'
 import {ids} from '../web/jalur/progres.mjs'
 import {semuaUjaran,urai} from '../web/jalur/kisah-langkah.mjs'
 import {punyaBenda} from '../web/jalur/kisah-benda.mjs'
@@ -70,7 +70,28 @@ test('Bahasa anak: kalimat pendek, tanpa teks Arab yang dibacakan mesin, nama pa
 test('Daftar rekaman dan dokumen telaah sama dengan naskah aplikasi',()=>{
   assert.deepEqual(JSON.parse(baca('audio/tauhid.json')),daftarSuara())
   assert.equal(baca('docs/kisah-tauhid.md'),dokumen())
-  for(const {clip} of semuaUjaran())if(clip)assert.ok(existsSync(new URL('../web/assets/'+clip+'.mp3',import.meta.url)),clip)
+})
+
+test('Setiap ujaran Tauhid punya rekaman dengan suara dan kalimat yang sama',()=>{
+  const {takes}=JSON.parse(baca('audio/tauhid-rekaman.json')),klip=new Map(),besar=k=>statSync(new URL('../web/assets/voices/tauhid-'+k+'.mp3',import.meta.url)).size
+  for(const {role,duration,cuts,text} of takes){
+    let akhir=0
+    assert.equal(text.length,cuts.length)
+    for(const [i,[k,a,b,gain]] of cuts.entries()){
+      assert.ok(!klip.has(k)&&a>=akhir&&b>a&&b<=duration*1000+120&&gain>0,k)
+      assert.ok(Math.abs(besar(k)-(b-a)*8)<1800,k)
+      klip.set(k,role+'|'+text[i]);akhir=b
+    }
+  }
+  const {baris}=daftarSuara(),perlu=new Map(baris.map(b=>[b.kode,b]))
+  // Kalimat yang diubah harus direkam ulang, atau kodenya ditulis di daftar belum supaya anak tidak mendengar kalimat lama.
+  for(const {kode,clip} of semuaUjaran())if(clip){
+    const {role,text,sama}=perlu.get(kode)
+    assert.equal(clip,'voices/tauhid-'+(sama||kode))
+    if(!sama)assert.equal(klip.get(kode),role+'|'+text.replace(/,$/,'').replace(/(?<![.!?])$/,'.'),kode)
+  }
+  const ada=readdirSync(new URL('../web/assets/voices/',import.meta.url)).filter(f=>f.startsWith('tauhid-')).map(f=>f.slice(7,-4))
+  assert.deepEqual(ada.sort(),[...klip.keys()].sort())
 })
 
 test('service worker mau mengunduh setiap kegiatan jalur',()=>{
