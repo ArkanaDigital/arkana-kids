@@ -25,7 +25,7 @@ Jumlah MP3 publik 10.395, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA 
 
 ## Rekaman Tauhid
 
-[Flow Tauhid](https://elevenlabs.io/app/flows/x65ISIRgvUyYZ1zvQA88) memuat 21 take Eleven v4 untuk 7 game dan 14 kisah, total 22.401 kredit. [Manifes rekaman](tauhid-rekaman.json) memotongnya menjadi 747 klip `tauhid-<kode>.mp3` dan mencatat kalimat yang dibaca. [Daftar kalimat](tauhid.json) dibuat dari naskah aplikasi dengan `node src/kisah.mjs`. Delapan kalimat yang sama persis memakai klip yang sudah ada.
+[Flow Tauhid](https://elevenlabs.io/app/flows/x65ISIRgvUyYZ1zvQA88) memuat 23 take Eleven v4 untuk 7 game dan 14 kisah, total 22.511 kredit. [Manifes rekaman](tauhid-rekaman.json) memotongnya menjadi 747 klip `tauhid-<kode>.mp3` dan mencatat kalimat yang dibaca. [Daftar kalimat](tauhid.json) dibuat dari naskah aplikasi dengan `node src/kisah.mjs`. Delapan kalimat yang sama persis memakai klip yang sudah ada.
 
 Guru membacakan cerita, ayat terjemahan dan ringkasan hadis. Tidak ada tokoh yang menyuarakan nabi atau sahabat. Tilawah tetap dari MP3Quran.
 
