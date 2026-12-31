@@ -30,7 +30,8 @@ try{
   const base='http://127.0.0.1:'+app.address().port+'/?uji&mutu=kilat&henti'
   await p.goto(base+'#/latihan/JA1-TK-01-01')
   await p.evaluate(async()=>{await navigator.serviceWorker.ready})
-  assert(![...hit.keys()].some(f=>/\/musim\d|papan-3d|paket\.json|\/voices\//.test(f)))
+  // 16 suara Peta sengaja ikut pemasangan awal supaya Peta bersuara tanpa internet. Suara lain tetap menunggu izin.
+  assert.deepEqual([...hit.keys()].filter(f=>/\/musim\d|papan-3d|paket\.json|\/voices\/(?!peta-)/.test(f)),[])
   await p.goto(base+'#/petualangan/0/1')
   const tombol=a=>p.locator('.pt-tirai [data-aksi="'+a+'"]')
   const klik=a=>tombol(a).click()
