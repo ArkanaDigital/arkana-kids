@@ -203,8 +203,8 @@ async function smoke(browser, base, {name,width,height,mobile}) {
       assert.deepEqual(errors,[],label)
     }
     await press(page.locator('#progress-link'))
-    await page.locator('.progress-rows').waitFor()
-    await checkWidth(page,name + ' progress')
+    await page.locator('.pk-heli').waitFor()
+    await checkWidth(page,name + ' peta')
     assert.deepEqual(errors,[],name)
     console.log(name, width + '×' + height, cases.length, 'worksheets,', kinds.size, 'kinds passed')
   } finally {

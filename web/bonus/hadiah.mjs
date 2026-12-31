@@ -27,13 +27,15 @@ export function bacaProgres(storage){
  * semuaTerbuka() membaca Kunci pendamping milik orang tua.
  */
 export function bukaHadiah(storage,{semuaTerbuka=()=>false,jumlahPintu=31}={}){
-  let d={v:1,dibuka:0,pintu:[],letak:[],lihat:0,malam:false,kenal:[]},ingatan=false
+  let d={v:1,dibuka:0,pintu:[],main:[],letak:[],lihat:0,malam:false,kenal:[]},ingatan=false
   const muat=()=>{
     if(ingatan)return
     try{
       const p=JSON.parse(storage?.getItem(kunciSimpan))
       if(p?.v!==1)return
-      d={v:1,dibuka:bulat(p.dibuka,maksKado),pintu:[...new Set((Array.isArray(p.pintu)?p.pintu:[]).filter(x=>typeof x==='string'&&/^[A-Za-z0-9]{2,12}$/.test(x)))].slice(0,99),
+      const kode=x=>[...new Set((Array.isArray(x)?x:[]).filter(x=>typeof x==='string'&&/^[A-Za-z0-9]{2,12}$/.test(x)))].slice(0,99),pintu=kode(p.pintu)
+      // Simpanan lama belum mencatat yang dimainkan. Pintu yang sudah dibuka dianggap sudah dimainkan.
+      d={v:1,dibuka:bulat(p.dibuka,maksKado),pintu,main:p.main?kode(p.main):[...pintu],
         letak:(Array.isArray(p.letak)?p.letak:[]).filter(l=>l&&typeof l.id==='string'&&[l.x,l.z].every(Number.isFinite)&&Math.abs(l.x)<9&&Math.abs(l.z)<9).slice(0,muatHalaman).map(({id,x,z})=>({id,x,z})),
         lihat:bulat(p.lihat,maksKado),malam:p.malam===true,kenal:(Array.isArray(p.kenal)?p.kenal:[]).filter(x=>typeof x==='string').slice(0,40)}
     }catch{/* mulai dari awal */}
@@ -67,6 +69,9 @@ export function bukaHadiah(storage,{semuaTerbuka=()=>false,jumlahPintu=31}={}){
       d.pintu.push(id);simpan()
       return true
     },
+    /** Pintu yang isinya sudah dimainkan atau diputar, bukan hanya terbuka. */
+    dimainkan:id=>d.main.includes(id),
+    catatMain(id){muat();if(!d.main.includes(id)){d.main.push(id);simpan()}},
     get letak(){return d.letak.map(l=>({...l}))},
     tata(letak){d.letak=letak.slice(0,muatHalaman).map(({id,x,z})=>({id,x:+x.toFixed(2),z:+z.toFixed(2)}));simpan()},
     /** Kabar kado hanya muncul saat jumlahnya bertambah. Kado selamat datang cukup dengan lencana. */

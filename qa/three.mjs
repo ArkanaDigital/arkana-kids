@@ -167,7 +167,7 @@ try{
   await page.click('[data-cell="0"]')
   assert.equal(await totals(),25)
   await page.goto(base+'#/kemajuan')
-  await page.waitForSelector('.progress-rows')
+  await page.waitForSelector('.pk-kelasan')
   assert.deepEqual(errors,[])
   console.log({gzipBytes:bytes,requestsBeforeIsland:0,requestsIncludingOfflineReload:downloads,idleDraws:0,drawsPerTurnReducedMotion:turnDraws})
   console.log('3D, touch, drag, stacking, 2D switch, saved progress, offline reload, resolution and context loss passed.')

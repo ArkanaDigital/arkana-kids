@@ -27,6 +27,8 @@ const shapes={
  rotateR:'m16 3 5 5-5 5m5-5h-10a7 7 0 1 0 6.2 10',
  book:'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
  chart:'M4 20V10h3v10H4Zm7 0V4h3v16h-3Zm7 0v-7h3v7h-3Z',
+ map:'M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13.5M15 6.5V20',
+ list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
  zoom:'M16 16l5 5M10.5 7v7M7 10.5h7M18.5 10.5a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
  scan:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m0-3h18M8 8h2m4 8h2',
  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
@@ -93,7 +95,7 @@ function menuPanel(){
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
     <p class="sound-note" id="companion-note" role="status">Buka semua episode dan bonus.</p>
-    <small class="note">Arkana Kids · 3.5.0</small>`)
+    <small class="note">Arkana Kids · 3.6.0</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)
@@ -201,7 +203,7 @@ function kabarKado(){
     b.hidden=!n;b.textContent=n
     $('#gift-link').setAttribute('aria-label',n?`Halaman, ${n} kado menunggu`:'Halaman')
     // Jangan memotong soal atau permainan. Kabarnya menunggu sampai anak kembali ke peta atau kartu Tanda.
-    if(/^#\/(latihan|pulau|main|petualangan|jelajah|neraca|dua|halaman|pintu|bonus|cerita)(\/|$)/.test(location.hash)||!hadiah.siap)return
+    if(/^#\/(latihan|pulau|main|petualangan|jelajah|neraca|dua|halaman|pintu|bonus|cerita|peta)(\/|$)/.test(location.hash)||!hadiah.siap)return
     // Pesan Guru di kartu Tanda didengar sampai selesai dulu.
     if(sound.speaking){tungguKado=setTimeout(kabar,500);return}
     if(!hadiah.baru())return
@@ -347,49 +349,12 @@ function chapter(g,c){
     }).join('')}</div>${pager()}</section>`)
   bindList(chapterHref(g,c))
 }
-function progress(){
-  const ids=Object.keys(book.worksheets),all=countDone(ids)
-  const active=ids.filter(id=>state.sheets[id]?.updated&&!completed(id)).sort((a,b)=>state.sheets[b].updated-state.sheets[a].updated)
-  page('Kemajuanku',`<section class="narrow progress-page">
-    <div class="jl-progress">${back('#/','Peta belajar')}<a href="#/jurnal/ipa">Jurnal IPA</a><a href="#/jurnal/tauhid">Jurnal Tauhid</a><a href="#/jurnal/bahasa">Jurnal Bahasa</a></div>
-    <div class="scene">${art(6)}<div><div class="eyebrow">Di perangkat ini</div>
-    <h1>Kemajuanku</h1>
-    <p>${all} dari 420 lembar selesai · ${active.length} sedang dikerjakan</p></div></div>
-    <div class="progress-tabs" role="group" aria-label="Pilih catatan">
-      <button data-tab="book">Lembar</button><button data-tab="cube">Kubus</button>
-      ${active.length?'<button data-tab="resume">Lanjutkan</button>':''}
-    </div>
-    <div class="tiles progress-rows"></div>${pager()}
-  </section>`)
-  const list=$('.progress-rows')
-  function select(tab){
-    document.querySelectorAll('[data-tab]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.tab===tab))
-    list.className='tiles '+({resume:'sheet-list',cube:'cube-progress',book:'progress-rows'})[tab]
-    if(tab==='resume'){
-      list.innerHTML=active.map(id=>{
-        const s=book.worksheets[id]
-        return `<a class="sheet-item resume" href="${sheetHref(id)}"><div><h3>${escapeText(s.title)}</h3><small>${book.levels[s.grade].name} · Bab ${s.chapter} · Lembar ${s.sheet}</small></div>${icon('arrow')}</a>`
-      }).join('')
-    }else list.innerHTML=book.levels.map(level=>{
-      const g=level.grade
-      if(tab==='cube'){
-        const pending=[1,2,3,4,5].filter(i=>!cubeRecords[g+'-'+i]?.earned)
-        return `<a href="#/pulau/${g}/${pending[0]||1}"><strong>${level.name}</strong>${track(5-pending.length,5)}<small>${5-pending.length}/5</small>${icon('right',17)}</a>`
-      }
-      const n=countDone(gradeIds(g))
-      return `<button data-level="${g}"><strong>${level.name}</strong>${track(n,60)}<small>${n}/60</small>${icon('right',17)}</button>`
-    }).join('')
-    bindList(tab)
-  }
-  for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{sound.play('tap');select(b.dataset.tab)}
-  select('book')
-}
 function nextRoute(s){
   const list=gradeIds(s.grade)
   const n=list.indexOf(s.id)
   const next=list[n+1]
   return next?`<a class="btn" href="${sheetHref(next)}">${s.sheet===10?'Bab berikutnya':'Lembar berikutnya'} ${icon('arrow',18)}</a>`:
-    `<a class="btn" href="#/kemajuan">Lihat kemajuan ${icon('chart',17)}</a>`
+    `<a class="btn" href="#/peta/${s.grade}">Lihat peta ${icon('map',17)}</a>`
 }
 function feedback(s,entry){
   const out=$('#outcome')
@@ -794,7 +759,7 @@ async function adventure(g,c,turn){
   }
 }
 // Everything the Arena and the journal borrow from this page.
-const services=()=>({book,cubes:cubeRecords,page,icon,pager,paginate,sound,listen,showDialog,toast,simpanan,catatan:state.sheets,akses})
+const services=()=>({book,cubes:cubeRecords,page,icon,pager,paginate,sound,listen,showDialog,toast,simpanan,catatan:state.sheets,akses,hadiah})
 async function journalPanel(){
   const turn=navigation
   if(!book)return
@@ -816,17 +781,19 @@ async function route(){
   const game=path.match(/^\/main\/([a-z]+)\/([0-6])\/([1-5])$/)
   const trip=path.match(/^\/petualangan\/([0-6])\/([1-6])$/)
   const buatLima=path==='/neraca',dual=path==='/dua'
+  const kila=path.match(/^\/peta(?:\/([0-6]|semua))?$/)
+  if(path==='/kemajuan'){location.replace('#/peta/semua');return}
   arena?.destroy()
   arena=null
   refresh=null
   if(!play && island){island.destroy();island=null}
   $('#gift').hidden=true
-  $('#learn-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
-  $('#progress-link').setAttribute('aria-current',path==='/kemajuan'?'page':'false')
+  $('#learn-link').setAttribute('aria-current',kila?'false':'page')
+  $('#progress-link').setAttribute('aria-current',kila?'page':'false')
   const chapterMatch=path.match(/^\/bab\/([0-6])\/([1-6])$/)
   const sheet=path.startsWith('/latihan/')&&cariLembar(book,path.slice(9))
-  document.body.dataset.view=buatLima||dual?'neraca':hub||game?'arena':play?'island':trip?'petualangan':chapterMatch?'chapter':sheet?'task':path==='/kemajuan'?'progress':'home'
-  $('#home-link').setAttribute('aria-current',path==='/kemajuan'?'false':'page')
+  document.body.dataset.view=buatLima||dual?'neraca':hub||game?'arena':play?'island':trip?'petualangan':chapterMatch?'chapter':sheet?'task':kila?'kila':'home'
+  $('#home-link').setAttribute('aria-current',kila?'false':'page')
   if(path==='/jurnal'){
     home()
     await journalPanel()
@@ -851,6 +818,17 @@ async function route(){
     }catch(error){
       console.error(error)
       if(turn===navigation)page('Halaman','<p class="loading">Halaman belum bisa dibuka. Coba lagi saat online. <a class="back" href="#/">Kembali</a></p>')
+    }
+  }else if(kila){
+    if(kila[1]&&kila[1]!=='semua'){state.grade=Number(kila[1]);save()}
+    page('Peta','<p class="loading">Menyalakan helikopter…</p>')
+    try{
+      const {openPeta}=await import('./peta/peta.mjs')
+      if(turn!==navigation)return
+      arena=openPeta({...services(),main,g:state.grade,semua:kila[1]==='semua',sheets:state.sheets,storage:journal,openLesson,escapeText})
+    }catch(error){
+      console.error(error)
+      if(turn===navigation)page('Peta','<p class="loading">Peta belum bisa dibuka. Coba lagi saat online. <a class="back" href="#/">Kembali</a></p>')
     }
   }else if(buatLima||dual){
     try{
@@ -895,7 +873,6 @@ async function route(){
     }
   }else if(trip)await adventure(Number(trip[1]),Number(trip[2]),turn)
   else if(chapterMatch)chapter(Number(chapterMatch[1]),Number(chapterMatch[2]))
-  else if(path==='/kemajuan')progress()
   else if(sheet)exercises(sheet)
   else{
     if(path&&path!=='/')history.replaceState(null,'','#/')
@@ -918,7 +895,7 @@ document.addEventListener('click',async event=>{
   if(btn?.hasAttribute('data-tilawah'))return sound.tilawah(btn)
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
-    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid|bahasa|bonus|cerita)\//.test(link.hash)||link.hash==='#/halaman')&&!event.defaultPrevented&&
+    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid|bahasa|bonus|cerita|peta)\//.test(link.hash)||['#/halaman','#/peta'].includes(link.hash))&&!event.defaultPrevented&&
         !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){
       event.preventDefault()
       sound.prepare()

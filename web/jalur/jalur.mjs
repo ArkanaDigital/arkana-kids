@@ -1,6 +1,6 @@
 import {usePack} from './unduh.mjs'
 import {menu} from './menu.mjs'
-import {openRecords,ids,gradeName,subjectOf,activityIds,labIds,mapOf,canPlay,bekal} from './progres.mjs'
+import {openRecords,ids,gradeName,subjectOf,activityIds,labIds,mapOf,canPlay,bekal,finals} from './progres.mjs'
 import {lines} from './dialog.mjs'
 import {units} from './lab-data.mjs'
 import {tanda,pelajaran,suaraTanda,rujukan} from './tauhid-sumber.mjs'
@@ -15,7 +15,6 @@ import {facesVisible,initFaces} from '../wajah.mjs'
 import {codes} from './qr.mjs'
 import {bahasa} from './bahasa-isi.mjs'
 
-const finals={F4:'Penjaga Observatorium',F5:'Operasi Menara Air',F6:'Konvoi Teluk Pulang'}
 const fields={B:'Biologi',F:'Fisika',E:'Bumi dan antariksa',K:'Bahan dan kimia'}
 const book={ipa:'Tiga Ketukan di Teluk Pulang',tauhid:'Mengenal Allah',bahasa:'Kereta Kata dari Pelabuhan'}
 const title=id=>(units[id]||bahasa[id]||pelajaran[id]||tauhid[id])?.title||finals[id]

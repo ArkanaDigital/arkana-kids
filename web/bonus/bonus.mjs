@@ -112,6 +112,7 @@ export function openBonus(o){
     const id=game||kisah
     if(!pintu.includes(id)){location.replace('#/pintu');return}
     if(!hadiah.terbuka(id))return daftarPintu(alat,id)
+    hadiah.catatMain(id)
     if(kisah){const {putarCerita}=await import('./cerita.mjs');if(!signal.aborted)lepas=await putarCerita(alat,kisah)||lepas;return}
     const {mainBonus}=await import('./game/'+game+'.mjs'),info=permainan.find(p=>p.id===game)
     if(signal.aborted)return

@@ -1,0 +1,129 @@
+{
+ "flow_id": "3e1zuOS6s2aOrYoS5JKB",
+ "model": "eleven_v4",
+ "prefix": "peta-",
+ "cut_columns": [
+  "key",
+  "start_ms",
+  "end_ms",
+  "gain"
+ ],
+ "takes": [
+  {
+   "file": "take/f7kVWC6AVuyMYDWgeqaV.mp3",
+   "voice_id": "5l6xLjFwWxPqtJwR4gpT",
+   "role": "kila",
+   "generation_id": "f7kVWC6AVuyMYDWgeqaV",
+   "duration": 21.84,
+   "credits": 162.48,
+   "cuts": [
+    [
+     "sapa",
+     0,
+     3915,
+     0.93603
+    ],
+    [
+     "ayo",
+     3975,
+     6840,
+     0.85432
+    ],
+    [
+     "lanjut",
+     6995,
+     9400,
+     0.76325
+    ],
+    [
+     "berikut",
+     9570,
+     10615,
+     0.77798
+    ],
+    [
+     "baru",
+     10745,
+     12860,
+     0.54612
+    ],
+    [
+     "penuh",
+     12900,
+     16465,
+     0.96401
+    ],
+    [
+     "gembok",
+     16680,
+     19190,
+     0.85116
+    ],
+    [
+     "daftar",
+     19370,
+     21820,
+     1.15177
+    ]
+   ]
+  },
+  {
+   "file": "take/Y6qYDzAEvgdGoE0Bywfy.mp3",
+   "voice_id": "5l6xLjFwWxPqtJwR4gpT",
+   "role": "kila",
+   "generation_id": "Y6qYDzAEvgdGoE0Bywfy",
+   "duration": 28.08,
+   "credits": 184.98,
+   "cuts": [
+    [
+     "kosong",
+     0,
+     1925,
+     0.89601
+    ],
+    [
+     "math",
+     2135,
+     5775,
+     0.684
+    ],
+    [
+     "tualang",
+     5890,
+     10310,
+     0.65997
+    ],
+    [
+     "main",
+     10530,
+     13545,
+     0.78683
+    ],
+    [
+     "ipa",
+     13655,
+     17395,
+     0.83618
+    ],
+    [
+     "tauhid",
+     17495,
+     20820,
+     0.777
+    ],
+    [
+     "bahasa",
+     21015,
+     24090,
+     0.77307
+    ],
+    [
+     "halaman",
+     24165,
+     28060,
+     0.80753
+    ]
+   ]
+  }
+ ]
+}

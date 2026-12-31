@@ -50,12 +50,12 @@ strong{color:var(--ink)}
 .text-btn,.back{color:var(--teal);gap:7px;font-size:15px}
 .back{display:inline-flex;min-height:44px}
 .text-btn:hover,.back:hover{text-decoration:underline;text-underline-offset:4px}
-.btn,.scan-btn,.chapter,.sheet-item,.grades button,.progress-rows button,.plain{transition:transform .15s,background-color .15s,border-color .15s}
+.btn,.scan-btn,.chapter,.sheet-item,.grades button,.plain{transition:transform .15s,background-color .15s,border-color .15s}
 @media(hover:hover){
   .btn:hover:not(:disabled){background:var(--deep)}
   .btn.outline:hover,.plain:hover,.move .btn:hover{color:var(--deep);background:var(--sea)}
   .scan-btn:hover{background:#ffd679}
-  .chapter:hover,.sheet-item:hover,.progress-rows button:hover{border-color:#65a69a;transform:translateY(-2px)}
+  .chapter:hover,.sheet-item:hover{border-color:#65a69a;transform:translateY(-2px)}
   .grades button[aria-pressed=false]:hover{background:var(--sea)}
 }
 .btn:active,.scan-btn:active{transform:translateY(2px);box-shadow:none}
@@ -79,7 +79,7 @@ strong{color:var(--ink)}
 .grades button{padding:10px 4px;min-height:45px;border-radius:14px;border:1px solid var(--line);background:white;box-shadow:0 2px #1735510b}
 .grades button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white;box-shadow:0 2px var(--deep)}
 .chapter-grid{display:grid;gap:17px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.chapter,.sheet-item,.progress-rows button{display:grid;align-items:center;text-align:left;background:white;border-radius:var(--round);border:1px solid var(--line);box-shadow:0 3px #17355109}
+.chapter,.sheet-item{display:grid;align-items:center;text-align:left;background:white;border-radius:var(--round);border:1px solid var(--line);box-shadow:0 3px #17355109}
 .chapter{padding:14px 16px 14px 9px;grid-template-columns:29% 1fr auto;gap:12px;min-height:140px}
 .chapter .eyebrow{font-size:.69rem;letter-spacing:.1em}
 .chapter h3{margin:5px 0 10px}
@@ -94,23 +94,21 @@ strong{color:var(--ink)}
 .track{flex:1;display:block;height:7px;border-radius:10px;overflow:hidden;background:#e9efee}
 .track span{display:block;height:100%;border-radius:10px;background:#128577}
 .step-row.large{font-size:15px;margin-bottom:22px;gap:16px}
-.large .track,.progress-rows .track{height:10px}
+.large .track{height:10px}
 .foot{margin-top:48px;padding:19px 0 25px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;gap:12px;flex-wrap:wrap}
 .narrow{max-width:800px;margin:24px auto}
 .scene{display:grid;grid-template-columns:20% 1fr;align-items:center;gap:26px;margin:15px 0 28px}
 .scene h1,.task-title h1{margin:6px 0 8px}
 .scene p,.task-title p{font-size:18px}
 .narrow h2{font-size:1.35rem;margin:32px 0 14px}
-.sheet-list,.progress-rows,.cube-progress{display:grid;gap:12px}
-.sheet-item,.progress-rows button{padding:16px 21px;gap:16px;grid-template-columns:auto minmax(0,1fr) auto auto}
+.sheet-list{display:grid;gap:12px}
+.sheet-item{padding:16px 21px;gap:16px;grid-template-columns:auto minmax(0,1fr) auto auto}
 .sheet-item.resume{grid-template-columns:1fr auto}
 .sheet-item h3{margin:0 0 4px}
 .sheet-item small{display:block}
 .stage{color:var(--teal);font-size:14px}
 .num{width:42px;height:42px;color:var(--ink);background:#fff3ce;font:700 16px var(--display)}
 .done .num{background:var(--sea);color:var(--teal)}
-.progress-rows button{grid-template-columns:110px 1fr 47px auto;min-height:62px}
-.progress-rows small{text-align:right}
 .note{margin-top:16px}
 .task-nav{gap:12px;margin-bottom:16px}
 .sheet-code{white-space:nowrap;font-size:13px}
@@ -199,11 +197,10 @@ dialog hr{border:0;border-bottom:1px solid var(--line);margin:18px auto}
  .scene{gap:13px;grid-template-columns:23% 1fr;margin:9px 0 20px}
  .scene p,.task-title p{font-size:16px}
  .scene h1,.task-title h1{font-size:25px}
- .sheet-item,.progress-rows button{padding:14px 12px;gap:10px}
+ .sheet-item{padding:14px 12px;gap:10px}
  .sheet-item h3{font-size:15px}
  .sheet-item small,.stage{font-size:12px}
  .num{width:34px;height:34px;font-size:14px}
- .progress-rows button{grid-template-columns:89px 1fr 46px auto}
  .task-nav{flex-wrap:wrap;gap:0 10px;margin-bottom:18px}
  .task-title .art{width:21%;margin-left:8px}
  .task-actions .btn{padding-inline:14px}
@@ -294,7 +291,6 @@ dialog:has(.demo-viewport){width:min(1120px,95%);padding:16px 20px 20px}
 .toy i{position:absolute;bottom:0;width:25px;height:28px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:conic-gradient(from 60deg,#008983 0 33.3%,#00b8ac 0 66.7%,#69dbbe 0)}
 .toy i:nth-child(2){left:26px;background:conic-gradient(from 60deg,#d57a04 0 33.3%,#ffb22c 0 66.7%,#ffda61 0)}
 .toy i:last-child{bottom:19px;left:13px;background:conic-gradient(from 60deg,#c24e35 0 33.3%,#f87755 0 66.7%,#ffab83 0)}
-.cube-progress a{display:grid;align-items:center;gap:16px;grid-template-columns:110px 1fr 47px auto;padding:14px 21px;border:1px solid var(--line);background:white;border-radius:16px}
 #island{margin:14px auto 0}
 .cube-heading,.isle-title,.cube-pan,.cube-missions,.cube-counter,.cube-tools,.spin,.tools-stack{display:flex;align-items:center}
 .cube-heading,.isle-title,.cube-pan,.cube-tools{justify-content:space-between;gap:10px}
@@ -366,7 +362,6 @@ dialog:has(.demo-viewport){width:min(1120px,95%);padding:16px 20px 20px}
  .cube-pan{gap:6px}
  .spin{gap:5px}
  .cube-pan [data-play=view]{padding:0 8px}
- .cube-progress a{grid-template-columns:84px 1fr 26px auto;gap:10px;padding:12px}
 }
 @media(max-width:380px){
  .cube-pan{padding:6px}

@@ -123,7 +123,6 @@ body[data-view=jalur] #utama{overflow-y:auto;overscroll-behavior-y:contain;scrol
  .jl-write{border:1px solid #a4a9b2;min-height:140px;padding:8px}
 }
 .jl-audio:has([data-caption]:empty){display:none}
-.jl-progress{display:flex;align-items:center;justify-content:space-between;color:var(--teal);font-size:14px;gap:6px;flex-wrap:wrap}.jl-progress a{display:inline-flex;align-items:center;min-height:48px}
 
 .jl-book.jl-tilawah{max-width:690px;margin-inline:auto}
 .jl-tilawah h1{margin-bottom:6px}

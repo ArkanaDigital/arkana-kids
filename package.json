@@ -1,7 +1,7 @@
 {
   "name": "arkana-kids",
   "private": true,
-  "version": "3.5.0",
+  "version": "3.6.0",
   "description": "Arkana Kids, Matematika, IPA, Tauhid dan Bahasa sejak dini hingga kelas 6 SD",
   "engines": {
     "node": ">=22"
@@ -28,7 +28,9 @@
     "test:bonus": "node qa/bonus.mjs",
     "test:final": "node qa/final.mjs sentuh && node qa/final.mjs stik && node qa/final-pulih.mjs",
     "test:adventure": "node qa/peta.mjs && node qa/pintu.mjs && node qa/bunyi.mjs && node qa/petualangan.mjs semua main && node qa/petualangan.mjs semua jari && node qa/petualangan.mjs semua pulih",
-    "test:places": "node qa/bebas.mjs semua main jenjang=0,3,6 misi=1,5"
+    "test:places": "node qa/bebas.mjs semua main jenjang=0,3,6 misi=1,5",
+    "potret:peta": "node qa/potret-peta.mjs",
+    "test:peta": "node qa/peta-kila.mjs"
   },
   "devDependencies": {
     "esbuild": "0.27.3",

@@ -1,6 +1,7 @@
 // Satu slot per kegiatan. Matematika tetap memakai JA1 dan penyimpanan E01–E42.
 export const subjects=['ipa','tauhid','bahasa']
 export const gradeName=g=>g?'Kelas '+g:'PAUD / TK'
+export const finals={F4:'Penjaga Observatorium',F5:'Operasi Menara Air',F6:'Konvoi Teluk Pulang'}
 export const labIds=g=>['FBKE','FKBE','BFKE','BKEF','FKEB','KFBE','FKBE'][g].split('').map(k=>'S'+g+'-'+k)
 // A game, N kisah nabi, H kisah sahabat. T adalah Bengkel Kila, dulu di Tauhid dan sekarang bagian dari IPA.
 export const activityIds=(subject,g)=>subject==='tauhid'?['A'+g,'N'+g,'H'+g]:subject==='bahasa'?['B'+g+'-K','B'+g+'-D']:[...labIds(g),...(g>=4?['F'+g]:[]),'T'+g]

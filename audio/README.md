@@ -57,6 +57,14 @@ npm run build:offline
 node --test tests/bonus.test.mjs tests/jalur.test.mjs
 ```
 
+## Rekaman Peta Kila
+
+Dua take Eleven v4 di flow bonus, 347 kredit, dipotong menjadi 16 klip `peta-<kunci>.mp3` menurut [manifes peta](peta.json). Naskahnya ada di `web/peta/ucap.mjs`. Ke-16 klip ikut tersimpan saat aplikasi dipasang.
+
+```sh
+python3 audio/import_jalur.py /path/to/masters peta.json
+```
+
 ## Memperbarui rekaman Matematika
 
 Semua MP3 siap putar sudah ada di `web/assets/voices/` dan `web/assets/guru/`. Impor hanya diperlukan saat memperbarui klip. Siapkan 47 berkas `Arkana-Kids-VO-01.wav` sampai `Arkana-Kids-VO-47.wav` di luar repo. Importer juga menerima berkas bernama sama dengan ekstensi `.mp3`. Paket saat ini memakai sumber MP3 128 kbps dari konektor ElevenLabs dan klip akhir mono 64 kbps.

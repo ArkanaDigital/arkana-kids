@@ -6,25 +6,14 @@ import {puzzle} from './rute.mjs'
 import {target} from './target.mjs'
 import {toy} from './bobot-toy.mjs'
 import {bukaPeta} from './petualangan/peta.mjs'
+import {permainanBebas,kunciBebas as key,alamatBebas as route,slotBebas as slot} from './permainan.mjs'
 
-const games=[
-  ['laut','Laut Bintang','Arah dan rute',puzzle],
-  ['angkasa','Roket Angka','Atur bahan bakar',target],
-  ['pasar','Pasar Ceria','Jumlah dan paket',target],
-  ['kereta','Kereta Angka','Urutan bilangan',puzzle],
-  ['ingatan','Kotak Kejutan','Cari pasangan',puzzle],
-  ['kastel','Kastel Ajaib','Tinggi menara',target],
-  ['timbang','Timbang Tepat','Berat dan satuan',target],
-  ['pola','Jejak Pola','Pola berulang',puzzle],
-  ['pulau','Pulau Kubus','Susun kubus']
-]
+const mesin={laut:puzzle,angkasa:target,pasar:target,kereta:puzzle,ingatan:puzzle,kastel:target,timbang:target,pola:puzzle}
+const games=permainanBebas.map(({id,nama,ringkas})=>[id,nama,ringkas,mesin[id]])
 const steps=[1,2,3,4,5]
-const key='arkana.ja1.arena.v1'
 const label=g=>g?'Kelas '+g:'TK B'
 const gradeOptions=(levels,g)=>levels.map(l=>`<option value="${l.grade}" ${l.grade===g?'selected':''}>${l.name}</option>`).join('')
-const route=(game,g,n)=>game==='pulau'?`#/pulau/${g}/${n}`:`#/main/${game}/${g}/${n}`
 const hub=g=>'#/arena/'+g
-const slot=(game,g,n)=>[game,g,n].join('-')
 let log={}
 try{
   const data=JSON.parse(localStorage.getItem(key))

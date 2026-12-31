@@ -17,6 +17,8 @@ Pilih pelajaran di [beranda](https://kids.arkana.app/). Anak dapat langsung bela
 
 **Kado dan Halaman bermain.** Satu kegiatan selesai memberi satu kado. Isinya satu mainan 3D untuk ditata di [Halaman](https://kids.arkana.app/#/halaman) dan satu kunci. Dengan kunci itu anak memilih sendiri [pintu](https://kids.arkana.app/#/pintu) yang mau dibuka: tujuh permainan bonus dan 24 cerita bersuara dalam bahasa Indonesia dan Inggris. Isi kado tidak diundi, tidak ada batas waktu, dan hadiah tidak pernah hilang. Lihat [alur dan aturan hadiah](docs/bonus.md).
 
+**Peta Kila.** Tab [Peta](https://kids.arkana.app/#/peta) menunjukkan semua isi aplikasi dari helikopter. Tiap kelas punya tujuh pulau. Lampu menyala berarti selesai, lampu setengah berarti sedang dimainkan, awan berarti belum dicoba, dan gembok berarti terkunci. Ketuk pulau, lalu ketuk kartunya untuk bermain. **Daftar** menampilkan isi yang sama dengan saringan kelas dan keadaan. **Semua kelas** adalah ringkasan untuk orang tua. [Cara kerjanya](docs/peta.md).
+
 Lihat [matriks IPA dan batas simulasi](docs/ipa.md), [rujukan Tauhid dan status telaah](docs/tauhid.md) dan [daftar rekaman](audio/README.md).
 
 ## Matematika · Jejak Angka
@@ -33,7 +35,7 @@ Di PDF pilih **COBA HLM.** pada setiap lembar untuk mencapai halaman percobaan. 
 
 ## Navigasi di HP
 
-Gunakan **Sebelumnya** dan **Berikutnya** di peta, daftar lembar dan catatan kemajuan. Jumlah kartu menyesuaikan ruang layar. Di latihan, anak melihat satu soal atau satu baris tabel per layar. Semua pasangan tetap terlihat bersama saat mencocokkan. Ketuk nomor soal untuk langsung berpindah. Aplikasi menyimpan jawaban dan posisi terakhir di setiap lembar.
+Gunakan **Sebelumnya** dan **Berikutnya** di daftar bab, daftar lembar dan Peta. Jumlah kartu menyesuaikan ruang layar. Di latihan, anak melihat satu soal atau satu baris tabel per layar. Semua pasangan tetap terlihat bersama saat mencocokkan. Ketuk nomor soal untuk langsung berpindah. Aplikasi menyimpan jawaban dan posisi terakhir di setiap lembar.
 
 **Periksa** memberi umpan balik untuk soal aktif. Pada halaman terakhir, **Periksa jawaban** menilai selembar penuh. Ketuk **Ke soal** untuk memperbaiki jawaban atau **Lembar berikutnya** setelah selesai. Menu nomor halaman di kanan atas juga membuka lembar lain dan pilihan untuk mengulang. **Contoh**, **Petunjuk**, dan **Ruang coret** terbuka di jendela terpisah.
 
@@ -47,7 +49,7 @@ Di [Membuka kantong](https://kids.arkana.app/#/latihan/JA1-TK-06-01) serta halam
 
 Di menu **Suara**, **Mode guru** dan **Efek suara** bisa diatur terpisah. Tombol baca manual tetap berfungsi saat mode otomatis dimatikan. Pilih kecepatan **Pelan** atau **Biasa**. Uji dengan **Coba suara** dan **Coba efek**. Pengaturan tersimpan di browser. Periksa volume media dan sambungan earphone bila belum terdengar.
 
-Paket [audio ElevenLabs](audio/README.md) berisi 9.578 MP3. Saat pemasangan, service worker menyimpan 15 respons guru dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Rekaman mengikuti tokoh pada dialog, petunjuk misi, peta, dan kartu Tanda. Guru membacakan soal, petunjuk serta koreksi di 420 lembar. Frasa dan bilangan yang berulang memakai kembali rekaman yang sama.
+Paket [audio ElevenLabs](audio/README.md) berisi 10.341 MP3. Saat pemasangan, service worker menyimpan 15 respons guru, 16 suara Peta dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Rekaman mengikuti tokoh pada dialog, petunjuk misi, peta, dan kartu Tanda. Guru membacakan soal, petunjuk serta koreksi di 420 lembar. Frasa dan bilangan yang berulang memakai kembali rekaman yang sama.
 
 Di layar awal tiap episode, pilih **Simpan offline** untuk melihat ukuran paket sebelum mengunduh. Paket memuat dunia, dialog, jurnal serta rekaman untuk langkah awal dan rute solusi. Unduhan yang terputus bisa dilanjutkan tanpa mengambil ulang berkas yang sudah tersimpan. Klip untuk susunan permainan lain disimpan saat pertama kali diputar. Setelah pembaruan aplikasi, simpan kembali episode yang diinginkan. Pemeriksaan lembar tetap memerlukan internet.
 
@@ -211,6 +213,7 @@ npm run test:final
 node qa/illustrations.cjs
 npm run test:3d
 npm run test:arena
+npm run test:peta
 npm run test:adventure
 node qa/lintas.mjs
 npm run test:offline
