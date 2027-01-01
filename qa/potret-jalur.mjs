@@ -75,8 +75,8 @@ await Promise.all([4,5,6].map(async k=>{
   },foto)
   writeFileSync(new URL(id+'.webp',tujuan),Buffer.from(url.split(',')[1],'base64'))
 }))
-// Game Tauhid dan kisah dipotret dari panggungnya sendiri. Angkanya nomor langkah naskah yang panggungnya paling bercerita.
-const saat={A0:47,N0:33,H0:8,A1:16,N1:26,H1:36,A2:14,N2:38,H2:30,A3:19,N3:8,H3:13,A4:9,N4:25,H4:18,A5:22,N5:29,H5:25,A6:22,N6:23,H6:41}
+// Game Tauhid, Ibadah dan kisah dipotret dari panggungnya sendiri. Angkanya nomor langkah naskah yang panggungnya paling bercerita.
+const saat={A0:47,N0:33,H0:8,A1:16,N1:26,H1:36,A2:14,N2:38,H2:30,A3:19,N3:8,H3:13,A4:9,N4:25,H4:18,A5:22,N5:29,H5:25,A6:22,N6:23,H6:41,I0:37,I1:20,I2:31,I3:46,I4:23,I5:38,I6:14}
 const kisah=Object.keys(saat).filter(id=>!pilih.length||pilih.includes(id))
 await Promise.all([0,1,2].map(async()=>{
   for(let id;(id=kisah.shift());){
@@ -94,7 +94,7 @@ await Promise.all([0,1,2].map(async()=>{
       c.width=640;c.height=400
       c.getContext('2d').drawImage(k,0,0,640,400)
       return c.toDataURL('image/webp',.82)
-    },[saat[id],{N0:2.6,A1:2.2,H1:2.2,N5:1.9}[id]||1.5])
+    },[saat[id],{N0:2.6,A1:2.2,H1:2.2,N5:1.9,I1:1.9,I2:1.8}[id]||1.5])
     writeFileSync(new URL(id+'.webp',tujuan),Buffer.from(url.split(',')[1],'base64'))
     await page.close()
   }

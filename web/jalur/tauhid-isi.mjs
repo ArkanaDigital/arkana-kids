@@ -1,6 +1,8 @@
-// Tauhid: tiap jenjang satu tema dengan satu game (A), satu kisah nabi (N) dan satu kisah sahabat (H).
+// Tauhid: tiap jenjang satu tema dengan satu game (A), satu kisah nabi (N) dan satu kisah sahabat (H), ditambah satu game Ibadah & Akidah (I).
 // Di sini hanya judul dan isi kartu. Naskahnya di tauhid-naskah.mjs, dalilnya di tauhid-sumber.mjs.
-export const jenisTauhid={A:'Game Tauhid',N:'Kisah para nabi',H:'Kisah para sahabat'}
+import {ibadahIsi} from './ibadah-isi.mjs'
+
+export const jenisTauhid={A:'Game Tauhid',N:'Kisah para nabi',H:'Kisah para sahabat',I:'Ibadah & akidah'}
 export const temaTauhid=[
   ['Semua nikmat dari Allah','Allah menurunkan hujan, menumbuhkan tanaman dan memberi kita makan.'],
   ['Allah yang menciptakan','Allah satu-satunya Pencipta. Karena itu hanya Allah yang kita sembah.'],
@@ -55,4 +57,4 @@ N6:['Allah Bersama Kita','Rasulullah ﷺ menyiapkan hijrah dengan teliti, lalu y
 H6:['Mencari Kebenaran Sejauh Itu','Salman mencari kebenaran bertahun-tahun dan tidak menyerah. Allah menunjukkan jalannya.','Pertanyaan apa yang ingin kamu cari jawabannya dari guru?',
   'Kisah ini diceritakan Salman sendiri dalam Musnad Ahmad 23737. Beri contoh bertanya kepada orang berilmu dan memeriksa dalil. Hargai anak yang berani bertanya.']
 }
-export const tauhid=Object.fromEntries(Object.entries(isi).map(([id,[title,pesan,tanya,home]])=>[id,{title,pesan,tanya,home,goal:pesan}]))
+export const tauhid={...Object.fromEntries(Object.entries(isi).map(([id,[title,pesan,tanya,home]])=>[id,{title,pesan,tanya,home,goal:pesan}])),...ibadahIsi}

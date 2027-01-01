@@ -63,6 +63,21 @@
           "words": 11
         },
         {
+          "file": "002-43",
+          "first": 43,
+          "last": 43,
+          "startMs": 857051.429,
+          "endMs": 867918.367,
+          "timings": [
+            857190,
+            867766
+          ],
+          "offset": 13719509,
+          "bytes": 173871,
+          "sha256": "6bd3c9409df2aaba3846b8d682c4acff70136e1aa7a11c8f14157822aae2b280",
+          "words": 7
+        },
+        {
           "file": "002-186",
           "first": 186,
           "last": 186,
@@ -91,6 +106,21 @@
           "bytes": 865175,
           "sha256": "a521c45be74194b93b9474065beea09ac4799f13ab87e138308d263cf4532282",
           "words": 50
+        },
+        {
+          "file": "002-285",
+          "first": 285,
+          "last": 285,
+          "startMs": 7155644.082,
+          "endMs": 7186782.041,
+          "timings": [
+            7155770,
+            7186637
+          ],
+          "offset": 114496992,
+          "bytes": 498207,
+          "sha256": "07607a5128775115b1144d773f6d9a2417864672a08dbe1ae76decefba235d28",
+          "words": 27
         }
       ]
     },
@@ -120,6 +150,21 @@
       "sha256": "1c7f63838cf665b7fcc8a2533c75de126b4c6cd4ae7838fbef6791c0f9592449",
       "clips": [
         {
+          "file": "004-36",
+          "first": 36,
+          "last": 36,
+          "startMs": 1067904.0,
+          "endMs": 1102680.0,
+          "timings": [
+            1068020,
+            1102541
+          ],
+          "offset": 3657714,
+          "bytes": 119304,
+          "sha256": "9f8e62ebd921de469695fde634a0fb22bf9932de6a086a8ec6f36be3741ad2bd",
+          "words": 36
+        },
+        {
           "file": "004-57-58",
           "first": 57,
           "last": 58,
@@ -133,6 +178,21 @@
           "bytes": 233208,
           "sha256": "d83d60ec5fa3857f3dbcdc640295d286aca5b74078041ee90442f2073dbe3ab5",
           "words": 51
+        },
+        {
+          "file": "004-103",
+          "first": 103,
+          "last": 103,
+          "startMs": 2768292.0,
+          "endMs": 2789316.0,
+          "timings": [
+            2768430,
+            2789175
+          ],
+          "offset": 9439494,
+          "bytes": 71388,
+          "sha256": "2a75da175f8314933331acc667e8bda347f0a43c85a1be1488474cc29c331add",
+          "words": 20
         }
       ]
     },
@@ -154,6 +214,21 @@
           "bytes": 941662,
           "sha256": "4bc1da524f4a1d566c0d3dac87c0f3ef8958acd90fdcc77acf00fc394513dd78",
           "words": 54
+        },
+        {
+          "file": "005-6",
+          "first": 6,
+          "last": 6,
+          "startMs": 235258.776,
+          "endMs": 308741.224,
+          "timings": [
+            235390,
+            308585
+          ],
+          "offset": 3770827,
+          "bytes": 1175719,
+          "sha256": "65657825bad978777c8cdd92ed9b7f7ce5b5d73e063f3f371601842d6aea30a0",
+          "words": 64
         }
       ]
     },
@@ -596,6 +671,21 @@
       "source": "https://server11.mp3quran.net/yasser/017.mp3",
       "sha256": "dc0738346941c3c3544dd223bb56e79fdcc7c272913f2834f6fe874a935da17b",
       "clips": [
+        {
+          "file": "017-23-24",
+          "first": 23,
+          "last": 24,
+          "startMs": 396773.878,
+          "endMs": 457743.673,
+          "timings": [
+            396900,
+            457582
+          ],
+          "offset": 6355066,
+          "bytes": 975516,
+          "sha256": "0c752c88e31a4cbc292f5842bf1d6f21aa923deb35bf53dbb4418d63266b4ba4",
+          "words": 49
+        },
         {
           "file": "017-35",
           "first": 35,

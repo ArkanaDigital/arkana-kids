@@ -132,14 +132,14 @@ try{
     await context.close()
     return [n,tts]
   })
-  assert.deepEqual(hasil,[83,0])
+  assert.deepEqual(hasil,[89,0])
   await p.keyboard.press('Escape')
   await p.goto(root+'#/tauhid')
   await tap('a[href="#/tilawah"]')
   await p.reload()
   await siap()
   const pilih=p.locator('.jl-pilih select')
-  assert.equal(await pilih.locator('option').count(),83)
+  assert.equal(await pilih.locator('option').count(),89)
   await tap(ikhlas)
   await aktif()
   await tap('[aria-label="Bacaan berikutnya"]')
@@ -148,14 +148,14 @@ try{
   await tap('[aria-label="Bacaan sebelumnya"]')
   await p.locator(ikhlas).waitFor()
   await p.setViewportSize({width:320,height:568})
-  for(let n=0;n<83;n++){
+  for(let n=0;n<89;n++){
     await pilih.selectOption({index:n})
     assert.equal(await p.locator('[data-tilawah]').count(),1)
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320)
   }
   if(process.env.QA_GAMBAR)await p.screenshot({path:process.env.QA_GAMBAR,fullPage:true})
   assert.deepEqual(errors,[])
-  console.log('Tilawah · T0 tanpa internet, kecepatan asli, ulang, putus stik, pindah fokus, klip tertukar, lanjut unduhan dan 83 MP3 luring lulus.')
+  console.log('Tilawah · T0 tanpa internet, kecepatan asli, ulang, putus stik, pindah fokus, klip tertukar, lanjut unduhan dan 89 MP3 luring lulus.')
 }finally{
   await browser.close()
   server.close()

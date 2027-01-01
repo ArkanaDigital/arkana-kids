@@ -1,13 +1,11 @@
-// Daftar suara dan dokumen telaah untuk game Tauhid dan kisah, keduanya dari naskah yang sama: node src/kisah.mjs
+// Daftar suara dan dokumen telaah untuk game Tauhid, Ibadah dan kisah, semuanya dari naskah yang sama: node src/kisah.mjs
 import {writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {semuaUjaran,urai} from '../web/jalur/kisah-langkah.mjs'
 import {jenisTauhid,temaTauhid,tauhid} from '../web/jalur/tauhid-isi.mjs'
 import {alamatRiwayat,namaRiwayat,rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
 import {riwayat,terjemah} from '../web/jalur/tauhid-nas.mjs'
-import {ibadah} from '../web/jalur/ibadah-naskah.mjs'
-import {ibadahIsi,rujukanIbadah} from '../web/jalur/ibadah-isi.mjs'
-import {riwayatIbadah,terjemahIbadah} from '../web/jalur/ibadah-nas.mjs'
+import {ibadahIsi} from '../web/jalur/ibadah-isi.mjs'
 
 /** Yang dibaca pengisi suara. Lambang dan tanda petik ditulis supaya terucap wajar. */
 export const teksSuara=t=>t.replaceAll('ﷺ','shallallahu ‘alaihi wa sallam').replace(/[“”]/g,'')
@@ -23,11 +21,10 @@ export function daftarSuara(){
   return {catatan:'Naskah rekaman. sama = pakai rekaman kode itu.',kalimat:baris.length,rekaman:unik.length,huruf:unik.reduce((n,b)=>n+b.text.length,0),baris}
 }
 const oleh={guru:'Guru',kila:'Kila',tera:'Tera',lipat:'Lipat'}
-const nas={...terjemah,...terjemahIbadah},kabar={...riwayat,...riwayatIbadah}
 const tautan=r=>r.sunnah?'https://sunnah.com/'+r.sunnah:alamatRiwayat(r)
 /** Satu kegiatan: percakapan, permainan, kartu Tanda dan dalilnya. */
-function satu(id,t,langkah,[ayat,hadis=[]],arab=false){
-  const b=[],kata=(u,awal='')=>b.push(`${awal}**${oleh[u.role]}:** ${u.text}`),sikap={takbir:'mengangkat tangan',sedekap:'bersedekap',rukuk:'rukuk',berdiri:'berdiri tegak',sujud:'sujud',duduksalat:'duduk',salamkanan:'menoleh ke kanan',salamkiri:'menoleh ke kiri',suap:'menyuap dengan tangan kanan'}
+function satu(id,arab=false){
+  const t=tauhid[id],{langkah}=urai(id),[ayat,hadis=[]]=rujukanTauhid[id],b=[],kata=(u,awal='')=>b.push(`${awal}**${oleh[u.role]}:** ${u.text}`),sikap={takbir:'mengangkat tangan',sedekap:'bersedekap',rukuk:'rukuk',berdiri:'berdiri tegak',sujud:'sujud',duduksalat:'duduk',salamkanan:'menoleh ke kanan',salamkiri:'menoleh ke kiri',suap:'menyuap dengan tangan kanan'}
   for(const l of langkah){
     if(l.jenis==='babak')b.push(`\n**${l.judul}**\n`)
     else if(l.jenis==='kata')kata(l.baris,'- ')
@@ -39,9 +36,9 @@ function satu(id,t,langkah,[ayat,hadis=[]],arab=false){
   }
   return [b.join('\n')+'\n',`**Tanda.** ${t.pesan} ${t.tanya}\n\n**Di rumah.** ${t.home}\n`,'**Dalil**\n\n'+ayat.map(a=>{
     const [x,y=x]=a.ayat.split('–').map(Number),r=[]
-    for(let i=x;i<=y;i++)r.push(nas[a.nomorSurah+':'+i])
+    for(let i=x;i<=y;i++)r.push(terjemah[a.nomorSurah+':'+i])
     return `- [QS ${a.surah} ${a.nomorSurah}:${a.ayat}](https://quranenc.com/id/browse/indonesian_affairs/${a.nomorSurah}/${x}) ${r.join(' ')}`
-  }).concat(hadis.map(k=>{const r=kabar[k];return `- [${r.kitab+(r.no?' '+r.no:'')}](${tautan(r)}), dari ${r.perawi}, ${r.derajat}. ${r.arti?'Terjemahan HadeethEnc':'Ringkasan'}: ${r.arti||r.inti}${r.arab&&arab?'\n\n  > '+r.arab+'\n':''}`})).join('\n')+'\n']
+  }).concat(hadis.map(k=>{const r=riwayat[k];return `- [${r.kitab+(r.no?' '+r.no:'')}](${tautan(r)}), dari ${r.perawi}, ${r.derajat}. ${r.arti?'Terjemahan HadeethEnc':'Ringkasan'}: ${r.arti||r.inti}${r.arab&&arab?'\n\n  > '+r.arab+'\n':''}`})).join('\n')+'\n']
 }
 export function dokumen(){
   const isi=[`# Naskah Tauhid untuk ditelaah
@@ -54,9 +51,9 @@ Mohon periksa pilihan dalil, ringkasan kisah, bahasa untuk anak, serta jawaban y
 `]
   for(const g of temaTauhid.keys()){
     isi.push(`## ${g?'Kelas '+g:'PAUD / TK'} · ${temaTauhid[g][0]}\n\n${temaTauhid[g][1]}\n`)
-    for(const j in jenisTauhid){
+    for(const j of 'ANH'){
       const id=j+g,t=tauhid[id]
-      isi.push(`### ${id} · ${t.title}\n\n${jenisTauhid[j]}. ${t.goal}\n`,...satu(id,t,urai(id).langkah,rujukanTauhid[id]))
+      isi.push(`### ${id} · ${t.title}\n\n${jenisTauhid[j]}. ${t.goal}\n`,...satu(id))
     }
   }
   return isi.join('\n')
@@ -66,7 +63,7 @@ export function dokumenIbadah(){
 
 Dibuat dari naskah aplikasi dengan \`node src/kisah.mjs\`. Jangan disunting langsung; ubah [naskahnya](../web/jalur/ibadah-naskah.mjs), lalu jalankan lagi.
 
-Tujuh game, satu untuk tiap kelas. Urutan materinya mengikuti buku tauhid dan fikih sekolah dasar Arab Saudi. Semua isi **menunggu telaah ustaz** dan belum dipasang di aplikasi.
+Tujuh game, satu untuk tiap kelas. Urutan materinya mengikuti buku tauhid dan fikih sekolah dasar Arab Saudi. Semua isi **menunggu telaah ustaz**.
 
 ## Aturan yang dipakai
 
@@ -85,7 +82,7 @@ Tujuh game, satu untuk tiap kelas. Urutan materinya mengikuti buku tauhid dan fi
 6. **I6, jimat.** Periksa apakah bahasanya cukup jelas dan tetap santun.
 7. Semua jawaban yang ditandai benar.
 `]
-  for(const [id,t] of Object.entries(ibadahIsi))isi.push(`## ${id} · ${+id[1]?'Kelas '+id[1]:'PAUD / TK'} · ${t.title}\n`,...satu(id,t,urai(id,ibadah).langkah,rujukanIbadah[id],true))
+  for(const [id,t] of Object.entries(ibadahIsi))isi.push(`## ${id} · ${+id[1]?'Kelas '+id[1]:'PAUD / TK'} · ${t.title}\n`,...satu(id,true))
   return isi.join('\n')
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){

@@ -10,14 +10,14 @@ const hitung=arr=>new Set(arr).size
 const jumlahAyat=arr=>hitung(arr.flatMap(a=>a.arab.map((_,i)=>a.nomorSurah+':'+(parseInt(a.ayat,10)+i))))
 
 test('telaah mencakup 51 kartu, kedua doa, semua jalur dan enam indeks hadis',()=>{
-  assert.equal(entri.length,146)
+  assert.equal(entri.length,153)
   assert.equal(hitung(entri.map(e=>e.id)),entri.length)
   assert.equal(entriLama.length,51)
   assert.equal(entriLama.filter(e=>e.asma).length,15)
   assert.equal(hitung(entriLama.filter(e=>e.asma).map(e=>e.asma.latin)),14)
   assert.equal(jumlahAyat(entriLama.map(e=>e.ayat[0])),64)
-  assert.equal(jumlahAyat(entri.flatMap(e=>e.ayat)),106)
-  assert.equal(jumlahAyat(tilawah.map(k=>k.teks)),131)
+  assert.equal(jumlahAyat(entri.flatMap(e=>e.ayat)),112)
+  assert.equal(jumlahAyat(tilawah.map(k=>k.teks)),138)
   assert.equal(hitung(tilawah.map(k=>k.teks.nomorSurah)),48)
   assert.throws(()=>verifikasiXML(Buffer.from('sumber yang berubah'),entri),/Versi XML/)
   for(const e of entri){
@@ -52,7 +52,7 @@ test('nomor kitab, bab dan urutan dalam kitab sesuai indeks Sunnah.com',()=>{
   ])
 })
 
-test('paket lokal hanya menyertakan 235 narasi dan 83 tilawah yang masih dipakai',()=>{
+test('paket lokal hanya menyertakan 249 narasi dan 89 tilawah yang masih dipakai',()=>{
   assert.equal(hitung(entriLama.flatMap(e=>e.audio.map(k=>k.id))),102)
   assert.equal(hitung(entriLama.map(e=>e.ditarik.id)),51)
   for(const e of entriLama){
@@ -60,9 +60,9 @@ test('paket lokal hanya menyertakan 235 narasi dan 83 tilawah yang masih dipakai
     assert.ok(e.audio.every(k=>k.pembaca==='Lunetta'))
     assert.ok(!e.ditarik.teks&&!berkas[e.ditarik.id])
   }
-  assert.equal(hitung(aktif.map(k=>k.id)),235)
-  assert.equal(hitung(tilawah.map(k=>k.id)),83)
-  assert.equal(Object.keys(berkas).length,318)
+  assert.equal(hitung(aktif.map(k=>k.id)),249)
+  assert.equal(hitung(tilawah.map(k=>k.id)),89)
+  assert.equal(Object.keys(berkas).length,338)
   for(const k of [...aktif,...tilawah]){
     assert.ok(berkas[k.id]&&k.sampai>k.dari)
     assert.match(k.sidik,/^[a-f0-9]{64}$/)

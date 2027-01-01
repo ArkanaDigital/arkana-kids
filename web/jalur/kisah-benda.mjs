@@ -1,13 +1,14 @@
-// Benda 3D untuk game Tauhid dan kisah para nabi serta sahabat. Hanya benda mati, bangunan dan tumbuhan.
+// Benda 3D untuk game Tauhid, Ibadah, dan kisah para nabi serta sahabat. Hanya benda mati, bangunan dan tumbuhan. Robot mainan hanya untuk Ibadah.
 // Tiap model(T,varian) boleh memasang T.atur(k) untuk tahapnya dari 0 ke 1, dan T.slot untuk tempat benda yang ditaruh di atasnya.
-import {PlaneGeometry} from '../petualangan/mesin/tiga.mjs'
+import {PlaneGeometry,Vector3} from '../petualangan/mesin/tiga.mjs'
 import {TAU,bola,bubut,batu,bintang,cincin,helai,kotak,lembut,lengkungProfil,pahat,papan,tabung,tali} from '../petualangan/mesin/bentuk.mjs'
 import {lentera} from '../petualangan/mesin/perabot.mjs'
 import {buatMainan,bunyiMainan,punyaModel,rakitMainan} from '../bonus/mainan.mjs'
+import {buatRobot,lengkap,putarBahu,putarPaha} from './robot.mjs'
 
-const {PI,sin,cos,abs,min,max,sqrt}=Math
+const {PI,sin,cos,abs,min,max,sqrt,atan2,hypot}=Math
 const pulang=k=>sin(PI*k),jepit=k=>min(1,max(0,k)),kecil=k=>max(.001,k)
-const tanah='#d8a877',tanahTua='#b98455',jerami='#e4c98f',putih='#fbf4e6'
+const tanah='#d8a877',tanahTua='#b98455',jerami='#e4c98f',putih='#fbf4e6',warnaRobot=['#3f83cf','#e2553d','#58ab62','#8d66cf','#ef8b3b']
 
 /** Pohon kurma: batang bersisik, pelepah melengkung, tandan buah. */
 export function palem(r,{s=1,biji=1,buah=true,...letak}={}){
@@ -308,7 +309,18 @@ const model={
     const f=nyalaApi(T,.24,1.1,0,.5);T.atur=k=>f(1-k)
     return ()=>T.t(.3)
   },
-  lentera(T){T.s(r=>lentera(r,{s:1.15,nyala:false}));const f=nyalaApi(T,0,.2,0,.62);return ()=>T.m(1.5,k=>f(k<.15?.05:1+.5*pulang(k)),{utama:true})},
+  lentera(T){
+    T.s(r=>lentera(r,{s:1.15,nyala:T.varian?null:false}))
+    // lentera:1 dan seterusnya mulai dalam keadaan padam, lalu dinyalakan anak.
+    if(T.varian){
+      const [mati,hidup]=['lampuMati','lampu'].map(b=>T.b(r=>r.pasang(b,bubut(lengkungProfil([[.115,0],[.172,.115],[.172,.37],[.138,.495]],8),{sisi:10}),{bahan:{tanpaBayang:true}}),{y:.15})),a=T.pendar(0,.42,.22,.01,{kuat:1.2,tegak:true}),b=T.pendar(0,.035,0,.01,{kuat:1.5})
+      T.atur=k=>{mati.visible=k<.5;hidup.visible=k>=.5;a.scale.setScalar(kecil(.95*k));b.scale.setScalar(kecil(1.25*k))}
+      T.atur(0)
+      return denyut(T)
+    }
+    const f=nyalaApi(T,0,.2,0,.62)
+    return ()=>T.m(1.5,k=>f(k<.15?.05:1+.5*pulang(k)),{utama:true})
+  },
   lonceng(T){
     const w={besar:'#e4b04e',kecil:'#dbe3ea',kain:'#c9a467'}[T.varian]||'#e4b04e',kain=T.varian==='kain'
     for(const s of [-1,1])T.p('kayuTua',tali([[s*.42,0,0],[s*.34,1.06,0]],{r:.045,sisi:8,ruas:2}))
@@ -378,21 +390,97 @@ const model={
     T.p('kain',pahat([[-.2,.5],[-.12,.54],[0,.47],[.12,.54],[.2,.5],[.5,.3],[.42,.12],[.25,.2],[.29,-.42],[-.29,-.42],[-.25,.2],[-.42,.12],[-.5,.3]],.07,{r:.025,rebah:true}),{warna:'#eadfc4'}).p('kain',kotak(.05,.02,.34,{r:.005}),{y:.065,z:-.3,warna:'#b5493d'})
     for(const s of [-1,1])T.p('kain',kotak(.56,.02,.045,{r:.005}),{y:.065,z:.38-.02*(s>0),warna:'#b5493d'})
     return ()=>T.m(.9,k=>{T.isi.position.y=.35*pulang(k);T.isi.rotation.x=.2*sin(k*TAU)})
+  },
+
+  // Ibadah. Robot hanya alat peraga gerakan. Sikapnya ditentukan naskah.
+  robot(T){
+    const r=buatRobot(T.M,{warna:warnaRobot[(+T.varian||1)-1],aksen:+T.varian===5?'#3f83cf':'#f3b83a',polos:T.polos})
+    T.isi.add(r)
+    T.sikap=(s,detik)=>detik?r.userData.ke(s,detik):r.userData.atur(s)
+    return denyut(T)
+  },
+  bagian(T){
+    // Lapisan air di bagian badan robot yang sedang dibasuh. Letaknya dihitung dari sikap siapwudu robot itu.
+    const k=lengkap('siapwudu'),air={warna:'#6cc8ff',bahan:{kaca:[.42,.85],kasar:.04}},titik=[]
+    const tetes=(x,y,z,jatuh=.3)=>titik.push([x,y,z,min(jatuh,y)]),sendi=(x,y,z,putar,fn)=>{const g=T.b(()=>{},{x,y,z});putar(g);T.isi.add(g);return fn(g)}
+    const anak=(induk,fn,x=0,y=0,z=0,rx=0)=>{const g=T.b(fn,{x,y,z,rx});induk.add(g);g.updateWorldMatrix(true,false);return g}
+    const lengan=(i,fn)=>sendi((i?1:-1)*.265,.895,0,g=>putarBahu(g,k,i),g=>{const b=anak(g,fn,0,-.2,0,k.siku[i]*PI/180),p=b.localToWorld(new Vector3(0,-.25,0));tetes(p.x,p.y,p.z)})
+    const kaki=i=>sendi((i?1:-1)*.105,.505,0,g=>putarPaha(g,k,i),g=>{const b=anak(g,r=>r.pasang('kaca',kotak(.19,.15,.28,{r:.06,ruas:3}),{y:-.28,z:.035,...air}),0,-.25,0),p=b.localToWorld(new Vector3(0,-.2,.08));tetes(p.x,p.y,p.z)})
+    const telapak=r=>r.pasang('kaca',bola(.095,{sisi:16}),{y:-.27,...air})
+    ;({
+      tangan(){lengan(0,telapak);lengan(1,telapak);T.tanda=titik[0].slice(0,3);T.nomor=[titik[1][0]+.2,titik[1][1],0]},
+      mulut(){T.p('kaca',bola(.085,{sisi:16}),{y:1.045,z:.175,sz:.6,sx:1.25,...air});tetes(0,1.08,.24,.14)},
+      wajah(){T.p('kaca',kotak(.37,.27,.07,{r:.03,ruas:3}),{y:1.045,z:.165,...air});tetes(-.1,1.06,.24,.1);tetes(.1,1.06,.24,.1);T.nomor=[.38,1.12,0]},
+      sikukanan(){lengan(0,r=>r.pasang('kaca',tabung(.085,.09,.3,{sisi:18,r:.04}),{y:-.31,...air}))},
+      sikukiri(){lengan(1,r=>r.pasang('kaca',tabung(.085,.09,.3,{sisi:18,r:.04}),{y:-.31,...air}))},
+      kepala(){T.p('kaca',kotak(.5,.16,.36,{r:.07,ruas:3}),{y:1.25,...air});tetes(-.22,1.24,.1,.06);tetes(.22,1.24,.1,.06);T.nomor=[-.38,1.36,0]},
+      kakikanan(){kaki(0);T.nomor=[titik[0][0]-.26,.1,0]},kakikiri(){kaki(1)}
+    })[T.varian]()
+    const g=titik.flatMap(([x,y,z,j])=>[0,1,2].map(i=>[T.b(r=>r.pasang('polos',bola(.022,{sisi:7}),{sy:1.5,warna:'#4fb4ea',bahan:{kasar:.15}}),{x,y,z,s:.001}),x+.05*(i-1),y,z,i/3,j]))
+    T.tiap(w=>{for(const [b,x,y,z,a,j] of g){const u=(w*.7+a)%1;b.position.set(x,y-u*u*j,z+.02);b.scale.setScalar(kecil(1-u))}})
+    return ()=>{for(const [x,y,z] of titik)T.percik(x,y,z,{jumlah:6,sebar:.7,naik:1.1});return T.m(.5,k=>T.isi.scale.setScalar(1+.05*pulang(k)),{utama:true})}
+  },
+  keran(T){
+    T.p('batu',kotak(.5,1.05,.3,{r:.04,ruas:2}),{z:-.22,warna:'#cfd8d6'}).p('batu',bubut([[.28,0],[.36,.06],[.38,.2],[.33,.2],[.3,.1],[0,.08]],{sisi:28}),{z:.24,warna:'#b9c4c3'})
+      .p('kuningan',tabung(.05,.05,.3,{sisi:14}).rotateX(PI/2),{y:.82,z:-.1}).p('kuningan',tali([[0,.82,.18],[0,.82,.28],[0,.74,.31],[0,.68,.31]],{r:.045,sisi:10,ruas:10}))
+    const putar=T.b(r=>{r.pasang('kuningan',tabung(.03,.03,.1,{sisi:10})).pasang('mainan',kotak(.24,.045,.06,{r:.02,ruas:2}),{y:.09,warna:'#e2553d'})},{y:.86,z:.12})
+    const alir=T.b(r=>r.pasang('polos',tabung(.028,.036,.5,{sisi:10,r:0}),{warna:'#58b9ec',bahan:{kasar:.08}}),{y:.18,z:.31}),genang=T.b(r=>r.pasang('polos',tabung(.29,.29,.02,{sisi:26,r:0}),{warna:'#3fa6dd',bahan:{kasar:.08}}),{y:.12,z:.24})
+    let buka=1
+    T.tiap(w=>{if(buka)alir.scale.set(1+.12*sin(w*21),1,1+.12*cos(w*17))})
+    return ()=>{buka=0;return T.m(.7,k=>{putar.rotation.y=PI/2*k;alir.scale.set(kecil(1-k),kecil(1-k*.2),kecil(1-k));genang.scale.y=kecil(1-.5*k)},{utama:true})}
+  },
+  umpak(T){
+    // Lantai rumah dengan lima alas tiang. Tiang pertama di tengah, yang lain di empat sudut. Tempat keenam untuk atap.
+    T.p('batu',kotak(2.05,.1,1.35,{r:.03,ruas:2}),{warna:'#b9ad99'}).p('pasir',kotak(1.9,.08,1.2,{r:.03,ruas:2}),{y:.09,warna:'#e0c49a'})
+    const q=[[0,0],[-.74,.42],[.74,.42],[-.74,-.42],[.74,-.42]]
+    for(const [x,z] of q)T.p('batu',tabung(.16,.19,.06,{sisi:22}),{x,y:.16,z,warna:'#a79a86'})
+    T.slot=[...q.map(([x,z])=>[x,.21,z,.926]),[0,1.16,0,1.543]]
+    T.terima=()=>T.m(.35,k=>{T.isi.position.y=-.03*pulang(k)},{utama:true})
+    return ()=>T.t(.3)
+  },
+  tiang(T){
+    const n=+T.varian||1,w=['#3f83cf','#58ab62','#f3b83a','#e2553d','#8d66cf'][n-1]
+    T.p('mainan',tabung(.125,.14,.07,{sisi:22}),{warna:w}).p('kayu',tabung(.085,.1,.8,{sisi:18}),{y:.06}).p('mainan',kotak(.28,.1,.28,{r:.03,ruas:2}),{y:.85,warna:w})
+      .p('mainan',cincin(.1,.022,{sisi:22,ruas:7}),{y:.2,warna:w}).p('mainan',cincin(.095,.022,{sisi:22,ruas:7}),{y:.76,warna:w}).p('mainan',tabung(.105,.105,.03,{sisi:22}).rotateX(PI/2),{y:.5,z:.075,warna:'#fff6e4'})
+    const a=T.M.angka.tulisan(String(n),{tinggi:.17,warna:'#3a2b20'});a.position.set(0,.5,.112);T.isi.add(a)
+    return goyang(T,.05)
+  },
+  atap(T){
+    const l=2.1,d=1.45,t=.56,a=atan2(t,d/2),p=hypot(t,d/2)+.08
+    T.p('kayu',pahat([[-d/2+.1,0],[d/2-.1,0],[0,t-.07]],l-.22,{r:.01}).rotateY(PI/2),{x:0,warna:'#e7c695'}).p('kayuTua',kotak(l,.07,.1,{r:.02}),{y:t-.02})
+    for(const s of [-1,1])for(let i=0;i<4;i++)T.p('bata',kotak(l,.05,p/4+.05,{r:.015,ruas:2}),{y:t-(i+.5)*(t/4)-.02,z:s*(i+.5)*(d/8),rx:s*a,warna:i%2?'#c9633f':'#b9553a'})
+    return goyang(T,.04)
+  },
+  sajadah(T){
+    const s=T.varian==='kecil'?.6:1,w=T.varian==='2'?'#7a3550':'#2c6a5c'
+    T.s(r=>r.di({s},r=>{
+      r.pasang('kain',kotak(.68,.022,1.5,{r:.008}),{warna:w}).pasang('kain',kotak(.58,.006,1.34,{r:.002}),{y:.021,warna:'#e8cf97'}).pasang('kain',kotak(.53,.006,1.29,{r:.002}),{y:.0245,warna:w})
+        .pasang('kain',pahat([[-.2,-.5],[.2,-.5],[.2,.2],[.12,.36],[0,.47],[-.12,.36],[-.2,.2]],.006,{r:.001,rebah:true}).rotateY(PI),{y:.0285,warna:'#d9b873'}).pasang('kain',pahat([[-.165,-.465],[.165,-.465],[.165,.19],[.1,.33],[0,.425],[-.1,.33],[-.165,.19]],.006,{r:.001,rebah:true}).rotateY(PI),{y:.032,warna:'#3f8a74'})
+      for(const z of [-1,1])for(let i=0;i<13;i++)r.pasang('kain',kotak(.016,.008,.07,{r:0}),{x:-.3+i*.05,y:.006,z:z*.78,warna:'#e8cf97'})
+    }))
+    return ()=>T.m(.5,k=>{T.isi.position.y=.1*pulang(k)})
+  },
+  panahkiblat(T){
+    T.p('kayuTua',kotak(.09,1.2,.09,{r:.02})).p('batu',batu(.17,{biji:5,pipih:.6}),{x:.12,z:.05})
+    const b=T.b(r=>r.pasang('kayu',pahat([[-.56,-.16],[.3,-.16],[.3,-.28],[.64,0],[.3,.28],[.3,.16],[-.56,.16]],.07,{r:.015}),{warna:'#e3b063'}),{y:.98,z:.07}),h=T.M.angka.tulisan('KIBLAT',{tinggi:.17,warna:'#1f5a4b'})
+    h.position.set(-.1,0,.04);b.add(h)
+    T.tiap(w=>{b.position.x=.05*sin(w*2.2)})
+    return ()=>T.m(.8,k=>{b.position.x=.22*pulang(k)})
   }
 }
 export const punyaBenda=nama=>!!model[nama]||punyaModel(nama)
 /** 'kendi:2' menjadi benda. Yang tidak ada di sini diambil dari koleksi mainan. */
-export function buatBenda(M,kode,besar=1){
+export function buatBenda(M,kode,besar=1,{polos=false}={}){
   const [nama,varian='']=kode.split(':')
   if(!model[nama])return buatMainan(M,nama,{besar:besar*(ukuranMainan[nama]||.8)})
   let t
-  const g=rakitMainan(M,nama,T=>{t=T;T.varian=varian;return model[nama](T)},{besar})
-  Object.assign(g.userData,{tuang:t.tuang,terima:t.terima,ganjal:t.ganjal})
+  const g=rakitMainan(M,nama,T=>{t=T;T.varian=varian;T.polos=polos;return model[nama](T)},{besar})
+  Object.assign(g.userData,{tuang:t.tuang,terima:t.terima,ganjal:t.ganjal,sikap:t.sikap,tanda:t.tanda,nomor:t.nomor})
   return g
 }
 const ukuranMainan={meja:1,keranjang:.8,kurma:.8,kue:.75,cangkir:.8,teko:.7,awan:.75,bulan:.7,apel:.95,buku:.95,bunga:.85,mobil:.75,topi:.8,kunci:.95,lentera:1,rumah:1.05,pohon:1.15}
 /** Tempat menaruh benda di atas mainan koleksi. */
 export const slotMainan={meja:[[-.22,.84,.1,.9],[.24,.84,.06,.9]],keranjang:[[-.2,.18,.08,.8],[.2,.18,.06,.8],[0,.3,-.1,.8]],alas:null}
-const bunyiBenda={palu:'balok',papan:'balok',bahtera:'balok',kendi:'tuang',timba:'tuang',sumurbatu:'timba',zamzam:'mancur',lonceng:'bel',sandal:'balok',tunas:'daun',biji:'plup',tomat:'gerus',palem:'daun',bibit:'daun',labu:'daun',gandum:'daun',roti:'krak',stoples:'gelas',koin:'gelas',peti:'pintu',undian:'balok',gulungan:'kepak',peta:'kepak',tali:'derit',gulungantali:'derit',patok:'derit',kapallayar:'perahu',perahukayu:'perahu',belahan:'mancur',kirbat:'tuang',kantong:'taruh',jeruji:'derit',pelita:'klik',obor:'semprot',api:'semprot',papannama:'balok',nampan:'taruh',kain:'kepak',baju:'kepak',rumahtanah:'pintu',lumbung:'taruh',karung:'taruh',jimat:'gelas'}
+const bunyiBenda={palu:'balok',papan:'balok',bahtera:'balok',kendi:'tuang',timba:'tuang',sumurbatu:'timba',zamzam:'mancur',lonceng:'bel',sandal:'balok',tunas:'daun',biji:'plup',tomat:'gerus',palem:'daun',bibit:'daun',labu:'daun',gandum:'daun',roti:'krak',stoples:'gelas',koin:'gelas',peti:'pintu',undian:'balok',gulungan:'kepak',peta:'kepak',tali:'derit',gulungantali:'derit',patok:'derit',kapallayar:'perahu',perahukayu:'perahu',belahan:'mancur',kirbat:'tuang',kantong:'taruh',jeruji:'derit',pelita:'klik',obor:'semprot',api:'semprot',papannama:'balok',nampan:'taruh',kain:'kepak',baju:'kepak',rumahtanah:'pintu',lumbung:'taruh',karung:'taruh',jimat:'gelas',robot:'pegas',bagian:'tuang',keran:'pintu',umpak:'balok',tiang:'balok',atap:'balok',sajadah:'kepak',panahkiblat:'balok'}
 /** Bunyi pendek satu benda. Yang tidak terdaftar memakai bunyi mainannya atau bunyi taruh. */
 export const bunyiUntuk=kode=>{const n=kode.split(':')[0];return bunyiBenda[n]||bunyiMainan[n]||'taruh'}

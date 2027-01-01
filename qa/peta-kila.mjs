@@ -16,8 +16,8 @@ const foto=arg.find(a=>a.startsWith('--foto='))?.slice(7),pilih=arg.filter(a=>!a
 const pulau=['math','tualang','main','ipa','tauhid','bahasa','halaman'],rekam={v:1,state:{},done:true,variant:0}
 const separuh={'arkana.hadiah.v1':{v:1,dibuka:4,pintu:['cuci','C01'],letak:[]},
   'arkana.ja1.arena.v1':{'laut-4-1':{star:true,moves:['a']},...Object.fromEntries([1,2,3,4,5].map(n=>['pola-4-'+n,{star:true}]))},
-  ...Object.fromEntries(['A4','N4','H4','S4-K'].map(id=>['arkana.jalur.v1.'+id,rekam])),
-  'arkana.peta.v1':{v:1,mode:'peta',kali:1,lihat:['A4','N4','S4-K','pola-4','cuci','C01']}}
+  ...Object.fromEntries(['A4','N4','H4','I4','S4-K'].map(id=>['arkana.jalur.v1.'+id,rekam])),
+  'arkana.peta.v1':{v:1,mode:'peta',kali:1,lihat:['A4','N4','I4','S4-K','pola-4','cuci','C01']}}
 
 async function buka(hash,{l=390,t=844,isi={},luring=false,diam=false}={}){
   const context=await browser.newContext({viewport:{width:l,height:t},hasTouch:l<1000,serviceWorkers:luring?'allow':'block',reducedMotion:diam?'reduce':'no-preference'})

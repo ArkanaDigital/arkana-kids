@@ -1,9 +1,9 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v3.8.0'
+const VERSION='arkana-kids-ja1-v3.9.0'
 const files = new Set([
   ...['dialog.mjs','efek.mjs','menu.mjs','progres.mjs','jalur.css','jalur.mjs','qr.mjs',
-      'lab-data.mjs','bahasa-isi.mjs','tauhid-sumber.mjs','tauhid-suara.mjs','tauhid-isi.mjs','tauhid-dalil.mjs','tauhid-nas.mjs','tauhid.css','karya-isi.mjs','karya-suara.mjs','unduh.mjs'].map(name=>'/jalur/'+name),
+      'lab-data.mjs','bahasa-isi.mjs','tauhid-sumber.mjs','tauhid-suara.mjs','tauhid-isi.mjs','tauhid-dalil.mjs','tauhid-nas.mjs','ibadah-isi.mjs','ibadah-nas.mjs','tauhid.css','karya-isi.mjs','karya-suara.mjs','unduh.mjs'].map(name=>'/jalur/'+name),
   '/bonus/hadiah.mjs', '/bonus/ucap.mjs', '/bonus/daftar.mjs', '/permainan.mjs',
   ...['peta.mjs','peta.css','rekap.mjs','letak.mjs','ucap.mjs'].map(name=>'/peta/'+name),
   ...['peta.webp','peta-tegak.webp','peta-tempat.webp','peta-main.webp'].map(name=>'/assets/'+name),
@@ -37,7 +37,7 @@ self.addEventListener('install', event=>{
     // Pertahankan unduhan dari versi aktif. Ambil ulang kode yang berubah,
     // tanpa menyalin rekaman terjemahan yang ditarik dari v2.7.
     const saved=await caches.keys()
-    const previous=['arkana-kids-ja1-v3.7.0','arkana-kids-ja1-v3.6.3','arkana-kids-ja1-v3.6.2','arkana-kids-ja1-v3.6.1','arkana-kids-ja1-v3.6.0','arkana-kids-ja1-v3.5.0','arkana-kids-ja1-v3.4.0','arkana-kids-ja1-v3.3.0','arkana-kids-ja1-v3.2.0','arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
+    const previous=['arkana-kids-ja1-v3.8.0','arkana-kids-ja1-v3.7.0','arkana-kids-ja1-v3.6.3','arkana-kids-ja1-v3.6.2','arkana-kids-ja1-v3.6.1','arkana-kids-ja1-v3.6.0','arkana-kids-ja1-v3.5.0','arkana-kids-ja1-v3.4.0','arkana-kids-ja1-v3.3.0','arkana-kids-ja1-v3.2.0','arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
     if(previous){
       const old=await caches.open(previous)
       const changed=new Set(['cerita.mjs','main.mjs','petualangan.css','paket.json','mesin/inti.mjs','mesin/air.mjs','mesin/bahan.mjs','mesin/lukis.mjs','mesin/perabot.mjs',
@@ -49,6 +49,8 @@ self.addEventListener('install', event=>{
           if(files.has(path))return
           // Meja IPA yang sudah tersimpan sekarang juga memerlukan berkas tempatnya.
           if(path==='/jalur/panggung.mjs')await cache.add(new Request('/jalur/tempat.mjs',{cache:'reload'}))
+          // Kisah yang sudah tersimpan berbagi pemutar dan bendanya dengan game Ibadah.
+          if(path==='/jalur/kisah-benda.mjs')await cache.addAll(['ibadah-naskah.mjs','robot.mjs'].map(f=>new Request('/jalur/'+f,{cache:'reload'})))
           if(changed.has(path)||path==='/jalur/paket.json'||/^\/(?:jalur|bonus)\//.test(path)&&later(path)){
             return cache.add(new Request(path,{cache:'reload'}))
           }
@@ -144,7 +146,7 @@ async function episode(id,download,port){
 // On the very first visit a page loads its modules before this worker controls it.
 self.addEventListener('message',event=>{
   const {data}=event
-  if(/^(?:Y89|E(?:0[1-9]|[1-3]\d|4[0-2])|S[0-6]-[FBKE]|F[4-6]|[TANHRL][0-6]|B[0-6]-[KD])$/.test(data?.episode)&&event.ports?.[0]){
+  if(/^(?:Y89|E(?:0[1-9]|[1-3]\d|4[0-2])|S[0-6]-[FBKE]|F[4-6]|[TANHIRL][0-6]|B[0-6]-[KD])$/.test(data?.episode)&&event.ports?.[0]){
     event.waitUntil(episode(data.episode,data.download===true,event.ports[0]))
     return
   }

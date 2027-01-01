@@ -1,4 +1,4 @@
-// Judul, kartu Tanda dan dalil game Ibadah & Akidah. Urutannya mengikuti buku tauhid dan fikih sekolah dasar Arab Saudi.
+// Judul dan isi kartu game Ibadah & Akidah. Naskahnya di ibadah-naskah.mjs, dalilnya di tauhid-dalil.mjs. Urutannya mengikuti buku tauhid dan fikih sekolah dasar Arab Saudi.
 
 // [judul, pesan, pertanyaan, untuk pendamping]
 const isi={
@@ -18,17 +18,3 @@ I6:['Cabang Iman','Iman punya banyak cabang. Yang tertinggi La ilaha illallah, d
   'Pilih satu cabang untuk dikerjakan hari ini. Bicarakan jimat tanpa mengejek siapa pun. Taat kepada orang tua berlaku dalam kebaikan. Kalau ada orang dewasa yang menyakiti anak, ia boleh bercerita kepada orang dewasa lain yang ia percaya.']
 }
 export const ibadahIsi=Object.fromEntries(Object.entries(isi).map(([id,[title,pesan,tanya,home]])=>[id,{title,pesan,tanya,home,goal:pesan}]))
-
-// Teks mushaf dan tilawahnya dipasang bersama gamenya; di sini baru rujukannya.
-const ayat=(surah,nomorSurah,rentang)=>({surah,nomorSurah,ayat:rentang})
-const a={sembah:ayat('Al-Baqarah',2,'21'),cipta:ayat('Az-Zumar',39,'62'),wudu:ayat("Al-Ma'idah",5,'6'),lurus:ayat('Al-Bayyinah',98,'5'),waktu:ayat("An-Nisa'",4,'103'),sujud:ayat('Al-Hajj',22,'77'),
-  iman:ayat('Al-Baqarah',2,'285'),takdir:ayat('Al-Qamar',54,'49'),jemaah:ayat('Al-Baqarah',2,'43'),ayahibu:ayat("Al-Isra'",17,'23'),adab:ayat("An-Nisa'",4,'36')}
-export const rujukanIbadah={
-  I0:[[a.sembah,a.cipta],['rida','adab','memuji']],
-  I1:[[a.wudu],['wudu','suci','basmalah','kanan','mud']],
-  I2:[[a.lurus],['limarukun','jibril']],
-  I3:[[a.sujud,a.waktu],['lihatsalat','ulangi','tujuhtulang','takbir','salam']],
-  I4:[[a.iman,a.takdir],['jibril','cahaya']],
-  I5:[[a.jemaah],['jawabazan','jawabazan2','doaazan','saf','imam','jemaah','sebelahkanan','duamakmum']],
-  I6:[[a.adab,a.ayahibu],['cabang','tetangga','kuah','jamuan','dosabesar','jimat']]
-}

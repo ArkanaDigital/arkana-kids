@@ -4,18 +4,19 @@ import {readFileSync,readdirSync,statSync} from 'node:fs'
 import {ids} from '../web/jalur/progres.mjs'
 import {semuaUjaran,urai} from '../web/jalur/kisah-langkah.mjs'
 import {punyaBenda} from '../web/jalur/kisah-benda.mjs'
+import {sikap as sikapRobot} from '../web/jalur/robot.mjs'
 import {jenisTauhid,temaTauhid,tauhid} from '../web/jalur/tauhid-isi.mjs'
 import {rujukanTauhid,tandaTauhid} from '../web/jalur/tauhid-dalil.mjs'
 import {riwayat,terjemah} from '../web/jalur/tauhid-nas.mjs'
 import {rekaman} from '../web/petualangan/tilawah.mjs'
-import {daftarSuara,dokumen} from '../src/kisah.mjs'
+import {daftarSuara,dokumen,dokumenIbadah} from '../src/kisah.mjs'
 
 const semua=ids.filter(id=>jenisTauhid[id[0]])
 const baca=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 
-test('Tujuh tema punya game, kisah nabi dan kisah sahabat, lengkap dengan dalil',()=>{
+test('Tujuh tema punya game, kisah nabi, kisah sahabat dan game ibadah, lengkap dengan dalil',()=>{
   assert.equal(temaTauhid.length,7)
-  assert.deepEqual([...semua].sort(),[...'AHN'].flatMap(j=>[0,1,2,3,4,5,6].map(g=>j+g)))
+  assert.deepEqual([...semua].sort(),[...'AHIN'].flatMap(j=>[0,1,2,3,4,5,6].map(g=>j+g)))
   for(const id of semua){
     const t=tauhid[id],[ayat,hadis=[]]=rujukanTauhid[id]
     assert.ok(t.title&&t.goal&&t.pesan&&t.tanya&&t.home,id)
@@ -38,8 +39,10 @@ test('Setiap naskah bisa dimainkan: bendanya ada, sasarannya tampil, jawabannya 
     for(const [i,l] of langkah.entries()){
       const di=id+' langkah '+i
       if(l.jenis==='tokoh')tokoh=l.siapa
-      if(['ketuk','antar','tuju','geser','gerak','bolak','tahap'].includes(l.jenis))for(const b of [l.benda,...l.barang||[],...l.tujuan||[],l.dari,l.ke].filter(b=>typeof b==='string'))assert.ok(ada.has(b)||tokoh.includes(b),di+' '+b+' belum tampil')
+      if(['ketuk','antar','tuju','geser','gerak','bolak','tahap','urut'].includes(l.jenis))for(const b of [l.benda,...l.barang||[],...l.tujuan||[],l.dari,l.ke,l.alat].filter(b=>typeof b==='string'))assert.ok(ada.has(b)||tokoh.includes(b),di+' '+b+' belum tampil')
       if(l.jenis==='tambah'){assert.ok(punyaBenda(l.benda.split(':')[0]),di+' '+l.benda);ada.add(l.benda)}
+      else if(l.jenis==='sikap')assert.ok(/^robot:/.test(l.benda)&&ada.has(l.benda)&&sikapRobot[l.ke],di+' '+l.ke)
+      else if(l.jenis==='urut')main++,assert.ok(l.urut.every(b=>ada.has(b))&&new Set(l.urut).size===l.urut.length&&l.umpan?.text,di)
       else if(l.jenis==='hapus')assert.ok(ada.delete(l.benda),di+' '+l.benda)
       else if(l.jenis==='pilih'){
         main++
@@ -51,6 +54,14 @@ test('Setiap naskah bisa dimainkan: bendanya ada, sasarannya tampil, jawabannya 
     }
     // Anak ikut mengerjakan ceritanya, bukan hanya mendengar.
     assert.ok(main>=4,id+' hanya '+main+' permainan')
+  }
+})
+
+test('Robot hanya alat peraga ibadah: tidak pernah ada di kisah nabi dan sahabat, dan malaikat tidak digambar',()=>{
+  for(const id of semua)for(const l of urai(id).langkah){
+    const benda=[l.benda,...l.barang||[]].map(b=>b?.benda||b).filter(Boolean)
+    if(id[0]!=='I')assert.ok(!benda.some(b=>/^(robot|bagian)/.test(b)),id)
+    assert.ok(!benda.some(b=>/^(nabi|rasul|malaikat|sahabat)/.test(b)),id)
   }
 })
 
@@ -70,6 +81,7 @@ test('Bahasa anak: kalimat pendek, tanpa teks Arab yang dibacakan mesin, nama pa
 test('Daftar rekaman dan dokumen telaah sama dengan naskah aplikasi',()=>{
   assert.deepEqual(JSON.parse(baca('audio/tauhid.json')),daftarSuara())
   assert.equal(baca('docs/kisah-tauhid.md'),dokumen())
+  assert.equal(baca('docs/ibadah.md'),dokumenIbadah())
 })
 
 test('Setiap ujaran Tauhid punya rekaman dengan suara dan kalimat yang sama',()=>{

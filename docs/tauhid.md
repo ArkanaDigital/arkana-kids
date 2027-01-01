@@ -6,7 +6,7 @@ juga membutuhkan telaah guru sains. Tidak ada persetujuan ahli yang disimpulkan 
 
 ## Game dan kisah
 
-Jalur [Mengenal Allah](https://kids.arkana.app/#/tauhid) punya satu tema untuk tiap jenjang. Setiap tema berisi satu game, satu kisah nabi dan satu kisah sahabat. Pemahamannya mengikuti Al-Qur’an dan Sunnah dengan pemahaman para salaf: nama dan sifat Allah ditetapkan seperti dalam nas, tanpa mengubah maknanya, menolaknya, menanyakan hakikatnya atau menyerupakannya dengan makhluk.
+Jalur [Mengenal Allah](https://kids.arkana.app/#/tauhid) punya satu tema untuk tiap jenjang. Setiap tema berisi satu game, satu kisah nabi, satu kisah sahabat dan satu game [Ibadah & Akidah](ibadah.md). Pemahamannya mengikuti Al-Qur’an dan Sunnah dengan pemahaman para salaf: nama dan sifat Allah ditetapkan seperti dalam nas, tanpa mengubah maknanya, menolaknya, menanyakan hakikatnya atau menyerupakannya dengan makhluk.
 
 | Jenjang | Tema | Game | Kisah nabi | Kisah sahabat |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Jalur [Mengenal Allah](https://kids.arkana.app/#/tauhid) punya satu tema untuk t
 
 - [tauhid-naskah.mjs](../web/jalur/tauhid-naskah.mjs) berisi seluruh naskah, satu baris satu langkah. Keterangan tandanya ada di kepala berkas. [kisah-langkah.mjs](../web/jalur/kisah-langkah.mjs) menguraikannya, [kisah.mjs](../web/jalur/kisah.mjs) memutarnya.
 - Anak menggeser, mengetuk, menyiram, memilah, menyusun dan memilih jawaban. Tombol **Bantu** mengerjakan satu langkah bila anak kesulitan. Tidak ada nilai atau batas waktu.
-- Guru hanya bercerita. Nabi dan sahabat tidak digambarkan, tidak disuarakan oleh tokoh dan tidak diwakili benda. Yang tampak hanya tempat dan benda, misalnya kapal, sumur, tongkat dan sandal. Patung dalam cerita berupa tiang batu tanpa wajah.
+- Guru hanya bercerita. Nabi dan sahabat tidak digambarkan, tidak disuarakan oleh tokoh dan tidak diwakili benda. Yang tampak hanya tempat dan benda, misalnya kapal, sumur, tongkat dan sandal. Patung dalam cerita berupa tiang batu tanpa wajah. Robot mainan hanya ada di game Ibadah & Akidah (I0–I6) sebagai peraga gerakan, tidak pernah di kisah nabi dan sahabat. Malaikat tidak digambar dan tidak diberi suara.
 - [Naskah telaah](kisah-tauhid.md) memuat semua kalimat, jawaban, ayat dan riwayat untuk dibaca ustaz. Setelah naskah berubah, jalankan `node src/kisah.mjs`.
 - Semua kalimat sudah direkam. [Catatan audio](../audio/README.md#rekaman-tauhid) menjelaskan sumbernya dan cara menangani kalimat yang berubah setelah telaah.
 
@@ -29,7 +29,7 @@ Jalur [Mengenal Allah](https://kids.arkana.app/#/tauhid) punya satu tema untuk t
 Anak dapat langsung memilih kelas. Meja Kila menyajikan kegiatan dengan benda biasa. Anak dapat mencoba lagi,
 membatalkan tindakan atau membuka petunjuk. Pengamatan, penjelasan dan pertanyaan ada pada kartu yang terpisah
 dari alat permainan. Anak tidak perlu menjawab atau mengucapkan apa pun. Hanya kemajuan pekerjaan yang dicatat.
-Peta dan jurnal Tauhid memakai A0–A6, N0–N6 dan H0–H6. Jurnal IPA memakai S0–S6 beserta cabangnya, F4–F6 dan
+Peta dan jurnal Tauhid memakai A0–A6, N0–N6, H0–H6 dan I0–I6. Jurnal IPA memakai S0–S6 beserta cabangnya, F4–F6 dan
 Bengkel Kila (T0–T6), kegiatan Meja Kila yang dulu berada di jalur Tauhid. Catatan lama anak tetap terbaca. Koleksi Matematika
 tetap memakai nama dan kunci penyimpanan lama.
 
@@ -58,7 +58,8 @@ tetap memakai nama dan kunci penyimpanan lama.
   22 kata untuk kelas 4–6. Pastikan pengamatan sesuai tahap misi, terutama E25, E26 dan E28.
 - Kila adalah lentera, Tera kompas dan Lipat kapal. Pertahankan bentuk benda dan mode polos.
   Alat, pengukur, kotak, grafik, panah dan tumbuhan boleh digunakan. Jangan tampilkan manusia, hewan,
-  siluet atau figur makhluk bernyawa, termasuk hiasan dan pantulan. Untuk biologi gunakan laporan atau bagan abstrak.
+  siluet atau figur makhluk bernyawa, termasuk hiasan dan pantulan. Kecualinya robot yang jelas mainan, berwajah lampu sederhana
+  yang hilang pada mode polos. Robot tidak mewakili nabi, sahabat atau malaikat. Untuk biologi gunakan laporan atau bagan abstrak.
 - Jangan menggambarkan atau memerankan Allah, nabi, sahabat, malaikat atau perkara gaib.
   Jangan jadikan alat, warna, ikon, cahaya, bunyi atau tokoh sebagai perlambang Allah atau sifat-Nya.
   Tidak ada kemampuan gaib, jimat, skor keimanan, pengakuan pribadi, atau doa sebagai tombol kekuatan.
@@ -75,16 +76,16 @@ tautan dan pemberitahuan hak cipta di `web/petualangan/tanda-ayat.mjs`. Untuk pe
 Atribut basmalah pembuka surah tidak digabungkan dengan ayat pertama. Gunakan 1:1 untuk basmalah tersendiri.
 
 Lima puluh satu Tanda lama memakai 64 ayat utama yang berbeda. Sesudah menambahkan basmalah dan ayat
-tentang perjalanan jumlahnya 65. Bila rujukan nama Allah, IPA dan Tauhid ikut dihitung ada 106 ayat unik.
-Sebanyak 25 ayat pengiring ikut ditampilkan agar pembaca dapat mengikuti rekaman tanpa memutus bacaan.
-Seluruh 131 teks Arab cocok persis dengan XML di atas. Teks tersedia luring. Seluruh terjemahan lama
+tentang perjalanan jumlahnya 65. Bila rujukan nama Allah, IPA dan Tauhid ikut dihitung ada 112 ayat unik.
+Sebanyak 26 ayat pengiring ikut ditampilkan agar pembaca dapat mengikuti rekaman tanpa memutus bacaan.
+Seluruh 138 teks Arab cocok persis dengan XML di atas. Teks tersedia luring. Seluruh terjemahan lama
 beserta 51 rekaman artinya ditarik. Game Tauhid dan kisah menampilkan terjemahan Kementerian Agama RI dari
 [QuranEnc.com](https://quranenc.com/id/browse/indonesian_affairs), tanpa diubah selain nomor catatan kaki yang tidak ditampilkan.
 Untuk pengamatan dan renungan, 102 klip dengan pasangan teks lama yang sama tetap dipetakan.
 `audio/voices.json` menandai klip yang ditarik dalam `withdrawn` agar asal dan durasi rekaman tetap dapat dilacak.
 Cocokkan suara per klip secara manual sebelum mencatat persetujuan.
 
-**Rekaman nas.** Paket memuat 83 potongan dari 48 surah [Yasser Al-Dosari di MP3Quran](https://mp3quran.org/eng/yasser).
+**Rekaman nas.** Paket memuat 89 potongan dari 48 surah [Yasser Al-Dosari di MP3Quran](https://mp3quran.org/eng/yasser).
 [Ketentuan MP3Quran](https://mp3quran.org/eng/privacy) mengizinkan pengembang menyalin materi situs.
 [Halaman kontak MP3Quran](https://mp3quran.org/ar/contact-us) juga mencantumkan penggunaan komersial.
 [Catatan rekaman](../audio/tilawah.md) dan [daftar sumber](../audio/tilawah.json) memuat rincian pengolahan dan batas klip.

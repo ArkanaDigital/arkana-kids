@@ -1,15 +1,16 @@
-// Kartu Tanda untuk game Tauhid, kisah nabi dan kisah sahabat: pesan, pertanyaan, ayat, hadis dan catatan pendamping.
+// Kartu Tanda untuk game Tauhid, game Ibadah, kisah nabi dan kisah sahabat: pesan, pertanyaan, ayat, hadis dan catatan pendamping.
 import {ayat} from '../petualangan/tanda-ayat.mjs'
 import {ayatHtml,qari} from '../petualangan/kartu.mjs'
 import {aman} from '../petualangan/hud.mjs'
 import {riwayat,terjemah} from './tauhid-nas.mjs'
-import {temaTauhid,tauhid} from './tauhid-isi.mjs'
+import {jenisTauhid,temaTauhid,tauhid} from './tauhid-isi.mjs'
 import {karya} from './karya-isi.mjs'
 
 const a={hujan:ayat('An-Nahl',16,'10–11'),kapal:ayat('Hud',11,'41'),nikmat:ayat('An-Nahl',16,'53'),cipta:ayat('Az-Zumar',39,'62'),ibrahim:ayat('Al-An‘am',6,'76–79'),ikhlas:ayat('Al-Ikhlas',112,'1–4'),
   hitung:ayat('An-Nahl',16,'18'),lembah:ayat('Ibrahim',14,'37'),infak:ayat('Al-Baqarah',2,'261'),dekat:ayat('Al-Baqarah',2,'186'),yunus:ayat("Al-Anbiya'",21,'87–88'),kepadaMu:ayat('Al-Fatihah',1,'5'),
   serupa:ayat('Asy-Syura',42,'11'),arsy:ayat('Ta-Ha',20,'5'),nama:ayat('Al-A‘raf',7,'180'),musa:ayat("Asy-Syu‘ara'",26,'61–63'),khaulah:ayat('Al-Mujadilah',58,'1'),lurus:ayat('Al-Bayyinah',98,'5'),
-  hidup:ayat('Al-An‘am',6,'162'),yusuf:ayat('Yusuf',12,'92'),anshar:ayat('Al-Hasyr',59,'9'),tawakal:ayat('Ali Imran',3,'159'),gua:ayat('At-Taubah',9,'40'),jalan:ayat('Al-‘Ankabut',29,'69'),ukuran:ayat('Al-Qamar',54,'49'),indra:ayat('An-Nahl',16,'78')}
+  hidup:ayat('Al-An‘am',6,'162'),yusuf:ayat('Yusuf',12,'92'),anshar:ayat('Al-Hasyr',59,'9'),tawakal:ayat('Ali Imran',3,'159'),gua:ayat('At-Taubah',9,'40'),jalan:ayat('Al-‘Ankabut',29,'69'),ukuran:ayat('Al-Qamar',54,'49'),indra:ayat('An-Nahl',16,'78'),
+  sembah:ayat('Al-Baqarah',2,'21'),rukukbersama:ayat('Al-Baqarah',2,'43'),iman:ayat('Al-Baqarah',2,'285'),berbuatbaik:ayat('An-Nisa',4,'36'),waktu:ayat('An-Nisa',4,'103'),wudu:ayat("Al-Ma'idah",5,'6'),ayahibu:ayat("Al-Isra'",17,'23')}
 export const rujukanTauhid={
   A0:[[a.hujan],['hujan']],N0:[[a.kapal]],H0:[[a.nikmat],['adab','memuji']],
   A1:[[a.cipta]],N1:[[a.ibrahim]],H1:[[a.ikhlas],['bilal','merdeka','azan','sandal']],
@@ -17,7 +18,14 @@ export const rujukanTauhid={
   A3:[[a.dekat,a.kepadaMu],['jimat']],N3:[[a.yunus],['yunus']],H3:[[a.kepadaMu],['ibnuabbas','fakih']],
   A4:[[a.serupa,a.nama,a.arsy],['nama']],N4:[[a.musa],['asyura']],H4:[[a.khaulah],['khaulah']],
   A5:[[a.lurus,a.hidup],['niat']],N5:[[a.yusuf]],H5:[[a.anshar],['tamu']],
-  A6:[[a.tawakal],['ikat','kuat']],N6:[[a.gua],['gua','hijrah']],H6:[[a.jalan],['salman']]
+  A6:[[a.tawakal],['ikat','kuat']],N6:[[a.gua],['gua','hijrah']],H6:[[a.jalan],['salman']],
+  I0:[[a.sembah,a.cipta],['rida','adab','memuji']],
+  I1:[[a.wudu],['wudu','suci','basmalah','kanan','mud']],
+  I2:[[a.lurus],['limarukun','jibril']],
+  I3:[[a.rukukbersama,a.waktu],['lihatsalat','ulangi','tujuhtulang','takbir','salam']],
+  I4:[[a.iman,a.ukuran],['jibril','cahaya']],
+  I5:[[a.rukukbersama],['jawabazan','jawabazan2','doaazan','saf','imam','jemaah','sebelahkanan','duamakmum']],
+  I6:[[a.berbuatbaik,a.ayahibu],['cabang','tetangga','kuah','jamuan','dosabesar','jimat']]
 }
 /** Satu ayat untuk tiap jenis, atau untuk satu kegiatan bila kodenya ditulis penuh. */
 export const rujukanKarya={R:[[a.ukuran]],L:[[a.indra]],L4:[[a.ukuran]],L5:[[a.ukuran]],L6:[[a.ukuran]]}
@@ -41,7 +49,7 @@ export function riwayatHtml(k){
 }
 export function tandaTauhid(id){
   const t=tauhid[id],[ayatnya,hadis=[]]=rujukanTauhid[id]
-  return `<article class="th-tanda"><h3>${aman(temaTauhid[id[1]][0])}</h3><p class="th-pesan">${aman(t.pesan)}</p>
+  return `<article class="th-tanda"><h3>${aman(id[0]==='I'?jenisTauhid.I:temaTauhid[id[1]][0])}</h3><p class="th-pesan">${aman(t.pesan)}</p>
     <p><strong>${aman(t.tanya)}</strong></p>
     <div class="th-sumber"><h3>Dalilnya</h3>${ayatnya.map(ayatArti).join('')}${hadis.map(riwayatHtml).join('')}
       <h3>Bersama pendamping</h3><p>${aman(t.home)}</p>

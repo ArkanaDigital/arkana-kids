@@ -1,14 +1,16 @@
-// Ubah naskah Tauhid menjadi langkah. Dipakai pemutar, uji, dokumen telaah dan daftar suara, jadi tidak menyentuh layar.
-import {naskah} from './tauhid-naskah.mjs'
+// Ubah naskah Tauhid dan Ibadah menjadi langkah. Dipakai pemutar, uji, dokumen telaah dan daftar suara, jadi tidak menyentuh layar.
+import {naskah as kisah} from './tauhid-naskah.mjs'
+import {ibadah} from './ibadah-naskah.mjs'
 import {barisTanda,ujaran} from './tauhid-suara.mjs'
 
+export const naskah={...kisah,...ibadah}
 const peran={G:'guru',K:'kila',T:'tera',L:'lipat'}
 export const waktuKisah=['fajar','pagi','sore','malam','mendung','badai','pekat']
 const simpanan=new Map()
 /** {id,latar,waktu,tetap,langkah,babak:[{judul,ke}],ucapan} Setiap kalimat mendapat kode berurutan, termasuk ajakan, pilihan dan umpan baliknya. */
-export function urai(id,sumber=naskah){
+export function urai(id){
   if(simpanan.has(id))return simpanan.get(id)
-  const teks=sumber[id]
+  const teks=naskah[id]
   if(!teks)throw Error('Naskah tidak ada: '+id)
   const langkah=[],babak=[],ucapan=[],dasar={id,latar:'',waktu:'pagi'}
   let n=0,soal=null
@@ -41,7 +43,7 @@ export function urai(id,sumber=naskah){
       else if(jenis==='pilah'){l.zona=[a.join(' '),...sisa].map(z=>{const [kode,...t]=z.split(':');return {kode,nama:ucap('guru',t.join(':'))}});l.barang=[];soal=l}
       else{
         l.ajakan=ucap('guru',sisa[0])
-        if(jenis==='urut')Object.assign(l,{urut:a[0].split(','),umpan:kata(sisa[1])})
+        if(jenis==='urut')Object.assign(l,{urut:a[0].split(','),alat:a[1],umpan:kata(sisa[1])})
         else if(jenis==='ketuk')Object.assign(l,{benda:a[0],kali:+a[1],sasaran:a[2]})
         else if(jenis==='geser')Object.assign(l,{benda:a[0],x:+a[1],z:+a[2]})
         else if(jenis==='antar')Object.assign(l,{barang:a[0].split(','),tujuan:a[1].split(','),gaya:a[2]})
@@ -62,4 +64,4 @@ export function urai(id,sumber=naskah){
   return hasil
 }
 /** Semua kalimat yang perlu direkam, urut menurut kegiatan. */
-export const semuaUjaran=(sumber=naskah)=>Object.keys(sumber).flatMap(id=>[...urai(id,sumber).ucapan,barisTanda(id+'-pesan'),barisTanda(id+'-tanya')])
+export const semuaUjaran=()=>Object.keys(naskah).flatMap(id=>[...urai(id).ucapan,barisTanda(id+'-pesan'),barisTanda(id+'-tanya')])

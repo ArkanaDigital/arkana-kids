@@ -21,11 +21,11 @@ npm run build:offline
 node --test tests/jalur.test.mjs
 ```
 
-Jumlah MP3 publik 10.811, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA dan Bengkel Kila, 2.040 klip bonus, cerita dan Bahasa, 747 klip Tauhid, 191 klip Ruang & Bentuk, 196 klip IPA lanjutan, 16 suara Peta, serta 83 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
+Jumlah MP3 publik 11.080, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA dan Bengkel Kila, 2.040 klip bonus, cerita dan Bahasa, 1.010 klip Tauhid dan Ibadah, 191 klip Ruang & Bentuk, 196 klip IPA lanjutan, 16 suara Peta, serta 89 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
 
 ## Rekaman Tauhid
 
-[Flow Tauhid](https://elevenlabs.io/app/flows/x65ISIRgvUyYZ1zvQA88) memuat 23 take Eleven v4 untuk 7 game dan 14 kisah, total 22.511 kredit. [Manifes rekaman](tauhid-rekaman.json) memotongnya menjadi 747 klip `tauhid-<kode>.mp3` dan mencatat kalimat yang dibaca. [Daftar kalimat](tauhid.json) dibuat dari naskah aplikasi dengan `node src/kisah.mjs`. Delapan kalimat yang sama persis memakai klip yang sudah ada.
+[Flow Tauhid](https://elevenlabs.io/app/flows/x65ISIRgvUyYZ1zvQA88) memuat 23 take Eleven v4 untuk 7 game dan 14 kisah, total 22.511 kredit. Tujuh take lagi untuk game Ibadah & Akidah ada di [flow Ruang & Bentuk](https://elevenlabs.io/app/flows/UBMT0ZnUCKmn2HQYx2Wu), 12.654 kredit. [Manifes rekaman](tauhid-rekaman.json) memotongnya menjadi 1.010 klip `tauhid-<kode>.mp3` dan mencatat kalimat yang dibaca. [Daftar kalimat](tauhid.json) dibuat dari naskah aplikasi dengan `node src/kisah.mjs`. Dua puluh satu kalimat yang sama persis memakai klip yang sudah ada.
 
 Guru membacakan cerita, ayat terjemahan dan ringkasan hadis. Tidak ada tokoh yang menyuarakan nabi atau sahabat. Tilawah tetap dari MP3Quran.
 

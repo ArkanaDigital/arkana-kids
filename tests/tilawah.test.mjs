@@ -35,7 +35,7 @@ test('Tilawah Yasser Al-Dosari · satu salinan asli per rentang, sumber dan dura
       bytes+=data.length
     }
   }
-  assert.equal(files.length,83)
+  assert.equal(files.length,89)
   assert.deepEqual({bytes,files:files.sort()},paket)
   assert.deepEqual(readdirSync(new URL('../web'+base,import.meta.url)).filter(f=>f.endsWith('.mp3')).map(f=>base+f).sort(),files)
 })
@@ -65,7 +65,7 @@ test('Semua rujukan, ayat pengiring, paket episode dan paket tiga jalur memakai 
   for(const [id,p] of Object.entries(JSON.parse(read('web/jalur/paket.json')))){
     for(const a of (rujukanKarya[id]||rujukanKarya[id[0]]||rujukanTauhid[id]||rujukan[id.slice(0,2)])[0])cek(a,p)
   }
-  assert.deepEqual([utama.size,cakupan.size,dipakai.size],[106,131,83])
+  assert.deepEqual([utama.size,cakupan.size,dipakai.size],[112,138,89])
   assert.equal(rekaman({nomorSurah:112,ayat:'1–4'}).file,'112-1-4')
   assert.equal(rekaman({nomorSurah:112,ayat:'1'}).file,'112-1-4')
   assert.equal(rekaman({nomorSurah:1,ayat:'7'}),undefined)

@@ -1,7 +1,7 @@
 // Naskah game Ibadah & Akidah (I0–I6). Formatnya sama dengan tauhid-naskah.mjs, ditambah:
 //   + benda x z besar putar     hadap benda dalam derajat
 //   ^ robot sikap [detik]       robot peraga berganti sikap
-//   ? urut a,b,c | ajakan | K umpan    ketuk sesuai urutan; umpan dibacakan saat belum urut
+//   ? urut a,b,c [alat] | ajakan | K umpan    sentuh sesuai urutan, atau geser alatnya ke sana; umpan dibacakan saat belum urut
 // Robot hanya alat peraga gerakan. Robot tidak mewakili nabi, sahabat atau malaikat, dan tidak tampil saat kisah mereka diceritakan.
 // Azan, doa dan ayat tidak dibacakan oleh suara buatan. Guru hanya menerangkan artinya.
 export const ibadah={
@@ -9,14 +9,14 @@ I0:`@ halaman pagi
 & KT
 # Siapa Tuhanku?
 K Assalamu’alaikum! Hari ini kita belajar tiga hal yang penting.
-+ palem -1.5 -.2 .9
-+ tunas:1 0 .6
-+ tunas:2 1.3 .5
++ palem -.8 -.6 .9
++ tunas:1 .1 .6
++ tunas:2 .95 .7
 ! tunas:1 1 .1
 ! tunas:2 1 .1
-K Lihat tamanku. Ada pohon, ada bunga.
+K Lihat tamanku. Ada pohon, ada tomat.
 ? ketuk palem 1 | Ketuk pohonnya
-? ketuk tunas:1 1 | Ketuk bunganya
+? ketuk tunas:1 1 | Ketuk tomatnya
 T Siapa yang menciptakan semua ini?
 G Allah yang menciptakannya. Allah juga yang menciptakan kita.
 ? pilih Siapa Tuhanku?
@@ -59,45 +59,46 @@ I1:`@ halaman pagi
 # Sebelum salat
 K Sebentar lagi waktu salat. Tanganku kotor kena tanah.
 G Sebelum salat kita berwudu. Salat tidak diterima tanpa bersuci.
-+ robot:1 0 -.2 1.25
++ robot:1 0 .1 1.3
+^ robot:1 siapwudu .2
 + kendi -1.5 1.1
 K Robotku tahan air. Ia akan menunjukkan bagian yang dibasuh.
 G Niatnya di dalam hati. Lalu ucapkan bismillah.
 # Basuh satu per satu
-+ bagian:tangan 0 -.2 1.25
++ bagian:tangan 0 .1 1.3
 G Mulai dari kedua telapak tangan. Basuh tiga kali.
-? bolak bagian:tangan kendi 1 | Siram telapak tangannya
+? tuju kendi bagian:tangan | Siram telapak tangannya
 - bagian:tangan
-+ bagian:mulut 0 -.2 1.25
++ bagian:mulut 0 .1 1.3
 G Lalu berkumur, dan hirup sedikit air ke hidung. Keluarkan lagi.
 ? ketuk bagian:mulut 3 | Ketuk tiga kali
 - bagian:mulut
-+ bagian:wajah 0 -.2 1.25
++ bagian:wajah 0 .1 1.3
 G Basuh seluruh wajah, tiga kali.
 ? ketuk bagian:wajah 3 | Ketuk tiga kali
 - bagian:wajah
-+ bagian:sikukanan 0 -.2 1.25
-+ bagian:sikukiri 0 -.2 1.25
++ bagian:sikukanan 0 .1 1.3
++ bagian:sikukiri 0 .1 1.3
 G Sekarang tangan sampai siku. Yang kanan lebih dulu.
-? urut bagian:sikukanan,bagian:sikukiri | Ketuk yang kanan dulu | T Kanannya robot, ya. Coba sisi yang satu lagi.
+? urut bagian:sikukanan,bagian:sikukiri kendi | Siram yang kanan dulu | T Kanannya robot, ya. Coba sisi yang satu lagi.
 - bagian:sikukanan
 - bagian:sikukiri
-+ bagian:kepala 0 -.2 1.25
++ bagian:kepala 0 .1 1.3
 G Kepala tidak dibasuh, tetapi diusap. Satu kali, sekalian dengan telinga.
 ? ketuk bagian:kepala 1 | Usap kepalanya
 - bagian:kepala
-+ bagian:kakikanan 0 -.2 1.25
-+ bagian:kakikiri 0 -.2 1.25
++ bagian:kakikanan 0 .1 1.3
++ bagian:kakikiri 0 .1 1.3
 G Terakhir, basuh kaki sampai mata kaki. Kanan dulu, lalu kiri.
-? urut bagian:kakikanan,bagian:kakikiri | Ketuk yang kanan dulu | T Mulai dari kanan, seperti tangan tadi.
+? urut bagian:kakikanan,bagian:kakikiri kendi | Siram yang kanan dulu | T Mulai dari kanan, seperti tangan tadi.
 - bagian:kakikanan
 - bagian:kakikiri
 K Bersih! Terima kasih, Robot.
 # Ingat urutannya
-+ bagian:tangan 0 -.2 1.25
-+ bagian:wajah 0 -.2 1.25
-+ bagian:kepala 0 -.2 1.25
-+ bagian:kakikanan 0 -.2 1.25
++ bagian:tangan 0 .1 1.3
++ bagian:wajah 0 .1 1.3
++ bagian:kepala 0 .1 1.3
++ bagian:kakikanan 0 .1 1.3
 T Apa urutannya masih ingat?
 ? urut bagian:tangan,bagian:wajah,bagian:kepala,bagian:kakikanan | Ketuk sesuai urutan wudu | K Kita mulai dari telapak tangan, lalu ke wajah.
 G Hebat. Urutannya memang begitu.
@@ -106,7 +107,7 @@ G Hebat. Urutannya memang begitu.
 - bagian:wajah
 - bagian:kepala
 - bagian:kakikanan
-+ keran 1.5 .4
++ keran 1.05 .5
 T Kerannya masih mengalir!
 ? ketuk keran 1 | Tutup kerannya
 G Nabi ﷺ berwudu dengan air yang sangat sedikit, kira-kira sepenuh dua telapak tangan orang dewasa.
@@ -147,7 +148,7 @@ G Yang keempat, puasa Ramadan. Tidak makan dan minum dari fajar sampai matahari 
 + tiang:5 -1.5 1.3
 ? antar tiang:5 umpak | Pasang tiang yang kelima
 G Yang kelima, haji ke Baitullah di Makkah, bagi yang mampu.
-+ atap 1.4 1.3
++ atap 1.3 1.3 .6
 ? antar atap umpak | Pasang atapnya
 K Rumahnya berdiri! Semua tiangnya kupakai.
 # Coba ingat
@@ -167,16 +168,16 @@ I3:`@ halaman pagi
 # Siap-siap salat
 K Waktu Zuhur sudah masuk! Apa saja yang perlu kusiapkan?
 G Kita sudah berwudu. Badan, baju, dan tempatnya juga bersih.
-+ sajadah -1.3 1.2
-+ panahkiblat 1.7 -1.1
++ sajadah -1.2 1.3 1.4 90
++ panahkiblat .55 -1.4 1.1
 T Panah itu menunjuk ke arah kiblat, yaitu Ka’bah di Makkah.
-? geser sajadah 0 .1 | Geser sajadahnya ke tengah
+? geser sajadah 0 .4 | Geser sajadahnya ke tengah
 G Salat menghadap kiblat. Pakaiannya menutup aurat. Niatnya di dalam hati.
 ? pilih Mana yang kita perlukan sebelum salat?
 = Berwudu dan menghadap kiblat | G Betul. Waktunya juga harus sudah masuk.
 x Sajadah yang mahal | T Sajadah tidak harus ada. Yang penting tempatnya bersih.
 # Gerakan salat
-+ robot:1 0 .1 1 90
++ robot:1 0 .4 1.45 90
 K Robotku hanya mainan. Ia tidak salat. Ia menunjukkan gerakannya saja.
 ^ robot:1 takbir 1
 G Kita mulai dengan Allahu akbar. Kedua tangan diangkat.
@@ -203,10 +204,10 @@ G Lalu salam, ke kanan dan ke kiri. Selesai.
 # Susun gerakannya
 - robot:1
 - sajadah
-+ robot:2 -1.5 .2 .8 90
-+ robot:3 -.5 .2 .8 90
-+ robot:4 .5 .2 .8 90
-+ robot:5 1.5 .2 .8 90
++ robot:2 -1.4 .9 .95 90
++ robot:3 -.45 .9 .95 90
++ robot:4 .35 .9 .95 90
++ robot:5 1.1 .9 .95 90
 ^ robot:2 sujud .1
 ^ robot:3 takbir .1
 ^ robot:4 salamkanan .1
@@ -224,12 +225,12 @@ I4:`@ halaman malam
 & KT
 # Enam lentera
 T Halamannya gelap. Ada enam lentera yang belum menyala.
-+ lentera:1 -1.6 -.3
-+ lentera:2 -1 .3
-+ lentera:3 -.35 -.3
-+ lentera:4 .35 .3
-+ lentera:5 1 -.3
-+ lentera:6 1.6 .3
++ lentera:1 -1.6 .75
++ lentera:2 -1.05 .3
++ lentera:3 -.38 .05
++ lentera:4 .38 .05
++ lentera:5 1.05 .3
++ lentera:6 1.6 .75
 G Rukun iman ada enam. Nyalakan satu lentera untuk tiap rukun.
 ? ketuk lentera:1 1 lentera:1 | Nyalakan lentera pertama
 G Iman kepada Allah. Dia ada, Dia satu-satunya Tuhan, dan hanya Dia yang berhak disembah.
@@ -259,7 +260,7 @@ G Kita mengesakan Allah dalam perbuatan-Nya, dalam ibadah kita, dan dalam nama s
 . cipta ya G Betul. Mencipta dan memberi rezeki adalah perbuatan Allah. Ini tauhid rububiyah.
 . ibadah tidak G Ibadah itu yang kita kerjakan. Menurunkan hujan hanya Allah yang mampu.
 . nama tidak G Kalimat ini tentang yang Allah perbuat.
-= sajadah K Aku berdoa dan salat hanya untuk Allah.
+= sajadah:kecil K Aku berdoa dan salat hanya untuk Allah.
 . cipta tidak G Berdoa dan salat itu perbuatan kita.
 . ibadah ya G Betul. Semua ibadah hanya untuk Allah. Ini tauhid uluhiyah.
 . nama tidak G Kalimat ini tentang yang kita kerjakan untuk Allah.
@@ -297,19 +298,19 @@ G Sesudah azan kita berselawat kepada Nabi ﷺ, lalu membaca doa sesudah azan.
 ~ pagi 3
 G Lalu iqamah. Artinya, salat segera dimulai.
 K Robot-robotku akan menunjukkan tempat berdirinya. Mereka hanya mainan.
-+ sajadah:1 0 -.5
-+ robot:1 0 -.5 .8 180
-+ robot:2 -1.5 1.2 .8 180
++ sajadah:1 0 -1
++ robot:1 0 -.9 .9 180
++ robot:2 -1.5 1.2 .9 180
 G Robot biru ini imam. Kalau makmumnya satu orang, di mana ia berdiri?
-? geser robot:2 .6 -.5 | Geser ke samping kanan imam
+? geser robot:2 .68 -.9 | Geser ke samping kanan imam
 G Tepat. Di kanan imam, sejajar.
 # Merapatkan saf
-+ robot:3 1.5 1.3 .8 180
++ robot:3 1.5 1.3 .9 180
 G Datang satu teman lagi. Sekarang imam di depan, dan dua makmum berdiri di belakangnya.
-? geser robot:2 -.3 .55 | Geser ke belakang imam
-? geser robot:3 .3 .55 | Rapatkan di sampingnya
-+ robot:4 -1.6 1.4 .8 180
-? geser robot:4 -.9 .55 | Isi saf yang sama
+? geser robot:2 -.34 .6 | Geser ke belakang imam
+? geser robot:3 .34 .6 | Rapatkan di sampingnya
++ robot:4 1.6 1.5 .9 180
+? geser robot:4 1.02 .6 | Isi saf yang sama
 G Safnya lurus dan rapat. Meluruskan saf termasuk kesempurnaan salat.
 # Mengikuti imam
 ^ robot:1 rukuk 1
@@ -335,11 +336,12 @@ K Batu ini bisa membuat orang tersandung.
 ? geser batujalan -1.8 -.5 | Singkirkan batunya ke tepi
 G Itu cabang iman juga, walaupun kelihatannya kecil. Rasa malu berbuat buruk juga cabang iman.
 # Ayah dan Ibu
+- batujalan
 + robot:1 -.7 -.3 1
 + robot:2 .7 -.3 1
 + kirbat 1.5 1.4
 K Robotku pura-pura menjadi Ayah dan Ibu yang baru pulang bekerja.
-? antar kirbat robot:1 | Antarkan minumnya
+? antar kirbat robot:1 samping | Antarkan minumnya
 G Sesudah menyuruh kita menyembah-Nya, Allah menyuruh kita berbuat baik kepada ayah dan ibu.
 ? pilih Ibu memanggil saat kamu sedang bermain. Apa yang kamu lakukan?
 = Menjawab dan segera datang | G Betul. Berkata lembut dan tidak membantah.
@@ -348,7 +350,7 @@ x Berkata, ah, nanti saja | G Allah melarang kita berkata ah kepada ayah dan ibu
 - robot:1
 - robot:2
 - kirbat
-+ rumahtanah 1.2 -1 .8
++ rumahtanah .45 -1.1 .8
 + mangkuk:sup -1.2 1.2
 G Jibril terus berpesan kepada Nabi ﷺ tentang tetangga.
 ? antar mangkuk:sup rumahtanah | Antar sup ke tetangga

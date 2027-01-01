@@ -1,4 +1,4 @@
-// Pemutar game Tauhid dan kisah. Naskahnya di tauhid-naskah.mjs, bendanya di kisah-benda.mjs, tempatnya di kisah-latar.mjs.
+// Pemutar game Tauhid, Ibadah dan kisah. Naskahnya di tauhid-naskah.mjs dan ibadah-naskah.mjs, bendanya di kisah-benda.mjs, tempatnya di kisah-latar.mjs.
 // Anak menggeser, mengetuk dan memilih. Tidak ada skor: jawaban yang keliru dijelaskan dan boleh dicoba lagi.
 import {Vector3} from '../petualangan/mesin/tiga.mjs'
 import {bola,cincin,tabung} from '../petualangan/mesin/bentuk.mjs'
@@ -23,7 +23,7 @@ const waktu={
 const warnaZona=['#3f83cf','#ef8b3b','#8d66cf'],langit=new Set(['matahari','rembulan','bintang']),hias=new Set([...langit,'belahan'])
 
 export async function mount(alat,L,ctx){
-  const {bunyi,sound,ikon,signal,escapeText}=alat,{id}=ctx,K=urai(id),{langkah,babak}=K,game=id[0]==='A'
+  const {bunyi,sound,ikon,signal,escapeText}=alat,{id}=ctx,K=urai(id),{langkah,babak}=K,game='AI'.includes(id[0])
   const tegak=()=>innerHeight>innerWidth*1.05,banjirAda=langkah.some(l=>l.apa==='banjir'),tempat=latar[K.latar]
   const titik=()=>tegak()?[[-2,0,1.5],[2,0,1.5],[-2,1.7,-1.1],[2,1.7,-1.1]]:[[-3,0,2.2],[3,0,2.2],[-3,2.1,-1.3],[3,2.1,-1.3]]
   // Saat ada benda langit, bingkainya lebih tinggi supaya langitnya luas dan tidak tertutup teks.
@@ -92,10 +92,10 @@ export async function mount(alat,L,ctx){
   const efek=(kode,kuat=.5)=>{if(kode!=='lonceng:kain')bunyi.main(bunyiUntuk(kode),{kuat:kode==='lonceng:besar'?1:kode==='lonceng:kecil'?.3:kuat,laju:kode==='lonceng:kecil'?1.5:1});else bunyi.main('bel',{kuat:.03})}
   const main=(kode,kuat)=>{const g=benda.get(kode);if(!g||taruhan.has(kode))return;M.bangun(3);efek(kode,kuat);return g.userData.aksi?.()}
   const biasa=kode=>{const g=benda.get(kode);if(g)D.atur(g,hias.has(kode)||kode==='alas'?null:{jangkau:40,sambil:true,ketuk:()=>main(kode,.3)})}
-  function taruh({benda:kode,x,z,besar},cepat){
+  function taruh({benda:kode,x,z,besar,putar=0},cepat){
     if(benda.has(kode))return
     // Benda langit ditaruh jauh di belakang bukit supaya terbit dan terbenamnya sungguhan.
-    const atas=langit.has(kode),g=buatBenda(M,kode,besar*(atas?7:1.08))
+    const atas=langit.has(kode),g=buatBenda(M,kode,besar*(atas?7:1.08),{polos:D.polos});g.rotation.y=putar*PI/180
     D.tambah(g,atas?[x*7,tengadah?!tegak()?kode==='matahari'?-4.5:-9:innerHeight<700&&kode!=='matahari'?-4:0:0,-66]:[x,dasarLaut(x,z,kode),z]);benda.set(kode,g);biasa(kode)
     if(atas||kode==='belahan')D.bingkai(bidang,{angkat:miring()},cepat)
     const k=D.kotak(g);lebar.set(kode,min(1.3,max(.42,(k.max.x-k.min.x)/2)))
@@ -149,7 +149,7 @@ export async function mount(alat,L,ctx){
   }
 
   // Penunjuk bagi yang belum bisa membaca: gelang cahaya, tangan yang memberi contoh, dan ajakan di atas bendanya.
-  const pos=g=>{const a=D.pusat(g);return a},layar=p=>{const [x,y]=D.diLayar(p),r=L.el.getBoundingClientRect();return [x-r.left,y-r.top]}
+  const pos=g=>{const a=g.userData.tanda;return a?g.localToWorld(new Vector3(...a)):D.pusat(g)},layar=p=>{const [x,y]=D.diLayar(p),r=L.el.getBoundingClientRect();return [x-r.left,y-r.top]}
   function ajakan(teks,di,turun=0){
     const e=document.createElement('div');e.className='bn-tolong';e.textContent=teks;L.el.append(e)
     const letak=()=>{const p=di();if(!p)return;const [x,y]=layar(p),w=e.offsetWidth/2+8,atas=L.q('.bn-kata').hidden?70:L.q('.bn-kata').offsetTop+L.q('.bn-kata').offsetHeight+e.offsetHeight+18;e.style.translate=`${max(w,min(L.el.clientWidth-w,x))}px ${max(atas,y+turun-max(40,L.el.clientHeight*.065))}px`}
@@ -320,6 +320,45 @@ export async function mount(alat,L,ctx){
       const lama=D.ketukKosong;D.ketukKosong=(ev,sinar)=>{const t=T[n+1];if(!t)return;const [x,yy]=D.diLayar(new Vector3(t[0],y(...t),t[1]));if(hypot(ev.clientX-x,ev.clientY-yy)<60)maju1()};sisa.push(()=>{D.ketukKosong=lama})
       return maju1
     }),
+    urut:l=>giliran(l,({sisa,beres,mati})=>{
+      // Benda disentuh menurut urutannya. Bila naskah menyebut alat, alat itu yang digeser ke tiap benda.
+      const alat=l.alat&&benda.get(l.alat),rumah=alat?.position.clone(),sisaUrut=[...l.urut],nomor=[]
+      let n=0,sibuk=false
+      const di=k=>benda.get(k)&&pos(benda.get(k)),e=ajakan(l.ajakan.text,()=>alat?pos(alat):di(sisaUrut[0])),c=alat?contoh(()=>!sibuk&&pos(alat),()=>di(sisaUrut[0])):contoh(()=>!sibuk&&di(sisaUrut[0]))
+      const letak=()=>{for(const [b,g] of nomor){const a=g.userData.nomor,[x,y]=layar(a?g.localToWorld(new Vector3(...a)):D.kotak(g).getCenter(new Vector3()).setY(D.kotak(g).max.y+.22));b.style.translate=`calc(${x}px - 50%) calc(${y}px - 50%)`}},jam=setInterval(letak,200)
+      suara(l.ajakan);sisa.push(e.lepas,c.lepas,()=>{clearInterval(jam);for(const [b] of nomor)b.remove();l.urut.forEach(biasa);if(alat){alat.scale.x=abs(alat.scale.x);biasa(l.alat);D.ke(alat,rumah.toArray(),.4,{tinggi:.3})}})
+      const coba=async k=>{
+        if(mati()||sibuk||!sisaUrut.includes(k))return
+        sibuk=true;c.sembunyi();e.e.hidden=true
+        const g=benda.get(k)
+        if(alat){
+          const p=pos(g),kanan=p.x+.62>2.1||p.x<-.05?-1:1
+          alat.scale.x=abs(alat.scale.x)*kanan
+          await D.ke(alat,[p.x+.62*kanan,max(0,p.y-.45),p.z+.15],.4,{tinggi:.3});if(mati())return
+        }
+        if(k!==sisaUrut[0]){
+          bunyi.main('klik',{kuat:.4})
+          if(alat)await D.ke(alat,rumah.toArray(),.4,{tinggi:.3})
+          if(mati())return
+          await L.ucap(l.umpan,{manual:true});if(mati())return
+          sibuk=false;e.e.hidden=false
+          return
+        }
+        if(alat){efek(l.alat,.6);await alat.userData.tuang?.();if(mati())return}
+        sisaUrut.shift();n++;main(k,.5);D.atur(g,null)
+        if(l.urut.length>2){const b=document.createElement('b');b.className='ks-nomor';b.textContent=n;L.el.append(b);nomor.push([b,g]);letak()}
+        if(!sisaUrut.length){hore(di(k));await L.tidur(900);return beres()}
+        sound.play('right');sibuk=false;e.e.textContent=n+' dari '+l.urut.length;e.e.hidden=false
+      }
+      for(const k of l.urut)D.atur(benda.get(k),{jangkau:70,jika:()=>!sibuk,ketuk:()=>coba(k)})
+      if(alat)D.atur(alat,{jangkau:70,jika:()=>!sibuk,ketuk(){sound.play('take')},tarik:{batas,mulai(){sound.play('take');e.e.hidden=true;c.sembunyi()},lepas(p,{turun,e:ev}){
+        const [k,d]=sisaUrut.map(k=>{const [x,y]=D.diLayar(di(k));return [k,hypot(ev.clientX-x,ev.clientY-y)]}).sort((a,b)=>a[1]-b[1])[0]
+        if(d<max(70,innerWidth*.14))coba(k);else{turun();e.e.hidden=false}
+      }}})
+      // Untuk qa/kisah.mjs: benda yang belum gilirannya, dan berapa yang sudah.
+      Object.assign(tunggu,{lain:()=>!sibuk&&sisaUrut.length>1?D.diLayar(di(sisaUrut.at(-1))):null,sudah:()=>n})
+      return ()=>!sibuk&&sisaUrut.length&&coba(sisaUrut[0])
+    }),
     susun:l=>giliran(l,({sisa,beres,mati})=>{
       let n=0,urut=acak(l.potong.length,i+3);if(urut.every((v,k)=>v===k))urut=urut.reverse()
       panel.className='ks-panel ks-susun';panel.hidden=false
@@ -368,7 +407,7 @@ export async function mount(alat,L,ctx){
       const berikut=async()=>{
         n++
         if(n>=l.barang.length){sound.play('right');await L.tidur(600);return beres()}
-        const b=l.barang[n];kini=buatBenda(M,b.benda,1);semua.push(kini);D.tambah(kini,[0,.2,-.35]);D.muncul(kini);bunyi.main('plup',{kuat:.35})
+        const b=l.barang[n];kini=buatBenda(M,b.benda,1,{polos:D.polos});semua.push(kini);D.tambah(kini,[0,.2,-.35]);D.muncul(kini);bunyi.main('plup',{kuat:.35})
         D.atur(kini,{jangkau:80,jika:()=>!sibuk,ketuk(){kini.userData.aksi?.();L.ucap(b.kata,{manual:true})},tarik:{bidang:'layar',mulai(){sound.play('take');c?.sembunyi()},lepas(p,{e:ev,awal}){
           const k=label.map((e,k)=>{const r=e.getBoundingClientRect(),[x,y]=D.diLayar(new Vector3(X[k],.1,zp));return [k,min(hypot(ev.clientX-x,ev.clientY-y),hypot(ev.clientX-(r.left+r.right)/2,ev.clientY-(r.top+r.bottom)/2))]}).sort((a,b)=>a[1]-b[1])[0]
           if(k[1]<max(70,innerWidth*.12))coba(k[0]);else D.ke(kini,[0,.2,-.35],.35)
@@ -397,6 +436,7 @@ export async function mount(alat,L,ctx){
     if(l.jenis==='tambah')taruh(l,true)
     else if(l.jenis==='hapus')cabut(l.benda,true)
     else if(l.jenis==='tahap')tahap(l.benda,l.ke)
+    else if(l.jenis==='sikap')benda.get(l.benda)?.userData.sikap(l.ke)
     else if(l.jenis==='tokoh')tokoh(l.siapa,true)
     else if(l.jenis==='waktu')keWaktu(l.ke)
     else if(l.jenis==='cuaca')keCuaca(l.apa,l.ke)
@@ -434,6 +474,7 @@ export async function mount(alat,L,ctx){
       }else if(l.jenis==='tambah'){taruh(l);await L.tidur(170)}
       else if(l.jenis==='hapus'){cabut(l.benda);await L.tidur(120)}
       else if(l.jenis==='tahap'){tahap(l.benda,l.ke,l.detik);await L.tidur(min(1400,l.detik*450))}
+      else if(l.jenis==='sikap'){benda.get(l.benda)?.userData.sikap(l.ke,l.detik);await L.tidur(l.detik*900)}
       else if(l.jenis==='gerak'){main(l.benda);await L.tidur(1200)}
       else if(l.jenis==='tokoh'){tokoh(l.siapa);await L.tidur(l.siapa.length?500:150)}
       else if(l.jenis==='jalan'){D.jalan(l.siapa,l.x,l.z);await L.tidur(400)}

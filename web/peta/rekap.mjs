@@ -69,7 +69,7 @@ function halaman(c){
 
 const pulau=[
   ['math','Matematika','Baca dan latihan'],['tualang','Petualangan','Cerita di Arena 3D'],['main','Main bebas','Sembilan game 3D'],
-  ['ipa','IPA','Coba dan amati'],['tauhid','Tauhid','Game dan kisah'],['bahasa','Bahasa','Indonesia dan Inggris'],['halaman','Halaman Kila','Kado, game, dan cerita']]
+  ['ipa','IPA','Coba dan amati'],['tauhid','Tauhid','Game, kisah, dan ibadah'],['bahasa','Bahasa','Indonesia dan Inggris'],['halaman','Halaman Kila','Kado, game, dan cerita']]
 /**
  * rekap({book,sheets,cubes,akses,simpanan,hadiah,storage},g) -> tujuh pulau: {id,nama,ringkas,isi,hitung,tautan}.
  * Simpanan yang rusak dianggap kosong, sama seperti di permainannya.

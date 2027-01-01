@@ -4,7 +4,7 @@
 
 Di [halaman Tilawah](https://kids.arkana.app/#/tilawah), kartu Tanda atau Jurnal, pilih **Dengarkan** di dekat ayat. Tekan **Hentikan** untuk berhenti. Tekan lagi untuk memutar dari awal. Bacaan tidak diputar otomatis dan tetap pada kecepatan rekaman, termasuk saat Mode guru pelan dipilih. Di halaman Tilawah atau **Jurnal Matematika → Untuk pendamping**, pilih **Simpan offline** untuk menyimpan seluruh bacaan sekali. Unduhan satu episode atau satu kegiatan hanya menyimpan bacaannya sendiri.
 
-Paket berisi 83 rentang pada 48 surah, sejumlah 33.834.435 byte. Ada 106 ayat rujukan. Dua puluh lima ayat pengiring melengkapi rangkaian yang didengar. Contohnya rujukan Al-Furqan 45 memakai bacaan 44–46. Layar menampilkan rujukan kegiatan dan rentang lengkap bacaan secara terpisah. Al-Ikhlas diputar satu surah dari rekaman aslinya. Basmalah pada tab Doa memakai Al-Fatihah 1 dan tidak ditambahkan otomatis pada klip lain.
+Paket berisi 89 rentang pada 48 surah, sejumlah 36.848.440 byte. Ada 112 ayat rujukan. Dua puluh enam ayat pengiring melengkapi rangkaian yang didengar. Contohnya rujukan Al-Furqan 45 memakai bacaan 44–46. Layar menampilkan rujukan kegiatan dan rentang lengkap bacaan secara terpisah. Al-Ikhlas diputar satu surah dari rekaman aslinya. Basmalah pada tab Doa memakai Al-Fatihah 1 dan tidak ditambahkan otomatis pada klip lain.
 
 ## Asal dan dasar penggunaan
 
@@ -21,6 +21,6 @@ Untuk memeriksa salinan, jalankan `python3 audio/cek_tilawah.py FOLDER` pada ars
 
 ## Pengujian
 
-- `node --test tests/tilawah.test.mjs` memeriksa 83 sidik, cakupan 131 ayat, pemakaian ulang dan kedua jenis paket.
-- `node qa/tilawah.mjs` menguji putar, henti, ulang, pergantian fokus, putus stik sintetis, penolakan audio yang tertukar, unduhan terputus dan dekode 83 berkas tanpa jaringan.
+- `node --test tests/tilawah.test.mjs` memeriksa 89 sidik, cakupan 138 ayat, pemakaian ulang dan kedua jenis paket.
+- `node qa/tilawah.mjs` menguji putar, henti, ulang, pergantian fokus, putus stik sintetis, penolakan audio yang tertukar, unduhan terputus dan dekode 89 berkas tanpa jaringan.
 - Setelah perubahan, bangun ulang paket dengan `npm run build:offline` dan naikkan versi cache. Rekaman yang telah disetujui perlu telaah baru jika sidik, teks atau cakupannya berubah. Bacaan hadis dan terjemahan Indonesia menunggu persetujuan naskah serta pembaca.

@@ -49,7 +49,7 @@ function sheet(id){
     <p>${info?.question||info?.goal||'Apa yang berubah setelah kamu mencoba dua cara?'}</p></div>
     <figure>${qr(id)}<figcaption>${id}</figcaption></figure>
     <div><h3>Bersama pendamping</h3><p>${info?.home||'Coba dua rute. Bandingkan apa yang berubah pada alat ukur.'}</p></div>
-    ${(bahasa[id]?['Kata yang aku susun atau dengar','Satu kalimat buatanku']:tauhid[id]?['Gambar bagian yang paling aku ingat, tanpa menggambar nabi dan sahabat','Satu hal yang mau aku lakukan karena kisah ini']:karya[id]?['Gambar yang tadi kamu buat',karya[id].tanya]:pelajaran[id]?['Gambarkan benda yang kamu pakai','Apa yang dapat kita lakukan di rumah?']:['Dugaanku sebelum mencoba','Dua hasil yang aku amati','Apa yang akan kuubah?']).map(s=>`<div class="jl-write">${s}</div>`).join('')}
+    ${(bahasa[id]?['Kata yang aku susun atau dengar','Satu kalimat buatanku']:id[0]==='I'?['Gambar benda yang tadi aku pakai, tanpa menggambar nabi dan malaikat','Satu hal yang mau aku kerjakan bersama Ayah atau Ibu']:tauhid[id]?['Gambar bagian yang paling aku ingat, tanpa menggambar nabi dan sahabat','Satu hal yang mau aku lakukan karena kisah ini']:karya[id]?['Gambar yang tadi kamu buat',karya[id].tanya]:pelajaran[id]?['Gambarkan benda yang kamu pakai','Apa yang dapat kita lakukan di rumah?']:['Dugaanku sebelum mencoba','Dua hasil yang aku amati','Apa yang akan kuubah?']).map(s=>`<div class="jl-write">${s}</div>`).join('')}
     <small>Rujukan pendamping · ${refs.join(' · ')}<br>Bahan belajar ini masih menunggu telaah ahli.</small>
   </section>`
 }

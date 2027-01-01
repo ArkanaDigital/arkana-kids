@@ -1,4 +1,4 @@
-// Mainkan game Tauhid dan kisah dengan ketukan dan geseran jari sungguhan: node qa/kisah.mjs A atau LAYAR=844x390 node qa/kisah.mjs N3 H3
+// Mainkan game Tauhid, Ibadah dan kisah dengan ketukan dan geseran jari sungguhan: node qa/kisah.mjs A atau LAYAR=844x390 node qa/kisah.mjs N3 H3
 // LURING=1 menyimpan paketnya dari lembar, memutus jaringan, memuat ulang, lalu memainkannya sampai Tanda.
 import {createRequire} from 'node:module'
 import {execSync} from 'node:child_process'
@@ -33,19 +33,27 @@ async function mainkan(id){
     await p.reload()
     await p.tap('a[href="#/jelajah/'+id+'"]')
   }else await p.goto(base+'/?uji&mutu=kilat#/jelajah/'+id)
-  await p.waitForFunction(()=>document.querySelector('.bn canvas')?.bonus?.game&&!document.querySelector('.bn-tunggu'))
+  const siap=()=>p.waitForFunction(()=>document.querySelector('.bn canvas')?.bonus?.game&&!document.querySelector('.bn-tunggu'))
+  await siap()
   const lihat=()=>p.evaluate(()=>{
     const g=document.querySelector('.bn canvas')?.bonus?.game
     if(!g)return null
     const l=g.langkah[g.ke],[dari,ke]=g.tunggu?.arah?.()||[],di=q=>q&&document.elementFromPoint(...q)?.tagName
-    return {ke:g.ke,total:g.langkah.length,jenis:l?.jenis,tunggu:!!g.tunggu,dari:dari||null,tuju:ke||null,kena:di(dari),susun:l?.potong?.length,
+    return {ke:g.ke,babak:g.langkah.slice(0,g.ke+1).filter(x=>x.jenis==='babak').length,total:g.langkah.length,jenis:l?.jenis,tunggu:!!g.tunggu,dari:dari||null,tuju:ke||null,kena:di(dari),susun:l?.potong?.length,lain:g.tunggu?.lain?.()||null,urut:g.tunggu?.sudah?.(),
       benar:l?.pilihan?.findIndex(x=>x.benar),keliru:l?.pilihan?.findIndex(x=>!x.benar)}
   })
   const mulai=Date.now(),coba=new Map(),salah=new Set(),diminta=new Set()
-  let jari=0,s
-  for(;Date.now()-mulai<100000;){
+  let jari=0,s,pulih=false
+  for(;Date.now()-mulai<(+process.env.WAKTU||100000);){
     s=await lihat()
     if(!s||s.ke>=s.total)break
+    // Keluar di tengah lalu buka lagi: kembali ke awal babak yang sama, bukan dari permulaan.
+    if(!pulih&&s.babak>1&&s.tunggu){
+      pulih=true;await p.reload();await siap()
+      const k=await lihat()
+      if(k.babak!==s.babak)galat.push(`${id}: dibuka lagi di babak ${k.babak}, seharusnya ${s.babak}`)
+      continue
+    }
     if(!s.tunggu){
       if(s.jenis==='kata')await p.evaluate(()=>document.querySelector('.bn canvas').bonus.game.lompat())
       await p.waitForTimeout(40)
@@ -68,7 +76,7 @@ async function mainkan(id){
     }else if(s.jenis==='susun'){
       for(let k=0;k<s.susun;k++)await p.locator(`.ks-potong [data-k="${k}"]:not(:disabled)`).tap()
       await p.waitForTimeout(1500)
-    }else if(!s.dari||(s.jenis!=='ketuk'&&!s.tuju))await p.waitForTimeout(80)
+    }else if(!s.dari||(!['ketuk','urut'].includes(s.jenis)&&!s.tuju))await p.waitForTimeout(80)
     else{
       // Benda dan tujuannya harus terlihat, tidak tertutup teks atau tombol.
       if(!diminta.has(s.ke)&&s.kena!=='CANVAS')galat.push(id+': langkah '+s.ke+' '+s.jenis+' tertutup '+s.kena+' di '+s.dari.map(Math.round))
@@ -77,9 +85,18 @@ async function mainkan(id){
       if(!diminta.has(s.ke)&&[s.dari,s.tuju].some(q=>q&&luar(q)))galat.push(id+': langkah '+s.ke+' '+s.jenis+' keluar layar')
       diminta.add(s.ke)
       jari++
-      if(s.jenis==='ketuk')await ketuk(s.dari)
+      // Urutan yang keliru tidak boleh meloloskan langkahnya.
+      if(s.lain&&!salah.has(s.ke)){
+        salah.add(s.ke)
+        if(s.tuju)await tarik(s.dari,s.lain);else await ketuk(s.lain)
+        await p.waitForTimeout(700)
+        const k=await lihat()
+        if(k.ke!==s.ke||k.urut!==s.urut)galat.push(id+': urutan keliru diterima di langkah '+s.ke)
+        continue
+      }
+      if(s.jenis==='ketuk'||s.jenis==='urut'&&!s.tuju)await ketuk(s.dari)
       else await tarik(s.dari,s.tuju)
-      await p.waitForTimeout(s.jenis==='ketuk'?320:260)
+      await p.waitForTimeout(s.jenis==='ketuk'?320:s.jenis==='urut'?600:260)
       // Umpan balik pemilahan boleh langsung dilewati anak.
       if(s.jenis==='pilah'){await p.waitForTimeout(500);await p.evaluate(()=>{const g=document.querySelector('.bn canvas').bonus.game;if(g.tunggu&&!g.tunggu.arah()[0])g.lompat()})}
     }

@@ -5,17 +5,32 @@ import {bola,cincin,kotak,tabung,tali} from '../petualangan/mesin/bentuk.mjs'
 import {perakitBersih} from '../bonus/mainan.mjs'
 
 const {PI,sin,cos,abs}=Math,rad=PI/180
-// Sikap dalam derajat. badan: condong ke depan. kepala: [angguk, toleh]. bahu: [[ayun, buka]…] kiri lalu kanan. siku, paha, lutut, kangkang: [kiri, kanan].
+// Sikap dalam derajat. badan: condong ke depan. kepala: [angguk, toleh]. bahu: [[ayun, buka, pilin]…]. siku, paha, lutut, kangkang: dua sisi.
+// Sisi pertama adalah sisi KANAN robot. Robot menghadap +z, jadi kanannya tampak di kiri layar.
 // y dan z memindahkan pinggul dari tempat berdirinya.
 export const sikap={
   berdiri:{},
-  lambai:{bahu:[[0,0],[-10,150]],siku:[0,-30]},
-  tunjuk:{bahu:[[0,0],[-88,6]]},
+  lambai:{bahu:[[-10,150],[0,0]],siku:[-30,0]},
+  tunjuk:{bahu:[[-88,6],[0,0]]},
   angkat:{bahu:[[-165,8],[-165,8]]},
-  duduk:{y:-.43,paha:[-88,-88],lutut:[88,88],bahu:[[-35,0],[-35,0]],siku:[-40,-40]}
+  duduk:{y:-.43,paha:[-88,-88],lutut:[88,88],bahu:[[-35,0],[-35,0]],siku:[-40,-40]},
+  // Berdiri renggang dengan tangan terbuka, supaya tiap bagian wudu mudah disentuh.
+  siapwudu:{kangkang:[15,15],bahu:[[-20,26],[-20,26]],siku:[-26,-26]},
+  suap:{bahu:[[-103,-6,50],[-20,0]],siku:[-64,-30],kepala:[8,0]},
+  // Gerakan salat. Sujud menyentuhkan dahi, dua tangan, dua lutut dan dua ujung kaki, dengan siku terangkat.
+  takbir:{bahu:[[-78,38],[-78,38]],siku:[-88,-88],kepala:[6,0]},
+  sedekap:{bahu:[[-67,-4,85],[-55,-4,86]],siku:[-65,-70],kepala:[16,0]},
+  rukuk:{z:-.1,badan:86,paha:[-10,-10],bahu:[[-30,3],[-30,3]],siku:[-6,-6],kepala:[-6,0]},
+  sujud:{y:-.19,z:-.3,badan:106,paha:[0,0],lutut:[106,106],bahu:[[-40,122,-10],[-40,122,-10]],siku:[-113,-113],kepala:[-4,0]},
+  duduksalat:{y:-.305,z:-.12,paha:[-62,-62],lutut:[152,152],bahu:[[-24,2],[-24,2]],siku:[-12,-12],kepala:[14,0]}
 }
-const kosong={y:0,z:0,badan:0,kepala:[0,0],bahu:[[0,0],[0,0]],siku:[0,0],paha:[0,0],lutut:[0,0],kangkang:[0,0]}
-const lengkap=s=>({...kosong,...(typeof s==='string'?sikap[s]:s)})
+sikap.salamkanan={...sikap.duduksalat,kepala:[4,-72]}
+sikap.salamkiri={...sikap.duduksalat,kepala:[4,72]}
+const kosong={y:0,z:0,badan:0,kepala:[0,0],bahu:[[0,0,0],[0,0,0]],siku:[0,0],paha:[0,0],lutut:[0,0],kangkang:[0,0]}
+export const lengkap=s=>{const k={...kosong,...(typeof s==='string'?sikap[s]:s)};return {...k,bahu:k.bahu.map(([a,b,c=0])=>[a,b,c])}}
+/** Putaran bahu dan paha satu sisi, i=0 untuk sisi kanan robot. Dipakai juga untuk menandai bagian badannya. */
+export const putarBahu=(g,k,i)=>{const s=i?1:-1;g.rotation.set(k.bahu[i][0]*rad,-s*k.bahu[i][2]*rad,s*k.bahu[i][1]*rad,'XZY')}
+export const putarPaha=(g,k,i)=>{g.rotation.set(k.paha[i]*rad,0,(i?1:-1)*k.kangkang[i]*rad,'XYZ')}
 const campur=(a,b,k)=>Array.isArray(a)?a.map((x,i)=>campur(x,b[i],k)):a+(b-a)*k
 
 /** Robot setinggi kira-kira 1,2. Mengembalikan Group dengan userData {atur(sikap), ke(sikap,detik), aturPolos(ya), aksi()}. */
@@ -47,8 +62,8 @@ export function buatRobot(M,{warna='#3f83cf',aksen='#f3b83a',polos=false,besar=1
   const atur=s=>{
     kini=lengkap(s);const k=kini
     pinggul.position.set(0,tinggi+k.y,k.z);badan.rotation.x=k.badan*rad;kepala.rotation.set(k.kepala[0]*rad,k.kepala[1]*rad,0,'YXZ')
-    lengan.forEach(([a,b],i)=>{const s=i?1:-1;a.rotation.set(k.bahu[i][0]*rad,0,s*k.bahu[i][1]*rad,'XYZ');b.rotation.x=k.siku[i]*rad})
-    kaki.forEach(([a,b],i)=>{a.rotation.set(k.paha[i]*rad,0,(i?1:-1)*k.kangkang[i]*rad,'XYZ');b.rotation.x=k.lutut[i]*rad})
+    lengan.forEach(([a,b],i)=>{putarBahu(a,k,i);b.rotation.x=k.siku[i]*rad})
+    kaki.forEach(([a,b],i)=>{putarPaha(a,k,i);b.rotation.x=k.lutut[i]*rad})
     M.bangun(1)
   }
   const ke=(s,detik=.6)=>{const a=kini,b=lengkap(s);return M.gerak.dari(detik,k=>atur(Object.fromEntries(Object.keys(kosong).map(n=>[n,campur(a[n],b[n],k)]))),{ease:'sinus',atas:akar,saat:'sikap'})}
@@ -57,6 +72,6 @@ export function buatRobot(M,{warna='#3f83cf',aksen='#f3b83a',polos=false,besar=1
   Object.assign(akar.userData,{besar,atur,ke,aturPolos,kepala,lengan,kaki,badan,pinggul,get sikap(){return kini},
     /** Melangkah di tempat sejauh k putaran langkah, untuk dipakai sambil posisinya dipindahkan. */
     langkah(k){const a=26*sin(k*PI*2);atur({paha:[a,-a],lutut:[a>0?a*.9:0,a<0?-a*.9:0],bahu:[[-a*.8,0],[a*.8,0]]})},
-    async aksi(){await ke('lambai',.35);await ke({...sikap.lambai,bahu:[[0,0],[-10,120]]},.2);await ke(sikap.lambai,.2);await ke('berdiri',.35)}})
+    async aksi(){await ke('lambai',.35);await ke({...sikap.lambai,bahu:[[-10,120],[0,0]]},.2);await ke(sikap.lambai,.2);await ke('berdiri',.35)}})
   return akar
 }

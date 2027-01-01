@@ -2,7 +2,7 @@
 
 Dibuat dari naskah aplikasi dengan `node src/kisah.mjs`. Jangan disunting langsung; ubah [naskahnya](../web/jalur/ibadah-naskah.mjs), lalu jalankan lagi.
 
-Tujuh game, satu untuk tiap kelas. Urutan materinya mengikuti buku tauhid dan fikih sekolah dasar Arab Saudi. Semua isi **menunggu telaah ustaz** dan belum dipasang di aplikasi.
+Tujuh game, satu untuk tiap kelas. Urutan materinya mengikuti buku tauhid dan fikih sekolah dasar Arab Saudi. Semua isi **menunggu telaah ustaz**.
 
 ## Aturan yang dipakai
 
@@ -27,9 +27,9 @@ Tujuh game, satu untuk tiap kelas. Urutan materinya mengikuti buku tauhid dan fi
 **Siapa Tuhanku?**
 
 - **Kila:** Assalamu’alaikum! Hari ini kita belajar tiga hal yang penting.
-- **Kila:** Lihat tamanku. Ada pohon, ada bunga.
+- **Kila:** Lihat tamanku. Ada pohon, ada tomat.
 - *Anak bermain:* Ketuk pohonnya
-- *Anak bermain:* Ketuk bunganya
+- *Anak bermain:* Ketuk tomatnya
 - **Tera:** Siapa yang menciptakan semua ini?
 - **Guru:** Allah yang menciptakannya. Allah juga yang menciptakan kita.
 - *Pertanyaan.* **Guru:** Siapa Tuhanku?
@@ -106,11 +106,11 @@ Tujuh game, satu untuk tiap kelas. Urutan materinya mengikuti buku tauhid dan fi
 - **Guru:** Basuh seluruh wajah, tiga kali.
 - *Anak bermain:* Ketuk tiga kali
 - **Guru:** Sekarang tangan sampai siku. Yang kanan lebih dulu.
-- *Anak bermain:* Ketuk yang kanan dulu (bila keliru: Kanannya robot, ya. Coba sisi yang satu lagi.)
+- *Anak bermain:* Siram yang kanan dulu (bila keliru: Kanannya robot, ya. Coba sisi yang satu lagi.)
 - **Guru:** Kepala tidak dibasuh, tetapi diusap. Satu kali, sekalian dengan telinga.
 - *Anak bermain:* Usap kepalanya
 - **Guru:** Terakhir, basuh kaki sampai mata kaki. Kanan dulu, lalu kiri.
-- *Anak bermain:* Ketuk yang kanan dulu (bila keliru: Mulai dari kanan, seperti tangan tadi.)
+- *Anak bermain:* Siram yang kanan dulu (bila keliru: Mulai dari kanan, seperti tangan tadi.)
 - **Kila:** Bersih! Terima kasih, Robot.
 
 **Ingat urutannya**
@@ -280,8 +280,8 @@ Tujuh game, satu untuk tiap kelas. Urutan materinya mengikuti buku tauhid dan fi
 
 **Dalil**
 
-- [QS Al-Hajj 22:77](https://quranenc.com/id/browse/indonesian_affairs/22/77) Wahai orang-orang yang beriman! Rukuklah, sujudlah, dan sembahlah Tuhanmu; dan berbuatlah kebaikan, agar kamu beruntung.
-- [QS An-Nisa' 4:103](https://quranenc.com/id/browse/indonesian_affairs/4/103) Selanjutnya, apabila kamu telah menyelesaikan salat(mu), ingatlah Allah ketika kamu berdiri, pada waktu duduk dan ketika berbaring. Kemudian, apabila kamu telah merasa aman, maka laksanakanlah salat itu (sebagaimana biasa). Sungguh, salat itu adalah kewajiban yang ditentukan waktunya bagi orang-orang yang beriman.
+- [QS Al-Baqarah 2:43](https://quranenc.com/id/browse/indonesian_affairs/2/43) Dan laksanakanlah salat, tunaikanlah zakat dan rukuklah beserta orang yang rukuk.
+- [QS An-Nisa 4:103](https://quranenc.com/id/browse/indonesian_affairs/4/103) Selanjutnya, apabila kamu telah menyelesaikan salat(mu), ingatlah Allah ketika kamu berdiri, pada waktu duduk dan ketika berbaring. Kemudian, apabila kamu telah merasa aman, maka laksanakanlah salat itu (sebagaimana biasa). Sungguh, salat itu adalah kewajiban yang ditentukan waktunya bagi orang-orang yang beriman.
 - [Sahih Al-Bukhari 631](https://sunnah.com/bukhari:631), dari Malik bin Al-Huwairits, Sahih. Terjemahan HadeethEnc: Dari Abu Sulaimān Mālik bin al-Huwairiṡ -raḍiyallāhu 'anhu-, ia berkata, "Kami pernah mendatangi Rasulullah -ṣallallāhu 'alaihi wa sallam-. Saat itu kami adalah para pemuda sebaya. Kami menetap bersama beliau selama dua puluh malam. Rasulullah -ṣallallāhu 'alaihi wa sallam- adalah orang penyayang dan ramah. Beliau mengira bahwa kami sudah merindukan keluarga kami. Lantas beliau bertanya kepada kami mengenai keluarga yang kami tinggalkan. Kami pun memberitahu beliau. Selanjutnya beliau bersabda, "Kembalilah kepada keluarga kalian, tinggallah bersama mereka, ajari dan perintahkan mereka, kerjakanlah oleh kalian salat ini pada waktu ini, dan kerjakanlah oleh kalian salat ini pada waktu ini. Jika waktu salat sudah tiba, hendaklah salah seorang dari kalian mengumandangkan azan dan yang paling tua di antara kalian menjadi imam." Imam Bukhari menambahkan dalam riwayatnya, "Dan salatlah sebagaimana kalian melihatku salat."
 
   > عن أبي سليمان مالك بن الحويرث رضي الله عنه قال: أَتَينَا رسُول الله -صلَّى الله عليه وسلَّم- ونَحنُ شَبَبَةٌ مُتَقَارِبُون، فَأَقَمْنَا عِندَهُ عِشْرِينَ لَيلَةً، وَكَان رَسُولُ الله -صلَّى الله عليه وسلَّم- رَحِيمًا رَفِيقًا، فَظَنَّ أَنَّا قَدْ اشْتَقْنَا أَهْلَنَا، فَسَألَنا عمَّنْ تَرَكْنا مِنْ أَهلِنا، فأَخبَرنَاه، فقال: «ارْجِعُوا إلى أَهْلِيكُم، فَأَقِيمُوا فيهم، وَعَلِّمُوهُم وَمُرُوهُم، وَصَلُّوا صَلاَةَ كَذَا في حِينِ كذَا، وصَلُّوا كَذَا في حِينِ كَذَا، فَإِذا حَضَرَتِ الصلاةُ فَلْيُؤذِّن لكم أَحَدُكُم وَلْيَؤُمَّكُم أكبركم». زاد البخاري في رواية له: «وصَلُّوا كَمَا رَأَيتُمُونِي أُصَلِّي».
@@ -505,7 +505,7 @@ Tujuh game, satu untuk tiap kelas. Urutan materinya mengikuti buku tauhid dan fi
 
 **Dalil**
 
-- [QS An-Nisa' 4:36](https://quranenc.com/id/browse/indonesian_affairs/4/36) Dan sembahlah Allah dan janganlah kamu mempersekutukan-Nya dengan sesuatu apa pun. Dan berbuat baiklah kepada kedua orang tua, karib-kerabat, anak-anak yatim, orang-orang miskin, tetangga dekat dan tetangga jauh, teman sejawat, ibnu sabīl dan hamba sahaya yang kamu miliki. Sungguh, Allah tidak menyukai orang yang sombong dan membanggakan diri,
+- [QS An-Nisa 4:36](https://quranenc.com/id/browse/indonesian_affairs/4/36) Dan sembahlah Allah dan janganlah kamu mempersekutukan-Nya dengan sesuatu apa pun. Dan berbuat baiklah kepada kedua orang tua, karib-kerabat, anak-anak yatim, orang-orang miskin, tetangga dekat dan tetangga jauh, teman sejawat, ibnu sabīl dan hamba sahaya yang kamu miliki. Sungguh, Allah tidak menyukai orang yang sombong dan membanggakan diri,
 - [QS Al-Isra' 17:23](https://quranenc.com/id/browse/indonesian_affairs/17/23) Dan Tuhanmu telah memerintahkan agar kamu jangan menyembah selain Dia dan hendaklah berbuat baik kepada ibu bapak. Jika salah seorang di antara keduanya atau kedua-duanya sampai berusia lanjut dalam pemeliharaanmu, maka sekali-kali janganlah engkau mengatakan kepada keduanya perkataan "ah" dan janganlah engkau membentak keduanya, dan ucapkanlah kepada keduanya perkataan yang baik
 - [Sahih Muslim 35](https://sunnah.com/muslim:35b), dari Abu Hurairah, Sahih, juga dalam Sahih Al-Bukhari 9. Terjemahan HadeethEnc: Abu Hurairah -raḍiyallāhu 'anhu- meriwayatkan, Rasulullah ﷺ bersabda, "Iman memiliki lebih dari tujuh puluhan -atau enam puluhan- cabang. Cabang yang paling utama ialah ucapan lā ilāha illallāh, sedangkan yang paling rendah ialah menyingkirkan gangguan dari jalan, dan malu juga salah satu cabang iman."
 
