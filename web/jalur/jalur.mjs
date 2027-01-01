@@ -5,7 +5,7 @@ import {lines} from './dialog.mjs'
 import {units} from './lab-data.mjs'
 import {tanda,pelajaran,suaraTanda,rujukan} from './tauhid-sumber.mjs'
 import {jenisTauhid,temaTauhid,tauhid} from './tauhid-isi.mjs'
-import {namaRiwayat,rujukanTauhid,tandaTauhid} from './tauhid-dalil.mjs'
+import {namaRiwayat,rujukanKarya,rujukanTauhid,tandaKarya,tandaTauhid} from './tauhid-dalil.mjs'
 import {barisTanda} from './tauhid-suara.mjs'
 import {potret} from '../petualangan/potret.mjs'
 import {tunggu} from '../muat.mjs'
@@ -15,12 +15,14 @@ import {daftar} from '../petualangan/tilawah.mjs'
 import {facesVisible,initFaces} from '../wajah.mjs'
 import {codes} from './qr.mjs'
 import {bahasa} from './bahasa-isi.mjs'
+import {karya,jenisKarya} from './karya-isi.mjs'
+import {barisKarya} from './karya-suara.mjs'
 
 const fields={B:'Biologi',F:'Fisika',E:'Bumi dan antariksa',K:'Bahan dan kimia'}
-const book={ipa:'Tiga Ketukan di Teluk Pulang',tauhid:'Mengenal Allah',bahasa:'Kereta Kata dari Pelabuhan'}
-const title=id=>(units[id]||bahasa[id]||pelajaran[id]||tauhid[id])?.title||finals[id]
-const field=id=>id[0]==='B'?(id[1]<3?'Bahasa Indonesia':'Bahasa Inggris'):fields[id[3]]||(finals[id]?'Game akhir kelas':jenisTauhid[id[0]]||'Bengkel Kila')
-const dialog=k=>lines[k]||barisTanda(k)
+const book={ipa:'Tiga Ketukan di Teluk Pulang',tauhid:'Mengenal Allah',bahasa:'Kereta Kata dari Pelabuhan',ruang:'Ruang & Bentuk'}
+const title=id=>(units[id]||bahasa[id]||pelajaran[id]||tauhid[id]||karya[id])?.title||finals[id]
+const field=id=>id[0]==='B'?(id[1]<3?'Bahasa Indonesia':'Bahasa Inggris'):fields[id[3]]||(finals[id]?'Game akhir kelas':jenisTauhid[id[0]]||jenisKarya[id[0]]||'Bengkel Kila')
+const dialog=k=>lines[k]||barisTanda(k)||barisKarya(k)
 const play=id=>'#/jelajah/'+id
 const card=id=>'#/tanda/'+id
 const journal=id=>'#/jurnal/'+subjectOf(id)+'/'+id
@@ -38,8 +40,8 @@ function qr(id){
   return `<svg viewBox="-4 -4 41 41" width="132" height="132" shape-rendering="crispEdges" role="img" aria-label="QR ${id}"><rect x="-4" y="-4" width="41" height="41" fill="white"/><path d="${d}"/></svg>`
 }
 function sheet(id){
-  const info=units[id]||pelajaran[id]||bahasa[id]||tauhid[id]
-  const [verses,reports=[]]=rujukanTauhid[id]||rujukan[id.slice(0,2)]
+  const info=units[id]||pelajaran[id]||bahasa[id]||tauhid[id]||karya[id]
+  const [verses,reports=[]]=rujukanTauhid[id]||rujukanKarya[id]||rujukanKarya[id[0]]||rujukan[id.slice(0,2)]
   const refs=verses.map(a=>'QS '+a.surah+' '+a.nomorSurah+':'+a.ayat).concat(
     reports.map(r=>tauhid[id]?namaRiwayat(r):r.replace('bukhari:','Sahih Bukhari ').replace('muslim:','Sahih Muslim ')))
   return `<section class="jl-sheet">
@@ -47,7 +49,7 @@ function sheet(id){
     <p>${info?.question||info?.goal||'Apa yang berubah setelah kamu mencoba dua cara?'}</p></div>
     <figure>${qr(id)}<figcaption>${id}</figcaption></figure>
     <div><h3>Bersama pendamping</h3><p>${info?.home||'Coba dua rute. Bandingkan apa yang berubah pada alat ukur.'}</p></div>
-    ${(bahasa[id]?['Kata yang aku susun atau dengar','Satu kalimat buatanku']:tauhid[id]?['Gambar bagian yang paling aku ingat, tanpa menggambar nabi dan sahabat','Satu hal yang mau aku lakukan karena kisah ini']:pelajaran[id]?['Gambarkan benda yang kamu pakai','Apa yang dapat kita lakukan di rumah?']:['Dugaanku sebelum mencoba','Dua hasil yang aku amati','Apa yang akan kuubah?']).map(s=>`<div class="jl-write">${s}</div>`).join('')}
+    ${(bahasa[id]?['Kata yang aku susun atau dengar','Satu kalimat buatanku']:tauhid[id]?['Gambar bagian yang paling aku ingat, tanpa menggambar nabi dan sahabat','Satu hal yang mau aku lakukan karena kisah ini']:karya[id]?['Gambar yang tadi kamu buat',karya[id].tanya]:pelajaran[id]?['Gambarkan benda yang kamu pakai','Apa yang dapat kita lakukan di rumah?']:['Dugaanku sebelum mencoba','Dua hasil yang aku amati','Apa yang akan kuubah?']).map(s=>`<div class="jl-write">${s}</div>`).join('')}
     <small>Rujukan pendamping · ${refs.join(' · ')}<br>Bahan belajar ini masih menunggu telaah ahli.</small>
   </section>`
 }
@@ -161,12 +163,26 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     const p=get(id),open=canPlay(id,done)
     const hint=fromJournal?'Baca Tanda':p.complete?'Selesai':!open?'Lihat syarat':Object.keys(p.state).length?'Lanjut':'Mulai'
     return `<article class="jl-tile" data-kind="${id[0]==='B'?'L':id[3]||id[0]}">
-      <a href="${fromJournal?card(id):play(id)}"><img src="/jalur/potret/${id}.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><div><small>${field(id)} · ${id}</small><h3>${title(id)}</h3>
+      <a href="${fromJournal?card(id):play(id)}"><img src="/jalur/potret/${id}.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><div><small>${karya[id]?gradeName(+id[1]):field(id)} · ${id}</small><h3>${title(id)}</h3>
       <span>${p.done?icon('check',16):''} ${hint} ${icon('right',15)}</span></div></a>
       ${fromJournal?'':`<a class="jl-paper" href="#/lembar/${id}" aria-label="Lembar dan unduhan ${id}">${icon('book',19)} Lembar &amp; unduhan</a>`}
     </article>`
   }
   style('tauhid')
+  if(isMap&&subject==='ruang'){
+    const g=+(key??last(subject)?.[1]??0),semua=Object.keys(karya).filter(id=>id[0]==='R'),progress=semua.filter(done).length,go='R'+g
+    render(book[subject],`${menu(subject,icon)}<section class="jl-book">${back('#/','Matematika')}
+      <header class="jl-cover ruang">
+        <div class="jl-judul"><div class="eyebrow">Matematika · ${gradeName(g)}</div><h1>${title(go)}</h1><p>${karya[go].goal}</p>
+        <div class="jl-actions">${link(play(go),done(go)?'Buka lagi':Object.keys(get(go).state).length?'Lanjut':'Mulai',true)}${link('#/jurnal/ruang','Jurnal Tanda')}</div></div>
+        <div class="jl-art" aria-hidden="true"><img src="/jalur/potret/${go}.webp" alt="" width="640" height="400"></div>
+      </header>
+      <div class="jl-title"><h2>Semua kelas</h2><b>${progress} dari ${semua.length} selesai</b></div>
+      <div class="jl-list">${semua.map(id=>tile(id)).join('')}</div>${audioBar}
+    </section>`)
+    voice.cue(go+'-pesan')
+    return api
+  }
   if(isMap){
     const recent=last(subject),g=+(key??recent?.[1]??0)
     const iman=subject==='tauhid',kata=subject==='bahasa',group=activityIds(subject,g),entry=group[0]
@@ -197,7 +213,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     render('Jurnal Tanda',`<section class="jl-book">${back(sub?play(sub):'#/'+subject)}
       <h1>Jurnal Tanda</h1>
       <div class="jl-actions"><button class="btn outline" data-action="journal">Matematika</button>
-      ${link('#/jurnal/ipa','IPA',subject==='ipa')}${link('#/jurnal/tauhid','Tauhid',subject==='tauhid')}${link('#/jurnal/bahasa','Bahasa',subject==='bahasa')}</div>
+      ${link('#/jurnal/ipa','IPA',subject==='ipa')}${link('#/jurnal/tauhid','Tauhid',subject==='tauhid')}${link('#/jurnal/bahasa','Bahasa',subject==='bahasa')}${link('#/jurnal/ruang','Ruang',subject==='ruang')}</div>
       <p>${found.length?'Buka kembali pengamatan dan renunganmu.':'Setelah satu kegiatan selesai, Tandanya bisa dibuka di sini.'}</p>
       <div class="jl-list">${found.map(id=>tile(id,true)).join('')}</div></section>`)
     return api
@@ -234,7 +250,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
       </div>
       ${units[id]&&typeof result.evidence==='string'?'<p class="jl-evidence">Catatanku · '+escapeText(result.evidence)+'</p>':''}
       ${alat?'<p data-bekal>'+alat.nama+(alat.punya?' milik tim sudah disimpan.':' pinjaman sudah dikembalikan.')+'</p>':''}
-      ${tauhid[id]?tandaTauhid(id):tanda(id,result)}
+      ${tauhid[id]?tandaTauhid(id):karya[id]?tandaKarya(id):tanda(id,result)}
     </section>`)
     main.querySelector('[data-again]').onclick=()=>{
       // Bahasa punya dua set. Catatan terakhirnya sudah menunjuk set berikutnya.
@@ -244,22 +260,22 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     main.querySelector('.th-sumber details')?.addEventListener('toggle',event=>{
       if(event.target.open)voice.stop()
     },{signal})
-    const end=tauhid[id]?[id+'-pesan',id+'-tanya']:suaraTanda(id)
+    const end=tauhid[id]||karya[id]?[id+'-pesan',id+'-tanya']:suaraTanda(id)
     if(units[id]&&labIds(g).every(done))end.push('S'+g+'-'+(g<4?16:20))
     if(ready)end.push('UI-'+(11+g))
     if(finals[id])voice.cue(...end)
     else voice.say(...end)
     return api
   }
-  if(bahasa[id]||tauhid[id]){
-    // Bahasa, game Tauhid dan kisah memakai rangka layar penuh yang sama dengan Halaman dan bonus.
+  if(bahasa[id]||tauhid[id]||karya[id]){
+    // Bahasa, Ruang, game Tauhid dan kisah memakai rangka layar penuh yang sama dengan Halaman dan bonus.
     let layar
     cleanup=()=>layar?.destroy()
     page(title(id),tunggu(bahasa[id]?'Menyiapkan kereta…':'Menyiapkan tempatnya…'))
     import('../bonus/bonus.mjs').then(({openBonus})=>{
       if(signal.aborted)return
       if(!p.damaged)records.save(id,p.state)
-      layar=openBonus({path,main,sound,toast,openLesson,escapeText,pelajaran:{id,mode:tauhid[id]?'kisah':'bahasa',judul:title(id),pulang:mapOf(id),state:p.state,
+      layar=openBonus({path,main,sound,toast,openLesson,escapeText,pelajaran:{id,mode:tauhid[id]?'kisah':karya[id]?'karya':'bahasa',judul:title(id),pulang:mapOf(id),state:p.state,
         save:state=>{if(!signal.aborted)records.save(id,state)},
         finish:state=>{if(signal.aborted)return;records.save(id,state,true);openLesson(card(id))}}})
     }).catch(error=>{

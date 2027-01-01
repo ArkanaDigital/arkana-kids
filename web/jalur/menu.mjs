@@ -11,7 +11,7 @@ const marks={
 export function menu(subject,icon){
   return '<nav class="jalur-nav" aria-label="Mata pelajaran">'+
     [['math','Matematika'],['ipa','IPA<span> / Science</span>'],['tauhid','Tauhid'],['bahasa','Bahasa']].map(([key,label])=>
-      '<a href="#/'+(key==='math'?'':key)+'" aria-current="'+(subject===key?'page':'false')+'">'+
+      '<a href="#/'+(key==='math'?'':key)+'" aria-current="'+((subject==='ruang'?'math':subject)===key?'page':'false')+'">'+
       '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none"><path d="'+marks[key]+'"/></svg><b>'+label+'</b></a>'
     ).join('')+'<button type="button" aria-label="Dengarkan pilihan pelajaran" data-jalur-menu>'+icon('sound')+'</button></nav>'
 }

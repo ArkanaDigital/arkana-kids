@@ -4,11 +4,12 @@ import {ayatHtml,qari} from '../petualangan/kartu.mjs'
 import {aman} from '../petualangan/hud.mjs'
 import {riwayat,terjemah} from './tauhid-nas.mjs'
 import {temaTauhid,tauhid} from './tauhid-isi.mjs'
+import {karya} from './karya-isi.mjs'
 
 const a={hujan:ayat('An-Nahl',16,'10–11'),kapal:ayat('Hud',11,'41'),nikmat:ayat('An-Nahl',16,'53'),cipta:ayat('Az-Zumar',39,'62'),ibrahim:ayat('Al-An‘am',6,'76–79'),ikhlas:ayat('Al-Ikhlas',112,'1–4'),
   hitung:ayat('An-Nahl',16,'18'),lembah:ayat('Ibrahim',14,'37'),infak:ayat('Al-Baqarah',2,'261'),dekat:ayat('Al-Baqarah',2,'186'),yunus:ayat("Al-Anbiya'",21,'87–88'),kepadaMu:ayat('Al-Fatihah',1,'5'),
   serupa:ayat('Asy-Syura',42,'11'),arsy:ayat('Ta-Ha',20,'5'),nama:ayat('Al-A‘raf',7,'180'),musa:ayat("Asy-Syu‘ara'",26,'61–63'),khaulah:ayat('Al-Mujadilah',58,'1'),lurus:ayat('Al-Bayyinah',98,'5'),
-  hidup:ayat('Al-An‘am',6,'162'),yusuf:ayat('Yusuf',12,'92'),anshar:ayat('Al-Hasyr',59,'9'),tawakal:ayat('Ali Imran',3,'159'),gua:ayat('At-Taubah',9,'40'),jalan:ayat('Al-‘Ankabut',29,'69')}
+  hidup:ayat('Al-An‘am',6,'162'),yusuf:ayat('Yusuf',12,'92'),anshar:ayat('Al-Hasyr',59,'9'),tawakal:ayat('Ali Imran',3,'159'),gua:ayat('At-Taubah',9,'40'),jalan:ayat('Al-‘Ankabut',29,'69'),ukuran:ayat('Al-Qamar',54,'49')}
 export const rujukanTauhid={
   A0:[[a.hujan],['hujan']],N0:[[a.kapal]],H0:[[a.nikmat],['adab','memuji']],
   A1:[[a.cipta]],N1:[[a.ibrahim]],H1:[[a.ikhlas],['bilal','merdeka','azan','sandal']],
@@ -18,6 +19,8 @@ export const rujukanTauhid={
   A5:[[a.lurus,a.hidup],['niat']],N5:[[a.yusuf]],H5:[[a.anshar],['tamu']],
   A6:[[a.tawakal],['ikat','kuat']],N6:[[a.gua],['gua','hijrah']],H6:[[a.jalan],['salman']]
 }
+/** Satu ayat untuk tiap jenis, atau untuk satu kegiatan bila kodenya ditulis penuh. */
+export const rujukanKarya={R:[[a.ukuran]]}
 const luar=(url,teks)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${teks}</a>`
 export const namaRiwayat=k=>{const r=riwayat[k];return r.kitab+(r.no?' '+r.no:'')}
 export const alamatRiwayat=r=>r.sunnah?'https://sunnah.com/'+r.sunnah:r.tautan||'https://hadeethenc.com/id/browse/hadith/'+r.enc
@@ -43,4 +46,11 @@ export function tandaTauhid(id){
     <div class="th-sumber"><h3>Dalilnya</h3>${ayatnya.map(ayatArti).join('')}${hadis.map(riwayatHtml).join('')}
       <h3>Bersama pendamping</h3><p>${aman(t.home)}</p>
       <p><small>Isi pelajaran ini masih menunggu telaah ustaz. Tilawah Yasser Al-Dosari dari MP3Quran. Sumber lain tersedia di ${qari}.</small></p></div></article>`
+}
+/** Kartu Tanda game Ruang: pesan, pertanyaan, satu ayat, dan catatan pendamping. */
+export function tandaKarya(id){
+  const t=karya[id],[ayatnya,hadis=[]]=rujukanKarya[id]||rujukanKarya[id[0]]
+  return `<article class="th-tanda"><p class="th-pesan">${aman(t.pesan)}</p><p><strong>${aman(t.tanya)}</strong></p>
+    <div class="th-sumber">${ayatnya.map(ayatArti).join('')}${hadis.map(riwayatHtml).join('')}
+      <h3>Bersama pendamping</h3><p>${aman(t.home)}</p><p><small>Pilihan ayat ini masih menunggu telaah ustaz.</small></p></div></article>`
 }

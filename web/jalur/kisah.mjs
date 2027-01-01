@@ -7,6 +7,7 @@ import {acak} from '../bonus/game/alat.mjs'
 import {buatBenda,bunyiUntuk,slotMainan} from './kisah-benda.mjs'
 import {latar,siapkanBanjir} from './kisah-latar.mjs'
 import {urai} from './kisah-langkah.mjs'
+import {jari} from './jari.mjs'
 
 const {min,max,hypot,abs,sin,cos,round,PI}=Math
 // Pengali warna akhir gambar untuk tiap waktu. Malam menggelapkan nada tengah saja, jadi lampu dan api tetap hangat.
@@ -20,7 +21,6 @@ const waktu={
   pekat:{p:.075,t:[.7,.84,1.1],m:[1,1,1],a:[0,.008,.026],j:.6,v:.5,b:0}
 }
 const warnaZona=['#3f83cf','#ef8b3b','#8d66cf'],langit=new Set(['matahari','rembulan','bintang']),hias=new Set([...langit,'belahan'])
-const jari='<svg viewBox="0 0 48 56" width="48" height="56" aria-hidden="true"><path d="M17 27V9a5 5 0 0 1 10 0v13l11 3c4 1 6 4 5 9l-2 11c-1 5-4 8-9 8h-8c-4 0-6-2-8-5L6 35c-2-4 3-8 7-5Z" fill="#fffaf0" stroke="#12344a" stroke-width="3" stroke-linejoin="round"/></svg>'
 
 export async function mount(alat,L,ctx){
   const {bunyi,sound,ikon,signal,escapeText}=alat,{id}=ctx,K=urai(id),{langkah,babak}=K,game=id[0]==='A'

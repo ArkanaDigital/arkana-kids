@@ -41,6 +41,7 @@ body[data-view=jalur] #utama{overflow-y:auto;overscroll-behavior-y:contain;scrol
 .jl-tile small{color:#8a5b08}
 .jl-tile[data-kind=B] small{color:#2f7a3d}
 .jl-tile[data-kind=L] small{color:#8a3f8f}
+.jl-tile[data-kind=R] small{color:#2c6598}
 .jl-tile[data-kind=E] small{color:#2c6598}
 .jl-tile[data-kind=K] small{color:#754f9f}
 .jl-tile h3{margin:3px 0 10px;font:900 18px/1.18 var(--font)}

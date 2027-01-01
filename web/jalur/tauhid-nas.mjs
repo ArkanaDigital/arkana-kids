@@ -4,6 +4,7 @@ export const terjemah={
   "16:11":"Dengan (air hujan) itu Dia menumbuhkan untuk kamu tanam-tanaman, zaitun, kurma, anggur dan segala macam buah-buahan. Sungguh, pada yang demikian itu benar-benar terdapat tanda (kebesaran Allah) bagi orang yang berpikir.",
   "11:41":"Dan dia berkata, \"Naiklah kamu semua ke dalamnya (kapal) dengan (menyebut) nama Allah pada waktu berlayar dan berlabuhnya. Sesungguhnya Tuhanku Maha Pengampun, Maha Penyayang.\"",
   "16:53":"Dan segala nikmat yang ada padamu (datangnya) dari Allah, kemudian apabila kamu ditimpa kesengsaraan, maka kepada-Nyalah kamu meminta pertolongan.",
+  "54:49":"Sungguh, Kami menciptakan segala sesuatu menurut ukuran.",
   "39:62":"Allah pencipta segala sesuatu dan Dia Maha Pemelihara atas segala sesuatu.",
   "6:76":"Ketika malam telah menjadi gelap, dia (Ibrahim) melihat sebuah bintang (lalu) dia berkata, \"Inilah Tuhanku.\" Maka ketika bintang itu terbenam dia berkata, \"Aku tidak suka kepada yang terbenam.\"",
   "6:77":"Lalu ketika dia melihat bulan terbit, dia berkata, \"Inilah Tuhanku.\" Tetapi ketika bulan itu terbenam dia berkata, \"Sungguh, jika Tuhanku tidak memberi petunjuk kepadaku, pastilah aku termasuk orang-orang yang sesat.\"",

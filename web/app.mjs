@@ -308,6 +308,8 @@ function home(){
         <a class="arena-link" href="#/arena/${g}"><span class="cover-art" aria-hidden="true" style="--col:1;--row:0"></span>
           <strong>Arena 3D</strong><span>9 game · 45 misi</span><b>Main ${icon('play',17)}</b></a>
         ${cubeLink(g)}
+        <a class="arena-link ruang-link" href="#/ruang/${g}"><img src="/jalur/potret/R${g}.webp" width="64" height="40" alt="" loading="lazy">
+          <strong>Ruang &amp; Bentuk</strong><span>Putar, lipat, ukur</span><b>Main ${icon('play',17)}</b></a>
         <a class="arena-link yard-link" href="#/halaman"><img src="/bonus/potret/kado.webp" width="44" height="44" alt="">
           <strong>Halaman</strong><span>Kado dan mainan</span><b>Buka ${icon('right',17)}</b></a>
       </div>
@@ -821,7 +823,7 @@ async function route(){
   if(path==='/jurnal'){
     home()
     await journalPanel()
-  }else if(/^\/(ipa|tauhid|bahasa|tilawah|jelajah|lembar|tanda|jurnal)(\/|$)/.test(path)){
+  }else if(/^\/(ipa|tauhid|bahasa|ruang|tilawah|jelajah|lembar|tanda|jurnal)(\/|$)/.test(path)){
     document.body.dataset.view='jalur'
     page('Arkana Kids',tunggu('Membuka peta…'))
     try{
@@ -921,7 +923,7 @@ document.addEventListener('click',async event=>{
   if(btn?.hasAttribute('data-tilawah'))return sound.tilawah(btn)
   if(!btn){
     const link=event.target.closest('a[href^="#/"]')
-    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid|bahasa|bonus|cerita|peta)\//.test(link.hash)||['#/halaman','#/peta'].includes(link.hash))&&!event.defaultPrevented&&
+    if(link&&(['#/neraca','#/dua'].includes(link.hash)||/^#\/(latihan|pulau|main|arena|petualangan|jelajah|tanda|jurnal|ipa|tauhid|bahasa|ruang|bonus|cerita|peta)\//.test(link.hash)||['#/halaman','#/peta'].includes(link.hash))&&!event.defaultPrevented&&
         !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){
       event.preventDefault()
       sound.prepare()

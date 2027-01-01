@@ -3,7 +3,7 @@ importScripts('/aset.js')
 const VERSION='arkana-kids-ja1-v3.6.2'
 const files = new Set([
   ...['dialog.mjs','efek.mjs','menu.mjs','progres.mjs','jalur.css','jalur.mjs','qr.mjs',
-      'lab-data.mjs','bahasa-isi.mjs','tauhid-sumber.mjs','tauhid-suara.mjs','tauhid-isi.mjs','tauhid-dalil.mjs','tauhid-nas.mjs','tauhid.css','unduh.mjs'].map(name=>'/jalur/'+name),
+      'lab-data.mjs','bahasa-isi.mjs','tauhid-sumber.mjs','tauhid-suara.mjs','tauhid-isi.mjs','tauhid-dalil.mjs','tauhid-nas.mjs','tauhid.css','karya-isi.mjs','karya-suara.mjs','unduh.mjs'].map(name=>'/jalur/'+name),
   '/bonus/hadiah.mjs', '/bonus/ucap.mjs', '/bonus/daftar.mjs', '/permainan.mjs',
   ...['peta.mjs','peta.css','rekap.mjs','letak.mjs','ucap.mjs'].map(name=>'/peta/'+name),
   ...['peta.webp','peta-tegak.webp','peta-tempat.webp','peta-main.webp'].map(name=>'/assets/'+name),

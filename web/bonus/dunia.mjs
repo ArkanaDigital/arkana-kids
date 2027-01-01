@@ -67,6 +67,7 @@ function bangunHalaman(M,S,{hias=true}={}){
 export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[-2.5,0,1.3],[2.5,0,1.3],[-2.6,1.7,-1.4],[2.6,1.7,-1.4]],angkat=24,longgar=1.04,rebah,aman=()=>({}),polos=false,hilang,hias=true,latar=true,kilat=false}={}){
   const uji=modeUji(),S=suasana[nama]||nama,diam=matchMedia('(prefers-reduced-motion:reduce)').matches
   const M=buatMesin(canvas,{mutu:uji?.mutu||pilihMutu(),uji,diam,hilang})
+  if(uji)M.laju=uji.laju
   try{
     const kam=buatKamera(M),angka=buatAngka(M)
     M.kam=kam;M.angka=angka;M.percik=buatPercik(M)
@@ -206,7 +207,7 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
 
     function senang(n,detik=1.6){const t=tokoh[n];if(!t)return;t.lonjak?.();t.aturRasa('senang');setTimeout(()=>{if(!mati)t.aturRasa('tenang')},detik*1000);M.bangun(3)}
     let mati=false
-    const D={M,isi,tokoh,canvas,pendar,ukur,diLayar,bidik,pusat,kotak:g=>kotakBenda.setFromObject(g),cari,bidang,bidangTegak,sinar,usap:null,ketukKosong:null,ketukTokoh:null,kunciKamera:false,senang,
+    const D={M,isi,tokoh,canvas,polos,pendar,ukur,diLayar,bidik,pusat,kotak:g=>kotakBenda.setFromObject(g),cari,bidang,bidangTegak,sinar,usap:null,ketukKosong:null,ketukTokoh:null,kunciKamera:false,senang,
       /** Pasang benda di panggung. o: {ketuk(),tarik:{bidang,batas,gerak,lepas},jangkau,jika()} */
       tambah(g,[x,y,z]=[0,0,0],o){g.position.set(x,y,z);isi.add(g);if(o)benda.set(g,o);M.bangun(2);return g},
       atur(g,o){o?benda.set(g,o):benda.delete(g)},

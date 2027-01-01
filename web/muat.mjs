@@ -20,7 +20,7 @@ export function akarRute(alamat,boleh=()=>true){
     const isi={S:['lab'],T:['bengkel'],F:['final'],B:['bahasa']}[b?.[0]]||['kisah']
     return ['/jalur/jalur.mjs','/jalur/'+isi+'.mjs',...(/^[SFT]/.test(b)?[]:bonus('/bonus/dunia.mjs'))]
   }
-  if(/^(ipa|tauhid|bahasa|tilawah|lembar|tanda|jurnal)$/.test(a)&&(a!=='jurnal'||b))return ['/jalur/jalur.mjs']
+  if(/^(ipa|tauhid|bahasa|ruang|tilawah|lembar|tanda|jurnal)$/.test(a)&&(a!=='jurnal'||b))return ['/jalur/jalur.mjs']
   if(a==='halaman')return bonus('/bonus/halaman.mjs','/bonus/dunia.mjs')
   if(a==='pintu')return bonus()
   if(a==='bonus'||a==='cerita')return boleh(b)?bonus('/bonus/dunia.mjs',a==='cerita'?'/bonus/cerita.mjs':'/bonus/game/'+b+'.mjs'):bonus()

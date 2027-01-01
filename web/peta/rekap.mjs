@@ -8,6 +8,7 @@ import {units} from '../jalur/lab-data.mjs'
 import {bahasa} from '../jalur/bahasa-isi.mjs'
 import {pelajaran} from '../jalur/tauhid-sumber.mjs'
 import {tauhid,jenisTauhid} from '../jalur/tauhid-isi.mjs'
+import {karya,jenisKarya} from '../jalur/karya-isi.mjs'
 import {permainan,cerita,mainan,alamatPintu} from '../bonus/daftar.mjs'
 
 export const keadaan=['selesai','sedang','belum','terkunci']
@@ -42,8 +43,8 @@ function bebas(c,g,arena){
       ke:alamatBebas(id,g,misi.find(n=>!bintang.includes(n))||1),rincian:`${bintang.length} dari 5 bintang`})
   })
 }
-const judul=id=>(units[id]||bahasa[id]||pelajaran[id]||tauhid[id])?.title||finals[id]
-const labelJalur=id=>id[0]==='S'?'Percobaan':id[0]==='F'?'Game akhir kelas':id[0]==='T'?'Bengkel Kila':id[0]==='B'?(id[1]<3?'Bahasa Indonesia':'Bahasa Inggris'):jenisTauhid[id[0]]
+const judul=id=>(units[id]||bahasa[id]||pelajaran[id]||tauhid[id]||karya[id])?.title||finals[id]
+const labelJalur=id=>id[0]==='S'?'Percobaan':id[0]==='F'?'Game akhir kelas':id[0]==='T'?'Bengkel Kila':id[0]==='B'?(id[1]<3?'Bahasa Indonesia':'Bahasa Inggris'):jenisTauhid[id[0]]||jenisKarya[id[0]]
 function jalur(c,mapel,g,catatan){
   return activityIds(mapel,g).map(id=>{
     const p=catatan.get(id),boleh=canPlay(id,catatan.done),jalan=Object.keys(p.state).some(k=>k!=='punya')
@@ -76,9 +77,9 @@ const pulau=[
 export function rekap(ctx,g){
   const baca=k=>{try{const d=JSON.parse(ctx.storage?.getItem(k));return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch{return {}}}
   const c={...ctx,baca},catatan=openRecords(ctx.storage),mainanPunya=mainan.filter((_,n)=>ctx.hadiah.punya(n)).length
-  const daftar={math:()=>matematika(c,g),tualang:()=>petualangan(c,g),main:()=>bebas(c,g,baca(kunciBebas)),
+  const daftar={math:()=>[...matematika(c,g),...jalur(c,'ruang',g,catatan)],tualang:()=>petualangan(c,g),main:()=>bebas(c,g,baca(kunciBebas)),
     ipa:()=>jalur(c,'ipa',g,catatan),tauhid:()=>jalur(c,'tauhid',g,catatan),bahasa:()=>jalur(c,'bahasa',g,catatan),halaman:()=>halaman(c)}
-  const tautan={tualang:[['Arena 3D','#/arena/'+g],['Jurnal','#/jurnal']],main:[['Arena 3D','#/arena/'+g]],
+  const tautan={math:[['Ruang & Bentuk','#/ruang/'+g]],tualang:[['Arena 3D','#/arena/'+g],['Jurnal','#/jurnal']],main:[['Arena 3D','#/arena/'+g]],
     ipa:[['Peta IPA','#/ipa/'+g],['Jurnal IPA','#/jurnal/ipa']],tauhid:[['Peta Tauhid','#/tauhid/'+g],['Tilawah','#/tilawah'],['Jurnal Tauhid','#/jurnal/tauhid']],
     bahasa:[['Peta Bahasa','#/bahasa/'+g],['Jurnal Bahasa','#/jurnal/bahasa']],
     halaman:[[`Mainan ${mainanPunya} dari ${mainan.length}`,'#/halaman'],ctx.hadiah.siap?[`${ctx.hadiah.siap} kado menunggu`,'#/halaman']:[`Pintu ${ctx.hadiah.pintuTerbuka} dari ${permainan.length+cerita.length}`,'#/pintu']]}

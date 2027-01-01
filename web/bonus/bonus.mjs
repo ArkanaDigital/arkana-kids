@@ -24,7 +24,7 @@ function rangka(alat,{judul,pulang='#/halaman',labelPulang='Halaman',mode}){
   main.innerHTML=`<section class="bn" data-mode="${mode}">
     <canvas class="tiga" aria-label="${judul}" role="img"></canvas>
     <header class="bn-atas"><a class="bn-bulat" href="${pulang}" aria-label="Kembali ke ${labelPulang}">${ikon('kiri')}</a><h1>${judul}</h1><div class="bn-alat"></div></header>
-    <div class="bn-kata" role="status" aria-live="polite" hidden><button class="bn-ulang" aria-label="Dengar lagi">${ikon('suara',20)}</button><p></p>${/^(bahasa|cerita|kisah)$/.test(mode)?'':'<button class="bn-lidah"></button>'}</div>
+    <div class="bn-kata" role="status" aria-live="polite" hidden><button class="bn-ulang" aria-label="Dengar lagi">${ikon('suara',20)}</button><p></p>${/^(bahasa|cerita|kisah|karya)$/.test(mode)?'':'<button class="bn-lidah"></button>'}</div>
     <div class="bn-bawah"></div><div class="bn-tutup" hidden></div>
     ${tunggu('Menyiapkan…','bn-tunggu')}</section>`
   main.focus({preventScroll:true})
@@ -104,7 +104,7 @@ export function openBonus(o){
     if(signal.aborted)return
     const game=path.match(/^\/bonus\/([a-z]+)$/)?.[1],kisah=path.match(/^\/cerita\/(C\d\d)$/)?.[1]
     if(o.pelajaran){
-      const {judul,pulang,mode='bahasa'}=o.pelajaran,{mount}=await (mode==='kisah'?import('../jalur/kisah.mjs'):import('../jalur/bahasa.mjs'))
+      const {judul,pulang,mode='bahasa'}=o.pelajaran,{mount}=await (mode==='kisah'?import('../jalur/kisah.mjs'):mode==='karya'?import('../jalur/karya.mjs'):import('../jalur/bahasa.mjs'))
       if(!signal.aborted)lepas=await mount(alat,alat.rangka({judul,pulang,labelPulang:'Peta',mode}),o.pelajaran)||lepas
       return
     }

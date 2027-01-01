@@ -184,3 +184,31 @@ body[data-view=bonus] main.frame:has(>.bn){position:fixed;inset:0;max-width:none
   .bn[data-mode=kisah] .bn-putar{padding:4px 7px;max-width:560px}
 }
 @media(prefers-reduced-motion:reduce){.ks-babak.ks-lewat{animation-timing-function:step-end}.ks-pilih button,.ks-baris .isi{animation:none}}
+
+/* Ruang & Bentuk dan IPA lanjutan */
+.kr-jejak{flex-wrap:wrap;max-width:calc(100% - 20px)}
+.kr-jejak .kr-sela{margin-left:10px}
+.kr-isi:not(:empty){margin-bottom:8px}
+.kr-pilih button{font-size:20px}
+.kr-pilih .kr-ya{background:#0c7a6b;color:#fff;box-shadow:0 4px 0 #07544a}
+.kr-pilih button:disabled{opacity:.5;text-decoration:line-through}
+.kr-putar button{flex:0 1 130px}
+.kr-putar [data-kanan] span{display:grid;transform:scaleX(-1)}
+@media(max-height:430px){.kr-isi:not(:empty){margin-bottom:5px}.kr-isi button{min-height:50px}}
+.kr-tampak{display:flex;justify-content:center;gap:8px}
+.kr-tampak figure{margin:0;padding:7px 10px 4px;border-radius:16px;background:#fffdf6f2;box-shadow:0 3px 0 #1f3b4a26;text-align:center}
+.kr-tampak figure.ya{background:#d9f3e2;box-shadow:0 3px 0 #0c7a6b55,0 0 0 2px #0c7a6b}
+.kr-tampak figcaption{font-size:14px;font-weight:800;color:#12344a}
+.kr-tampak svg{display:block;margin:auto}
+@media(max-height:600px){.kr-tampak svg{width:42px;height:42px}}
+@media(max-height:430px){.kr-tampak svg{width:36px;height:36px}.kr-tampak figure{padding:4px 8px 2px}}
+.kr-butir{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset -4px -5px 8px #0003,inset 4px 4px 7px #fff8}
+.ks-babak.kr-plang{top:31%;font-size:clamp(20px,5vw,30px);padding:11px 22px}
+/* Layar pendek: petunjuk, jawaban dan jejak berjajar satu baris supaya panggungnya tidak tertutup. */
+@media(max-height:430px){
+  .kr-bawah{display:flex;align-items:center;justify-content:center;gap:10px}
+  .kr-bawah .kr-dasar{order:0;margin:0;flex:none}.kr-bawah .kr-isi{order:1;flex:0 1 620px;margin:0!important}.kr-bawah .kr-isi:empty{display:none}
+  .kr-bawah .kr-jejak{order:2;margin:0;gap:4px;padding:6px 9px;flex-wrap:nowrap}.kr-jejak i{width:8px;height:8px}.kr-jejak .kr-sela{margin-left:6px}
+  .kr-bawah .bh-satu button{min-width:0;min-height:50px;padding:6px 14px}
+  .kr-tampak{gap:6px}
+}
