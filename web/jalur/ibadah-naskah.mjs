@@ -1,5 +1,7 @@
 // Naskah game Ibadah & Akidah (I0–I6). Formatnya sama dengan tauhid-naskah.mjs, ditambah:
-//   + benda x z besar putar      ^ robot sikap [detik]      ? urut a,b,c | ajakan | K umpan bila belum urut
+//   + benda x z besar putar     hadap benda dalam derajat
+//   ^ robot sikap [detik]       robot peraga berganti sikap
+//   ? urut a,b,c | ajakan | K umpan    ketuk sesuai urutan; umpan dibacakan saat belum urut
 // Robot hanya alat peraga gerakan. Robot tidak mewakili nabi, sahabat atau malaikat, dan tidak tampil saat kisah mereka diceritakan.
 // Azan, doa dan ayat tidak dibacakan oleh suara buatan. Guru hanya menerangkan artinya.
 export const ibadah={
@@ -42,7 +44,7 @@ G Tidak. Kita menyembah Allah saja. Nabi ﷺ kita cintai dan kita ikuti.
 + roti:1 -1.3 1.5
 + robot:1 0 -.35 .9
 K Ini robot mainanku. Ia membantu menunjukkan caranya.
-? antar roti:1 mangkuk:sup | Taruh rotinya di piring
+? antar roti:1 mangkuk:sup | Antar rotinya ke mangkuk
 ? pilih Apa yang kita ucapkan sebelum makan?
 = Bismillah | G Betul. Artinya, dengan nama Allah.
 x Alhamdulillah | T Itu kita ucapkan sesudah makan.
@@ -107,7 +109,7 @@ G Hebat. Urutannya memang begitu.
 + keran 1.5 .4
 T Kerannya masih mengalir!
 ? ketuk keran 1 | Tutup kerannya
-G Nabi ﷺ berwudu dengan air yang sangat sedikit, kira-kira dua genggam tangan orang dewasa.
+G Nabi ﷺ berwudu dengan air yang sangat sedikit, kira-kira sepenuh dua telapak tangan orang dewasa.
 ? pilih Kapan kita berwudu?
 = Sebelum salat | G Betul. Kalau wudunya belum batal, kita tidak perlu mengulang.
 x Sesudah salat | T Kalau sesudah salat, terlambat. Wudu itu sebelum salat.
@@ -138,7 +140,7 @@ G Kita menaati perintahnya, membenarkan beritanya, menjauhi larangannya, dan ber
 G Yang kedua, salat. Lima kali sehari semalam.
 + tiang:3 -1.5 1.3
 ? antar tiang:3 umpak | Pasang tiang yang ketiga
-G Yang ketiga, zakat. Orang yang hartanya cukup memberikan sebagian kepada yang berhak.
+G Yang ketiga, zakat. Orang yang hartanya sudah mencapai batas tertentu memberikan sebagian kepada yang berhak.
 + tiang:4 1.5 1.3
 ? antar tiang:4 umpak | Pasang tiang yang keempat
 G Yang keempat, puasa Ramadan. Tidak makan dan minum dari fajar sampai matahari terbenam.
@@ -158,7 +160,7 @@ x Salat | T Salat itu lima waktu setiap hari.
 ? pilih Tiang mana yang kita kerjakan lima kali sehari?
 = Salat | G Betul. Karena itu, kita belajar salat sejak kecil.
 x Zakat | T Zakat tidak setiap hari.
-G Semoga Allah menolong kita menjaga semuanya.`,
+G Semoga Allah menolong kita menjaga kelimanya.`,
 
 I3:`@ halaman pagi
 & KT
@@ -251,7 +253,7 @@ x Tidak perlu belajar | G Kita tetap disuruh berusaha. Takdir bukan alasan untuk
 # Tiga macam tauhid
 ~ pagi 2
 K Sudah pagi. Sekarang kita pilah tiga kalimat.
-G Allah satu dalam perbuatan-Nya, satu dalam ibadah kita, dan satu dalam nama serta sifat-Nya.
+G Kita mengesakan Allah dalam perbuatan-Nya, dalam ibadah kita, dan dalam nama serta sifat-Nya.
 ? pilah cipta:Perbuatan Allah | ibadah:Ibadah kita | nama:Nama dan sifat Allah
 = tunas:1 K Allah yang menurunkan hujan dan menumbuhkan tanaman.
 . cipta ya G Betul. Mencipta dan memberi rezeki adalah perbuatan Allah. Ini tauhid rububiyah.
@@ -331,12 +333,12 @@ G Ucapan la ilaha illallah. Dan yang paling rendah, menyingkirkan gangguan dari 
 + batujalan 0 .6
 K Batu ini bisa membuat orang tersandung.
 ? geser batujalan -1.8 -.5 | Singkirkan batunya ke tepi
-G Itu iman juga, walaupun kelihatannya kecil. Rasa malu berbuat buruk juga bagian dari iman.
+G Itu cabang iman juga, walaupun kelihatannya kecil. Rasa malu berbuat buruk juga cabang iman.
 # Ayah dan Ibu
 + robot:1 -.7 -.3 1
 + robot:2 .7 -.3 1
 + kirbat 1.5 1.4
-K Anggap saja kedua robot ini sedang lelah sesudah bekerja.
+K Robotku pura-pura menjadi Ayah dan Ibu yang baru pulang bekerja.
 ? antar kirbat robot:1 | Antarkan minumnya
 G Sesudah menyuruh kita menyembah-Nya, Allah menyuruh kita berbuat baik kepada ayah dan ibu.
 ? pilih Ibu memanggil saat kamu sedang bermain. Apa yang kamu lakukan?
@@ -356,7 +358,7 @@ K Kalau memasak sup, kuahnya dilebihkan sedikit. Lalu dibagi.
 x Pura-pura tidak ada orang | T Kita jawab salamnya, lalu panggil Ayah atau Ibu.
 # Menjaga yang paling tinggi
 + jimat 0 1
-T Aku menemukan ini. Katanya, benda ini bisa melindungi rumah.
+T Aku menemukan jimat. Katanya, benda ini bisa melindungi rumah.
 ? pilih Siapa yang melindungi kita?
 = Allah | G Betul. Menggantungkan perlindungan kepada jimat termasuk syirik.
 x Benda ini | G Benda ini tidak bisa mendengar atau menolong. Allah yang melindungi.
