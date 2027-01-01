@@ -33,6 +33,10 @@ export function akarRute(alamat,boleh=()=>true){
   }
   return []
 }
+/** Meja 3D IPA dan bengkel. Diunduh sesudah tombolnya tampil, jadi tidak ikut akarRute. */
+export function akarMeja(pelajaran){
+  return ['/jalur/panggung.mjs','/jalur/alat-'+(pelajaran==='T'?'bengkel':'ipa')+'.mjs']
+}
 /** Semua berkas di belakang titik masuk itu, mengikuti impor statisnya. */
 export function susun(akar){
   const ada=new Set()

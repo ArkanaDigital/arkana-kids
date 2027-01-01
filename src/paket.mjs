@@ -17,7 +17,7 @@ import {rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
 import {barisTanda} from '../web/jalur/tauhid-suara.mjs'
 import {urai} from '../web/jalur/kisah-langkah.mjs'
 import {pintu} from '../web/bonus/daftar.mjs'
-import {akarRute} from '../web/muat.mjs'
+import {akarMeja,akarRute} from '../web/muat.mjs'
 import {bunyiUntuk} from '../web/jalur/kisah-benda.mjs'
 
 const root=new URL('../web/',import.meta.url)
@@ -129,7 +129,7 @@ export function daftarMuat(){
   for(const a of ['peta/0','halaman','pulau/0/1','arena/0',...pintu.map(id=>(id[0]==='C'&&/\d/.test(id)?'cerita/':'bonus/')+id),...ids.map(id=>'jelajah/'+id),...Object.keys(episode).map((_,i)=>`petualangan/${Math.floor(i/6)}/${i%6+1}`)]){
     for(const f of akarRute('/'+a))if(f.endsWith('.mjs'))modul(f)
   }
-  for(const f of ['/neraca.mjs','/dua.mjs'])modul(f)
+  for(const f of ['/neraca.mjs','/dua.mjs',...akarMeja('T'),...akarMeja()])modul(f)
   for(const f of ['/buku.json','/percobaan.json','/peta/peta.css','/bonus/bonus.css','/petualangan/petualangan.css'])graf.set(f,[4+Math.round(berat(f)/4096),[]])
   for(const f of ['/assets/peta.webp','/assets/peta-tegak.webp'])graf.set(f,[4+Math.round(berat(f)/1024),[]])
   const nomor=new Map([...graf.keys()].map((f,i)=>[f,i]))

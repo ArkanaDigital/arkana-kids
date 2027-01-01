@@ -96,7 +96,7 @@ function menuPanel(){
       Kunci pendamping <span aria-hidden="true"></span>
     </button>
     <p class="sound-note" id="companion-note" role="status">Buka semua episode dan bonus.</p>
-    <small class="note">Arkana Kids · 3.6.2</small>`)
+    <small class="note">Arkana Kids · 3.6.3</small>`)
   const key=$('.companion'),note=$('#companion-note')
   holdToConfirm(key,()=>{
     simpanan.aturKunci(!simpanan.kunci)
@@ -815,8 +815,9 @@ async function route(){
   document.body.dataset.view=buatLima||dual?'neraca':hub||game?'arena':play?'island':trip?'petualangan':chapterMatch?'chapter':sheet?'task':kila?'kila':'home'
   $('#home-link').setAttribute('aria-current',kila?'false':'page')
   const laut=kila&&alamatLaut(kila[1]==='semua')
+  // Episode dan meja 3D (S, T) masih punya tahap sesudah ini, jadi bilahnya disisakan.
   if(!trip||akses(Number(trip[1]),Number(trip[2])).boleh){
-    muatkan([...akarRute(path,id=>hadiah.terbuka(id)),...(buatLima?['/neraca.mjs']:dual?['/dua.mjs']:[]),...(laut?[laut]:[])],trip?70:92)
+    muatkan([...akarRute(path,id=>hadiah.terbuka(id)),...(buatLima?['/neraca.mjs']:dual?['/dua.mjs']:[]),...(laut?[laut]:[])],trip?70:/^\/jelajah\/[ST]/.test(path)?55:92)
   }
   if(path==='/jurnal'){
     home()

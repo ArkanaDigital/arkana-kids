@@ -1,5 +1,6 @@
 // Penghubung antara halaman kegiatan dan panggung 3D. Selama panggung belum siap, atau bila WebGL tidak tersedia,
 // halaman tetap bisa dimainkan dengan tombol dan gambar SVG yang sudah ada.
+import {akarMeja,muatkan,tunggu} from '../muat.mjs'
 let tersedia
 function bisaTiga(){
   if(tersedia!==undefined)return tersedia
@@ -27,9 +28,9 @@ export function layar(root,ctx,{pelajaran,muat}){
     buang(){
       mati=true;ro?.disconnect();mo?.disconnect()
       P?.buang();P=null
-      kanvas?.remove();root.classList.remove('tiga')
+      kanvas?.remove();bilah?.remove();root.classList.remove('tiga')
     }}
-  let kanvas
+  let kanvas,bilah
   if(!L.aktif)return L
   // Kembali ke gambar datar bila panggung gagal dibuat atau konteks grafisnya hilang di tengah kegiatan.
   const datar=e=>{
@@ -40,6 +41,10 @@ export function layar(root,ctx,{pelajaran,muat}){
   kanvas=document.createElement('canvas')
   kanvas.className='jl-tiga';kanvas.setAttribute('aria-hidden','true')
   root.before(kanvas)
+  // Tombolnya sudah bisa dipakai selagi mejanya diunduh. Bilah yang tadi melanjutkan di tempat meja itu.
+  muatkan(akarMeja(pelajaran))
+  kanvas.insertAdjacentHTML('afterend',tunggu('Menyiapkan mejanya…','jl-tunggu'))
+  bilah=kanvas.nextElementSibling
   root.classList.add('tiga')
   ;(async()=>{
     const [{panggung},benda]=await Promise.all([import('./panggung.mjs'),muat(),document.fonts?.load?.('900 40px Nunito').catch(()=>{})])
@@ -61,7 +66,7 @@ export function layar(root,ctx,{pelajaran,muat}){
     mo.observe(main,{attributes:true,attributeFilter:['data-faces']})
     if(takarir)mo.observe(takarir.parentNode,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})
     await P.mulai()
-    if(!mati)kanvas.dataset.siap=''
+    if(!mati){bilah.remove();kanvas.dataset.siap=''}
   })().catch(datar)
   return L
 }
