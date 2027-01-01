@@ -25,7 +25,7 @@ const TX=5.9,TZ=3.5,tengah=1.15
 /** Tepi daratan: elips lebar yang belakangnya dekat, supaya laut dan Lipat selalu terlihat. */
 export const diHalaman=(x,z,sisa=.8)=>(x/(TX-sisa))**2+((z-tengah)/(TZ-sisa))**2<1
 
-function bangunHalaman(M,S,{hias=true}={}){
+function bangunHalaman(M,S,{hias=true,lapang}={}){
   M.aturLangit({...S.langit,biji:5,pantulTanah:'#b8c98c',kabut:{jauh:.005,rendah:.005,surut:.4,mulai:18,...S.kabut}})
   M.aturAir({y:-.62,pusat:[0,-14],petak:56,dangkal:S.air[0],dalam:S.air[1],ombak:.5,jernih:.9})
   const R=perakit(M),tanah=pulau(TZ,{biji:12,tinggi:()=>0,tepi:.05,dalam:2.2,landai:.45,gelombang:.02,cincinan:22,sisi:80,bentuk:a=>1/hypot(cos(a)*TZ/TX,sin(a))})
@@ -53,7 +53,7 @@ function bangunHalaman(M,S,{hias=true}={}){
   })
   J.jadi(M.adegan,{nama:'teluk'})
   if(hias){
-    const pinggir=(x,z)=>diHalaman(x,z,.5)&&!diHalaman(x,z,1.35),luas=[-TX,tengah-TZ,TX,tengah+TZ]
+    const pinggir=(x,z)=>diHalaman(x,z,.5)&&!diHalaman(x,z,1.35)&&!(lapang&&abs(x)<lapang[0]&&z>lapang[1]),luas=[-TX,tengah-TZ,TX,tengah+TZ]
     M.adegan.add(rumput(M,{jumlah:190,luas,tinggi:()=>.02,boleh:pinggir,besar:.62,warna:['#6fae4e','#88c25b','#a6cf66']}),
       bunga(M,{jumlah:70,luas,tinggi:()=>.0,boleh:pinggir,besar:1.25,warna:['#ffd66b','#ff9e7a','#ffffff','#d9a4ff']}))
   }
@@ -61,17 +61,18 @@ function bangunHalaman(M,S,{hias=true}={}){
 
 /**
  * dunia(kanvas,{suasana,tokoh,titik,angkat,longgar,aman,polos,hilang,hias}) menyiapkan panggung.
+ * lapang: [x,z] mengosongkan hiasan dari |x| lebih kecil dan z lebih besar, untuk papan dan piring yang lebar.
  * suasana: nama di atas atau isinya. latar: false tanpa daratan, atau fungsi (M,S) yang membangun tempat lain.
  * titik: titik yang harus selalu terlihat. aman(l,t): bagian layar yang tertutup tombol.
  */
-export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[-2.5,0,1.3],[2.5,0,1.3],[-2.6,1.7,-1.4],[2.6,1.7,-1.4]],angkat=24,longgar=1.04,rebah,aman=()=>({}),polos=false,hilang,hias=true,latar=true,kilat=false}={}){
+export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[-2.5,0,1.3],[2.5,0,1.3],[-2.6,1.7,-1.4],[2.6,1.7,-1.4]],angkat=24,longgar=1.04,rebah,aman=()=>({}),polos=false,hilang,hias=true,lapang,latar=true,kilat=false}={}){
   const uji=modeUji(),S=suasana[nama]||nama,diam=matchMedia('(prefers-reduced-motion:reduce)').matches
   const M=buatMesin(canvas,{mutu:uji?.mutu||pilihMutu(),uji,diam,hilang})
   if(uji)M.laju=uji.laju
   try{
     const kam=buatKamera(M),angka=buatAngka(M)
     M.kam=kam;M.angka=angka;M.percik=buatPercik(M)
-    if(typeof latar==='function')latar(M,S);else if(latar)bangunHalaman(M,S,{hias});else latarPolos(M,S)
+    if(typeof latar==='function')latar(M,S);else if(latar)bangunHalaman(M,S,{hias,lapang});else latarPolos(M,S)
     const isi=new Group();M.adegan.add(isi)
     const tokoh={},lepas=[]
     if(perluTokoh){

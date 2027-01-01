@@ -43,7 +43,7 @@ function summary(files){
 
 export async function paketJalur(id){
   if(!ids.includes(id))throw Error('Kode tidak dikenal')
-  const type={F:'final',S:'lab',T:'bengkel',B:'bahasa',R:'karya'}[id[0]]||'kisah',penuh=['bahasa','kisah','karya'].includes(type)
+  const type={F:'final',S:'lab',T:'bengkel',B:'bahasa',R:'karya',L:'karya'}[id[0]]||'kisah',penuh=['bahasa','kisah','karya'].includes(type)
   const files=new Set(['/assets/naskh.woff2',penuh?'/bonus/bonus.css':'/jalur/'+(type==='bengkel'?'tauhid':type)+'.css'])
   const modul=collect(files)
   modul('/jalur/'+type+'.mjs')
@@ -60,7 +60,7 @@ export async function paketJalur(id){
     for(const {clip} of [...ucapan,barisTanda(id+'-pesan'),barisTanda(id+'-tanya')])if(clip)files.add('/assets/'+clip+'.mp3')
   }
   if(type==='karya'){
-    modul('/jalur/karya/'+id.toLowerCase()+'.mjs');modul('/jalur/karya-soal-ruang.mjs')
+    modul('/jalur/karya/'+id.toLowerCase()+'.mjs');modul('/jalur/karya-soal-'+(id[0]==='L'?'ipa':'ruang')+'.mjs')
     for(const f of [...files].filter(f=>/^\/jalur\/(karya|robot)/.test(f)))for(const [,isi] of readFileSync(new URL(f.slice(1),root),'utf8').matchAll(/bunyi\.main\(([^)]*)/g))for(const [,n] of isi.matchAll(/'([a-z]+)'/g))files.add('/assets/voices/sfx-'+n+'.mp3')
     for(const {clip} of [...Object.values((await ambilSoal(id)).baris),barisKarya(id+'-pesan'),barisKarya(id+'-tanya')])if(clip)files.add('/assets/'+clip+'.mp3')
   }

@@ -5,7 +5,7 @@ import {bola,cincin,kotak,tabung,tali} from '../petualangan/mesin/bentuk.mjs'
 import {perakitBersih} from '../bonus/mainan.mjs'
 
 const {PI,sin,cos,abs}=Math,rad=PI/180
-// Sikap dalam derajat. badan: condong ke depan. kepala: [angguk, toleh]. bahu: [[ayun, buka]…] kiri lalu kanan. siku, paha, lutut: [kiri, kanan].
+// Sikap dalam derajat. badan: condong ke depan. kepala: [angguk, toleh]. bahu: [[ayun, buka]…] kiri lalu kanan. siku, paha, lutut, kangkang: [kiri, kanan].
 // y dan z memindahkan pinggul dari tempat berdirinya.
 export const sikap={
   berdiri:{},
@@ -14,7 +14,7 @@ export const sikap={
   angkat:{bahu:[[-165,8],[-165,8]]},
   duduk:{y:-.43,paha:[-88,-88],lutut:[88,88],bahu:[[-35,0],[-35,0]],siku:[-40,-40]}
 }
-const kosong={y:0,z:0,badan:0,kepala:[0,0],bahu:[[0,0],[0,0]],siku:[0,0],paha:[0,0],lutut:[0,0]}
+const kosong={y:0,z:0,badan:0,kepala:[0,0],bahu:[[0,0],[0,0]],siku:[0,0],paha:[0,0],lutut:[0,0],kangkang:[0,0]}
 const lengkap=s=>({...kosong,...(typeof s==='string'?sikap[s]:s)})
 const campur=(a,b,k)=>Array.isArray(a)?a.map((x,i)=>campur(x,b[i],k)):a+(b-a)*k
 
@@ -48,7 +48,7 @@ export function buatRobot(M,{warna='#3f83cf',aksen='#f3b83a',polos=false,besar=1
     kini=lengkap(s);const k=kini
     pinggul.position.set(0,tinggi+k.y,k.z);badan.rotation.x=k.badan*rad;kepala.rotation.set(k.kepala[0]*rad,k.kepala[1]*rad,0,'YXZ')
     lengan.forEach(([a,b],i)=>{const s=i?1:-1;a.rotation.set(k.bahu[i][0]*rad,0,s*k.bahu[i][1]*rad,'XYZ');b.rotation.x=k.siku[i]*rad})
-    kaki.forEach(([a,b],i)=>{a.rotation.x=k.paha[i]*rad;b.rotation.x=k.lutut[i]*rad})
+    kaki.forEach(([a,b],i)=>{a.rotation.set(k.paha[i]*rad,0,(i?1:-1)*k.kangkang[i]*rad,'XYZ');b.rotation.x=k.lutut[i]*rad})
     M.bangun(1)
   }
   const ke=(s,detik=.6)=>{const a=kini,b=lengkap(s);return M.gerak.dari(detik,k=>atur(Object.fromEntries(Object.keys(kosong).map(n=>[n,campur(a[n],b[n],k)]))),{ease:'sinus',atas:akar,saat:'sikap'})}

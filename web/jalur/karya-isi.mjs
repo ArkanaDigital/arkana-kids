@@ -1,4 +1,4 @@
-// Judul dan kartu game Ruang & Bentuk (R, bagian dari Matematika). Soalnya di karya-soal-*.mjs, panggungnya di karya/.
+// Judul dan kartu game Ruang & Bentuk (R, bagian dari Matematika) dan IPA lanjutan (L). Soalnya di karya-soal-*.mjs, panggungnya di karya/.
 // [judul, yang dipelajari, pesan di Tanda, pertanyaan, untuk pendamping]
 const isi={
 R0:['Lubang Bentuk','Memutar benda supaya pas di lubangnya, menemukan yang menggelinding, lalu menjajarkan benda menjadi grafik.',
@@ -21,7 +21,28 @@ R5:['Menara Sinar','Mengukur sudut dengan busur derajat, mencari sudut pada gari
   'Gunting segitiga dari kertas, sobek ketiga sudutnya, lalu rapatkan. Ketiganya membentuk garis lurus. Untuk peluang, pakai kancing warna di dalam kantong, tanpa taruhan.'],
 R6:['Peta Empat Penjuru','Membaca koordinat empat kuadran, menggeser dan mencerminkan pulau, lalu membaca diagram lingkaran dan peluang.',
   'Dua angka cukup untuk menunjukkan satu tempat di peta.','Bagaimana caramu menjelaskan letak rumahmu kepada teman?',
-  'Gambar sumbu di kertas berpetak dan main tebak letak. Sebutkan angka mendatar dulu, lalu angka tegak. Coba juga dengan bilangan negatif.']
+  'Gambar sumbu di kertas berpetak dan main tebak letak. Sebutkan angka mendatar dulu, lalu angka tegak. Coba juga dengan bilangan negatif.'],
+L0:['Lima Indra Robot','Memasang mata, telinga, hidung, lidah, dan tangan robot, lalu memilih indra yang tepat untuk mencari tahu.',
+  'Mata melihat, telinga mendengar, hidung mencium, lidah mengecap, dan kulit meraba.','Indra mana yang kamu pakai untuk tahu hujan sudah turun?',
+  'Masukkan tiga benda ke dalam kantong kain. Anak meraba dan menebak isinya tanpa melihat. Untuk bau dan rasa, pakai makanan yang aman, dan tanyakan dulu apakah ada alergi.'],
+L1:['Rumah Hewan Robot','Mengantar hewan ke tempat hidupnya, memilih makanannya, lalu mengelompokkan menurut jumlah kaki.',
+  'Tubuh hewan cocok dengan tempat hidup dan makanannya.','Hewan apa yang hidup di dekat rumahmu, dan apa makanannya?',
+  'Amati satu hewan di sekitar rumah dari jarak aman. Catat tempatnya, makanannya, dan jumlah kakinya. Biarkan hewannya tetap di tempatnya.'],
+L2:['Daur Kupu-kupu','Menyusun daur hidup kupu-kupu, memutar waktunya, lalu membandingkannya dengan katak dan ayam.',
+  'Makhluk hidup lahir, tumbuh, dan berkembang biak. Anaknya mengulang daur yang sama.','Apa yang berubah pada tubuhmu sejak kamu bayi?',
+  'Cari daun berlubang di taman, lalu lihat bagian bawahnya. Kalau ada ulat, amati tanpa menyentuh, karena ada ulat yang membuat gatal. Lama tiap tahap berbeda menurut jenis dan cuaca.'],
+L3:['Rangka dan Engsel','Merakit rangka, menarik otot yang bekerja bergantian, lalu membedakan dua macam sendi.',
+  'Rangka menopang, otot menarik, dan sendi membuat tubuh bisa bergerak.','Berapa sendi yang bergerak saat kamu duduk?',
+  'Minta anak meraba otot lengan atasnya sambil menekuk dan meluruskan siku. Ikatkan pita pada dua karton yang dijepit paku kertas untuk membuat model siku.'],
+L4:['Studio Bunyi','Mengubah panjang dan ayunan benda yang bergetar, membaca gelombang, lalu menguji telepon tali.',
+  'Bunyi berasal dari getaran. Getaran yang cepat terdengar tinggi, dan ayunan yang besar terdengar kuat.','Benda apa di rumahmu yang terasa bergetar saat berbunyi?',
+  'Jepit penggaris di tepi meja dengan tangan, lalu getarkan ujungnya. Ubah panjang bagian yang bebas. Telepon tali bisa dibuat dari dua gelas kertas dan benang kasur.'],
+L5:['Katrol dan Roda Gigi','Mengangkat peti dengan katrol, membandingkan tenaga dan panjang tarikan, lalu menyusun roda gigi.',
+  'Mesin sederhana tidak memberi tenaga gratis. Tarikannya lebih ringan, tetapi lebih panjang.','Di mana kamu pernah melihat katrol atau roda gigi?',
+  'Lilitkan tali dua kali pada dua gagang sapu yang dipegang dua orang, lalu anak menarik ujungnya. Hitungan di game ini mengabaikan gesekan, jadi katrol sungguhan terasa sedikit lebih berat.'],
+L6:['Kota Listrik','Mencari benda penghantar, membandingkan rangkaian seri dan paralel, lalu membaca denah dengan simbol.',
+  'Arus listrik mengalir bila jalurnya tersambung penuh, dari baterai dan kembali lagi.','Lampu mana di rumahmu yang punya sakelar sendiri?',
+  'Pakai satu baterai kecil, dua kabel, dan satu lampu senter. Jangan pernah memakai stopkontak, aki, atau baterai kancing. Cari bersama letak sakelar utama di rumah.']
 }
 export const karya=Object.fromEntries(Object.entries(isi).map(([id,[title,goal,pesan,tanya,home]])=>[id,{title,goal,pesan,tanya,home}]))
-export const jenisKarya={R:'Ruang & Bentuk'}
+export const jenisKarya={R:'Ruang & Bentuk',L:'IPA lanjutan'}

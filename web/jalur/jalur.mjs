@@ -163,7 +163,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     const p=get(id),open=canPlay(id,done)
     const hint=fromJournal?'Baca Tanda':p.complete?'Selesai':!open?'Lihat syarat':Object.keys(p.state).length?'Lanjut':'Mulai'
     return `<article class="jl-tile" data-kind="${id[0]==='B'?'L':id[3]||id[0]}">
-      <a href="${fromJournal?card(id):play(id)}"><img src="/jalur/potret/${id}.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><div><small>${karya[id]?gradeName(+id[1]):field(id)} · ${id}</small><h3>${title(id)}</h3>
+      <a href="${fromJournal?card(id):play(id)}"><img src="/jalur/potret/${id}.webp" alt="" width="640" height="400" loading="lazy" decoding="async"><div><small>${id[0]==='R'?gradeName(+id[1]):field(id)} · ${id}</small><h3>${title(id)}</h3>
       <span>${p.done?icon('check',16):''} ${hint} ${icon('right',15)}</span></div></a>
       ${fromJournal?'':`<a class="jl-paper" href="#/lembar/${id}" aria-label="Lembar dan unduhan ${id}">${icon('book',19)} Lembar &amp; unduhan</a>`}
     </article>`

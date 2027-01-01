@@ -99,8 +99,8 @@ await Promise.all([0,1,2].map(async()=>{
     await page.close()
   }
 }))
-// Game Ruang dipotret saat salah satu soalnya baru dibuka, dengan beberapa langkah sudah dikerjakan supaya bendanya tampak.
-const mulai={R0:[0,0],R1:[2,3],R2:[2,3],R3:[5,2],R4:[1,0],R5:[0,0],R6:[6,0]}
+// Game Ruang dan IPA lanjutan dipotret saat salah satu soalnya baru dibuka, dengan beberapa langkah sudah dikerjakan supaya bendanya tampak.
+const mulai={R0:[0,0],R1:[2,3],R2:[2,3],R3:[5,2],R4:[1,0],R5:[0,0],R6:[6,0],L0:[5,0],L1:[0,3],L2:[0,0],L3:[6,0],L4:[3,0],L5:[4,1],L6:[8,1]}
 const karya=Object.keys(mulai).filter(id=>!pilih.length||pilih.includes(id))
 await Promise.all([0,1,2].map(async()=>{
   for(let id;(id=karya.shift());){

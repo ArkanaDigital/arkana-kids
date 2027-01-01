@@ -1,6 +1,6 @@
 # Ruang & Bentuk
 
-Tujuh game 3D untuk pelajaran Matematika, satu per kelas. Isinya mengisi bagian yang belum ada di 420 lembar Jejak Angka: bentuk, ruang, sudut, koordinat, data dan peluang. Dibuka dari kartu **Ruang & Bentuk** di beranda Matematika, dari Peta, atau dengan kode `R0` sampai `R6`.
+Tujuh game 3D untuk pelajaran Matematika, satu per kelas. Isinya mengisi bagian yang belum ada di 420 lembar Jejak Angka: bentuk, ruang, sudut, koordinat, data dan peluang. Game [IPA lanjutan](ipa-lanjutan.md) memakai rangka yang sama. Dibuka dari kartu **Ruang & Bentuk** di beranda Matematika, dari Peta, atau dengan kode `R0` sampai `R6`.
 
 Setiap game punya tiga babak: menemukan dengan tangan, memakainya untuk membangun, lalu membaca data atau peluang. Babak yang sudah selesai tersimpan, jadi anak bisa berhenti dan melanjutkan.
 

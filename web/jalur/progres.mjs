@@ -3,8 +3,8 @@ export const subjects=['ipa','tauhid','bahasa','ruang']
 export const gradeName=g=>g?'Kelas '+g:'PAUD / TK'
 export const finals={F4:'Penjaga Observatorium',F5:'Operasi Menara Air',F6:'Konvoi Teluk Pulang'}
 export const labIds=g=>['FBKE','FKBE','BFKE','BKEF','FKEB','KFBE','FKBE'][g].split('').map(k=>'S'+g+'-'+k)
-// A game, N kisah nabi, H kisah sahabat. T adalah Bengkel Kila, dulu di Tauhid dan sekarang bagian dari IPA. R dibuka dari Matematika.
-export const activityIds=(subject,g)=>subject==='tauhid'?['A'+g,'N'+g,'H'+g]:subject==='bahasa'?['B'+g+'-K','B'+g+'-D']:subject==='ruang'?['R'+g]:[...labIds(g),...(g>=4?['F'+g]:[]),'T'+g]
+// A game, N kisah nabi, H kisah sahabat. T adalah Bengkel Kila, dulu di Tauhid dan sekarang bagian dari IPA. L adalah IPA lanjutan. R dibuka dari Matematika.
+export const activityIds=(subject,g)=>subject==='tauhid'?['A'+g,'N'+g,'H'+g]:subject==='bahasa'?['B'+g+'-K','B'+g+'-D']:subject==='ruang'?['R'+g]:[...labIds(g),'L'+g,...(g>=4?['F'+g]:[]),'T'+g]
 export const ids=subjects.flatMap(s=>Array.from({length:7},(_,g)=>activityIds(s,g)).flat())
 export const subjectOf=id=>({A:'tauhid',N:'tauhid',H:'tauhid',B:'bahasa',R:'ruang'})[id[0]]||'ipa'
 export const mapOf=id=>'#/'+subjectOf(id)+'/'+id[1]

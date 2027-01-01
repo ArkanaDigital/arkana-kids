@@ -1,20 +1,21 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync,readdirSync,statSync} from 'node:fs'
-import {soal} from '../web/jalur/karya-soal-ruang.mjs'
+import {soal as ruang} from '../web/jalur/karya-soal-ruang.mjs'
+import {soal as ipa} from '../web/jalur/karya-soal-ipa.mjs'
 import {karya} from '../web/jalur/karya-isi.mjs'
 import {barisKarya,siapkan} from '../web/jalur/karya-suara.mjs'
 import {rujukanKarya,tandaKarya} from '../web/jalur/tauhid-dalil.mjs'
 import {rekaman} from '../web/petualangan/tilawah.mjs'
 import {ids} from '../web/jalur/progres.mjs'
 
-const {cos,sin,round,PI,max}=Math
+const {cos,sin,round,PI,max}=Math,soal={...ruang,...ipa}
 const semua=Object.entries(soal).flatMap(([id,s])=>s.babak.flatMap((b,k)=>b.soal.map(q=>({id,k,...q}))))
 const ambil=(id,k)=>soal[id].babak[k].soal
 const jumlah=o=>Object.values(o).reduce((a,b)=>a+b,0)
 
 test('Tiap game punya tiga babak, kartu Tanda lengkap, dan pilihan jawaban tanpa kembar',()=>{
-  assert.deepEqual(Object.keys(soal),ids.filter(id=>karya[id]))
+  assert.deepEqual(Object.keys(soal).sort(),ids.filter(id=>karya[id]).sort())
   for(const [id,s] of Object.entries(soal)){
     assert.equal(s.babak.length,3,id)
     for(const b of s.babak)assert(b.nama.length<30&&s.kata[b.buka],id+' '+b.nama)
@@ -130,6 +131,49 @@ test('R5–R6: sudut, peluang, koordinat dan lingkaran dihitung ulang',()=>{
   assert(muatan.every(([,j])=>Number.isInteger(360*j/t/15)))
   assert.equal(100*m[persen.dari]/t+'%',persen.opsi[persen.jawab])
   const [a,b]=peluang.opsi[peluang.jawab].split('/');assert.equal(m[peluang.dari]/t,a/b)
+})
+
+test('L0–L3: indra, kaki, daur, otot dan sendi cocok dengan datanya',async()=>{
+  const indra=['mata','telinga','hidung','lidah','tangan']
+  assert.deepEqual(ambil('L0',0).map(q=>q.pasang),indra);assert.deepEqual(ambil('L0',1).map(q=>q.indra).sort(),[...indra].sort())
+  for(const q of ambil('L0',2))assert(q.tebak.includes(q.jawab))
+
+  const kaki={ikan:0,burung:2,ayam:2,kambing:4,kucing:4,unta:4,katak:4,lebah:6}
+  assert.deepEqual(soal.L1.kaki,kaki)
+  for(const q of ambil('L1',1))assert(!q.makan.some(m=>q.lebih.includes(m))&&q.makan.length+q.lebih.length===3)
+  const [kandang,banyak,tanpa]=ambil('L1',2),isi=Object.fromEntries(kandang.kandang.map(n=>[n,kandang.isi.filter(h=>kaki[h]===n).length]))
+  assert.equal(jumlah(isi),kandang.isi.length);assert.deepEqual(Object.keys(isi).filter(n=>isi[n]===max(...Object.values(isi))),[String(banyak.jawab)])
+  assert.deepEqual(tanpa.dari.filter(h=>!kaki[h]),[tanpa.jawab])
+
+  const t=soal.L2.tahap,lama=ambil('L2',1).find(q=>q.tanya)
+  assert.deepEqual(Object.values(t).slice(1).map(([a])=>a),Object.values(t).slice(0,-1).map(([,b])=>b),'tahapnya bersambung')
+  // Satu langkah roda dua hari, jadi tiap hari yang diminta harus genap dan jatuh tepat di awal satu tahap.
+  for(const q of ambil('L2',1))if(q.hari)assert(q.hari%2===0&&Object.values(t).some(([a])=>a===q.hari))
+  assert.equal(t.kepompong[1]-t.kepompong[0],lama.jawab);assert(lama.opsi.includes(lama.jawab))
+  for(const q of [...ambil('L2',0),...ambil('L2',2)])if(q.daur)assert.deepEqual([...q.acak].sort(),q.daur.slice(q.sudah).sort())
+
+  for(const q of ambil('L3',1))if(q.otot)assert.equal(q.otot,q.ke>q.dari?'depan':'belakang')
+  const sendi={siku:'engsel',lutut:'engsel',bahu:'bola',panggul:'bola'}
+  for(const q of ambil('L3',2))assert.equal(q.jawab,sendi[q.sendi])
+})
+
+test('L4–L6: bunyi, katrol, roda gigi dan rangkaian dihitung ulang',()=>{
+  const [rendah,tinggi]=ambil('L4',0),p=soal.L4.panjang,baca=ambil('L4',1)[2]
+  assert.deepEqual([rendah.panjang,tinggi.panjang],[max(...p),Math.min(...p)]);for(const q of [rendah,tinggi])assert(p.includes(q.mulai)&&q.mulai!==q.panjang)
+  const [n,a]=baca.gelombang[baca.jawab];assert(baca.gelombang.every(([m,b],i)=>i===baca.jawab||m>n||b<a),'rendah dan kuat hanya satu')
+  assert.equal(ambil('L4',2)[2].jawab,max(...ambil('L4',2)[2].jarak))
+
+  const B=soal.L5.beban,[angkat,kuat,meter]=ambil('L5',0),[arah,searah,putaran]=ambil('L5',1),[catat,duga]=ambil('L5',2)
+  assert.equal(angkat.tali,1);assert.deepEqual(kuat.pilih.filter(t=>B/t<=kuat.kuat),[kuat.jawab]);assert.equal(meter.jawab,meter.tali)
+  assert.equal(arah.jawab,'Ke kiri');assert(searah.pilihan.includes(searah.sela));assert.equal(putaran.putar*putaran.gigi[0]/putaran.gigi[1],360)
+  for(const [nama,v] of catat.data){assert.equal(v,B/parseInt(nama));assert(v<=catat.maks&&v%catat.skala===0)}
+  assert.equal(duga.jawab,B/4);assert(duga.opsi.includes(duga.jawab))
+
+  const {hantar,denah}=soal.L6,[celah,terang]=ambil('L6',0)
+  assert.deepEqual(celah.celah.filter(b=>hantar[b]),[celah.jawab]);assert(terang.tambah.includes(terang.jawab))
+  assert.equal(new Set(Object.values(denah)).size,3)
+  for(const q of ambil('L6',2))if(q.nyala)assert(q.nyala.every(b=>denah[b])&&q.nyala.length<3)
+  for(const q of semua)if(q.id[0]==='L'&&q.opsi&&typeof q.jawab==='string')assert(q.opsi.includes(q.jawab),q.kata)
 })
 
 test('Setiap ujaran karya punya rekaman dengan suara dan kalimat yang sama',()=>{

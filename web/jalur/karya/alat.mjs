@@ -1,7 +1,7 @@
 // Bentuk dan diagram yang dipakai bersama oleh beberapa game Ruang & Bentuk.
 import {bola,bubut,kotak,pahat,tabung} from '../../petualangan/mesin/bentuk.mjs'
 
-const {PI,abs,max,min,round,sin}=Math
+const {PI,abs,hypot,max,min,round,sin}=Math
 /** Papan tulis sedikit menyala, supaya putihnya tidak ikut biru karena pantulan langit. */
 export const putih={warna:'#fff6e4',bahan:{pancar:'#ffeecb',terang:.3}}
 export const warnaNama={merah:'#e2553d',biru:'#3f83cf',hijau:'#58ab62',kuning:'#f3b83a',ungu:'#8d66cf',jingga:'#ef8b3b',putih:'#f7f1e4'}
@@ -94,3 +94,51 @@ export function petaKoordinat(P,{n=5,u=.3,z=0,y=.07}={}){
   return {di,titik,u,L,z}
 }
 export const tulisTitik=([x,y])=>`(${x}, ${y})`.replaceAll('-','−')
+/**
+ * Pegangan yang ditarik di sepanjang garis: tali, otot, ujung penggaris. pegangan [{dari,ke,k,ubah(k)}], k berjalan dari 0 sampai 1.
+ * lepas(p,k) mengembalikan true bila selesai, atau kode kalimat. tujuan() dan keliru() mengembalikan [pegangan,k] untuk contoh jari.
+ */
+export function tarikan(P,{pegangan,lepas,tujuan,keliru,langkah=0,jangkau=95,bunyi='klik'}){
+  const {D}=P,V=p=>new P.Vector3(...p),di=(p,k)=>V(p.dari).lerp(V(p.ke),k),bulat=k=>langkah?round(k*langkah)/langkah:k
+  return P.giliran(beres=>{
+    let p=null,kunci=false,asal=0
+    const baca=(p,e)=>{
+      const [a,b]=D.diLayar(V(p.dari)),[c,d]=D.diLayar(V(p.ke)),k=max(0,min(1,((e.clientX-a)*(c-a)+(e.clientY-b)*(d-b))/((c-a)**2+(d-b)**2||1)))
+      return {k:bulat(k),jauh:hypot(a+(c-a)*k-e.clientX,b+(d-b)*k-e.clientY)}
+    }
+    const atur=e=>{const {k}=baca(p,e);if(k===p.k)return;if(langkah||round(k*8)!==round(p.k*8))P.bunyi.main(bunyi,{kuat:.15,laju:1+k*.5});p.k=k;p.ubah(k)}
+    D.usap={
+      mulai(e){
+        if(kunci)return false
+        const q=pegangan.map(p=>({p,...baca(p,e)})).sort((a,b)=>a.jauh-b.jauh)[0]
+        if(q.jauh>jangkau)return false
+        p=q.p;asal=p.k;P.sound.play('take');atur(e);return true
+      },
+      gerak(e){atur(e)},
+      lepas(){
+        const q=p,k=q.k;p=null
+        const h=lepas(q,k)
+        if(h===true){kunci=true;P.jeda(150).then(()=>!P.mati&&beres(q))}
+        else if(h&&k!==asal)P.keliru(h)
+      }}
+    P.sisa(()=>{D.usap=null})
+    const contoh=f=>()=>{if(kunci||!f)return null;const [p,k]=f();return {dari:di(p,p.k),ke:di(p,k)}}
+    return {langkah:contoh(tujuan),keliru:contoh(keliru)}
+  })
+}
+/** Tokoh berdiri di kiri dan kanan panggung, atau disembunyikan selama satu babak saat layarnya sempit. */
+export const tokohDi=(P,x,z,sembunyi=false)=>{
+  const {D}=P
+  D.tokoh.kila.akar.position.set(-x,0,z);D.tokoh.tera.akar.position.set(x,0,z)
+  D.tokoh.kila.akar.visible=D.tokoh.tera.akar.visible=!sembunyi
+  if(sembunyi)P.sisaBabak(()=>{D.tokoh.kila.akar.visible=D.tokoh.tera.akar.visible=true})
+}
+/** Papan nama kecil yang miring ke arah kamera, supaya tulisannya terbaca di atas rumput. Mengembalikan {g,ganti(teks)}. */
+export function papanNama(P,teks,[x,y,z],{tinggi=.16,rx=-.75,tetap=false,lebar,warna='#fff6e4',tinta='#12344a',induk}={}){
+  const t=P.M.angka.tulisan(teks,{tinggi,warna:tinta}),l=lebar||t.scale.x+.02
+  const g=P.rakit(r=>r.pasang('mainan',kotak(l,t.scale.y+.02,.045,{r:.035,ruas:2}).translate(0,-(t.scale.y+.02)/2,0),{warna}),{x,y:y+t.scale.y/2,z,rx},{tetap,induk})
+  t.position.set(0,0,.026);g.add(t)
+  return {g,ganti:n=>t.ganti(n)}
+}
+/** Papan gelap tegak untuk gambar yang menyala. */
+export const papanGelap=(P,l,t,z,{y=0,tetap=true}={})=>P.rakit(r=>r.pasang('mainan',kotak(l,t,.08,{r:.05,ruas:2}),{z:-.1,warna:'#21436b',bahan:{pancar:'#2a5a94',terang:.3}}).pasang('kuningan',kotak(l+.1,.09,.2,{r:.03}),{z:-.06,y:-.03}),{y,z},{tetap})

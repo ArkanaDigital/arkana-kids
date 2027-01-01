@@ -17,7 +17,7 @@ const pulau='<svg class="muat-pulau" viewBox="0 0 60 44" aria-hidden="true"><ell
 export function akarRute(alamat,boleh=()=>true){
   const [,a,b,c]=alamat.split('/'),bonus=(...x)=>['/bonus/bonus.mjs','/bonus/bonus.css',...x]
   if(a==='jelajah'){
-    const isi={S:['lab'],T:['bengkel'],F:['final'],B:['bahasa'],R:['karya','karya-soal-ruang','karya/'+b.toLowerCase()]}[b?.[0]]||['kisah']
+    const isi={S:['lab'],T:['bengkel'],F:['final'],B:['bahasa'],R:['karya','karya-soal-ruang','karya/'+b.toLowerCase()],L:['karya','karya-soal-ipa','karya/'+b.toLowerCase()]}[b?.[0]]||['kisah']
     return ['/jalur/jalur.mjs',...isi.map(n=>'/jalur/'+n+'.mjs'),...(/^[SFT]/.test(b)?[]:bonus('/bonus/dunia.mjs'))]
   }
   if(/^(ipa|tauhid|bahasa|ruang|tilawah|lembar|tanda|jurnal)$/.test(a)&&(a!=='jurnal'||b))return ['/jalur/jalur.mjs']
