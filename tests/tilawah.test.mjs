@@ -7,7 +7,7 @@ import {ayat,ayatAsma} from '../web/petualangan/tanda-ayat.mjs'
 import {tanda,tandaMain,bismillah} from '../web/petualangan/tanda.mjs'
 import {ayatHtml} from '../web/petualangan/kartu.mjs'
 import {rujukan} from '../web/jalur/tauhid-sumber.mjs'
-import {rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
+import {rujukanKarya,rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url))
 const manifest=JSON.parse(read('audio/tilawah.json'))
@@ -63,7 +63,7 @@ test('Semua rujukan, ayat pengiring, paket episode dan paket tiga jalur memakai 
     if(t.asma)cek(ayatAsma(t.asma),packs[id])
   }
   for(const [id,p] of Object.entries(JSON.parse(read('web/jalur/paket.json')))){
-    for(const a of (rujukanTauhid[id]||rujukan[id.slice(0,2)])[0])cek(a,p)
+    for(const a of (rujukanKarya[id]||rujukanKarya[id[0]]||rujukanTauhid[id]||rujukan[id.slice(0,2)])[0])cek(a,p)
   }
   assert.deepEqual([utama.size,cakupan.size,dipakai.size],[106,131,83])
   assert.equal(rekaman({nomorSurah:112,ayat:'1–4'}).file,'112-1-4')

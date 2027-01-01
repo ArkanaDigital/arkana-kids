@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {karya} from '../web/jalur/karya-isi.mjs'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {awal,langkah,meja,pulih,tutup} from '../web/jalur/bengkel-model.mjs'
@@ -120,8 +121,8 @@ test('T6 dua gangguan dan dua status dermaga dapat diselesaikan dari pos dengan 
 })
 
 test('52 Tanda setelah kegiatan, sumber pendamping dapat dibaca luring tanpa penilaian atau tilawah sintetis',()=>{
-  // Game Tauhid dan kisah memakai kartunya sendiri, diuji di kisah.test.mjs.
-  const lama=ids.filter(id=>!jenisTauhid[id[0]])
+  // Game Tauhid, kisah dan karya memakai kartunya sendiri, diuji di kisah.test.mjs dan karya.test.mjs.
+  const lama=ids.filter(id=>!jenisTauhid[id[0]]&&!karya[id])
   assert.equal(lama.length,52)
   assert.equal(Object.keys(pelajaran).length,7)
   for(const id of lama){

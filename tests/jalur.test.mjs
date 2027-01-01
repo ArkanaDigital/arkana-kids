@@ -12,7 +12,7 @@ import jsQR from '../web/vendor/jsQR.js'
 const file=path=>new URL('..'+path,import.meta.url)
 const json=path=>JSON.parse(readFileSync(file(path),'utf8'))
 test('Setiap QR dan kode membuka tepat satu kegiatan. Tidak bisa membuka alamat sembarang',()=>{
-  assert.equal(new Set(ids).size,73)
+  assert.equal(new Set(ids).size,80)
   assert.deepEqual(Object.keys(codes),ids)
   for(const id of ids){
     const bytes=Buffer.from(codes[id],'base64')
@@ -116,14 +116,14 @@ test('Satu sumber sesuai peran untuk tiap ujaran, durasi sesuai dan klip yang di
     assert(!live.includes('"voices/'+id+'"'))
   }
 })
-test('Paket memuat adegan, efek dan suara kegiatan, ukuran selalu cocok',()=>{
+test('Paket memuat adegan, efek dan suara kegiatan, ukuran selalu cocok',async()=>{
   const manifest=json('/web/jalur/paket.json')
   assert.deepEqual(Object.keys(manifest),ids)
   for(const id of ids){
-    const pack=paketJalur(id)
+    const pack=await paketJalur(id)
     assert.deepEqual(manifest[id],pack,id)
     // Panggung 3D dan potret kartunya ikut diunduh supaya tampilan offline sama dengan daring.
-    for(const path of ['/vendor/papan-3d.mjs','/jalur/potret/'+id+'.webp',{F:'/jalur/final-dunia.mjs',B:'/bonus/dunia.mjs',A:'/bonus/dunia.mjs',N:'/bonus/dunia.mjs',H:'/bonus/dunia.mjs'}[id[0]]||'/jalur/panggung.mjs'])assert(pack.files.includes(path),id+' '+path)
+    for(const path of ['/vendor/papan-3d.mjs','/jalur/potret/'+id+'.webp',{F:'/jalur/final-dunia.mjs',B:'/bonus/dunia.mjs',R:'/bonus/dunia.mjs',A:'/bonus/dunia.mjs',N:'/bonus/dunia.mjs',H:'/bonus/dunia.mjs'}[id[0]]||'/jalur/panggung.mjs'])assert(pack.files.includes(path),id+' '+path)
     assert.equal(pack.files.includes('/jalur/alat-bengkel.mjs'),id[0]==='T')
     // Nama rekaman suku kata dan efek boleh memuat "kunci" atau "api".
     assert(!pack.files.some(p=>/api|kunci|\.json/.test(p)&&!p.startsWith('/assets/voices/')))

@@ -142,7 +142,7 @@ async function episode(id,download,port){
 // On the very first visit a page loads its modules before this worker controls it.
 self.addEventListener('message',event=>{
   const {data}=event
-  if(/^(?:Y89|E(?:0[1-9]|[1-3]\d|4[0-2])|S[0-6]-[FBKE]|F[4-6]|[TANH][0-6]|B[0-6]-[KD])$/.test(data?.episode)&&event.ports?.[0]){
+  if(/^(?:Y89|E(?:0[1-9]|[1-3]\d|4[0-2])|S[0-6]-[FBKE]|F[4-6]|[TANHR][0-6]|B[0-6]-[KD])$/.test(data?.episode)&&event.ports?.[0]){
     event.waitUntil(episode(data.episode,data.download===true,event.ports[0]))
     return
   }

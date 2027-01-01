@@ -67,7 +67,7 @@ export const babak=P=>[async s=>{
 },async s=>{
   const {D,M,tegak}=P,g0=P.isi.babak[2].soal[0].muatan,total=g0.reduce((a,m)=>a+m[1],0),U=360/total,w=['#3f83cf','#e2553d','#f3b83a','#8d66cf'],R=.98,y=tegak?1.72:1.24,x0=tegak?0:-.75,z=-.6
   const T=P.sekali(mulai=>{
-    P.bingkai(tegak?[[-1.45,0,.5],[1.45,0,.5],[-1.4,2.9,-.7],[1.4,2.9,-.7]]:[[-2.3,0,.5],[2.3,0,.5],[-2.2,2.4,-.7],[2.2,2.4,-.7]],{angkat:tegak?14:11})
+    P.bingkai(tegak?[[-1.45,0,1.35],[1.45,0,1.35],[-1.4,3.05,-.7],[1.4,3.05,-.7]]:[[-2.3,0,.3],[2.3,0,.3],[-2.2,2.65,-.7],[2.2,2.65,-.7]],{angkat:tegak?14:11})
     D.tokoh.kila.akar.visible=D.tokoh.tera.akar.visible=false;P.sisaBabak(()=>{D.tokoh.kila.akar.visible=D.tokoh.tera.akar.visible=true})
     P.rakit(r=>{r.pasang('kayu',tabung(R+.1,R+.1,.1,{sisi:60}).rotateX(PI/2),{z:-.14}).pasang('mainan',tabung(R+.02,R+.02,.05,{sisi:60}).rotateX(PI/2),{z:-.08,...putih})
       for(let i=0;i<total;i++)r.pasang('mainan',kotak(.014,i%6?.06:.12,.02,{r:0}).translate(0,R+.01,0),{z:-.03,rz:i*U*PI/180,warna:'#24435c'})

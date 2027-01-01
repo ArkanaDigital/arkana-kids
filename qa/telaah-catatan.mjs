@@ -57,6 +57,7 @@ export const catatan={
   pulau:'Bedakan kubus yang tersembunyi dari pandangan dengan makna gaib. Jangan meminta anak mengungkap amal pribadinya.',
   bismillah:'Pastikan basmalah Al-Fatihah berdiri sendiri dan tidak dibaca dua kali bersama pembuka surah.',
   'doa.safar':'Tandai batas bagian doa berkendara dalam 43:13. Periksa sambungannya dengan 43:14 dan riwayat perjalanan Muslim 1342.',
+  R:'Tinjau kaitan Al-Qamar 49 tentang ukuran dengan pelajaran bentuk, sudut dan data. Ayat ini menjadi pengingat, bukan dasar perhitungannya.',
   A0:'Pastikan anak menangkap bahwa hujan dan tumbuhan dari Allah, sedangkan menanam dan menyiram adalah usaha. Cocokkan doa turun hujan dengan Bukhari 1032.',
   A1:'Periksa jawaban untuk pertanyaan siapa yang menciptakan Allah. Allah tidak diciptakan, dan benda buatan manusia tetap berasal dari ciptaan-Nya.',
   A2:'Periksa pembagian syukur dengan hati, ucapan dan perbuatan serta contohnya untuk anak.',

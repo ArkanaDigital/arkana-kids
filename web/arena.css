@@ -332,3 +332,15 @@ body[data-view=game] #utama{width:100%;max-width:none;padding:0}
 /* Peta di layar sedang dan rebah: tombol "Main" di dalam kartu tidak muat bertiga. */
 @media(max-width:1500px){#utama .map .play-links:has(.yard-link)>a{flex:1 1 0;min-width:0;justify-content:center}#utama .map .play-links:has(.yard-link)>a b{display:none}}
 @media(max-width:360px),(max-height:500px){.yard-link img{width:28px;height:28px}#utama .map .play-links:has(.yard-link)>a{padding:4px;gap:4px}#utama .map .play-links:has(.yard-link) :is(.cover-art,img){width:28px;height:28px}}
+.ruang-link{background:linear-gradient(125deg,#6b4bb0,#8a67cf 60%,#a98be3)}
+.ruang-link:hover{background:#6b4bb0}
+.ruang-link img{width:58px;height:44px;flex:none;border-radius:13px;object-fit:cover}
+.ruang-link span:not(.cover-art){color:#f1ebff}
+@media(max-width:700px) and (orientation:portrait){
+ #utama .map .play-links:has(.ruang-link){display:grid;grid-template-columns:1fr 1fr;gap:5px 7px}
+ #utama .map .play-links:has(.ruang-link)>a{min-height:36px;justify-content:flex-start;padding:3px 8px;gap:8px}
+ #utama .map .play-links:has(.ruang-link) :is(.cover-art,img){width:28px;height:28px}
+ #utama .map .play-links:has(.ruang-link) strong{font-size:clamp(13px,3.9vw,16px);line-height:1;white-space:nowrap}
+}
+@media(max-height:500px){.ruang-link img{width:28px;height:28px}#utama .map .play-links:has(.ruang-link) strong{font-size:14px;line-height:1.1}}
+@media(max-width:1500px){#utama .map .play-links:has(.ruang-link) :is(.arena-link>span:not(.cover-art),.cube-open span span){display:none}}

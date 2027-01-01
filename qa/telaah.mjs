@@ -11,7 +11,9 @@ import {ids} from '../web/jalur/progres.mjs'
 import {hadis,pelajaran,rujukan,suaraTanda,panel} from '../web/jalur/tauhid-sumber.mjs'
 import {jenisTauhid,tauhid} from '../web/jalur/tauhid-isi.mjs'
 import {barisTanda} from '../web/jalur/tauhid-suara.mjs'
-import {namaRiwayat,rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
+import {namaRiwayat,rujukanKarya,rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
+import {jenisKarya,karya} from '../web/jalur/karya-isi.mjs'
+import {barisKarya} from '../web/jalur/karya-suara.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
 import {units} from '../web/jalur/lab-data.mjs'
 import {bahasa} from '../web/jalur/bahasa-isi.mjs'
@@ -99,7 +101,7 @@ export function inventaris(){
   const entri=[]
   const tambah=(id,kelompok,judul,data)=>{
     const baris={id,kelompok,judul,ayat:[],audio:[],...data,
-      fokus:catatan[id]||catatan[id.slice(0,2)],tambahan:tambahan[id]}
+      fokus:catatan[id]||catatan[id.slice(0,2)]||catatan[id[0]],tambahan:tambahan[id]}
     baris.tilawah=baris.ayat.map(bacaan)
     if(!baris.fokus||!judul)throw Error('Panduan belum tersedia '+id)
     entri.push({...baris,versi:sidik(baris)})
@@ -126,6 +128,12 @@ export function inventaris(){
       const t=tauhid[id],[ayat,riwayat=[]]=rujukanTauhid[id]
       const audio=['pesan','tanya'].map(k=>barisTanda(id+'-'+k)).filter(b=>b.clip).map(({clip,role,text})=>klip(clip.replace(/^voices\//,''),role,text))
       tambah(id,jenisTauhid[id[0]],t.title,{ayat,audio,pendamping:[t.pesan,t.tanya,t.home,riwayat.length&&'Riwayat: '+riwayat.map(namaRiwayat).join(', ')+'.'].filter(Boolean).join(' ')})
+      continue
+    }
+    if(karya[id]){
+      const t=karya[id],[ayat]=rujukanKarya[id]||rujukanKarya[id[0]]
+      const audio=['pesan','tanya'].map(k=>barisKarya(id+'-'+k)).filter(b=>b.clip).map(({clip,role,text})=>klip(clip.replace(/^voices\//,''),role,text))
+      tambah(id,jenisKarya[id[0]],t.title,{ayat,audio,pendamping:[t.pesan,t.tanya,t.home].join(' ')})
       continue
     }
     const [ayat,refs=[]]=rujukan[id.slice(0,2)]

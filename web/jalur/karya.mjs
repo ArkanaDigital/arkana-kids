@@ -13,7 +13,7 @@ export async function mount(alat,L,ctx){
   const [game,isi]=await Promise.all([import('./karya/'+id.toLowerCase()+'.mjs'),ambilSoal(id)])
   if(signal.aborted)return
   const opsi=game.panggung({tegak,rendah})
-  const D=await alat.dunia(L,{suasana:'pagi',longgar:1.01,aman:aman(118,opsi.bawah||96),...opsi})
+  const D=await alat.dunia(L,{suasana:'pagi',longgar:1.01,aman:aman(innerWidth<350?140:118,opsi.bawah||96),...opsi})
   if(!D)return
   const {M}=D,semua=isi.babak.flatMap((b,k)=>b.soal.map((s,n)=>({...s,k,n})))
   let ke=semua[ctx.state.soal]?ctx.state.soal:0,mati=false,aksi=null,ucapan=0,lanjut=null,sisa=[],sisaBabak=[],sentuh=0,contohKini=null

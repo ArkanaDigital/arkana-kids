@@ -10,7 +10,7 @@ const hitung=arr=>new Set(arr).size
 const jumlahAyat=arr=>hitung(arr.flatMap(a=>a.arab.map((_,i)=>a.nomorSurah+':'+(parseInt(a.ayat,10)+i))))
 
 test('telaah mencakup 51 kartu, kedua doa, semua jalur dan enam indeks hadis',()=>{
-  assert.equal(entri.length,132)
+  assert.equal(entri.length,139)
   assert.equal(hitung(entri.map(e=>e.id)),entri.length)
   assert.equal(entriLama.length,51)
   assert.equal(entriLama.filter(e=>e.asma).length,15)

@@ -22,16 +22,16 @@ function buat(isi={},kunci=false){
 }
 const datar=p=>p.flatMap(x=>x.isi)
 
-test('tiap kelas punya 31 atau 32 kegiatan, dan semua isi aplikasi muncul tepat sekali',()=>{
+test('tiap kelas punya 32 atau 33 kegiatan, dan semua isi aplikasi muncul tepat sekali',()=>{
   const c=buat(),semua=[]
   for(let g=0;g<7;g++){
     const p=rekap(c,g),kelas=datar(p.filter(x=>x.id!=='halaman'))
     assert.deepEqual(p.map(x=>x.id),['math','tualang','main','ipa','tauhid','bahasa','halaman'])
-    assert.equal(kelas.length,g<4?31:32)
+    assert.equal(kelas.length,g<4?32:33)
     semua.push(...kelas)
   }
-  assert.equal(semua.length,220)
-  assert.equal(new Set(semua.map(k=>k.id)).size,220)
+  assert.equal(semua.length,227)
+  assert.equal(new Set(semua.map(k=>k.id)).size,227)
   assert.deepEqual(semua.map(k=>k.id).filter(id=>ids.includes(id)).sort(),[...ids].sort())
   const g4=new Set(semua.map(k=>k.id).filter(id=>/^bab-[456]/.test(id))),bonus=rekap(c,0).at(-1).isi
   assert.deepEqual(bonus.map(k=>k.id),[...pintu,'dua','neraca'])
@@ -47,7 +47,7 @@ test('tiap kelas punya 31 atau 32 kegiatan, dan semua isi aplikasi muncul tepat 
 test('simpanan kosong: tidak ada lampu, dan yang terkunci punya alasan serta jalan keluar',()=>{
   const p=rekap(buat(),4),h=Object.fromEntries(p.map(x=>[x.id,x.hitung]))
   assert.equal(datar(p).filter(k=>k.status==='selesai'||k.status==='sedang').length,0)
-  assert.deepEqual([h.math.belum,h.tualang.belum,h.tualang.terkunci,h.main.belum,h.ipa.terkunci,h.halaman.terkunci],[6,1,5,9,1,31])
+  assert.deepEqual([h.math.belum,h.tualang.belum,h.tualang.terkunci,h.main.belum,h.ipa.terkunci,h.halaman.terkunci],[7,1,5,9,1,31])
   for(const k of datar(p).filter(k=>k.status==='terkunci'))assert(k.alasan.length>10&&k.alasan.length<70&&(k.ke||k.tombol==='Cari kegiatan'),k.id)
   const kado=p.at(-1).isi[0]
   assert.deepEqual([kado.ke,kado.tombol],['#/halaman','Buka kado'])

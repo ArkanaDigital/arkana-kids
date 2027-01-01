@@ -17,7 +17,7 @@ R4:['Pabrik Kotak','Melipat jaring-jaring menjadi kubus, membangun dari tampak d
   'Kotak yang sama bisa terlihat berbeda dari depan, atas, dan samping.','Kalau kardus susu dibuka, seperti apa bentuk datarnya?',
   'Buka satu kardus bekas di lipatannya dan ratakan. Hitung sisinya, lalu lipat kembali. Anak boleh menggambar jaring-jaring lain dan mencobanya dengan kertas.'],
 R5:['Menara Sinar','Mengukur sudut dengan busur derajat, mencari sudut pada garis lurus dan segitiga, lalu menimbang peluang.',
-  'Sudut pada garis lurus berjumlah 180 derajat. Ketiga sudut segitiga juga berjumlah 180 derajat.','Kejadian apa besok yang pasti, dan apa yang baru mungkin?',
+  'Sudut pada garis lurus berjumlah seratus delapan puluh derajat. Ketiga sudut segitiga juga sama.','Kejadian apa besok yang pasti, dan apa yang baru mungkin?',
   'Gunting segitiga dari kertas, sobek ketiga sudutnya, lalu rapatkan. Ketiganya membentuk garis lurus. Untuk peluang, pakai kancing warna di dalam kantong, tanpa taruhan.'],
 R6:['Peta Empat Penjuru','Membaca koordinat empat kuadran, menggeser dan mencerminkan pulau, lalu membaca diagram lingkaran dan peluang.',
   'Dua angka cukup untuk menunjukkan satu tempat di peta.','Bagaimana caramu menjelaskan letak rumahmu kepada teman?',

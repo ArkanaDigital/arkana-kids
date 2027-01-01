@@ -59,7 +59,7 @@ export const babak=P=>[async s=>{
     const nampan=[['#3f83cf',true],['#ef8b3b',false]].map(([w,gulir],i)=>{
       const x=i?X*.62:-X*.62
       P.rakit(r=>r.pasang('mainan',tabung(.56,.52,.08,{sisi:40}),{warna:w}).pasang('mainan',tabung(.46,.46,.02,{sisi:36}),{y:.08,warna:'#fff6e4'}),{x,z:1.45},{tetap:true})
-      P.tulis(gulir?'menggelinding':'diam',[x,.12,2.08],{tetap:true,rx:-PI/2+.5,tinggi:.21,warna:'#12344a'})
+      P.tulis(gulir?'menggelinding':'diam',[x,.12,2.08],{tetap:true,rx:-PI/2+.5,tinggi:tegak?.16:.21,warna:'#12344a'})
       return {gulir,di:[x,.1,1.45],x}
     })
     return {nampan}

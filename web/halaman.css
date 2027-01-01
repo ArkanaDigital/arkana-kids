@@ -112,7 +112,7 @@ body .mast{height:55px;min-height:0;gap:10px;flex-wrap:nowrap;padding:0}
  .map .grades{gap:5px}
  .map .grades button{font-size:16px;border-radius:12px}
  .map .grades button span{display:none}
- #utama .chapter-grid{--cols:1;--row-min:88}
+ #utama .chapter-grid{--cols:1;--row-min:84}
  #utama .chapter-grid .chapter{grid-template-columns:24% minmax(0,1fr) auto;gap:12px;padding:5px 13px 5px 6px}
  .chapter-grid .chapter h3{font-size:16px;margin:1px 0}
  .chapter-grid .chapter .step-row{font-size:12px}

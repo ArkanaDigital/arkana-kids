@@ -84,7 +84,7 @@ export const babak=P=>[async s=>{
     let kini0=null
     D.usap={mulai(){kini0=kena();return !!kini0},lepas(){if(kini0&&kena()===kini0)ketuk(kini0);kini0=null}}
     P.sisa(()=>{D.usap=null})
-    const terlihat=p=>{const n=kini[p.b][p.k],t=.12+n*(U-.03);for(const [a,b,c] of [[0,t,0],[-.3,t,-.3],[-.3,t,.3],[.3,t,.3],[.3,t,-.3]]){const q=new P.Vector3(X(p.k)+a*U,b,Z(p.b)+c*U),[x,y]=D.diLayar(q);D.bidik({clientX:x,clientY:y});if(kena()===p)return q}return null}
+    const terlihat=p=>{const n=kini[p.b][p.k],t=.12+n*(U-.03);for(const [a,b,c] of [...n?[[0,.3,.47],[.47,.3,0]]:[],[0,t,0],[-.3,t,-.3],[-.3,t,.3],[.3,t,.3],[.3,t,-.3]]){const q=new P.Vector3(X(p.k)+a*U,b,Z(p.b)+c*U),[x,y]=D.diLayar(q);D.bidik({clientX:x,clientY:y});if(kena()===p)return q}return null}
     const cari=ya=>{if(!usai)for(const p of petak)if((kini[p.b][p.k]!==s.tumpuk[p.b][p.k])===ya){const q=terlihat(p);if(q)return {dari:q}}return null}
     return {langkah:()=>cari(true),keliru:()=>cari(false)}
   })

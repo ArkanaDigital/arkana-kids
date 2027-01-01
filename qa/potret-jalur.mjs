@@ -99,6 +99,37 @@ await Promise.all([0,1,2].map(async()=>{
     await page.close()
   }
 }))
+// Game Ruang dipotret saat salah satu soalnya baru dibuka, dengan beberapa langkah sudah dikerjakan supaya bendanya tampak.
+const mulai={R0:[0,0],R1:[2,3],R2:[2,3],R3:[5,2],R4:[1,0],R5:[0,0],R6:[6,0]}
+const karya=Object.keys(mulai).filter(id=>!pilih.length||pilih.includes(id))
+await Promise.all([0,1,2].map(async()=>{
+  for(let id;(id=karya.shift());){
+    const [soal,maju]=mulai[id],page=await browser.newPage({viewport:{width:960,height:600},serviceWorkers:'block'})
+    page.on('pageerror',e=>{throw e})
+    await page.addInitScript(([id,soal])=>{localStorage.setItem('arkana.ja1.sound.v1',JSON.stringify({teacher:false,effects:false}));localStorage.setItem('arkana.jalur.v1.'+id,JSON.stringify({v:1,state:{soal},done:false,variant:0}))},[id,soal])
+    await page.goto('http://127.0.0.1:'+server.address().port+'/?uji&mutu=hemat#/jelajah/'+id)
+    for(let n=0;n<=maju;n++){
+      const l=await (await page.waitForFunction(()=>!document.querySelector('.bn-tunggu')&&document.querySelector('.bn canvas')?.bonus?.game?.langkah?.(),null,{timeout:60000})).jsonValue()
+      if(n===maju)break
+      if(l.ke){await page.mouse.move(...l.dari);await page.mouse.down();await page.mouse.move(...l.ke,{steps:6});await page.mouse.up()}else await page.mouse.click(...l.dari)
+      await page.waitForTimeout(1500)
+    }
+    await page.addStyleTag({content:'.bn>:not(canvas):not(:has(canvas)){display:none!important}'})
+    await page.waitForTimeout(2500)
+    const foto=(await page.locator('.bn canvas').first().screenshot()).toString('base64')
+    const url=await page.evaluate(async foto=>{
+      const g=new Image()
+      g.src='data:image/png;base64,'+foto
+      await g.decode()
+      const c=document.createElement('canvas')
+      c.width=640;c.height=400
+      c.getContext('2d').drawImage(g,0,0,640,400)
+      return c.toDataURL('image/webp',.82)
+    },foto)
+    writeFileSync(new URL(id+'.webp',tujuan),Buffer.from(url.split(',')[1],'base64'))
+    await page.close()
+  }
+}))
 await browser.close()
 server.close()
 console.log('Potret tersimpan')

@@ -13,7 +13,8 @@ import {voiceClips} from '../web/voice-map.mjs'
 import {ids} from '../web/jalur/progres.mjs'
 import {lines} from '../web/jalur/dialog.mjs'
 import {bahasa,kunciKata} from '../web/jalur/bahasa-isi.mjs'
-import {rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
+import {rujukanKarya,rujukanTauhid} from '../web/jalur/tauhid-dalil.mjs'
+import {ambilSoal,barisKarya} from '../web/jalur/karya-suara.mjs'
 import {barisTanda} from '../web/jalur/tauhid-suara.mjs'
 import {urai} from '../web/jalur/kisah-langkah.mjs'
 import {pintu} from '../web/bonus/daftar.mjs'
@@ -40,9 +41,9 @@ function summary(files){
   return {bytes,files:[...files].sort()}
 }
 
-export function paketJalur(id){
+export async function paketJalur(id){
   if(!ids.includes(id))throw Error('Kode tidak dikenal')
-  const type={F:'final',S:'lab',T:'bengkel',B:'bahasa'}[id[0]]||'kisah',penuh=['bahasa','kisah'].includes(type)
+  const type={F:'final',S:'lab',T:'bengkel',B:'bahasa',R:'karya'}[id[0]]||'kisah',penuh=['bahasa','kisah','karya'].includes(type)
   const files=new Set(['/assets/naskh.woff2',penuh?'/bonus/bonus.css':'/jalur/'+(type==='bengkel'?'tauhid':type)+'.css'])
   const modul=collect(files)
   modul('/jalur/'+type+'.mjs')
@@ -58,8 +59,13 @@ export function paketJalur(id){
     for(const n of new Set(['plup','taruh','klik','balok','pegas',...(langkah.some(l=>l.apa==='hujan')?['hujan']:[]),...langkah.filter(l=>l.jenis==='tambah'||l.jenis==='pilah').flatMap(l=>l.benda?[l.benda]:l.barang.map(b=>b.benda)).map(bunyiUntuk)]))files.add('/assets/voices/sfx-'+n+'.mp3')
     for(const {clip} of [...ucapan,barisTanda(id+'-pesan'),barisTanda(id+'-tanya')])if(clip)files.add('/assets/'+clip+'.mp3')
   }
+  if(type==='karya'){
+    modul('/jalur/karya/'+id.toLowerCase()+'.mjs');modul('/jalur/karya-soal-ruang.mjs')
+    for(const f of [...files].filter(f=>/^\/jalur\/(karya|robot)/.test(f)))for(const [,isi] of readFileSync(new URL(f.slice(1),root),'utf8').matchAll(/bunyi\.main\(([^)]*)/g))for(const [,n] of isi.matchAll(/'([a-z]+)'/g))files.add('/assets/voices/sfx-'+n+'.mp3')
+    for(const {clip} of [...Object.values((await ambilSoal(id)).baris),barisKarya(id+'-pesan'),barisKarya(id+'-tanya')])if(clip)files.add('/assets/'+clip+'.mp3')
+  }
   files.add('/jalur/potret/'+id+'.webp')
-  for(const a of (rujukanTauhid[id]||rujukan[id.slice(0,2)])[0])files.add(audio(rekaman(a).file))
+  for(const a of (rujukanKarya[id]||rujukanKarya[id[0]]||rujukanTauhid[id]||rujukan[id.slice(0,2)])[0])files.add(audio(rekaman(a).file))
   const kataB=new Set(type==='bahasa'&&id[3]==='K'?bahasa[id].babak.flatMap(b=>b[0].map(t=>kunciKata(id,t))):[])
   // Keempat meja satu kelas berbagi percakapan, catatan dan penutup.
   for(const [key,{clip}] of Object.entries(lines)){
@@ -145,7 +151,7 @@ if(import.meta.url===pathToFileURL(process.argv[1]).href){
   const semua=summary(Object.keys(sidik).map(audio))
   const integrity=Object.fromEntries(Object.entries(sidik).map(([file,hex])=>[audio(file),'sha256-'+Buffer.from(hex,'hex').toString('base64')]))
   writeFileSync(new URL('petualangan/tilawah.json',root),JSON.stringify({Y89:semua,integrity})+'\n')
-  const jalur=Object.fromEntries(ids.map(id=>[id,paketJalur(id)]))
+  const jalur=Object.fromEntries(await Promise.all(ids.map(async id=>[id,await paketJalur(id)])))
   writeFileSync(new URL('jalur/paket.json',root),JSON.stringify(jalur)+'\n')
   const daftar={}
   for(const id in episode)daftar[id]=await paket(id)
