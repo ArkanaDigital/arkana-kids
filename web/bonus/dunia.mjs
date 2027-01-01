@@ -68,6 +68,7 @@ function bangunHalaman(M,S,{hias=true,lapang}={}){
 export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[-2.5,0,1.3],[2.5,0,1.3],[-2.6,1.7,-1.4],[2.6,1.7,-1.4]],angkat=24,longgar=1.04,rebah,aman=()=>({}),polos=false,hilang,hias=true,lapang,latar=true,kilat=false}={}){
   const uji=modeUji(),S=suasana[nama]||nama,diam=matchMedia('(prefers-reduced-motion:reduce)').matches
   const M=buatMesin(canvas,{mutu:uji?.mutu||pilihMutu(),uji,diam,hilang})
+  M.seratRapat=true
   if(uji)M.laju=uji.laju
   try{
     const kam=buatKamera(M),angka=buatAngka(M)
@@ -137,7 +138,14 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
     }
     let jari=null,pegang=null,jauh=0,pulang,usap=null
     const mula=new Vector2(),kini=new Vector2(),muka=new Plane()
-    const lepasCincin=()=>{pegang?.cincin?.removeFromParent()}
+    // Benda yang dipegang melayang di atas bayangannya, dan tokoh yang menonton menoleh mengikutinya.
+    const teduhan=M.pendar({warna:'#141a22',kuat:.6,teduh:true})
+    let menoleh=null
+    const menonton=p=>{
+      menoleh??=Object.entries(tokoh).filter(([n,t])=>n!=='lipat'&&t.akar.visible).map(([,t])=>[t,t.akar.rotation.y])
+      for(const [t] of menoleh)t.lihat(p)
+    }
+    const lepasCincin=()=>{pegang?.cincin?.removeFromParent();pegang?.teduh?.removeFromParent();for(const [t,h] of menoleh||[])t.aturHadap(h);menoleh=null}
 
     function mulaiTarik(){
       const {g,o,titik}=pegang,t=o.tarik
@@ -147,6 +155,10 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
       else muka.set(new Vector3(0,1,0),-titik.y)
       pegang.selisih=g.parent.localToWorld(g.position.clone()).sub(titik)
       if(t.bidang!=='layar'&&!t.polos){const m=pegang.cincin=new Mesh(bidang,cincinPilih);m.renderOrder=3;m.userData.tanpaPeta=true;m.scale.setScalar(.6*(g.scale.x||1));M.adegan.add(m)}
+      if(t.bidang!=='layar'){
+        const k=kotakBenda.setFromObject(g),m=pegang.teduh=new Mesh(bidang,teduhan)
+        m.scale.set((k.max.x-k.min.x)*.7,1,(k.max.z-k.min.z)*.8);m.position.y=pegang.awal.y+.025;m.renderOrder=3;m.userData.tanpaPeta=true;M.adegan.add(m)
+      }
       M.gerak.hentikan?.(g)
       t.mulai?.(pegang)
     }
@@ -161,6 +173,8 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
       if(t.gerak)t.gerak(p,e,pegang);else g.position.copy(p)
       pegang.p=p
       if(pegang.cincin){pegang.cincin.position.set(p.x,awal.y+.03,p.z)}
+      if(pegang.teduh){pegang.teduh.position.x=g.position.x;pegang.teduh.position.z=g.position.z}
+      menonton(g.parent.localToWorld(v.copy(g.position)))
       M.bangun(1.5)
     }
     function lepasTarik(e){

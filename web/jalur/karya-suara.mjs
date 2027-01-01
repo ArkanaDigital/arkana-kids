@@ -4,7 +4,7 @@ import {karya} from './karya-isi.mjs'
 const paket={R:()=>import('./karya-soal-ruang.mjs'),L:()=>import('./karya-soal-ipa.mjs')}
 const peran={K:'kila',T:'tera',L:'lipat',G:'guru'}
 /** Paket yang suaranya sudah direkam. Selain itu kalimatnya tampil sebagai teks dengan waktu membaca. */
-const terekam=new Set(['R'])
+const terekam=new Set(['R','L'])
 /** Kode yang kalimatnya berubah dan belum direkam ulang. */
 const belum=new Set([])
 export const ujaran=(kode,teks)=>({kode,role:peran[teks[0]],text:teks.slice(2),...(terekam.has(kode[0])&&!belum.has(kode)?{clip:'voices/karya-'+kode}:{})})

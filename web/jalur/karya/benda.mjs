@@ -1,17 +1,11 @@
 // Benda kecil untuk game IPA lanjutan. Semuanya berdiri di y=0 dan muat dalam kotak kira-kira 0,55.
-import {bola,bubut,cincin,kotak,lengkungProfil,pahat,tabung,tali,batu,papan} from '../../petualangan/mesin/bentuk.mjs'
+import {bola,bubut,cincin,helai,kotak,lengkungProfil,pahat,tabung,tali,batu,papan} from '../../petualangan/mesin/bentuk.mjs'
 
 const {PI,cos,sin}=Math,TAU=PI*2
-/** Helai daun melengkung: pangkal di (0,0,0), ujung sejauh p, naik setinggi t. */
-export const helai=(p=.4,l=.07,t=.15)=>{
-  const g=bola(1,{sisi:14}).translate(0,-1,0).scale(p/2,.012,l).translate(p/2,0,0),a=g.attributes.position
-  for(let i=0;i<a.count;i++){const x=a.getX(i)/p;a.setY(i,a.getY(i)+t*sin(x*PI*.8)-.02*Math.abs(a.getZ(i)/l))}
-  g.computeVertexNormals();return g
-}
 const model={
   bunga(r){
-    r.pasang('daun',tali([[0,0,0],[.02,.2,.01],[-.01,.42,.03]],{r:.022,sisi:8,ruas:12}),{warna:'#4f9a45'})
-    for(const s of [-1,1])r.pasang('daun',helai(.24,.06,.1),{y:.1+.05*s,ry:s*1.2+.3,warna:'#66b04f'})
+    r.pasang('daun',tali([[0,0,0],[.035,.16,.01],[.02,.3,.02],[-.01,.44,.03]],{r:.026,sisi:8,ruas:14,lancip:.65}),{warna:'#4f9a45'})
+    for(const s of [-1,1])r.pasang('daun',helai(.27,.062,.13),{y:.1+.05*s,ry:s*1.2+.3,warna:'#66b04f'})
     for(let i=0;i<8;i++)r.pasang('mainan',bola(.085,{sisi:12}).translate(0,-.085,0),{x:.15*cos(TAU*i/8),y:.45+.15*sin(TAU*i/8),z:.05,sz:.35,warna:i%2?'#f2779a':'#f58fae'})
     r.pasang('mainan',bola(.08,{sisi:14}).translate(0,-.08,0),{y:.45,z:.075,sz:.6,warna:'#f7c52f'})
   },

@@ -47,6 +47,8 @@ const rows=[
   ['S6-K','Pelindung kapal','Year 5 • Properties and changes of materials','Apa yang terjadi pada baja lembap?','Pada contoh ini baja lembap yang terkena udara lebih berkarat. Karat adalah bahan baru. Perubahan warna saja belum membuktikan terbentuknya bahan baru.','Pilih perlindungan saat udara lembap.','Lapisan pelindung terpasang pada keping baja kapal.','Bandingkan dua catatan baja di atas kertas. Cari perbedaan waktu, lapisan dan kelembapan.'],
   ['S6-E','Dua lereng teluk','P6 • Environment. Year 3 • Rocks','Apa yang terbawa air ke teluk?','Aliran membawa partikel tanah. Sebagian mengendap saat aliran melambat. Pembacaan kekeruhan sesaat tidak memberi tahu kita jumlah makhluk hidup.','Ubah jalur saat sensor tepian berubah dan tetap jemput Bak.','Tepi terlindung dan cadangan untuk menjemput Bak cukup.','Buat dua peta jalur di kertas. Beri penanda energi dan kekeruhan setiap kali kapal lewat.']
 ]
+/** Kegiatan langit yang mejanya berdiri di pelataran pada malam hari. */
+export const malam=new Set(['S3-E','S5-E'])
 export const units=Object.fromEntries(rows.map(([id,title,source,question,result,action,effect,home])=>{
   const grade=Number(id[1])
   const [story,intro,prerequisite,skill,placement]=grades[grade]

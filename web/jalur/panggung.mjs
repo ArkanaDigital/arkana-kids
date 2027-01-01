@@ -5,29 +5,12 @@ import {buatMesin,pilihMutu} from '../petualangan/mesin/inti.mjs'
 import {buatKamera} from '../petualangan/mesin/kamera.mjs'
 import {buatAngka} from '../petualangan/mesin/angka.mjs'
 import {buatPercik} from '../petualangan/mesin/percik.mjs'
-import {perakit,kotak,papan,tabung,bola,pulau,gugusKristal,batu} from '../petualangan/mesin/bentuk.mjs'
-import {krat,mercusuar,pagarTali,rumah,tiangLentera,tong} from '../petualangan/mesin/perabot.mjs'
+import {perakit,bola} from '../petualangan/mesin/bentuk.mjs'
 import {buatKila,buatTera,buatLipat} from '../petualangan/mesin/tokoh.mjs'
 import {ingatLuring,modeUji} from '../petualangan/lingkungan.mjs'
+import {bangunTempat,rona,tempat} from './tempat.mjs'
 
 const {PI,sin,min,max,hypot}=Math
-const pagi={zenit:'#2b7fce',tengah:'#74c2ec',ufuk:'#cdeaf4',bawah:'#3f97a0',awan:.18,bintang:0,cahayaLangit:1.3,nebula:['#ffffff','#bfe6ff'],
-  matahari:{putar:-46,angkat:47,warna:'#fff0d2',kuat:3.5}},
-sore={zenit:'#2b4f94',tengah:'#c98fae',ufuk:'#ffc887',bawah:'#4b7d92',awan:.3,bintang:.3,cahayaLangit:1.15,nebula:['#ff9f8a','#8f7fe0'],
-  matahari:{putar:-52,angkat:36,warna:'#ffdca6',kuat:3.8}}
-const rona={
-  pagi:{angkat:[0,.001,.006],tengah:[1.05,1.03,1],terang:[1.07,1.03,.97],jenuh:1.24,kontras:1.08},
-  senja:{angkat:[-.002,.004,.016],tengah:[1.03,1.02,1],terang:[1.05,1.01,.95],jenuh:1.12,kontras:1.05}
-}
-const cerah={warna:'#bfe3f0',cahaya:'#fff3dc'},hangat={warna:'#e3c9c4',cahaya:'#ffe2b4'}
-const tema={
-  F:{langit:pagi,kabut:cerah,rona:'pagi',taplak:'#e9ac3f',tepi:'#fff1cf'},
-  B:{langit:pagi,kabut:cerah,rona:'pagi',taplak:'#4fa66a',tepi:'#eaf6d4'},
-  K:{langit:sore,kabut:hangat,rona:'senja',taplak:'#7a61b8',tepi:'#eadfff'},
-  E:{langit:pagi,kabut:cerah,rona:'pagi',taplak:'#2f7fb4',tepi:'#dff1ff'},
-  T:{langit:sore,kabut:hangat,rona:'senja',taplak:'#25808a',tepi:'#ffe9b8'}
-}
-
 // Dipakai bersama oleh semua petak, jadi tidak ikut dibuang saat isi meja berganti.
 const bidang=new PlaneGeometry(2,2).rotateX(-PI/2),bidangTegak=new PlaneGeometry(2,2)
 
@@ -127,50 +110,18 @@ function perkakas(M,ke,{sebelum,aksi,coba,tangan}){
   return K
 }
 
-function duniaMeja(M,T){
-  M.aturLangit({...T.langit,biji:5,pantulTanah:'#d9b98c',kabut:{jauh:.005,rendah:.005,surut:.4,mulai:16,...T.kabut}})
-  M.aturAir({y:-1.75,pusat:[0,-14],petak:52,dangkal:'#4fc4bb',dalam:'#1c6f8c',ombak:.55,jernih:.9})
-  const R=perakit(M)
-  // Meja kerja dari lima papan tebal, dengan taplak sesuai pelajarannya.
-  for(let i=0;i<6;i++)R.pasang('kayu',papan(6.6,.53,.13,{biji:i+3}),{y:-.13,z:-1.5+i*.55,warna:['#c8925c','#bd8650','#cf9b66'][i%3]})
-  R.pasang('kayuGelap',kotak(6.3,.26,.1,{r:.03}),{y:-.4,z:1.42}).pasang('kayuGelap',kotak(6.3,.26,.1,{r:.03}),{y:-.4,z:-1.62})
-  for(const x of [-2.9,2.9])for(const z of [-1.5,1.3])R.pasang('kayuGelap',kotak(.24,1.05,.24,{r:.04}),{x,y:-1.16,z})
-  R.pasang('kain',kotak(4.7,.024,2.3,{r:.008}),{y:0,z:.02,warna:T.tepi}).pasang('kain',kotak(4.5,.026,2.1,{r:.008}),{y:.004,z:.02,warna:T.taplak})
-  // Geladak di belakang meja, pagar tali, dan barang bengkel.
-  for(let i=0;i<9;i++)R.pasang('kayuTua',papan(15,.5,.1,{biji:i+20}),{y:-1.26,z:-3.5+i*.54})
-  for(let i=0;i<8;i++)R.pasang('kayuTua',tabung(.14,.12,1.2,{sisi:9}),{x:-7+i*2,y:-2.4,z:-3.6})
-  pagarTali(R,[-6.4,-4.2,-2.1,0,2.1,4.2,6.4].map(x=>[x,-1.16,-3.55]),{tinggi:.7})
-  tong(R,{x:-3.7,y:-1.16,z:-2.3,s:.95});krat(R,{x:3.75,y:-1.16,z:-2.35,s:1.15,ry:.2});krat(R,{x:3.65,y:-.36,z:-2.4,s:.7,ry:-.2})
-  tiangLentera(R,{x:-4.6,y:-1.16,z:-2.9,tinggi:2.7,lengan:.6});tiangLentera(R,{x:4.9,y:-1.16,z:-2.9,tinggi:2.7,lengan:-.6})
-  // Tumpukan peti tempat Kila dan Tera menonton percobaan.
-  for(const k of [-1,1]){krat(R,{x:k*1.72,z:-1.34,s:.74,ry:-k*.12});krat(R,{x:k*1.7,y:.52,z:-1.34,s:.6,ry:k*.1})}
-  R.jadi(M.adegan,{nama:'meja'})
-  // Teluk di kejauhan: mercusuar, dua pulau, dan rumah berkubah.
-  const J=perakit(M),daratan=(r,R,biji,atas)=>{const p=pulau(R,{biji,tinggi:()=>.45,dalam:2.4,landai:.7,cincinan:12,sisi:36});r.pasang(atas,p.atas).pasang('batuKarang',p.tebing)}
-  J.di({x:-9.5,y:-1.95,z:-25},r=>{
-    daratan(r,4.6,3,'pasir');mercusuar(r,{tinggi:5.4,r:.95,x:.6,y:.4});rumah(r,{l:2.2,t:1.6,d:1.8,x:-2.2,y:.45,z:.6,atap:'kubah'})
-    for(const [x,z,s,b] of [[-3.4,-.9,1.1,2],[2.6,.8,.9,4],[2.2,-1.4,1.3,6]])gugusKristal(r,{x,y:.45,z,s,biji:b})
-  })
-  J.di({x:11,y:-1.95,z:-30},r=>{
-    daratan(r,6,8,'rumput')
-    rumah(r,{l:2.6,t:2,d:2,x:-1.4,y:.55,z:.8});rumah(r,{l:2,t:1.5,d:1.8,x:1.8,y:.55,z:1.4,warna:'#efc9a0'})
-    for(const [x,z,s,b] of [[-4,.4,1.4,3],[3.8,-.4,1.6,5],[.4,-2.4,1.8,7]])gugusKristal(r,{x,y:.5,z,s,biji:b})
-  })
-  for(const [x,z,s,b] of [[-3.5,-15,.7,2],[5.6,-13,.9,6],[1.5,-21,.6,9]])J.pasang('batu',batu(s,{biji:b}),{x,y:-2.2,z})
-  J.jadi(M.adegan,{nama:'teluk'})
-}
-
 /**
- * panggung(kanvas,{pelajaran,polos,ketuk,seret,hilang}) -> {atur,rayakan,aturPolos,bicara,ukur,buang}
+ * panggung(kanvas,{pelajaran,malam,polos,ketuk,seret,hilang}) -> {atur,rayakan,aturPolos,bicara,ukur,buang}
  * ketuk(tombol) dipanggil saat benda disentuh, seret([tombol…]) saat benda diletakkan di tempat baru.
  */
-export function panggung(canvas,{pelajaran='F',polos=false,potret=false,ketuk,seret,hilang}={}){
-  const uji=modeUji(),T=tema[pelajaran],diam=matchMedia('(prefers-reduced-motion:reduce)').matches
+export function panggung(canvas,{pelajaran='F',malam=false,polos=false,potret=false,ketuk,seret,hilang}={}){
+  const uji=modeUji(),T={...tempat[pelajaran],...malam&&tempat[pelajaran].malam},diam=matchMedia('(prefers-reduced-motion:reduce)').matches
   const M=buatMesin(canvas,{mutu:uji?.mutu||pilihMutu(),uji,diam,hilang})
+  M.seratRapat=true
   let batal
   try{
     M.kam=buatKamera(M);M.angka=buatAngka(M);M.percik=buatPercik(M)
-    duniaMeja(M,T)
+    bangunTempat(M,T)
     const isi=new Group();M.adegan.add(isi)
     const kila=buatKila(M),tera=buatTera(M),lipat=buatLipat(M),tokoh={kila,tera,lipat}
     for(const [t,x,h] of [[kila,-1.72,.3],[tera,1.72,-.3]]){t.akar.scale.setScalar(.84);t.taruh([x,.95,-1.34],h);M.adegan.add(t.akar)}
@@ -286,6 +237,10 @@ export function panggung(canvas,{pelajaran='F',polos=false,potret=false,ketuk,se
     const diLayar=(p,r)=>{v.copy(p).project(M.kamera);return [(v.x+1)/2*r.width,(1-v.y)/2*r.height]}
     const tampak=g=>{for(let x=g;x;x=x.parent)if(!x.visible)return false;return true}
     const bisaGeser=()=>petak.flatMap((p,i)=>p.coba?p.K.seret.filter(s=>tampak(s.g)).map(s=>({p,i,s})):[])
+    // Bayangan lembut di permukaan meja, tepat di bawah benda yang sedang dipegang.
+    const teduhan=new Mesh(bidang,M.pendar({warna:'#1a1420',kuat:.62,teduh:true}))
+    teduhan.renderOrder=3;teduhan.userData.tanpaPeta=true;teduhan.visible=false;M.adegan.add(teduhan)
+    const turunkan=()=>{teduhan.visible=false;kila.aturHadap(.3);tera.aturHadap(-.3)}
     const kedudukan=s=>s.ikut?new Vector3(...s.dari):s.g.position.clone()
     const letakkan=(s,p)=>s.ikut?s.ikut(p):s.g.position.copy(p)
 
@@ -342,19 +297,30 @@ export function panggung(canvas,{pelajaran='F',polos=false,potret=false,ketuk,se
       // Jari yang turun melewati permukaan meja membawa bendanya maju, tidak menembus meja.
       const lantai=min(t.awal.y,...s.tempat.map(q=>q[2]))
       if(!s.ikut&&p.y<lantai){p.z+=min(.6,(lantai-p.y)*2.4);p.y=lantai}
-      letakkan(s,t.tujuan>=0&&dekat<26?new Vector3(...c):p)
+      const pas=t.tujuan>=0&&dekat<26
+      if(!s.ikut&&!pas)p.y+=.1
+      letakkan(s,pas?new Vector3(...c):p)
       t.p=p
+      induk.localToWorld(v.copy(s.ikut?p:s.g.position))
+      kila.lihat(v);tera.lihat(v)
+      teduhan.visible=!s.ikut&&!pas
+      if(teduhan.visible){
+        kotakBenda.setFromObject(s.g)
+        teduhan.position.set((kotakBenda.min.x+kotakBenda.max.x)/2,induk.localToWorld(new Vector3(0,lantai,0)).y+.035,(kotakBenda.min.z+kotakBenda.max.z)/2)
+        teduhan.scale.set((kotakBenda.max.x-kotakBenda.min.x)*.72,1,(kotakBenda.max.z-kotakBenda.min.z)*.8)
+      }
       M.bangun(2)
     }
     function kembalikan(t){
+      turunkan()
       const {g}=t.s,p=t.p||t.awal,n=g.scale.x,q=g.quaternion.clone()
       for(const m of t.cincin)m.removeFromParent()
       M.gerak.dari(.3,k=>{letakkan(t.s,p.clone().lerp(t.awal,k));g.scale.setScalar(n+(t.ukuran-n)*k);if(!t.s.ikut)g.quaternion.slerpQuaternions(q,t.putar,k)},{ease:'halus'})
     }
-    function batalTarik(){if(!tarik)return;for(const m of tarik.cincin)m.removeFromParent();tarik=null}
+    function batalTarik(){if(!tarik)return;turunkan();for(const m of tarik.cincin)m.removeFromParent();tarik=null}
     async function lepas(){
       const t=tarik
-      tarik=null
+      tarik=null;turunkan()
       if(t.tujuan>=0&&seret){
         for(const m of t.cincin)m.removeFromParent()
         letakan={i:t.i,aksi:[t.s.tempat[t.tujuan][0]].flat()}

@@ -12,8 +12,8 @@ function bisaTiga(){
   return tersedia
 }
 
-/** layar(root,ctx,{pelajaran,muat}) -> {aktif,tampil(susun,opsi),tunjuk,rayakan,buang} */
-export function layar(root,ctx,{pelajaran,muat}){
+/** layar(root,ctx,{pelajaran,malam,muat}) -> {aktif,tampil(susun,opsi),tunjuk,rayakan,buang} */
+export function layar(root,ctx,{pelajaran,malam,muat}){
   const main=root.parentNode,takarir=main.querySelector('[data-caption]'),lewati=main.querySelector('[data-skip]')
   const tombol=aksi=>root.querySelector(`[data-lab="${aksi}"],[data-th="${aksi}"]`)
   let P=null,alat=null,kini=null,mati=false,sinyal=null,ro,mo
@@ -50,7 +50,7 @@ export function layar(root,ctx,{pelajaran,muat}){
     const [{panggung},benda]=await Promise.all([import('./panggung.mjs'),muat(),document.fonts?.load?.('900 40px Nunito').catch(()=>{})])
     if(mati)return
     alat=benda
-    P=panggung(kanvas,{pelajaran,polos:main.dataset.faces==='off',hilang:()=>datar(),
+    P=panggung(kanvas,{pelajaran,malam,polos:main.dataset.faces==='off',hilang:()=>datar(),
       ketuk:aksi=>tombol(aksi)?.click(),
       // Benda yang diletakkan menekan tombolnya sendiri, jadi aturan, suara dan simpanannya sama dengan ketukan.
       async seret(semua){

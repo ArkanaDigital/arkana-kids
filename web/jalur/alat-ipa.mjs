@@ -1,7 +1,7 @@
 // Benda percobaan IPA di meja 3D. Tiap alat dibangun dari parameter yang sama dengan lab-model, lalu mengembalikan
 // fungsi yang memperagakan hasilnya. Lebar rancangan tiap alat adalah 2 × w satuan, berdiri di y=0.
 import {Euler,Group,Mesh,Quaternion} from '../petualangan/mesin/tiga.mjs'
-import {TAU,kotak,tabung,bubut,bola,cincin,batu,pahat,gerigi,tali,kristal,lengkungProfil} from '../petualangan/mesin/bentuk.mjs'
+import {TAU,kotak,tabung,bubut,bola,cincin,batu,pahat,gerigi,helai,tali,lengkungProfil} from '../petualangan/mesin/bentuk.mjs'
 import {krat} from '../petualangan/mesin/perabot.mjs'
 import {brake,heat,light,pump,water} from './lab-model.mjs'
 
@@ -127,15 +127,38 @@ const petakUji=(K,n,{basah,terang,bibit})=>{
     duaLetak(K,0,+!!basah,cerek,[[1.62,0,.5],[.95,.56,-.2]],[{},{rz:.5}])
   }else K.R.di({x:-1.55,z:-.15},b=>lampuMeja(b,0,terang))
   if(terang)K.pendar(-.5,.24,0,1.2,{warna:'#ffd98a',kuat:.5})
-  const g=Array.from({length:10},(_,i)=>K.benda(b=>b.pasang('mainan',kristal(.09,.3,{biji:i+1}),{warna:hijau}).pasang('mainan',kristal(.06,.2,{biji:i+4}),{x:.09,rz:-.3,warna:'#86c868'}),{x:-.936+(i%5)*.468,y:.2,z:i<5?-.24:.24}))
+  // Kecambah: batang muda yang membungkuk sedikit dengan dua daun lembaga. Tiap batang menghadap arah lain.
+  const g=Array.from({length:10},(_,i)=>K.benda(b=>{
+    const l=.05*cos(i*1.7),t=.27+.05*sin(i*2.3),u={angin:.28}
+    b.pasang('daun',tali([[0,0,0],[l*1.6,t*.55,0],[l,t,.01]],{r:.019,sisi:7,ruas:10,lancip:.6}),{warna:'#a9cf7a',bahan:u})
+    for(const s of [0,PI])b.pasang('daun',helai(.19,.06,.075,{lipat:.2}),{x:l,y:t-.005,ry:i*1.3+s,rz:.3,warna:i%2?hijau:'#74bd5e',bahan:u})
+    b.pasang('daun',helai(.1,.03,.05),{x:l,y:t,ry:i*1.3+1.5,rz:.9,warna:'#8fd06f',bahan:u})
+  },{x:-.936+(i%5)*.468,y:.2,z:i<5?-.24:.24}))
   g.forEach(x=>{x.visible=false})
   return ()=>Promise.all(g.slice(0,n).map((x,i)=>{x.visible=true;return K.main(.5,k=>x.scale.setScalar(max(.001,k*(bibit||1))),{ease:'lenting',tunda:i*.09})}))
 }
 const belum=(K,teks='Data\nbelum ada')=>{K.p('kayuTua',kotak(.12,.5,.1),{x:-.5}).p('kayuTua',kotak(.12,.5,.1),{x:.5});K.papanNama(teks,{y:.42,l:1.7,t:.72,tinggi:.25});return ()=>Promise.resolve()}
-const hewani={akar:b=>b.pasang('pasir',kotak(.7,.2,.4,{r:.05}),{warna:'#8a5a3c'}).pasang('biru',tali([[-.2,.1,.22],[-.1,.3,.2],[0,.52,.1],[0,.7,0]],{r:.035,sisi:8,ruas:16})).pasang('kaca',bola(.08,{sisi:12}),{y:.7,warna:'#48b4ec',bahan:{kaca:[.85,.95]}}),
-  batang:b=>b.pasang('kayu',tabung(.09,.08,.62,{sisi:12})).pasang('kayuMuda',kotak(.8,.08,.24,{r:.02}),{y:.6}),
-  daun:b=>b.pasang('kuningan',tabung(.2,.24,.26,{sisi:18})).pasang('lampu',bola(.13,{sisi:14}),{y:.32,warna:'#ffd257',bahan:{terang:1.6,pancar:'#ffb02e'}}),
-  bunga:b=>{b.pasang('kayu',kotak(.6,.14,.36,{r:.03}));for(let i=0;i<7;i++)b.pasang('mainan',bola(.075,{sisi:12}),{x:-.22+(i%4)*.15,y:.13+(i>3?.1:0),z:(i%2)*.12-.06,warna:kuning})},
+const hijauan=(b,x,y,ry,s=1,w=hijau)=>b.di({x,y,ry,s},q=>q.pasang('daun',helai(.34,.095,.1),{rz:.25,warna:w}))
+const hewani={
+  // Akar tunggang dengan cabang yang makin halus, tampak karena tanahnya dipotong di depan.
+  akar:b=>{
+    b.pasang('pasir',kotak(.86,.56,.2,{r:.03}),{z:-.06,warna:'#7a5238'}).pasang('rumput',kotak(.86,.05,.22,{r:.015}),{y:.55,z:-.05})
+    b.pasang('kayuMuda',tali([[0,.58,.05],[.03,.4,.07],[-.03,.2,.07],[.01,.05,.06]],{r:.042,sisi:8,ruas:18,lancip:.2}),{warna:'#f0dcb4'})
+    for(const [y,k,l] of [[.47,1,.3],[.43,-1,.33],[.33,1,.26],[.28,-1,.24],[.19,1,.17],[.15,-1,.15]])b.pasang('kayuMuda',tali([[0,y,.06],[k*l*.5,y-.05,.075],[k*l,y-.15,.06]],{r:.02,sisi:6,ruas:10,lancip:.25}),{warna:'#ead2a4'})
+    b.pasang('daun',tali([[0,.58,.03],[.01,.72,.03],[-.01,.86,.02]],{r:.032,sisi:7,ruas:8,lancip:.6}),{warna:'#6aa84f'});hijauan(b,0,.78,.3,.7);hijauan(b,0,.72,2.9,.7,'#74bd5e')
+  },
+  batang:b=>{
+    b.pasang('kayuTua',bola(.24,{sisi:16,pipih:.35}),{warna:'#7a4f30'}).pasang('daun',tali([[0,.1,0],[.05,.32,.01],[-.03,.58,0],[.02,.84,0]],{r:.052,sisi:10,ruas:20,lancip:.55}),{warna:'#6aa84f'})
+    for(const [y,a,s] of [[.3,.1,1],[.44,3.2,1],[.6,.5,.85],[.72,2.8,.75],[.83,1.4,.55]])hijauan(b,0,y,a,s,y>.5?'#74bd5e':hijau)
+  },
+  daun:b=>{
+    b.pasang('daun',helai(.86,.27,.16,{lipat:.16,ruas:14}),{x:-.36,y:.24,rx:.75,rz:.2,warna:hijau}).pasang('daun',tali([[-.5,.12,.06],[-.36,.24,0],[0,.43,0],[.44,.42,0]],{r:.016,sisi:6,ruas:16,lancip:.4}),{warna:'#a9d88c'})
+    for(const k of [-1,1])for(const t of [.22,.4,.58])b.di({x:-.36,y:.24,rx:.75,rz:.2},q=>q.pasang('daun',tali([[.86*t,.155*sin(t*PI*.82)+.008,0],[.86*t+.1,.155*sin(t*PI*.82)+.035,k*.13]],{r:.007,sisi:5,ruas:4}),{warna:'#a9d88c'}))
+  },
+  bunga:b=>{
+    b.pasang('daun',tali([[0,0,0],[.05,.2,0],[.01,.5,.02]],{r:.03,sisi:8,ruas:14,lancip:.7}),{warna:'#5b9a48'});hijauan(b,.03,.16,.2,.8);hijauan(b,.03,.22,2.9,.75,'#74bd5e')
+    b.di({x:.01,y:.56,z:.03,rx:1.15},q=>{for(let i=0;i<8;i++)q.pasang('daun',helai(.26,.085,.05,{lipat:.2}),{x:.05*cos(TAU*i/8),z:-.05*sin(TAU*i/8),ry:TAU*i/8,rz:.14,warna:i%2?'#f58fae':'#f2779a',bahan:{tembus:'#7a3c50'}});q.pasang('mainan',bola(.085,{sisi:16,pipih:.55}),{warna:kuning})})
+  },
   mobil:b=>{b.pasang('mainan',kotak(.72,.2,.36,{r:.06}),{y:.1,warna:bata}).pasang('mainan',kotak(.4,.2,.32,{r:.07}),{y:.27,warna:krem});for(const x of [-.22,.22])for(const z of [-.18,.18])b.pasang('karet',tabung(.1,.1,.07,{sisi:16}),{x,y:.1,z:z-Math.sign(z)*.035+.035*Math.sign(z),rx:PI/2})},
   benih:b=>{b.pasang('kertas',kotak(.5,.5,.16,{r:.05}),{warna:'#e7c98f'}).pasang('kertas',kotak(.52,.1,.18,{r:.03}),{y:.46,warna:'#c99a5a'}).pasang('kain',cincin(.09,.02,{sisi:14}),{y:.24,z:.09,rx:PI/2,warna:hijau})},
   batu:b=>b.pasang('batu',batu(.27,{biji:5}))}

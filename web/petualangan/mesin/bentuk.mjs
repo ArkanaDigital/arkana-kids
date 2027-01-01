@@ -201,12 +201,32 @@ export function kubah(R,t=R*1.15,{gembung=.35,sisi=32,puncak=true}={}){
   return bubut(p,{sisi})
 }
 
-export function tali(titik,{r=.03,sisi=6,ruas=titik.length*8,kendur=0}={}){
+/** `lancip` membandingkan jari di ujung dengan di pangkal, misalnya .4 untuk batang yang mengecil ke atas. */
+export function tali(titik,{r=.03,sisi=6,ruas=titik.length*8,kendur=0,lancip=1}={}){
   const v=titik.map(p=>p.isVector3?p:new Vector3(...p))
   if(kendur&&v.length===2)v.splice(1,0,v[0].clone().lerp(v[1],.25).add(new Vector3(0,-kendur*.75,0)),
     v[0].clone().lerp(v[1],.5).add(new Vector3(0,-kendur,0)),v[0].clone().lerp(v[1],.75).add(new Vector3(0,-kendur*.75,0)))
-  const k=new CatmullRomCurve3(v,false,'centripetal')
-  return lepas(uvLuas(new TubeGeometry(k,rinci?ruas:v.length,r,rinci?sisi:4),k.getLength(),TAU*r))
+  const k=new CatmullRomCurve3(v,false,'centripetal'),n=rinci?ruas:v.length,m=rinci?sisi:4,g=new TubeGeometry(k,n,r,m)
+  if(lancip!==1){
+    const a=g.attributes.position,p=new Vector3()
+    for(let i=0;i<=n;i++){
+      const c=k.getPointAt(i/n),s=campur(1,lancip,i/n)
+      for(let j=0;j<=m;j++)p.fromBufferAttribute(a,i*(m+1)+j).sub(c).multiplyScalar(s).add(c).toArray(a.array,(i*(m+1)+j)*3)
+    }
+  }
+  return lepas(uvLuas(g,k.getLength(),TAU*r))
+}
+
+/** Helai daun dari pangkal ke ujung +x: runcing, terlipat di tulang tengahnya, naik lalu merunduk setinggi `naik`. */
+export function helai(p=.4,l=.07,naik=.15,{lipat=.3,ruas=8}={}){
+  const a=[],idx=[],n=rinci?ruas:3,g=new BufferGeometry()
+  for(let i=0;i<=n;i++){
+    const t=i/n,w=l*sin(PI*t**.78)**.85+.004*(1-t),y=naik*sin(t*PI*.82)
+    a.push(p*t,y+w*lipat,-w,p*t,y,0,p*t,y+w*lipat,w)
+    if(i)for(const k of [0,1]){const q=i*3+k;idx.push(q-3,q-2,q,q-2,q+1,q)}
+  }
+  g.setAttribute('position',new Float32BufferAttribute(a,3));g.setIndex(idx);g.computeVertexNormals()
+  return uvKotak(g)
 }
 
 export function kristal(r,t,{sisi=6,biji=1}={}){
@@ -281,6 +301,13 @@ export function perakit(M,{ao=true,uvAcak=true}={}){
   const kelompok=new Map(),tumpuk=[new Matrix4()],m=new Matrix4(),q=new Quaternion(),e=new Euler(),rng=pengacak(91)
   const matriks=({x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1,sx=s,sy=s,sz=s,urut='YXZ'}={})=>
     new Matrix4().compose(new Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz,urut)).clone(),new Vector3(sx,sy,sz))
+  // Tekstur kayu memakai satuan dunia, jadi serat selebar papan tampak belang di tiang kecil. Benda tipis mendapat serat lebih rapat.
+  const rapat=(nama,g)=>{
+    if(!M.seratRapat||!nama.startsWith('kayu'))return 1
+    g.computeBoundingBox()
+    const d=g.boundingBox.getSize(new Vector3()).toArray().sort((a,b)=>b-a)[1]
+    return jepit(.42/d,1,6)
+  }
   const R={
     /** pasang('kayu', geometri, {x,y,z,rx,ry,rz,s,warna, bahan:{…pilihan bahan}}) */
     pasang(nama,g,letak={}){
@@ -288,7 +315,7 @@ export function perakit(M,{ao=true,uvAcak=true}={}){
       if(!kelompok.has(kunci))kelompok.set(kunci,{nama,bahan,bagian:[]})
       m.multiplyMatrices(tumpuk.at(-1),matriks(letak))
       const h=g.clone().applyMatrix4(m)
-      kelompok.get(kunci).bagian.push({g:h,warna:M.warna(warna||M.warnaBaku(nama)),u:uvAcak?rng()*7:0,v:uvAcak?rng()*7:0,balik:m.determinant()<0})
+      kelompok.get(kunci).bagian.push({g:h,warna:M.warna(warna||M.warnaBaku(nama)),u:uvAcak?rng()*7:0,v:uvAcak?rng()*7:0,rapat:rapat(nama,g),balik:m.determinant()<0})
       return R
     },
     /** Kerjakan `isi` dalam koordinat setempat, misalnya satu rumah yang diputar. */
@@ -306,11 +333,11 @@ export function perakit(M,{ao=true,uvAcak=true}={}){
         for(const b of k.bagian)n+=b.g.attributes.position.count
         const p=new Float32Array(n*3),N=new Float32Array(n*3),uv=new Float32Array(n*2),w=new Float32Array(n*3)
         let i=0
-        for(const {g,warna,u,v,balik} of k.bagian){
+        for(const {g,warna,u,v,rapat,balik} of k.bagian){
           const a=g.attributes,c=a.position.count
           p.set(a.position.array,i*3);N.set(a.normal.array,i*3)
           for(let j=0;j<c;j++){
-            uv[(i+j)*2]=a.uv.getX(j)+u;uv[(i+j)*2+1]=a.uv.getY(j)+v
+            uv[(i+j)*2]=a.uv.getX(j)*rapat**.6+u;uv[(i+j)*2+1]=a.uv.getY(j)*rapat+v
             w[(i+j)*3]=warna.r;w[(i+j)*3+1]=warna.g;w[(i+j)*3+2]=warna.b
           }
           if(balik)for(let j=0;j<c;j+=3)for(const [d,s] of [[p,3],[N,3],[uv,2]])for(let t=0;t<s;t++){

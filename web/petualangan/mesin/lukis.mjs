@@ -51,6 +51,8 @@ const resep={
     float mata=smoothstep(.17,.03,q.x)*step(.6,q.z);
     float g=.5+.5*sin(6.2831853*(uv.y*8.+w*3.4+mata*1.5));g=g*g*(3.-2.*g);
     float s=fb(uv,vec2(5,110),3),p=smoothstep(.62,.8,fb(uv+.37,vec2(18,150),2));
+    // Di tekstur 256 titik pori ini lebih kecil dari satu piksel dan berubah jadi bintik hitam.
+    p*=clamp(2.-uPx*512.,.15,1.);
     h=.6+.15*g+.22*(s-.5)-.25*p-.12*mata;
     c=mix(vec3(.66,.56,.47),vec3(1.2,1.13,1.04),.58*g+.42*s)*(1.-.3*p);
     c=mix(c,vec3(.4,.28,.2),mata*.8);

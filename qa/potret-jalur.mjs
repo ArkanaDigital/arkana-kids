@@ -5,7 +5,7 @@ import {once} from 'node:events'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {createAppServer} from '../server/index.mjs'
 import {lesson} from '../web/jalur/lab-model.mjs'
-import {units} from '../web/jalur/lab-data.mjs'
+import {malam,units} from '../web/jalur/lab-data.mjs'
 import {awal} from '../web/jalur/bengkel-model.mjs'
 
 const require=createRequire(import.meta.url)
@@ -22,7 +22,7 @@ const isi=id=>{
   return {id,tool:t.tool,petak,uji:['plant','life','supply','body'].includes(t.tool)}
 }
 const daftar=[...Object.keys(units).map(isi),...Array.from({length:7},(_,i)=>({id:'T'+i,s:awal('T'+i,0)}))].filter(x=>!pilih.length||pilih.includes(x.id))
-const kelompok=Object.groupBy(daftar,x=>x.s?'T':x.id[3])
+const kelompok=Object.groupBy(daftar,x=>x.s?'T':x.id[3]+(malam.has(x.id)?'malam':''))
 const server=createAppServer({publicOrigin:''}).listen(0,'127.0.0.1')
 await once(server,'listening')
 const browser=await playwright.chromium.launch(),antre=Object.entries(kelompok)
@@ -31,12 +31,12 @@ await Promise.all([0,1,2].map(async()=>{
     const page=await browser.newPage({viewport:{width:640,height:400},serviceWorkers:'block'})
     page.on('pageerror',e=>{throw e})
     await page.goto('http://127.0.0.1:'+server.address().port+'/?uji&mutu=hemat')
-    await page.evaluate(async pelajaran=>{
+    await page.evaluate(async([pelajaran,malam])=>{
       const [{panggung},ipa,tauhid]=await Promise.all([import('/jalur/panggung.mjs'),import('/jalur/alat-ipa.mjs'),import('/jalur/alat-bengkel.mjs'),document.fonts.load('900 40px Nunito')])
       const c=document.createElement('canvas')
       c.style.cssText='position:fixed;inset:0;width:640px;height:400px;z-index:999'
       document.body.append(c)
-      const P=panggung(c,{pelajaran,potret:true})
+      const P=panggung(c,{pelajaran,malam,potret:true})
       P.ukur()
       globalThis.potret=async x=>{
         P.atur(x.s?[tauhid.meja(x.s)]:x.petak.map(p=>({kunci:p.join(),w:ipa.alat[x.tool].w,uji:x.uji,bangun:K=>ipa.alat[x.tool].bangun(K,p,0,false)})),{langsung:true})
@@ -44,7 +44,7 @@ await Promise.all([0,1,2].map(async()=>{
         P.M.maju(0)
         return c.toDataURL('image/webp',.82)
       }
-    },k[0])
+    },[k[0][0],k[0].endsWith('malam')])
     for(const x of k[1])writeFileSync(new URL(x.id+'.webp',tujuan),Buffer.from((await page.evaluate(x=>potret(x),x)).split(',')[1],'base64'))
     await page.close()
   }

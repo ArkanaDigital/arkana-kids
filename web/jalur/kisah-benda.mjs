@@ -1,7 +1,7 @@
 // Benda 3D untuk game Tauhid dan kisah para nabi serta sahabat. Hanya benda mati, bangunan dan tumbuhan.
 // Tiap model(T,varian) boleh memasang T.atur(k) untuk tahapnya dari 0 ke 1, dan T.slot untuk tempat benda yang ditaruh di atasnya.
 import {PlaneGeometry} from '../petualangan/mesin/tiga.mjs'
-import {TAU,bola,bubut,batu,bintang,cincin,kotak,lembut,lengkungProfil,pahat,papan,tabung,tali} from '../petualangan/mesin/bentuk.mjs'
+import {TAU,bola,bubut,batu,bintang,cincin,helai,kotak,lembut,lengkungProfil,pahat,papan,tabung,tali} from '../petualangan/mesin/bentuk.mjs'
 import {lentera} from '../petualangan/mesin/perabot.mjs'
 import {buatMainan,bunyiMainan,punyaModel,rakitMainan} from '../bonus/mainan.mjs'
 
@@ -68,9 +68,14 @@ const model={
   // Kebun Kila
   tunas(T){
     T.d('kayuTua',bola(.36,{sisi:18,pipih:.3}),{warna:'#7a4f30',bahan:{skala:1.2}}).d('kayuTua',bola(.1,{sisi:10,pipih:.4}),{y:.17,warna:'#5d3a22'})
-    const batang=T.b(r=>{r.pasang('mainan',tali([[0,0,0],[.03,.34,0],[-.02,.74,0],[0,1.02,0]],{r:.03,sisi:8,ruas:14}),{warna:'#5b9a48'})
-      for(const [x,y,ry,s,w] of [[.13,.26,0,1,'#6cb255'],[-.13,.4,PI,.95,'#5aa148'],[.12,.58,.5,.85,'#6cb255'],[-.11,.72,2.7,.75,'#5aa148'],[0,.95,1.5,.6,'#7cc063']])r.pasang('daun',pahat([[0,0],[.12,.09],[.3,.05],[.38,0],[.3,-.05],[.12,-.09]],.02,{r:.006,rebah:true}),{x:x*.2,y,ry,rz:.35,s,warna:w})},{y:.1})
-    const daun=T.b(r=>{for(const s of [-1,1])r.pasang('mainan',bola(.1,{sisi:12,pipih:.35}),{x:s*.09,y:.12,rz:s*.45,sz:.6,warna:'#7cc063'});r.pasang('mainan',tabung(.018,.016,.15,{sisi:7}),{warna:'#7cc063'})},{y:.13})
+    // Batangnya meliuk dan mengecil ke atas. Daun tomat bertangkai, tiap tangkai membawa tiga helai.
+    const angin={angin:.022},hijau=['#5aa148','#6cb255','#7cc063']
+    const batang=T.b(r=>{r.pasang('daun',tali([[0,0,0],[.06,.24,.02],[-.05,.52,0],[.05,.8,-.02],[0,1.06,0]],{r:.036,sisi:8,ruas:22,lancip:.4}),{warna:'#4f8f3f',bahan:angin})
+      for(const [y,ry,s,w] of [[.2,.2,1,1],[.34,3.5,1,0],[.5,1.9,.92,1],[.62,5.1,.86,0],[.78,.7,.72,1],[.9,3.1,.6,2],[1.03,1.5,.5,2]])r.di({x:.035*sin(y*12),y,ry,s},q=>{
+        q.pasang('daun',tali([[0,0,0],[.12,.09,0],[.24,.1,0]],{r:.011,sisi:5,ruas:7,lancip:.5}),{warna:'#4f8f3f',bahan:angin}).pasang('daun',helai(.25,.07,.05),{x:.22,y:.095,rz:-.25,warna:hijau[w],bahan:angin})
+        for(const k of [-1,1])q.pasang('daun',helai(.18,.05,.045),{x:.13,y:.085,ry:k*1.05,rz:-.12,warna:hijau[(w+1)%3],bahan:angin})
+      })},{y:.1})
+    const daun=T.b(r=>{for(const s of [-1,1])r.pasang('daun',helai(.19,.062,.07),{y:.15,ry:s>0?0:PI,rz:.35,warna:'#7cc063'});r.pasang('daun',tali([[0,0,0],[.02,.08,0],[0,.16,0]],{r:.018,sisi:7,ruas:7,lancip:.7}),{warna:'#7cc063'})},{y:.13})
     const buah=[[.16,.42,.1],[-.17,.55,.08],[.1,.74,.1]].map(([x,y,z])=>T.b(r=>r.pasang('mainan',bola(.085,{sisi:14,pipih:.92}),{warna:'#e2452f'}).pasang('mainan',bintang(.05,.012,{r:0,n:5,dalam:.02,rebah:true}),{y:.15,warna:'#4c8f3a'}),{x,y,z}))
     T.atur=k=>{daun.scale.setScalar(kecil(k<.05?0:k<.5?jepit(k*4):jepit(3-k*4)));batang.scale.setScalar(kecil(jepit((k-.3)/.4)));buah.forEach((g,i)=>g.scale.setScalar(kecil(jepit((k-.78)*6-i*.2))))}
     T.atur(0);T.tiap(w=>{batang.rotation.z=.03*sin(w*1.3)})
@@ -277,7 +282,7 @@ const model={
     return ()=>T.t(.4)
   },
   lubang(T){T.d('pasir',bola(.36,{sisi:18,pipih:.24}),{warna:'#b98455'}).d('polos',tabung(.2,.2,.02,{sisi:20,r:0}),{y:.16,warna:'#5d3a22'});T.slot=[[0,.12,0,1]];return denyut(T)},
-  bibit(T){T.p('kayuTua',bola(.13,{sisi:12,pipih:.9}),{warna:'#7a4f30'});for(let i=0;i<6;i++){const a=TAU*i/6;T.p('daun',pahat([[0,0],[.1,.26],[.26,.5],[.18,.26],[.05,0]],.02,{r:.004}),{y:.16,ry:a,warna:i%2?'#5d9b45':'#75b158'})}return goyang(T,.12)},
+  bibit(T){T.p('kayuTua',bola(.13,{sisi:12,pipih:.9}),{warna:'#7a4f30'});for(let i=0;i<9;i++)T.p('daun',helai(.36+.06*(i%3),.045,.1),{y:.2,ry:i*2.4,rz:.45+.22*(i%3),warna:i%2?'#5d9b45':'#75b158',bahan:{angin:.05}});return goyang(T,.12)},
 
   // Rumah dan hidangan
   rumahtanah(T){rumahTanah(T.S,{s:1,nyala:T.varian==='besar'});T.slot=[];return denyut(T)},
@@ -344,8 +349,8 @@ const model={
   },
   labu(T){
     T.d('kayuTua',bola(.3,{sisi:18,pipih:.25}),{warna:'#a8875c'})
-    const g=T.b(r=>{r.pasang('mainan',tali([[0,0,0],[.1,.5,0],[-.05,.95,.05],[.3,1.25,.1]],{r:.045,sisi:8,ruas:18}),{warna:'#5b9a48'}).pasang('mainan',tali([[0,.7,0],[-.4,.95,.1],[-.7,.85,.2]],{r:.032,sisi:7,ruas:12}),{warna:'#5b9a48'})
-      for(const [x,y,z,s,a,w] of [[.35,1.3,.12,1.15,.2,'#5aa148'],[-.05,1.12,.2,1.05,2.6,'#6cb255'],[-.66,.95,.22,1,3.4,'#5aa148'],[-.3,.75,.3,.85,4,'#7cc063'],[.25,.62,.2,.9,.6,'#6cb255'],[.1,1.42,-.1,.9,1.6,'#7cc063']])r.pasang('daun',pahat([[0,0],[.16,.2],[.34,.17],[.42,0],[.34,-.17],[.16,-.2]],.025,{r:.008,rebah:true}),{x,y,z,s,ry:a,rx:.35,rz:-.15,warna:w})
+    const g=T.b(r=>{r.pasang('mainan',tali([[0,0,0],[.1,.5,0],[-.05,.95,.05],[.3,1.25,.1]],{r:.05,sisi:8,ruas:20,lancip:.45}),{warna:'#5b9a48'}).pasang('mainan',tali([[0,.7,0],[-.4,.95,.1],[-.7,.85,.2]],{r:.034,sisi:7,ruas:12,lancip:.5}),{warna:'#5b9a48'})
+      for(const [x,y,z,s,a,w] of [[.35,1.3,.12,1.15,.2,'#5aa148'],[-.05,1.12,.2,1.05,2.6,'#6cb255'],[-.66,.95,.22,1,3.4,'#5aa148'],[-.3,.75,.3,.85,4,'#7cc063'],[.25,.62,.2,.9,.6,'#6cb255'],[.1,1.42,-.1,.9,1.6,'#7cc063']])for(const [b,p] of [[-.75,.34],[0,.44],[.75,.34]])r.pasang('daun',helai(p,.14,.08,{lipat:.18}),{x,y,z,s,ry:a+b,rx:.3,rz:-.12,warna:w})
       r.pasang('mainan',bubut(lengkungProfil([[0,0],[.17,.04],[.19,.17],[.09,.32],[.07,.42],[0,.45]],16),{sisi:20}),{x:-.36,y:.0,z:.32,warna:'#c9cf6a'}).pasang('mainan',bubut(lengkungProfil([[0,0],[.13,.04],[.14,.13],[.07,.24],[.05,.32],[0,.34]],14),{sisi:18}),{x:.42,y:.02,z:.3,warna:'#a9bf52'});kelopak(r,.16,.98,.2,.07)},{y:.06})
     tumbuh(T,g);T.atur(0)
     return ()=>T.m(1.2,k=>{g.rotation.z=.08*(1-k)*sin(k*20)},{ease:'rata',utama:true})

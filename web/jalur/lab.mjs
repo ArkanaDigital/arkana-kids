@@ -1,4 +1,4 @@
-import {units,sources} from './lab-data.mjs'
+import {malam,units,sources} from './lab-data.mjs'
 import {panel} from './lab-art.mjs'
 import {layar} from './layar.mjs'
 import {lesson,initial,restore,evaluate,remaining,report,labels,measure} from './lab-model.mjs'
@@ -43,7 +43,7 @@ export function mount(root,ctx){
     playingTimer=setTimeout(release,30000)
     Promise.resolve(ctx.say(...ns.map(n=>lineId(g,n)))).finally(release)
   }
-  const pentas=layar(root,ctx,{pelajaran:ctx.id[3],muat:()=>import('./alat-ipa.mjs')})
+  const pentas=layar(root,ctx,{pelajaran:ctx.id[3],malam:malam.has(ctx.id),muat:()=>import('./alat-ipa.mjs')})
   const contoh=t=>state.params.map((n,i)=>i?n:(n+1)%(t.knobs[0].length-1))
   /** Isi meja 3D untuk langkah ini. Datanya sama dengan yang dipakai gambar dan tombolnya. */
   function meja({alat,urut}){

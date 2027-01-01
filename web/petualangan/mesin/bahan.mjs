@@ -2,7 +2,7 @@
 // pelapukan yang mengikuti dunia (lumut, debu, garis air, tepi aus), kabut ketinggian dan celah gelap.
 // Satu shader ini panjang dan ponsel lambat menyusunnya. Karena itu fiturnya dinyalakan lewat uniform, bukan #define:
 // puluhan bahan cukup memakai lima atau enam program.
-import {Color,DataTexture,DoubleSide,FrontSide,MeshStandardMaterial,Vector2,Vector4,AdditiveBlending,ShaderMaterial} from './tiga.mjs'
+import {Color,DataTexture,DoubleSide,FrontSide,MeshStandardMaterial,Vector2,Vector4,AdditiveBlending,NormalBlending,ShaderMaterial} from './tiga.mjs'
 
 /** Dipakai semua permukaan, termasuk air, supaya jarak memudar dengan warna yang sama. */
 export const kabutGLSL=/* glsl */`
@@ -224,9 +224,9 @@ export function pabrikBahan({lukis,U,rinci=()=>1}){
     return simpanan.get(kunci)
   }
 
-  /** Pendar tembus pandang: nyala, sinar mercusuar, lingkaran penanda dan pola cahaya Kila. */
-  function pendar({warna:w='#ffc067',kuat=1,pola='bulat',ulang=1}={}){
-    const m=new ShaderMaterial({transparent:true,depthWrite:false,blending:AdditiveBlending,side:DoubleSide,toneMapped:false,
+  /** Pendar tembus pandang: nyala, sinar mercusuar, lingkaran penanda dan pola cahaya Kila. `teduh` menggelapkan, untuk bayangan di bawah benda. */
+  function pendar({warna:w='#ffc067',kuat=1,pola='bulat',ulang=1,teduh=false}={}){
+    const m=new ShaderMaterial({transparent:true,depthWrite:false,blending:teduh?NormalBlending:AdditiveBlending,side:DoubleSide,toneMapped:false,
       uniforms:{...U,uWarna:{value:warna(w)},uKuat:{value:kuat},uUlang:{value:ulang}},
       vertexShader:`varying vec2 vUv;varying vec3 vDunia,vN,vV;
         void main(){vUv=uv;vec4 p=vec4(position,1.);vec3 n=normal;
@@ -249,7 +249,7 @@ export function pabrikBahan({lukis,U,rinci=()=>1}){
           selubung:'float f=1.-abs(dot(normalize(vN),normalize(vV)));a=pow(f,2.5);'
         }[pola]}
         vec4 k=kabut(vDunia,cameraPosition);
-        gl_FragColor=vec4(uWarna*uKuat*a*(1.-k.a),1.);}`})
+        gl_FragColor=${teduh?'vec4(uWarna,uKuat*a*(1.-k.a))':'vec4(uWarna*uKuat*a*(1.-k.a),1.)'};}`})
     semua.add(m)
     return m
   }

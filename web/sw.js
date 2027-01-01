@@ -1,6 +1,6 @@
 // Keep a consistent set of lessons and UI across offline visits. Bump on a new app release.
 importScripts('/aset.js')
-const VERSION='arkana-kids-ja1-v3.7.0'
+const VERSION='arkana-kids-ja1-v3.8.0'
 const files = new Set([
   ...['dialog.mjs','efek.mjs','menu.mjs','progres.mjs','jalur.css','jalur.mjs','qr.mjs',
       'lab-data.mjs','bahasa-isi.mjs','tauhid-sumber.mjs','tauhid-suara.mjs','tauhid-isi.mjs','tauhid-dalil.mjs','tauhid-nas.mjs','tauhid.css','karya-isi.mjs','karya-suara.mjs','unduh.mjs'].map(name=>'/jalur/'+name),
@@ -37,16 +37,18 @@ self.addEventListener('install', event=>{
     // Pertahankan unduhan dari versi aktif. Ambil ulang kode yang berubah,
     // tanpa menyalin rekaman terjemahan yang ditarik dari v2.7.
     const saved=await caches.keys()
-    const previous=['arkana-kids-ja1-v3.6.3','arkana-kids-ja1-v3.6.2','arkana-kids-ja1-v3.6.1','arkana-kids-ja1-v3.6.0','arkana-kids-ja1-v3.5.0','arkana-kids-ja1-v3.4.0','arkana-kids-ja1-v3.3.0','arkana-kids-ja1-v3.2.0','arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
+    const previous=['arkana-kids-ja1-v3.7.0','arkana-kids-ja1-v3.6.3','arkana-kids-ja1-v3.6.2','arkana-kids-ja1-v3.6.1','arkana-kids-ja1-v3.6.0','arkana-kids-ja1-v3.5.0','arkana-kids-ja1-v3.4.0','arkana-kids-ja1-v3.3.0','arkana-kids-ja1-v3.2.0','arkana-kids-ja1-v3.1.0','arkana-kids-ja1-v3.0.1','arkana-kids-ja1-v3.0.0','arkana-kids-ja1-v2.7.0'].find(name=>saved.includes(name))
     if(previous){
       const old=await caches.open(previous)
-      const changed=new Set(['cerita.mjs','main.mjs','petualangan.css','paket.json','mesin/inti.mjs','mesin/air.mjs','mesin/bahan.mjs','mesin/perabot.mjs',
+      const changed=new Set(['cerita.mjs','main.mjs','petualangan.css','paket.json','mesin/inti.mjs','mesin/air.mjs','mesin/bahan.mjs','mesin/lukis.mjs','mesin/perabot.mjs',
         'mesin/bentuk.mjs','mesin/hias.mjs','peta/mini.mjs','musim0/tenda.mjs','musim2/dunia.mjs',
         'musim4/dunia.mjs','musim5/dunia.mjs'].map(name=>'/petualangan/'+name))
       const paths=(await old.keys()).map(r=>new URL(r.url).pathname)
       for(let i=0;i<paths.length;i+=8){
         await Promise.all(paths.slice(i,i+8).map(async path=>{
           if(files.has(path))return
+          // Meja IPA yang sudah tersimpan sekarang juga memerlukan berkas tempatnya.
+          if(path==='/jalur/panggung.mjs')await cache.add(new Request('/jalur/tempat.mjs',{cache:'reload'}))
           if(changed.has(path)||path==='/jalur/paket.json'||/^\/(?:jalur|bonus)\//.test(path)&&later(path)){
             return cache.add(new Request(path,{cache:'reload'}))
           }

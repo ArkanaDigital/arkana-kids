@@ -1,7 +1,6 @@
 // Daur Kupu-kupu: menyusun daur hidup searah panah, memutar hari, lalu membandingkannya dengan katak dan ayam.
-import {bola,bubut,kotak,lengkungProfil,pahat,tabung,tali} from '../../petualangan/mesin/bentuk.mjs'
+import {helai,bola,bubut,kotak,lengkungProfil,pahat,tabung,tali} from '../../petualangan/mesin/bentuk.mjs'
 import {buatHewan} from '../robot-hewan.mjs'
-import {helai} from './benda.mjs'
 import {juring,loncat,papanNama,tokohDi} from './alat.mjs'
 
 const {PI,abs,cos,sin,min,max}=Math,rad=PI/180
