@@ -4,12 +4,14 @@ Pilih pelajaran di [beranda](https://kids.arkana.app/). Anak dapat langsung bela
 
 | Jalur | Isi | Cara mulai |
 | --- | --- | --- |
-| [Matematika](https://kids.arkana.app/) | Jejak Angka, 420 lembar, sembilan game dan 42 episode | Pilih bab, pindai QR buku, atau ketik kode JA1 |
+| [Matematika](https://kids.arkana.app/) | Jejak Angka, 420 lembar, sembilan game, tujuh game Ruang & Bentuk dan 42 episode | Pilih bab, pindai QR buku, atau ketik kode JA1 |
 | [IPA / Science](https://kids.arkana.app/#/ipa) | Tiga Ketukan di Teluk Pulang, 28 kegiatan sejak PAUD/TK dan tujuh cerita Bengkel Kila | [Tok dari lereng](https://kids.arkana.app/#/jelajah/S0-F) mengajak anak menggelindingkan benda, mengamati dan membandingkan |
 | [Bahasa](https://kids.arkana.app/#/bahasa) | Kereta Kata dan Dengar dan Taruh, 14 kegiatan sejak PAUD/TK. Bahasa Indonesia sampai kelas 2, bahasa Inggris mulai kelas 3 | [Kereta suku kata](https://kids.arkana.app/#/jelajah/B0-K) mengajak anak menyambung gerbong suku kata sampai terbaca |
 | [Tauhid](https://kids.arkana.app/#/tauhid) | Mengenal Allah, tujuh game, tujuh kisah nabi dan tujuh kisah sahabat sejak PAUD/TK | [Hujan yang Ditunggu](https://kids.arkana.app/#/jelajah/A0) mengajak anak menanam, berdoa dan melihat bahwa Allah yang menurunkan hujan |
 
 **Tauhid.** Setiap jenjang punya satu tema dengan tiga kegiatan: game, kisah nabi dan kisah sahabat. Isinya mengikuti Al-Qur’an dan Sunnah dengan pemahaman para salaf. Contohnya Nabi Yunus di tempat gelap, Bilal dan “Ahad”, serta nasihat Rasulullah ﷺ kepada Ibnu Abbas kecil. Nabi dan sahabat tidak digambarkan. Dalilnya tampil di akhir kegiatan. [Naskah lengkapnya](docs/kisah-tauhid.md) menunggu telaah ustaz.
+
+**Ruang & Bentuk.** Tujuh game 3D, satu per kelas, untuk bentuk, simetri, sudut, jaring-jaring, koordinat, diagram dan peluang. Anak memutar benda supaya masuk lubangnya, melipat lembaran menjadi kubus, menuntun robot lewat labirin dan mengukur sudut sinar menara. Buka [Kota Balok Ajaib](https://kids.arkana.app/#/jelajah/R1) atau baca [isinya per kelas](docs/ruang.md).
 
 **IPA.** Semua kegiatan dimainkan di meja 3D. Geser bendanya dengan jari, atau pakai tombol di kartu. Di setiap jenjang, pilih **Lembar & unduhan** untuk mencetak kegiatan dengan kode dan QR, melihat ukuran paket dan menyimpan suara. Kode seperti `S4-F`, `F5` atau `A0` juga bisa diketik dari menu. Satu paket IPA mencakup suara bersama keempat kegiatan di kelas itu. Tanda dapat dibuka lagi dari jurnal. Aplikasi menyimpan kegiatan, alat dan catatan pengamatan. Renungan tidak dinilai dan tidak meminta jawaban pribadi.
 
@@ -49,11 +51,11 @@ Di [Membuka kantong](https://kids.arkana.app/#/latihan/JA1-TK-06-01) serta halam
 
 Di menu **Suara**, **Mode guru** dan **Efek suara** bisa diatur terpisah. Tombol baca manual tetap berfungsi saat mode otomatis dimatikan. Pilih kecepatan **Pelan** atau **Biasa**. Uji dengan **Coba suara** dan **Coba efek**. Pengaturan tersimpan di browser. Periksa volume media dan sambungan earphone bila belum terdengar.
 
-Paket [audio ElevenLabs](audio/README.md) berisi 10.341 MP3. Saat pemasangan, service worker menyimpan 15 respons guru, 16 suara Peta dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Rekaman mengikuti tokoh pada dialog, petunjuk misi, peta, dan kartu Tanda. Guru membacakan soal, petunjuk serta koreksi di 420 lembar. Frasa dan bilangan yang berulang memakai kembali rekaman yang sama.
+Paket [audio ElevenLabs](audio/README.md) berisi 10.532 MP3. Saat pemasangan, service worker menyimpan 15 respons guru, 16 suara Peta dan satu WAV berisi efek ketukan dan gelembung. Klip lain disimpan saat pertama kali diputar agar tidak perlu mengunduh seluruh paket di awal. Rekaman mengikuti tokoh pada dialog, petunjuk misi, peta, dan kartu Tanda. Guru membacakan soal, petunjuk serta koreksi di 420 lembar. Frasa dan bilangan yang berulang memakai kembali rekaman yang sama.
 
 Di layar awal tiap episode, pilih **Simpan offline** untuk melihat ukuran paket sebelum mengunduh. Paket memuat dunia, dialog, jurnal serta rekaman untuk langkah awal dan rute solusi. Unduhan yang terputus bisa dilanjutkan tanpa mengambil ulang berkas yang sudah tersimpan. Klip untuk susunan permainan lain disimpan saat pertama kali diputar. Setelah pembaruan aplikasi, simpan kembali episode yang diinginkan. Pemeriksaan lembar tetap memerlukan internet.
 
-Jalankan `npm run build:offline` setelah mengubah modul, gaya atau rekaman Petualangan agar daftar berkas dan ukuran 42 paket episode dan 73 paket kegiatan tetap sesuai. Uji `npm run test:offline` menyimulasikan koneksi terputus dan membuka kembali E01 tanpa jaringan. Uji `node qa/lintas.mjs` memakai satu profil sementara, nilai sintetis dan varian kedua untuk menuntaskan seluruh musim serta memeriksa pelepasan WebGL setiap kali berpindah.
+Jalankan `npm run build:offline` setelah mengubah modul, gaya atau rekaman Petualangan agar daftar berkas dan ukuran 42 paket episode dan 80 paket kegiatan tetap sesuai. Uji `npm run test:offline` menyimulasikan koneksi terputus dan membuka kembali E01 tanpa jaringan. Uji `node qa/lintas.mjs` memakai satu profil sementara, nilai sintetis dan varian kedua untuk menuntaskan seluruh musim serta memeriksa pelepasan WebGL setiap kali berpindah.
 
 
 Bila rekaman soal, peta, atau jurnal belum tersedia atau gagal diputar, aplikasi mencoba Web Speech API dengan prioritas suara lokal bahasa Indonesia. Beberapa HP memerlukan pemasangan suara bahasa Indonesia untuk cadangan ini. Aplikasi tidak meneruskan nama, jawaban, atau catatan anak ke mesin suara. Pemeriksaan lembar buku memerlukan koneksi ke server.

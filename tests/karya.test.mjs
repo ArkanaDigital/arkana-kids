@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,existsSync} from 'node:fs'
+import {readFileSync,existsSync,readdirSync,statSync} from 'node:fs'
 import {soal} from '../web/jalur/karya-soal-ruang.mjs'
 import {karya} from '../web/jalur/karya-isi.mjs'
 import {barisKarya,siapkan} from '../web/jalur/karya-suara.mjs'
@@ -130,4 +130,23 @@ test('R5–R6: sudut, peluang, koordinat dan lingkaran dihitung ulang',()=>{
   assert(muatan.every(([,j])=>Number.isInteger(360*j/t/15)))
   assert.equal(100*m[persen.dari]/t+'%',persen.opsi[persen.jawab])
   const [a,b]=peluang.opsi[peluang.jawab].split('/');assert.equal(m[peluang.dari]/t,a/b)
+})
+
+test('Setiap ujaran karya punya rekaman dengan suara dan kalimat yang sama',()=>{
+  const {takes}=JSON.parse(readFileSync(new URL('../audio/karya.json',import.meta.url),'utf8')),klip=new Map(),suara=new URL('../web/assets/voices/',import.meta.url)
+  for(const {role,duration,cuts,text} of takes){
+    let akhir=0
+    assert.equal(text.length,cuts.length)
+    for(const [i,[k,a,b,gain]] of cuts.entries()){
+      assert(!klip.has(k)&&a>=akhir&&b>a&&b<=duration*1000+120&&gain>0,k)
+      assert(Math.abs(statSync(new URL('karya-'+k+'.mp3',suara)).size-(b-a)*8)<1800,k)
+      klip.set(k,role+'|'+text[i]);akhir=b
+    }
+  }
+  const ujaran=Object.entries(soal).flatMap(([id,s])=>[...Object.values(siapkan(id,s).baris),barisKarya(id+'-pesan'),barisKarya(id+'-tanya')])
+  for(const {kode,role,text,clip} of ujaran)if(clip){
+    assert.equal(clip,'voices/karya-'+kode)
+    assert.equal(klip.get(kode),role+'|'+text.replace(/(?<![.!?])$/,'.'),kode)
+  }
+  assert.deepEqual(readdirSync(suara).filter(f=>f.startsWith('karya-')).map(f=>f.slice(6,-4)).sort(),[...klip.keys()].sort())
 })
