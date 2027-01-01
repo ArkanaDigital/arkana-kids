@@ -21,7 +21,7 @@ npm run build:offline
 node --test tests/jalur.test.mjs
 ```
 
-Jumlah MP3 publik 10.615, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA dan Bengkel Kila, 2.040 klip bonus, cerita dan Bahasa, 747 klip Tauhid, 191 klip Ruang & Bentuk, 16 suara Peta, serta 83 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
+Jumlah MP3 publik 10.811, terdiri dari 7.070 klip lama yang aktif, 468 klip IPA dan Bengkel Kila, 2.040 klip bonus, cerita dan Bahasa, 747 klip Tauhid, 191 klip Ruang & Bentuk, 196 klip IPA lanjutan, 16 suara Peta, serta 83 [rekaman tilawah](tilawah.md) dari MP3Quran. Importer lama melewati ID yang ditarik sambil mempertahankan offset setiap master. Tidak ada tilawah sintetis. Bacaan hadis dan terjemahan menunggu [telaah](../docs/tauhid.md). Uji sampel tidak menggantikan pemeriksaan pelafalan dan persetujuan isi oleh penelaah.
 
 ## Rekaman Tauhid
 
@@ -37,9 +37,9 @@ node --test tests/kisah.test.mjs
 
 Kalau telaah ustaz mengubah sebuah kalimat, tes di atas akan gagal. Tulis kodenya di `belum` pada `web/jalur/tauhid-suara.mjs` supaya kalimat baru tampil sebagai teks sampai direkam ulang.
 
-## Rekaman Ruang & Bentuk
+## Rekaman Ruang & Bentuk dan IPA lanjutan
 
-[Flow Ruang & Bentuk](https://elevenlabs.io/app/flows/UBMT0ZnUCKmn2HQYx2Wu) memuat tujuh take Eleven v4, 10.729 kredit. [Manifes karya](karya.json) memotongnya menjadi 191 klip `karya-<kode>.mp3`. Naskahnya ada di `web/jalur/karya-soal-ruang.mjs` dan `karya-isi.mjs`. Kalimat yang berubah dan belum direkam ulang ditulis di `belum` pada `web/jalur/karya-suara.mjs`.
+[Flow Ruang & Bentuk](https://elevenlabs.io/app/flows/UBMT0ZnUCKmn2HQYx2Wu) memuat take Eleven v4 untuk keduanya: 10.729 kredit untuk Ruang & Bentuk dan 10.754 kredit untuk IPA lanjutan. [Manifes karya](karya.json) memotongnya menjadi 191 dan 196 klip `karya-<kode>.mp3`. Naskahnya ada di `web/jalur/karya-soal-ruang.mjs`, `karya-soal-ipa.mjs` dan `karya-isi.mjs`. Kalimat yang berubah dan belum direkam ulang ditulis di `belum` pada `web/jalur/karya-suara.mjs`.
 
 ```sh
 python3 audio/import_jalur.py /path/to/masters karya.json

@@ -5,13 +5,15 @@ Pilih pelajaran di [beranda](https://kids.arkana.app/). Anak dapat langsung bela
 | Jalur | Isi | Cara mulai |
 | --- | --- | --- |
 | [Matematika](https://kids.arkana.app/) | Jejak Angka, 420 lembar, sembilan game, tujuh game Ruang & Bentuk dan 42 episode | Pilih bab, pindai QR buku, atau ketik kode JA1 |
-| [IPA / Science](https://kids.arkana.app/#/ipa) | Tiga Ketukan di Teluk Pulang, 28 kegiatan sejak PAUD/TK dan tujuh cerita Bengkel Kila | [Tok dari lereng](https://kids.arkana.app/#/jelajah/S0-F) mengajak anak menggelindingkan benda, mengamati dan membandingkan |
+| [IPA / Science](https://kids.arkana.app/#/ipa) | Tiga Ketukan di Teluk Pulang, 28 kegiatan sejak PAUD/TK, tujuh cerita Bengkel Kila dan tujuh game IPA lanjutan | [Tok dari lereng](https://kids.arkana.app/#/jelajah/S0-F) mengajak anak menggelindingkan benda, mengamati dan membandingkan |
 | [Bahasa](https://kids.arkana.app/#/bahasa) | Kereta Kata dan Dengar dan Taruh, 14 kegiatan sejak PAUD/TK. Bahasa Indonesia sampai kelas 2, bahasa Inggris mulai kelas 3 | [Kereta suku kata](https://kids.arkana.app/#/jelajah/B0-K) mengajak anak menyambung gerbong suku kata sampai terbaca |
 | [Tauhid](https://kids.arkana.app/#/tauhid) | Mengenal Allah, tujuh game, tujuh kisah nabi dan tujuh kisah sahabat sejak PAUD/TK | [Hujan yang Ditunggu](https://kids.arkana.app/#/jelajah/A0) mengajak anak menanam, berdoa dan melihat bahwa Allah yang menurunkan hujan |
 
 **Tauhid.** Setiap jenjang punya satu tema dengan tiga kegiatan: game, kisah nabi dan kisah sahabat. Isinya mengikuti Al-Qur’an dan Sunnah dengan pemahaman para salaf. Contohnya Nabi Yunus di tempat gelap, Bilal dan “Ahad”, serta nasihat Rasulullah ﷺ kepada Ibnu Abbas kecil. Nabi dan sahabat tidak digambarkan. Dalilnya tampil di akhir kegiatan. [Naskah lengkapnya](docs/kisah-tauhid.md) menunggu telaah ustaz.
 
 **Ruang & Bentuk.** Tujuh game 3D, satu per kelas, untuk bentuk, simetri, sudut, jaring-jaring, koordinat, diagram dan peluang. Anak memutar benda supaya masuk lubangnya, melipat lembaran menjadi kubus, menuntun robot lewat labirin dan mengukur sudut sinar menara. Buka [Kota Balok Ajaib](https://kids.arkana.app/#/jelajah/R1) atau baca [isinya per kelas](docs/ruang.md).
+
+**IPA lanjutan.** Tujuh game 3D, satu per kelas: indra, hewan dan tempat hidupnya, daur kupu-kupu, rangka dan otot, bunyi, katrol dan roda gigi, lalu rangkaian listrik. Hewannya robot mainan. Buka [Rumah Hewan Robot](https://kids.arkana.app/#/jelajah/L1) atau baca [isinya per kelas](docs/ipa-lanjutan.md).
 
 **IPA.** Semua kegiatan dimainkan di meja 3D. Geser bendanya dengan jari, atau pakai tombol di kartu. Di setiap jenjang, pilih **Lembar & unduhan** untuk mencetak kegiatan dengan kode dan QR, melihat ukuran paket dan menyimpan suara. Kode seperti `S4-F`, `F5` atau `A0` juga bisa diketik dari menu. Satu paket IPA mencakup suara bersama keempat kegiatan di kelas itu. Tanda dapat dibuka lagi dari jurnal. Aplikasi menyimpan kegiatan, alat dan catatan pengamatan. Renungan tidak dinilai dan tidak meminta jawaban pribadi.
 

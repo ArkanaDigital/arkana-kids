@@ -8,9 +8,10 @@ Ada 28 kegiatan mandiri dengan empat jenis ID. F mencakup fisika terapan, B biol
 
 ## Panggung 3D
 
-Ke-28 kegiatan dimainkan di satu meja kayu di tepi laguna, memakai [mesin 3D](petualangan-3d.md) yang sama dengan Matematika. Alasnya kuning untuk fisika, hijau untuk biologi, ungu untuk bahan dan biru untuk Bumi. Kila dan Tera berdiri di samping meja. Di tiap percobaan dan urutan kartu, anak menggeser bendanya dengan jari, misalnya memindahkan lampu ke kanan peti. Benda yang dilepas di luar tempatnya kembali sendiri. Tombol di kartu tetap ada dan menjalankan langkah yang sama.
+Ke-28 kegiatan dimainkan di meja kayu, memakai [mesin 3D](petualangan-3d.md) yang sama dengan Matematika. Tempatnya mengikuti pelajaran: bengkel dermaga untuk fisika, rumah kaca untuk biologi, dapur percobaan untuk bahan dan pelataran bintang untuk Bumi dan antariksa. Alasnya kuning, hijau, ungu dan biru. Kila dan Tera berdiri di samping meja. Di tiap percobaan dan urutan kartu, anak menggeser bendanya dengan jari, misalnya memindahkan lampu ke kanan peti. Benda yang dipegang terangkat dan berbayang di bawahnya, dan kedua tokoh menoleh ke sana. Benda yang dilepas di luar tempatnya kembali sendiri. Tombol di kartu tetap ada dan menjalankan langkah yang sama.
 
 - [panggung.mjs](../web/jalur/panggung.mjs) membuat meja, kamera dan tokoh. [layar.mjs](../web/jalur/layar.mjs) memasangnya di halaman.
+- [tempat.mjs](../web/jalur/tempat.mjs) membangun keempat tempat dan teluk di kejauhan.
 - [alat-ipa.mjs](../web/jalur/alat-ipa.mjs) berisi satu fungsi bangun untuk tiap alat. Keadaan alat tetap berasal dari `lab-data.mjs`.
 - Benda yang bisa digeser didaftarkan dengan `K.geser`, `K.ambil` atau `K.cadang`. Melepasnya di tempat tujuan menekan tombol yang sudah ada, jadi aturan, suara dan catatan tidak punya jalur kedua. Setelah mengubahnya, jalankan `node qa/geser.mjs S4` atau `LAYAR=320x568 node qa/geser.mjs S4`.
 - Tanpa WebGL2, atau bila WebGL terputus, kegiatan kembali ke gambar datar.
