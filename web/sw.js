@@ -50,7 +50,7 @@ self.addEventListener('install', event=>{
           // Meja IPA yang sudah tersimpan sekarang juga memerlukan berkas tempatnya.
           if(path==='/jalur/panggung.mjs')await cache.add(new Request('/jalur/tempat.mjs',{cache:'reload'}))
           // Kisah yang sudah tersimpan berbagi pemutar dan bendanya dengan game Ibadah.
-          if(path==='/jalur/kisah-benda.mjs')await cache.addAll(['ibadah-naskah.mjs','robot.mjs'].map(f=>new Request('/jalur/'+f,{cache:'reload'})))
+          if(path==='/jalur/kisah-benda.mjs')await cache.addAll(['ibadah-naskah.mjs','robot.mjs','jari.mjs'].map(f=>new Request('/jalur/'+f,{cache:'reload'})))
           if(changed.has(path)||path==='/jalur/paket.json'||/^\/(?:jalur|bonus)\//.test(path)&&later(path)){
             return cache.add(new Request(path,{cache:'reload'}))
           }

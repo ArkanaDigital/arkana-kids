@@ -180,6 +180,27 @@ test('worker installs public assets, retires its own old cache, and serves lesso
   assert.equal(intercept('/buku.json', 'POST'), undefined)
 })
 
+test('kisah dan meja IPA yang disimpan di 3.6.3 tetap lengkap sesudah diperbarui', async () => {
+  const handlers={},self={ASSETS_JA1:[],location:{origin},addEventListener(name,fn){handlers[name]=fn},async skipWaiting(){}}
+  class WorkerRequest extends Request{constructor(path,options){super(new URL(path,origin),options)}}
+  const [source,packs]=await Promise.all([fetch(origin+'/sw.js').then(r=>r.text()),fetch(origin+'/jalur/paket.json').then(r=>r.json())])
+  const kode=['N3','A0','H6','S0-B','T0'].flatMap(id=>packs[id].files).filter(path=>path.endsWith('.mjs'))
+  const sesudah363=new Set(['ibadah-isi','ibadah-naskah','jari','robot','tempat'].map(name=>'/jalur/'+name+'.mjs'))
+  const stores=new Map([['arkana-kids-ja1-v3.6.3',new Map(kode.filter(path=>!sesudah363.has(path)).map(path=>[path,new Response('')]))]])
+  const caches={async keys(){return [...stores.keys()]},async open(name){
+    if(!stores.has(name))stores.set(name,new Map())
+    const store=stores.get(name),add=async req=>{const {pathname}=new URL(req.url);store.set(pathname,new Response(''))}
+    return {add,async addAll(list){await Promise.all(list.map(add))},async put(path,res){store.set(path,res)},
+      async match(path){return store.get(path)?.clone()},async keys(){return [...store.keys()].map(path=>({url:origin+path}))}}
+  }}
+  runInNewContext(source,{self,caches,URL,Request:WorkerRequest,importScripts(){}},{filename:'web/sw.js'})
+  let pending
+  handlers.install({waitUntil(task){pending=task}})
+  await pending
+  const baru=[...stores].find(([name])=>name!=='arkana-kids-ja1-v3.6.3')[1]
+  assert.deepEqual([...new Set(kode)].filter(path=>!baru.has(path)),[])
+})
+
 test('3D streams while the cache write is pending and survives a storage failure', async () => {
   const handlers = new Map()
   const self = {location:{origin}, ASSETS_JA1:[], addEventListener(kind,fn){handlers.set(kind,fn)}}

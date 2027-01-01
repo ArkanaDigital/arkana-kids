@@ -162,7 +162,7 @@ export async function mount(alat,L,ctx){
         const o=pegangan||0
         // Jari memutar paling jauh 150 derajat sekali geser supaya arahnya tidak berbalik.
         return {langkah(){if(kunci)return null;const a=sudut();let d=sasaran()-a;if(abs(d)>150)d=150*Math.sign(d);return {dari:di(a+o),ke:di(a+o+d)}},
-          keliru(){if(kunci)return null;const a=sudut();let d=sasaran()+2*langkah-a;if(batas&&a+d>batas[1])d-=4*langkah;if(abs(d)>150)d=90*Math.sign(d);return {dari:di(a+o),ke:di(a+o+d)}}}
+          keliru(){if(kunci)return null;const a=sudut();let d=sasaran()+2*langkah-a;if(batas&&a+d>batas[1])d-=4*langkah;if(abs(d)>150)d=90*Math.sign(d);if(a+d===sasaran())d+=langkah;return {dari:di(a+o),ke:di(a+o+d)}}}
       })
     },
     /** Tombol jawaban di bawah. opsi [{teks,gambar}], benar: nomor, atau kosong bila ini tebakan yang semuanya diterima. */
