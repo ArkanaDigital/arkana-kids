@@ -63,6 +63,7 @@ function daftarKlip(){
   }
   for(const t of bonus)for(const [id,dari,sampai] of t.cuts)if(id.startsWith('jalur-'))sumber.set(id,{master:t.file,dari,sampai,peran:t.role})
   for(const t of audio('tauhid-rekaman').takes)for(const [id,dari,sampai] of t.cuts)sumber.set('tauhid-'+id,{master:t.file,dari,sampai,peran:t.role})
+  for(const t of audio('karya').takes)for(const [id,dari,sampai] of t.cuts)sumber.set('karya-'+id,{master:t.file,dari,sampai,peran:t.role})
   const berkas={}
   const {surahs,...asal}=audio('tilawah')
   const bacaan=a=>{

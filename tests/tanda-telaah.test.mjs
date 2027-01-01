@@ -52,7 +52,7 @@ test('nomor kitab, bab dan urutan dalam kitab sesuai indeks Sunnah.com',()=>{
   ])
 })
 
-test('paket lokal hanya menyertakan 207 narasi dan 83 tilawah yang masih dipakai',()=>{
+test('paket lokal hanya menyertakan 221 narasi dan 83 tilawah yang masih dipakai',()=>{
   assert.equal(hitung(entriLama.flatMap(e=>e.audio.map(k=>k.id))),102)
   assert.equal(hitung(entriLama.map(e=>e.ditarik.id)),51)
   for(const e of entriLama){
@@ -60,9 +60,9 @@ test('paket lokal hanya menyertakan 207 narasi dan 83 tilawah yang masih dipakai
     assert.ok(e.audio.every(k=>k.pembaca==='Lunetta'))
     assert.ok(!e.ditarik.teks&&!berkas[e.ditarik.id])
   }
-  assert.equal(hitung(aktif.map(k=>k.id)),207)
+  assert.equal(hitung(aktif.map(k=>k.id)),221)
   assert.equal(hitung(tilawah.map(k=>k.id)),83)
-  assert.equal(Object.keys(berkas).length,290)
+  assert.equal(Object.keys(berkas).length,304)
   for(const k of [...aktif,...tilawah]){
     assert.ok(berkas[k.id]&&k.sampai>k.dari)
     assert.match(k.sidik,/^[a-f0-9]{64}$/)
