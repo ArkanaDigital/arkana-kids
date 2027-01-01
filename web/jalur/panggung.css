@@ -5,6 +5,8 @@ body[data-view=jalur] main.frame:has(>.tiga){position:fixed;inset:0;width:auto;m
 body[data-view=jalur] main.frame:has(>.tiga .lab-knobs>:nth-child(4)){--panggung:clamp(246px,calc(100dvh - 432px),62dvh)}
 .jl-tiga{position:absolute;inset:0 0 auto;width:100%;height:calc(var(--panggung) + 24px);display:block;touch-action:none;opacity:0;transition:opacity .45s;background:linear-gradient(#7fc3e6,#ffe3b0 62%,#c8925c 62%)}
 .jl-tiga[data-siap]{opacity:1}
+/* Bilah muat di tempat meja, di bawah kepala layar dan teks suara. */
+.jl-tunggu{position:absolute;inset:0 0 auto;height:var(--panggung);padding:calc(max(8px,env(safe-area-inset-top)) + 106px) 0 0;display:grid;place-content:center;color:#fff;font-weight:800;text-shadow:0 1px 5px #12344a}
 main:has(>.tiga)>.jl-head{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;padding:0;gap:7px}
 main:has(>.tiga)>.jl-head b{color:#fff;font:900 15px/1.08 var(--font);letter-spacing:0;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:balance;text-shadow:0 2px 6px #12344acc,0 0 2px #12344a}
 main:has(>.tiga)>.jl-head :is(a,button){border:0;background:#fffaf0ee;box-shadow:0 3px 8px #12344a33;border-radius:16px}
@@ -81,6 +83,8 @@ body[data-view=jalur] main.frame:has(>.tiga .th-belajar){--panggung:clamp(200px,
 @media(orientation:landscape){
   body[data-view=jalur] main.frame:has(>.tiga){--kartu:clamp(300px,37vw,470px)}
   .jl-tiga{inset:0 auto 0 0;width:calc(100% - var(--kartu) + 22px);height:100%}
+  .jl-tunggu{right:var(--kartu);height:100%}
+  .jl-tunggu .muat{--lebar:min(300px,(100vw - var(--kartu))*.76)}
   main:has(>.tiga)>.jl-head{right:calc(var(--kartu) + 10px)}
   main:has(>.tiga)>.jl-audio{left:calc((100% - var(--kartu))/2);max-width:min(560px,calc(100% - var(--kartu) - 24px))}
   #ruang-jalur.tiga{top:0;left:auto;width:var(--kartu);border-radius:26px 0 0 26px;box-shadow:-5px 0 18px #12344a2e}
@@ -89,6 +93,7 @@ body[data-view=jalur] main.frame:has(>.tiga .th-belajar){--panggung:clamp(200px,
   .tiga .th-meja .th-bidang{padding:0!important}
 }
 @media(orientation:landscape) and (max-height:530px){
+  .jl-tunggu{align-content:end;padding-bottom:14px}
   .tiga :is(.lab-wrap,.th-meja){padding:8px 12px 14px;gap:7px}
   .tiga .lab-wrap h2{font-size:16.5px}
   .tiga .lab-option{font-size:13.5px}

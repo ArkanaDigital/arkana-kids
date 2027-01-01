@@ -2,7 +2,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
-import {akarRute,bilah,helikopter,susun,tunggu} from '../web/muat.mjs'
+import {akarMeja,akarRute,bilah,helikopter,susun,tunggu} from '../web/muat.mjs'
 import {berkas} from '../web/muat-daftar.mjs'
 import {daftarMuat,tautanMuat} from '../src/paket.mjs'
 
@@ -26,6 +26,13 @@ test('tiap alamat punya titik masuk yang nyata, dan dunia 3D hanya diminta oleh 
   assert.ok(akarRute('/petualangan/6/6').includes('/petualangan/musim6/dunia/e42.mjs'))
   for(const asing of ['/petualangan/7/1','/petualangan/0/9','/entah'])assert.deepEqual(akarRute(asing),[],asing)
   assert.ok(!susun(akarRute('/bonus/cuci',()=>false)).some(f=>tiga.test(f)),'pintu terkunci tidak mengunduh permainannya')
+})
+
+test('meja 3D IPA dan bengkel punya daftar berkas sendiri, di luar layar tombolnya',()=>{
+  for(const [alamat,pelajaran,alat] of [['/jelajah/S0-B','B','alat-ipa'],['/jelajah/T0','T','alat-bengkel']]){
+    const tombol=susun(akarRute(alamat)),meja=susun(akarMeja(pelajaran))
+    for(const f of ['/vendor/papan-3d.mjs','/jalur/panggung.mjs','/jalur/'+alat+'.mjs'])assert.ok(meja.includes(f)&&berkas[f]&&!tombol.includes(f),alamat+' '+f)
+  }
 })
 
 test('bilah punya nama dan nilai untuk pembaca layar, tanpa angka yang terlihat',()=>{

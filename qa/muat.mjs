@@ -1,5 +1,5 @@
 // Bilah muat di jaringan lambat: tampil, maju mengikuti berkas, tidak pernah mundur, lalu hilang saat isinya siap.
-//   node qa/muat.mjs [pertama layar cepat gagal] [--foto=<folder>]
+//   node qa/muat.mjs [pertama layar meja cepat gagal] [--foto=<folder>]
 import {createRequire} from 'node:module'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
@@ -49,7 +49,7 @@ const uji={
   async layar(){
     const p=await buka(),hasil=[]
     await p.goto(asal+'/?uji&mutu=kilat#/');await p.waitForSelector('[data-grade]')
-    for(const [nama,hash,siap] of [['peta','#/peta/0','.pk-heli'],['arena','#/arena/0','.lobby'],['episode','#/petualangan/0/1','.pt-muat-tombol button'],['halaman','#/halaman','.bn:not(:has(.bn-tunggu))'],['kubus','#/pulau/0/1','#cube-prompt'],['ipa','#/jelajah/S0-B','#ruang-jalur button'],['bahasa','#/jelajah/B0-K','.bn:not(:has(.bn-tunggu))']]){
+    for(const [nama,hash,siap] of [['peta','#/peta/0','.pk-heli'],['arena','#/arena/0','.lobby'],['episode','#/petualangan/0/1','.pt-muat-tombol button'],['halaman','#/halaman','.bn:not(:has(.bn-tunggu))'],['kubus','#/pulau/0/1','#cube-prompt'],['ipa','#/jelajah/S0-B','.jl-tiga[data-siap]'],['bahasa','#/jelajah/B0-K','.bn:not(:has(.bn-tunggu))']]){
       await p.evaluate(h=>{jejak.length=0;location.hash=h},hash)
       const tampil=await p.waitForFunction(()=>jejak.length>2,null,{timeout:4000}).then(()=>1,()=>0)
       if(tampil)await jepret(p,nama)
@@ -59,6 +59,33 @@ const uji={
       assert.equal(await p.locator('.muat-tunggu').count(),0,nama+' layar tunggu tertinggal')
     }
     await p.context().close();return hasil.join(', ')
+  },
+  async meja(){
+    // Tombolnya sudah bisa dipakai, tetapi meja 3D di atasnya masih diunduh. Bilahnya menunggu di sana sampai mejanya tampil.
+    const hasil=[]
+    for(const [nama,hash,opsi] of [['meja ipa','#/jelajah/S0-B',{}],['meja ipa laptop','#/jelajah/S4-F',{l:1366,t:768}],['meja ipa kecil','#/jelajah/S3-K',{l:320,t:568}],['meja ipa rebah','#/jelajah/S1-E',{l:568,t:320}],['meja bengkel','#/jelajah/T0',{}]]){
+      const p=await buka(opsi)
+      await p.goto(asal+'/?uji&mutu=kilat#/');await p.waitForSelector('[data-grade]')
+      await p.evaluate(h=>{jejak.length=0;location.hash=h},hash);await p.waitForSelector('#ruang-jalur.tiga button');await p.waitForTimeout(600)
+      const letak=await p.evaluate(()=>{
+        const k=q=>{const r=document.querySelector(q)?.getBoundingClientRect();return r&&[r.left,r.top,r.right,r.bottom].map(Math.round)}
+        return {siap:!!document.querySelector('.jl-tiga[data-siap]'),bilah:k('.jl-tunggu .muat'),teks:k('.jl-tunggu p'),atas:k('.jl-head'),suara:document.querySelector('.jl-audio')?.offsetParent?k('.jl-audio'):null,kartu:k('#ruang-jalur'),rebah:innerWidth>innerHeight}
+      })
+      assert.ok(!letak.siap&&letak.bilah,nama+' belum punya bilah saat mejanya diunduh')
+      for(const [l,a,r,b] of [letak.bilah,letak.teks]){
+        assert.ok(a>=letak.atas[3]&&(!letak.suara||a>=letak.suara[3]),nama+' tertutup kepala layar '+JSON.stringify(letak))
+        assert.ok(l>=0&&(letak.rebah?r<=letak.kartu[0]:b<=letak.kartu[1]),nama+' tertutup kartu '+JSON.stringify(letak))
+      }
+      await jepret(p,nama.replaceAll(' ','-'))
+      await p.waitForSelector('.jl-tiga[data-siap]')
+      assert.equal(await p.locator('.muat').count(),0,nama+' bilah tertinggal')
+      hasil.push(await periksa(p,nama));await p.context().close()
+    }
+    // Meja yang gagal diunduh kembali ke gambar datar, tanpa bilah yang menunggu selamanya.
+    const p=await buka({lambat:false});await p.route('**/jalur/alat-ipa.mjs',async r=>{await new Promise(ok=>setTimeout(ok,900));await r.abort()})
+    await p.goto(asal+'/?uji&mutu=kilat#/jelajah/S0-B');await p.waitForSelector('.jl-tunggu .muat');await p.waitForSelector('#ruang-jalur:not(.tiga) button')
+    assert.equal(await p.locator('.muat').count(),0,'bilah tertinggal setelah meja gagal')
+    await p.context().close();return hasil.join(', ')+', gagal kembali ke gambar datar'
   },
   async cepat(){
     const p=await buka({lambat:false});await p.goto(asal+'/?uji&mutu=kilat#/');await p.waitForSelector('[data-grade]')
