@@ -57,7 +57,7 @@ node --test tests/karya.test.mjs
 | `bonus-`, `bonus-en-` | Ucapan Halaman, pintu dan permainan | `web/bonus/ucap.mjs`, `ucap-en.mjs` |
 | `mainan-`, `teka-`, `fakta-` dan versi `-en-` | Nama, teka-teki dan fakta 48 mainan | `web/bonus/daftar.mjs`, `ucap-en.mjs`, `fakta.mjs` |
 | `jalur-B`, `jalur-suku-`, `jalur-kata-`, `jalur-word-` | Materi Bahasa dan bunyi tiap gerbong | `web/jalur/bahasa-isi.mjs` |
-| `sfx-` | Efek mainan dan permainan | `web/bonus/bunyi.mjs` |
+| `sfx-` | Efek mainan, permainan dan Lab Kila. Efek lab dibuat oleh [bunyi_lab.py](bunyi_lab.py), bukan rekaman | `web/bonus/bunyi.mjs` |
 
 Kalimat Inggris Guru dibacakan Emma. Kila, Tera dan Lipat memakai suara yang sama dalam kedua bahasa. Untuk membangun ulang, sediakan folder yang berisi `take/<generation_id>.mp3`:
 

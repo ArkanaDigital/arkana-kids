@@ -6,6 +6,8 @@ Ada 28 kegiatan mandiri dengan empat jenis ID. F mencakup fisika terapan, B biol
 
 **Bengkel Kila** berisi tujuh cerita T0–T6 yang dulu berada di jalur Tauhid: menuang air, menyusun lentera, membaca kompas dan mengantar peti. Letaknya di bawah empat kegiatan IPA pada tiap jenjang. Catatan lama anak tetap terbaca. [Dalil dan rujukannya](tauhid.md) tidak berubah.
 
+**[Lab Kila](lab-kila.md)** berisi dua percobaan bebas di tiap jenjang, misalnya gerhana, magnet dan gunung api. Anak memencet tombol, menggeser benda, lalu mendekati tiap bagian dengan kaca pembesar. Letaknya di atas empat kegiatan IPA. Lab ini tidak menjadi syarat game akhir kelas.
+
 ## Panggung 3D
 
 Ke-28 kegiatan dimainkan di meja kayu, memakai [mesin 3D](petualangan-3d.md) yang sama dengan Matematika. Tempatnya mengikuti pelajaran: bengkel dermaga untuk fisika, rumah kaca untuk biologi, dapur percobaan untuk bahan dan pelataran bintang untuk Bumi dan antariksa. Alasnya kuning, hijau, ungu dan biru. Kila dan Tera berdiri di samping meja. Di tiap percobaan dan urutan kartu, anak menggeser bendanya dengan jari, misalnya memindahkan lampu ke kanan peti. Benda yang dipegang terangkat dan berbayang di bawahnya, dan kedua tokoh menoleh ke sana. Benda yang dilepas di luar tempatnya kembali sendiri. Tombol di kartu tetap ada dan menjalankan langkah yang sama.

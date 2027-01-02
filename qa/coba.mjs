@@ -40,7 +40,7 @@ async function mainkan(id){
   const lihat=()=>p.evaluate(()=>{
     const g=document.querySelector('.bn canvas')?.bonus?.lab
     if(!g)return null
-    const l=g.langkah(),di=q=>{const e=q&&document.elementFromPoint(...q);return e&&(e.closest('button')?'TOMBOL':e.tagName)}
+    const l=g.langkah(),di=q=>{const e=q&&document.elementFromPoint(...q);return e&&(e.closest('button')?'TOMBOL '+(e.closest('button').getAttribute('aria-label')||e.closest('button').textContent.trim()):e.tagName)}
     const luar=document.querySelector('.cb-bawah').getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getTiming().iterations<99)?[]:[...document.querySelectorAll('.cb-bawah button,.cb-bawah input')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)
     return {ke:g.ke,total:g.total,bebas:g.bebas,langkah:l,kena:di(l?.dari),tuju:di(l?.ke),luar:luar.length}
   })
@@ -61,7 +61,7 @@ async function mainkan(id){
       continue
     }
     // Kamera mungkin masih bergerak pulang; lihat sekali lagi sebelum menilai bendanya tertutup.
-    const bisa=l.jenis==='seret'?s.kena==='CANVAS'&&s.tuju==='CANVAS':['TOMBOL','INPUT',l.halus&&'CANVAS'].includes(s.kena)
+    const bisa=l.jenis==='seret'?s.kena==='CANVAS'&&s.tuju==='CANVAS':/^TOMBOL|^INPUT/.test(s.kena)||l.halus&&s.kena==='CANVAS'
     if(!bisa&&tunda++<2){await p.waitForTimeout(350);continue}
     tunda=0
     const n=(coba.get(s.ke)||0)+1;coba.set(s.ke,n)

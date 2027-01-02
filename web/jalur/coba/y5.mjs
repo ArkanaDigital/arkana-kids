@@ -91,6 +91,8 @@ export function bangun(P){
   const diLensa=(K,nama,r,o={})=>{const g=new Group(),b=L.planet(nama,r,{induk:g,lensa:true,...o});K.wadah.add(g);K.usai(b.hapus);return {g,m:b.mesh,u:b.u,halang:b.halang}}
   const garis=(K,[x0,y0],[x1,y1],w='#ffe29a',t=.008)=>K.rakit(r=>r.pasang('mainan',kotak(hypot(x1-x0,y1-y0),t,t,{r:0}),{x:(x0+x1)/2,y:(y0+y1)/2,rz:atan2(y1-y0,x1-x0),...K.nyala(w,.8)}))
   const cakram=(K,r,w,terang=.9)=>K.rakit(q=>q.pasang('mainan',tabung(r,r,.02,{sisi:44,r:0}).rotateX(PI/2),K.nyala(w,terang)))
+  // Tanda bayangan samar digeser ke sisi luar, supaya tidak menutupi tempat Bulan dituju.
+  const tepi=()=>{const k=m.x*u.z-m.z*u.x<0?-.42:.42;return new Vector3(u.z*k,.2,-u.x*k)}
   return {
     bunyi:['luncur','derit','pita'],
     kendali:[{kode:'putar',jenis:'tahan',nama:'Putar Bulan',ikon:'bulan',warna:'#5f7fd6',ubah:ya=>{z.tahan=ya}},
@@ -105,7 +107,7 @@ export function bangun(P){
         K.latar('#0c1230','#151c44');const b=diLensa(K,'bumi',.27,{sinar:[-9,0,1],udara:'#ff8a4a'}),c=diLensa(K,'bulan',.13,{sinar:[-9,0,5]});b.g.position.set(-.28,0,0);c.g.position.set(.66,0,0);c.u.uHalang.value.set(0,0,0,0);c.u.uRona.value.set('#c2401a');K.pendar(.66,0,-.1,.32,{warna:'#ff5a2a',kuat:.9});K.pendar(-1,0,-.2,.6,{warna:'#ffe2a0',kuat:.9})
         // Sinar putih menyerempet udara Bumi; hanya yang merah terus membelok sampai ke Bulan.
         K.butir({n:72,r:.022,terang:1.2,warna:'#fff3d6',mula(q,i){q.k=(i%18)/18;q.s0=i%2?1:-1;q.merah=i%4<2;q.warna=q.merah?'#ff6a3a':i%8<6?'#fff3d6':'#8fc4ff';q.e=.3+.03*((i>>3)%3)},gerak(q,dt){q.k=(q.k+dt*.22)%1;const x=campur(-1,.72,q.k),lewat=max(0,x+.28);q.x=x;q.y=q.s0*(q.merah?max(.0,q.e-lewat*.27):q.e+lewat*.55);q.z=.05;q.s=x>.58&&q.merah?0:1}})}},
-      bumi:{g:bumi.mesh,titik:pusat,r:.5,pin:()=>new Vector3(0,-RB*.75,RB*.6),lensa(K){
+      bumi:{g:bumi.mesh,titik:pusat,r:.5,pin:()=>new Vector3(RB*.8,RB*.95,0),lensa(K){
         K.latar('#101a3e','#1b2858');const b=diLensa(K,'bumi',.74,{sinar:[-2,3,9],udara:'#5db4ff'}),s=new Vector3(),p=new Vector3();b.u.uRs.value=.34;b.m.rotation.y=2.6
         // Bintik bayangan yang sempit menyapu sisi siang.
         K.tiap((dt,t)=>{b.m.rotation.y+=dt*.05;const k=((t*.22)%1)*2.4-1.2;p.set(k*.62-.1,.18+.16*sin(k*1.3),0);p.z=sqrt(max(.02,.54-p.x*p.x-p.y*p.y));K.wadah.localToWorld(p);s.copy(b.u.uSurya.value).sub(p).normalize();const q=K.wadah.getWorldScale(w).x;p.addScaledVector(s,.5*q);b.halang.set(p.x,p.y,p.z,.13*q);b.u.uRs.value=1.1})
@@ -115,7 +117,7 @@ export function bangun(P){
         K.latar('#2f7fc0','#1f5f9c');for(const [x,y,s,g] of [[-.5,.3,.5,'#4f9a4c'],[.35,-.35,.6,'#5aa653'],[.6,.5,.34,'#7fae58'],[-.25,-.6,.3,'#5aa653']])K.rakit(r=>r.pasang('mainan',bola(s,{sisi:30,pipih:.1}).rotateX(PI/2),K.nyala(g,.12)),{x,y,z:-.25,rz:x*3})
         const a=K.butir({n:3,bentuk:tabung(1,1,.01,{sisi:48,r:0}).rotateX(PI/2),r:.01,bahan:'kaca',warna:'#0a0f26',terang:0,mula(q,i){q.z=.02+i*.02;q.r=[.56,.42,.28][i]},gerak(q,dt,t){q.x=.16*sin(t*.5);q.y=.06*cos(t*.7);q.s=q.r}}),p=K.rakit(r=>{r.pasang('mainan',kotak(.56,.03,.02,{r:0}),K.nyala('#ffe29a',1));for(const s of [-1,1])r.pasang('mainan',kotak(.03,.12,.02,{r:0}),{x:.28*s,y:-.045,...K.nyala('#ffe29a',1)})})
         const n=K.tulis('< 300 km',[0,0,.35],{tinggi:.16,warna:'#fff3cf'});K.tiap((dt,t)=>{const x=.16*sin(t*.5),y=.06*cos(t*.7);p.position.set(x,y-.42,.3);n.position.set(x,y-.56,.35)})}},
-      penumbra:{titik:()=>z.searah>0&&z.samping<.8?w.copy(u).multiplyScalar(RB*.8).clone():m.clone().addScaledVector(u,-.8),r:.6,ikut:true,angkat:18,pin:()=>m.clone().addScaledVector(u,z.searah>0&&z.samping<.8?-.3:-1.15).add(new Vector3(0,.3,0)),lensa(K){
+      penumbra:{titik:()=>z.searah>0&&z.samping<.8?w.copy(u).multiplyScalar(RB*.8).clone():m.clone().addScaledVector(u,-.8),r:.6,ikut:true,angkat:18,pin:()=>m.clone().addScaledVector(u,z.searah>0&&z.samping<.8?-.3:-.8).add(tepi()),lensa(K){
         // Lima tempat berdiri: makin dekat ke bayangan inti, makin banyak Matahari yang tertutup.
         K.latar('#7cc3ec','#3f93cf');const a=[-.68,-.34,0,.34,.68],tutup=[2,1.35,.85,.42,0]
         a.forEach((x,i)=>{K.pendar(x,.34,-.05,.26,{warna:'#ffe29a',kuat:1-.2*i});cakram(K,.12,'#ffc93a',1.3).position.set(x,.34,.02);if(i)cakram(K,.124,'#3f7fae',.25).position.set(x+tutup[i]*.085,.34+tutup[i]*.085,.06)})
