@@ -214,7 +214,7 @@ export function bangun(P){
         }else if(b.cara==='jatuh'){
           b.vy-=dt*6.5;b.y+=b.vy*dt;b.t=min(1,b.t+dt*2.6);const k=min(1,dt*7);b.x+=(b.tuju.x-b.x)*k;b.z+=(b.tuju.z-b.z)*k;b.rz+=(PI/2-.1-b.rz)*min(1,dt*9);b.ry+=(b.tuju.ry-b.ry)*min(1,dt*6)
           if(b.y<b.tuju.y){
-            if(b.vy<-.9){if(t-z.bunyi>.04){z.bunyi=t;P.main('klik',{kuat:.3,laju:1.1+.5*acak(b.i,5)})}b.vy*=-.3;b.y=b.tuju.y;if(!b.kotak)P.percik([b.x,.04,b.z],{n:3,warna:'#e8d2a8',kecil:true})}
+            if(b.vy<-.9){if(t-z.bunyi>.04){z.bunyi=t;P.main('klik',{kuat:.3,laju:1.1+.5*acak(b.i,5)})}b.vy*=-.3;b.y=b.tuju.y;if(!b.kotak)P.percik([b.x,.04,b.z],{jumlah:3,sebar:.5,naik:.7,warna:['#e8d2a8']})}
             else Object.assign(b,b.tuju,{cara:'meja',rz:PI/2-.1})
           }
         }
