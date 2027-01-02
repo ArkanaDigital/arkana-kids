@@ -1,11 +1,11 @@
 /* Lab Kila: meja kendali, tanda benda, dan bilah lihat dekat. Warna tiap kendali datang dari --w. */
-.cb-bawah{display:grid;gap:8px;justify-items:center}
+.cb-bawah{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:center}
 .cb-bawah [hidden]{display:none!important}
 .cb-misi,.cb-dekat{display:flex;align-items:center;gap:8px;max-width:min(620px,100%)}
 .cb-titik{display:flex;gap:5px;flex:none;background:#fffaf0d9;border-radius:12px;padding:7px 9px}
 .cb-titik i{width:12px;height:12px;border-radius:50%;background:#c4d4cd}
 .cb-titik .ya{background:#f2a72c}.cb-titik .kini{background:#fff;box-shadow:inset 0 0 0 3px var(--teal)}
-.cb-tugas{border:0;min-height:48px;border-radius:17px;background:#fffaf0f7;color:#0c5450;box-shadow:0 3px 9px #12344a33;font:900 17px/1.15 var(--font);padding:5px 15px;text-align:left;cursor:pointer;text-wrap:balance}
+.cb-tugas{min-width:0;border:0;min-height:48px;border-radius:17px;background:#fffaf0f7;color:#0c5450;box-shadow:0 3px 9px #12344a33;font:900 17px/1.15 var(--font);padding:5px 15px;text-align:left;cursor:pointer;text-wrap:balance}
 .cb-tugas small{display:block;font:700 14px/1.2 var(--font);color:#6a5a8e}
 .cb-tugas.cb-baru{animation:bn-naik .4s cubic-bezier(.3,1.4,.5,1)}
 .cb-bulat{flex:none;width:48px;height:48px;border:0;border-radius:17px;background:#ffefc4;color:#6a4a08;display:grid;place-items:center;box-shadow:0 3px 9px #12344a33;cursor:pointer;padding:0}
