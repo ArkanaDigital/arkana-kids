@@ -22,7 +22,7 @@ function buat(isi={},kunci=false){
 }
 const datar=p=>p.flatMap(x=>x.isi)
 
-test('tiap kelas punya 34 atau 35 kegiatan, dan semua isi aplikasi muncul tepat sekali',()=>{
+test('tiap kelas punya 36 atau 37 kegiatan, dan semua isi aplikasi muncul tepat sekali',()=>{
   const c=buat(),semua=[]
   for(let g=0;g<7;g++){
     const p=rekap(c,g),kelas=datar(p.filter(x=>x.id!=='halaman'))

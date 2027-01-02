@@ -4,7 +4,7 @@ import {TAU,bola,bubut,cincin,kotak,lengkungProfil,tabung,tali} from '../../petu
 import {banyak,cahaya,cairan,campur,dekati,duduk,gelembung,jepit,kepulan,lunak,meja,toleh} from './alat.mjs'
 
 const {cos,sin,abs,max,min,hypot,sqrt}=Math
-export const panggung=({tegak,rendah})=>meja('K',{titik:tegak?[[-1.2,.05,.9],[1.2,.05,.9],[-1.15,1.95,0],[1.15,1.95,0]]:[[-1.9,0,.9],[1.9,0,.9],[-2.1,rendah?1.75:1.95,-.9],[2.1,rendah?1.75:1.95,-.9]],angkat:tegak?20:16,pusat:[0,1,0]})
+export const panggung=({tegak,rendah})=>meja('K',{titik:tegak?[[-1.1,.0,1.3],[1.1,.0,1.3],[-1.15,1.95,0],[1.15,1.95,0]]:[[-1.9,0,.9],[1.9,0,.9],[-2.1,rendah?1.75:1.95,-.9],[2.1,rendah?1.75:1.95,-.9]],angkat:tegak?20:16,pusat:[0,1,0]})
 const R=.56,DASAR=.46,PENUH=.62,biru='#39a8d8'
 
 /** Molekul air di dalam kaca: rapi bergetar, berdesakan sambil menggeser, atau terbang berjauhan. */
@@ -50,7 +50,7 @@ export function bangun(P){
   // Uap di atas air, embun di bawah tutup, dan tetes yang jatuh lagi.
   const uap=kepulan(P,{n:46,warna:'#ffffff',teduh:'#c3d3dc',alfa:.5,tumbuh:2.6,lahir(b,a){const t=a()*TAU,j=.34*sqrt(a());Object.assign(b,{x:j*cos(t),z:j*sin(t),y:DASAR+PENUH*.95,vy:.5+.3*a(),vx:(a()-.5)*.12,vz:(a()-.5)*.1,umur:tutup.pasang?1.1:2.3,besar:.13+.08*a()})},hidup(b){if(tutup.pasang&&b.y>DASAR+.9){b.y=DASAR+.9;b.vx*=1.06;b.vz*=1.06}b.vx+=.004*sin(b.t*5)}})
   // Tutupnya bisa digeser tangan dari meja ke panci.
-  const RUMAH=new Vector3(P.tegak?.72:1.25,.03,P.tegak?1:.6),ATAS=new Vector3(0,DASAR+1.03,0)
+  const RUMAH=new Vector3(P.tegak?.72:1.25,.03,P.tegak?.85:.6),ATAS=new Vector3(0,DASAR+1.03,0)
   const tutup={k:0,pasang:false,embun:0,g:P.rakit(r=>{
     r.pasang('kaca',bubut(lengkungProfil([[R-.02,0],[R-.04,.06],[R*.62,.17],[.1,.215],[0,.22]],18),{sisi:44}),{bahan:{kaca:[.16,.9]}}).pasang('kuningan',cincin(R-.01,.03,{sisi:44}),{y:-.03}).pasang('kayu',bola(.085,{sisi:18}),{y:.2,warna:'#a8612f'})
     for(let i=0;i<5;i++)r.pasang('es',bola(.05,{sisi:8,pipih:.7}),{x:.3*cos(i*1.26),z:.3*sin(i*1.26),y:.15,warna:'#e6f7fd'})
@@ -96,7 +96,7 @@ export function bangun(P){
           K.rakit(r=>r.pasang('es',kotak(2,.34,.6,{r:.04}),{y:.52,warna:'#d6f1fb',bahan:{pancar:'#9fdcf5',terang:.2}}))
           K.butir({n:34,r:.065,warna:'#5bbbe6',mula(b,i,a){b.x=(a()-.5)*1.7;b.y=-1+a()*1.5;b.z=(a()-.3)*.3;b.v=.5+a()*.5;b.g=a()},gerak(b,dt,t,i){if(b.y<.42){b.y+=b.v*dt;b.x+=.12*sin(t*3+b.g*9)*dt}else{const tuju=Math.round(b.x/.45)*.45;b.x+=(tuju+.1*(b.g-.5)-b.x)*dt*1.6;b.y=.42;if(abs(b.x-tuju)<.07){b.y=-1;b.x=(K.acak()-.5)*1.7}}}})
           K.butir({n:5,r:.13,warna:'#3fa9dc',mula(b,i){b.x=(i-2)*.45;b.y=.4;b.s=.2+.15*i},gerak(b,dt){if(b.s<1.05)b.s+=dt*.32;else{b.v=(b.v||0)+dt*2;b.y-=b.v*dt;if(b.y<-1.1){b.y=.4;b.s=.1;b.v=0}}}})}},
-      kompor:{g:[kompor],titik:new Vector3(0,.3,.2),r:.62,angkat:8,pin:()=>new Vector3(.62,.2,.7),
+      kompor:{g:[kompor],titik:new Vector3(0,.3,.2),r:.62,angkat:8,pin:()=>new Vector3(-.3,.12,.72),
         // Panas merambat: butir logam bergetar lebih dulu, lalu menyenggol butir air di atasnya.
         lensa(K){K.latar('#fff3dc','#ffcf9a')
           for(let i=-3;i<=3;i++)K.pendar(i*.26,-.95,.1,.34,{warna:'#ff9a3c',kuat:.9})

@@ -22,9 +22,9 @@ Empat belas percobaan 3D, dua untuk tiap jenjang, kode `X0–X6` dan `Y0–Y6`. 
 ## Cara bermain
 
 1. **Tebak dulu.** Sebagian misi dibuka dengan satu pertanyaan dan dua pilihan. Tebakan yang meleset tidak dinilai salah; Kila hanya mengajak mencoba.
-2. **Kerjakan.** Tiga misi per lab, dengan tombol, tuas, dan satu benda atau lebih yang bisa digeser dengan tangan. Lampu petunjuk memperagakan gerak jarinya.
+2. **Kerjakan.** Tiga misi per lab, atau empat di Es, Air, Uap, dengan tombol, tuas, dan satu benda atau lebih yang bisa digeser dengan tangan. Lampu petunjuk memperagakan gerak jarinya.
 3. **Lihat dari dekat.** Semua benda bertanda bisa diketuk kapan saja. Kamera mendekat dan Tera menjelaskan. Tombol **Lebih dalam** membuka kaca pembesar berisi animasi yang tidak terlihat mata, misalnya butiran air, pusat Matahari, atau sel darah.
-4. **Main bebas.** Setelah tiga misi selesai, lab tetap terbuka untuk dicoba-coba.
+4. **Main bebas.** Setelah semua misi selesai, lab tetap terbuka untuk dicoba-coba.
 
 Kegiatan yang ditinggalkan dilanjutkan dari misi terakhir. Benda yang sudah dilihat juga diingat.
 

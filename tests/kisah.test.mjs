@@ -109,4 +109,6 @@ test('Setiap ujaran Tauhid punya rekaman dengan suara dan kalimat yang sama',()=
 test('service worker mau mengunduh setiap kegiatan jalur',()=>{
   const pola=baca('web/sw.js').match(/if\(\/(.+)\/\.test\(data\?\.episode\)/)[1],kenal=new RegExp(pola)
   assert.deepEqual(ids.filter(id=>!kenal.test(id)),[])
+  const later=Function('renderer','return '+baca('web/sw.js').match(/const later=(.+)/)[1])('/vendor/papan-3d.mjs')
+  assert.deepEqual([...new Set(Object.values(JSON.parse(baca('web/jalur/paket.json'))).flatMap(p=>p.files))].filter(f=>!later(f)),[])
 })

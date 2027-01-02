@@ -212,9 +212,9 @@ Y6:{
     soda:['Soda kue','T Soda kue adalah bubuk putih yang membuat kue mengembang. Sifatnya basa.','T Di setiap butirnya tersimpan bahan untuk membentuk gas karbon dioksida.'],
     cuka:['Cuka','T Cuka rasanya asam. Sebagian besar isinya air.','T Bagian asamnya yang bereaksi dengan soda kue. Kalau asamnya habis, busanya berhenti.'],
     busa:['Busa','T Busa ini penuh gelembung gas. Gasnya baru terbentuk saat kedua bahan bertemu.','T Gas karbon dioksida ini zat baru. Kita tidak bisa mengubahnya kembali menjadi soda kue dengan mudah.'],
-    balon:['Balon','T Gas dari botol naik dan mengisi balon. Makin banyak gasnya, makin besar balonnya.','T Tidak ada yang meniupnya. Balonnya diisi oleh hasil reaksi di dalam botol.'],
+    balon:['Balon','T Gas dari botol terdorong masuk ke balon. Makin banyak gasnya, makin besar balonnya.','T Tidak ada yang meniupnya. Balonnya diisi oleh hasil reaksi di dalam botol.'],
     lilin:['Lilin','T Api memerlukan panas, bahan bakar, dan oksigen. Kalau satu hilang, api padam.','T Karbon dioksida lebih berat daripada udara. Ia turun menutupi api, dan oksigennya terdesak.'],
-    larutan:['Cairan sisa','T Yang tersisa adalah air berisi garam baru. Soda kue dan cukanya sudah berubah.','T Berat semuanya tetap sama, asal gasnya ikut ditimbang.']},
+    larutan:['Cairan sisa','T Yang tersisa adalah air berisi garam baru. Soda kue dan asam cukanya berubah saat bertemu.','T Berat semuanya tetap sama, asal gasnya ikut ditimbang.']},
   misi:[
     {ringkas:'Campurkan kedua bahan',tebak:'K Soda kue bertemu cuka. Apa yang akan muncul?',opsi:['Gelembung gas','Api'],
       tugas:'K Masukkan satu sendok soda kue, lalu tuangkan cukanya.',jelas:'T Keduanya bereaksi dan membentuk zat baru. Salah satunya gas karbon dioksida.'},

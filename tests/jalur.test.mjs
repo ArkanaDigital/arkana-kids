@@ -123,7 +123,7 @@ test('Paket memuat adegan, efek dan suara kegiatan, ukuran selalu cocok',async()
     const pack=await paketJalur(id)
     assert.deepEqual(manifest[id],pack,id)
     // Panggung 3D dan potret kartunya ikut diunduh supaya tampilan offline sama dengan daring.
-    for(const path of ['/vendor/papan-3d.mjs','/jalur/potret/'+id+'.webp',{F:'/jalur/final-dunia.mjs',B:'/bonus/dunia.mjs',R:'/bonus/dunia.mjs',L:'/bonus/dunia.mjs',A:'/bonus/dunia.mjs',N:'/bonus/dunia.mjs',H:'/bonus/dunia.mjs',I:'/bonus/dunia.mjs'}[id[0]]||'/jalur/panggung.mjs'])assert(pack.files.includes(path),id+' '+path)
+    for(const path of ['/vendor/papan-3d.mjs','/jalur/potret/'+id+'.webp',{F:'/jalur/final-dunia.mjs',B:'/bonus/dunia.mjs',R:'/bonus/dunia.mjs',L:'/bonus/dunia.mjs',A:'/bonus/dunia.mjs',N:'/bonus/dunia.mjs',H:'/bonus/dunia.mjs',I:'/bonus/dunia.mjs',X:'/bonus/dunia.mjs',Y:'/bonus/dunia.mjs'}[id[0]]||'/jalur/panggung.mjs'])assert(pack.files.includes(path),id+' '+path)
     assert.equal(pack.files.includes('/jalur/alat-bengkel.mjs'),id[0]==='T')
     // Nama rekaman suku kata dan efek boleh memuat "kunci" atau "api".
     assert(!pack.files.some(p=>/api|kunci|\.json/.test(p)&&!p.startsWith('/assets/voices/')))

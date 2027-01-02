@@ -12,12 +12,12 @@ import {paketJalur} from '../src/paket.mjs'
 const baca=p=>readFileSync(new URL('../web/'+p,import.meta.url),'utf8'),ada=p=>existsSync(new URL('../web/'+p,import.meta.url))
 const lab=Object.keys(naskah),modul=id=>'jalur/coba/'+id.toLowerCase()+'.mjs'
 
-test('Dua lab untuk tiap jenjang, masing-masing tiga misi, kartu Tanda, ayat dan potret',()=>{
+test('Dua lab untuk tiap jenjang, masing-masing tiga atau empat misi, kartu Tanda, ayat dan potret',()=>{
   assert.deepEqual([...lab].sort(),ids.filter(labKila).sort())
   for(let g=0;g<7;g++)assert(['X'+g,'Y'+g].every(id=>activityIds('ipa',g).includes(id)))
   for(const id of lab){
     const {misi,benda}=naskah[id]
-    assert.equal(misi.length,3,id);assert(Object.keys(benda).length>=5,id)
+    assert([3,4].includes(misi.length),id);assert(Object.keys(benda).length>=5,id)
     for(const m of misi)assert(m.ringkas.length<34&&m.tugas&&m.jelas,id)
     assert(misi.some(m=>m.tebak),id+' tidak mengajak menebak')
     for(const m of misi)if(m.tebak)assert(m.opsi.length===2&&m.opsi[0]!==m.opsi[1],id)
@@ -51,7 +51,7 @@ test('Bunyi yang dipanggil lab ada berkasnya dan ikut tersimpan untuk dipakai ta
     const {files}=await paketJalur(id)
     for(const f of ['/jalur/coba.mjs','/jalur/coba.css','/jalur/coba-naskah.mjs','/'+modul(id),'/bonus/dunia.mjs','/jalur/potret/'+id+'.webp'])assert(files.includes(f),id+' '+f)
     assert.equal(files.includes('/jalur/coba/planet.mjs'),files.includes('/assets/bumi-darat.webp'),id)
-    for(const f of [modul(id),...bersama])for(const [,isi] of baca(f).matchAll(/(?:bunyi\.main|P\.main|P\.dengung)\(([^)]*)/g))for(const [,n] of isi.matchAll(/'([a-z]+)'/g)){
+    for(const f of [modul(id),...bersama])for(const [,isi] of baca(f).matchAll(/(?:bunyi\.main|P\.main|P\.dengung)\(([^)]*)/g))for(const [,n] of isi.replace(/===?'\w+'/g,'').matchAll(/'([a-z]+)'/g)){
       if(f===modul(id)||files.includes('/'+f))assert(files.includes('/assets/voices/sfx-'+n+'.mp3'),id+' tanpa bunyi '+n)
     }
   }

@@ -100,7 +100,7 @@ await Promise.all([0,1,2].map(async()=>{
   }
 }))
 // Game Ruang, IPA lanjutan dan Lab Kila dipotret saat salah satu soalnya baru dibuka, dengan beberapa langkah sudah dikerjakan supaya bendanya tampak.
-const mulai={R0:[0,0],R1:[2,3],R2:[2,3],R3:[5,2],R4:[1,0],R5:[0,0],R6:[6,0],L0:[5,0],L1:[0,3],L2:[0,0],L3:[6,0],L4:[3,0],L5:[4,1],L6:[8,1],X0:[0,3],Y0:[0,0],X1:[2,2],Y1:[1,2],X2:[0,1],Y2:[0,4],X3:[0,3],Y3:[0,1],X4:[2,1],Y4:[0,1],X5:[0,1],Y5:[1,2],X6:[0,1],Y6:[0,1]}
+const mulai={R0:[0,0],R1:[2,3],R2:[2,3],R3:[5,2],R4:[1,0],R5:[0,0],R6:[6,0],L0:[5,0],L1:[0,3],L2:[0,0],L3:[6,0],L4:[3,0],L5:[4,1],L6:[8,1],X0:[0,3],Y0:[0,0],X1:[2,2],Y1:[1,2],X2:[0,1],Y2:[0,4],X3:[0,3],Y3:[0,1],X4:[2,1],Y4:[1,1],X5:[0,1],Y5:[1,2],X6:[0,1],Y6:[0,1]}
 const karya=Object.keys(mulai).filter(id=>!pilih.length||pilih.includes(id))
 await Promise.all([0,1,2].map(async()=>{
   for(let id;(id=karya.shift());){

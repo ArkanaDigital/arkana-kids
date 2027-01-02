@@ -94,7 +94,7 @@ function withdrawn(path){
 }
 const renderer='/vendor/papan-3d.mjs'
 // Everything a child has opened once keeps working offline. All 42 episodes together are never fetched in advance.
-const later=path=>/^\/assets\/(?:tilawah|voices)\/[\w-]+\.mp3$/.test(path)||path===renderer||path==='/performa.mjs'||path==='/assets/naskh.woff2'||/^\/(?:jalur|bonus)\/potret\/[\w-]+\.webp$/.test(path)||/^\/(?:petualangan|jalur|bonus)\/[\w/-]+\.(?:mjs|css)$/.test(path)
+const later=path=>/^\/assets\/(?:tilawah|voices)\/[\w-]+\.mp3$/.test(path)||path===renderer||path==='/performa.mjs'||path==='/assets/naskh.woff2'||path==='/assets/bumi-darat.webp'||/^\/(?:jalur|bonus)\/potret\/[\w-]+\.webp$/.test(path)||/^\/(?:petualangan|jalur|bonus)\/[\w/-]+\.(?:mjs|css)$/.test(path)
 // Periksa isi unduhan sebelum masuk cache, termasuk saat menyimpan satu kegiatan.
 let digests
 async function tilawah(path){
@@ -146,7 +146,7 @@ async function episode(id,download,port){
 // On the very first visit a page loads its modules before this worker controls it.
 self.addEventListener('message',event=>{
   const {data}=event
-  if(/^(?:Y89|E(?:0[1-9]|[1-3]\d|4[0-2])|S[0-6]-[FBKE]|F[4-6]|[TANHIRL][0-6]|B[0-6]-[KD])$/.test(data?.episode)&&event.ports?.[0]){
+  if(/^(?:Y89|E(?:0[1-9]|[1-3]\d|4[0-2])|S[0-6]-[FBKE]|F[4-6]|[TANHIRLXY][0-6]|B[0-6]-[KD])$/.test(data?.episode)&&event.ports?.[0]){
     event.waitUntil(episode(data.episode,data.download===true,event.ports[0]))
     return
   }

@@ -9,7 +9,7 @@ const A0=.1
 const ukuran=(tegak,rendah)=>tegak?{L:2.24,D:1.06,T:1.98,W:1.56,Z:-.16}:rendah?{L:3,D:1.06,T:1.46,W:1.12,Z:0}:{L:3,D:1.06,T:1.74,W:1.38,Z:0}
 export const panggung=({tegak,rendah})=>{
   const {L,T,Z}=ukuran(tegak,rendah),y=.2+A0+T
-  return meja('F',{titik:tegak?[[-1.2,0,1.12],[1.2,0,1.12],[-1.18,y+.1,Z],[1.18,y+.1,Z]]:[[-2.4,0,.85],[2.4,0,.85],[-L/2,y+(rendah?.02:.15),Z],[L/2,y+(rendah?.02:.15),Z]],angkat:tegak?15:12,pusat:[0,y,Z]})
+  return meja('F',{titik:tegak?[[-1.2,0,1.12],[1.2,0,1.12],[-1.18,y+.1,Z],[1.18,y+.1,Z]]:[[-2.4,0,.85],[2.4,0,.85],[-L/2,y+(rendah?.02:.34),Z],[L/2,y+(rendah?.02:.34),Z]],angkat:tegak?15:12,pusat:[0,y,Z]})
 }
 
 // --- Plastisin: satu bola yang berubah menjadi perahu. Belahan atas bola terlipat ke dalam menjadi ruang perahunya. ---
