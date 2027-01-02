@@ -27,11 +27,11 @@ test('tiap kelas punya 34 atau 35 kegiatan, dan semua isi aplikasi muncul tepat 
   for(let g=0;g<7;g++){
     const p=rekap(c,g),kelas=datar(p.filter(x=>x.id!=='halaman'))
     assert.deepEqual(p.map(x=>x.id),['math','tualang','main','ipa','tauhid','bahasa','halaman'])
-    assert.equal(kelas.length,g<4?34:35)
+    assert.equal(kelas.length,g<4?36:37)
     semua.push(...kelas)
   }
-  assert.equal(semua.length,241)
-  assert.equal(new Set(semua.map(k=>k.id)).size,241)
+  assert.equal(semua.length,255)
+  assert.equal(new Set(semua.map(k=>k.id)).size,255)
   assert.deepEqual(semua.map(k=>k.id).filter(id=>ids.includes(id)).sort(),[...ids].sort())
   const g4=new Set(semua.map(k=>k.id).filter(id=>/^bab-[456]/.test(id))),bonus=rekap(c,0).at(-1).isi
   assert.deepEqual(bonus.map(k=>k.id),[...pintu,'dua','neraca'])

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync,readdirSync,statSync} from 'node:fs'
 import {soal as ruang} from '../web/jalur/karya-soal-ruang.mjs'
 import {soal as ipa} from '../web/jalur/karya-soal-ipa.mjs'
-import {karya} from '../web/jalur/karya-isi.mjs'
+import {karya,labKila} from '../web/jalur/karya-isi.mjs'
 import {barisKarya,siapkan} from '../web/jalur/karya-suara.mjs'
 import {rujukanKarya,tandaKarya} from '../web/jalur/tauhid-dalil.mjs'
 import {rekaman} from '../web/petualangan/tilawah.mjs'
@@ -15,7 +15,7 @@ const ambil=(id,k)=>soal[id].babak[k].soal
 const jumlah=o=>Object.values(o).reduce((a,b)=>a+b,0)
 
 test('Tiap game punya tiga babak, kartu Tanda lengkap, dan pilihan jawaban tanpa kembar',()=>{
-  assert.deepEqual(Object.keys(soal).sort(),ids.filter(id=>karya[id]).sort())
+  assert.deepEqual(Object.keys(soal).sort(),ids.filter(id=>karya[id]&&!labKila(id)).sort())
   for(const [id,s] of Object.entries(soal)){
     assert.equal(s.babak.length,3,id)
     for(const b of s.babak)assert(b.nama.length<30&&s.kata[b.buka],id+' '+b.nama)

@@ -12,7 +12,7 @@ import jsQR from '../web/vendor/jsQR.js'
 const file=path=>new URL('..'+path,import.meta.url)
 const json=path=>JSON.parse(readFileSync(file(path),'utf8'))
 test('Setiap QR dan kode membuka tepat satu kegiatan. Tidak bisa membuka alamat sembarang',()=>{
-  assert.equal(new Set(ids).size,94)
+  assert.equal(new Set(ids).size,108)
   assert.deepEqual(Object.keys(codes),ids)
   for(const id of ids){
     const bytes=Buffer.from(codes[id],'base64')

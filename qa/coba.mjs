@@ -45,13 +45,14 @@ async function mainkan(id){
     return {ke:g.ke,total:g.total,bebas:g.bebas,langkah:l,kena:di(l?.dari),tuju:di(l?.ke),luar:luar.length}
   })
   const mulai=Date.now(),batas=+process.env.WAKTU||150000,coba=new Map(),difoto=new Set()
-  let s,jari=0,pulih=luring||!!potret
+  let s,jari=0,tunda=0,pulih=luring||!!potret
   while(Date.now()-mulai<batas){
     s=await lihat()
     if(!s||s.bebas)break
     const l=s.langkah
     if(s.luar)catat(`${id}: ${s.luar} tombol keluar layar di misi ${s.ke+1}`)
-    if(!l){await p.waitForTimeout(60);continue}
+    // Tombol yang masih bergerak masuk dari bawah layar ditunggu dulu.
+    if(!l||l.dari[1]>tinggi-2){await p.waitForTimeout(60);continue}
     if(potret&&!difoto.has(s.ke+l.jenis)){difoto.add(s.ke+l.jenis);await p.waitForTimeout(900);await p.screenshot({path:`${potret}/${id}-m${s.ke+1}-${l.jenis}-${lebar}.png`});continue}
     if(!pulih&&s.ke===s.total-1){
       pulih=true;await p.reload();await siap()
@@ -59,10 +60,14 @@ async function mainkan(id){
       if(k!==s.ke)catat(`${id}: dibuka lagi di misi ${k+1}, seharusnya ${s.ke+1}`)
       continue
     }
+    // Kamera mungkin masih bergerak pulang; lihat sekali lagi sebelum menilai bendanya tertutup.
+    const bisa=l.jenis==='seret'?s.kena==='CANVAS'&&s.tuju==='CANVAS':['TOMBOL','INPUT',l.halus&&'CANVAS'].includes(s.kena)
+    if(!bisa&&tunda++<2){await p.waitForTimeout(350);continue}
+    tunda=0
     const n=(coba.get(s.ke)||0)+1;coba.set(s.ke,n)
     if(n>60){catat(`${id}: misi ${s.ke+1} tidak selesai, langkah ${JSON.stringify({...l,dari:bulat(l.dari),ke:bulat(l.ke)})}`);break}
     if(l.jenis==='seret'){if(s.kena!=='CANVAS')catat(`${id}: misi ${s.ke+1} benda tertutup ${s.kena} di ${bulat(l.dari)}`);if(s.tuju!=='CANVAS')catat(`${id}: misi ${s.ke+1} tujuan tertutup ${s.tuju} di ${bulat(l.ke)}`)}
-    else if(!['TOMBOL','INPUT',l.halus&&'CANVAS'].includes(s.kena))catat(`${id}: misi ${s.ke+1} tombol tertutup ${s.kena} di ${bulat(l.dari)}`)
+    else if(!bisa)catat(`${id}: misi ${s.ke+1} tombol tertutup ${s.kena} di ${bulat(l.dari)}`)
     jari++;if(process.env.RINCI)console.log(id,s.ke+1,((Date.now()-mulai)/1000).toFixed(1),l.jenis,bulat(l.dari),l.ke?bulat(l.ke):'')
     if(l.ke)await tarik(l.dari,l.ke)
     else if(l.jenis==='tahan'){await sentuh('touchStart',...l.dari);await p.waitForTimeout(l.lama||700);await sentuh('touchEnd')}

@@ -5,7 +5,7 @@ Pilih pelajaran di [beranda](https://kids.arkana.app/). Anak dapat langsung bela
 | Jalur | Isi | Cara mulai |
 | --- | --- | --- |
 | [Matematika](https://kids.arkana.app/) | Jejak Angka, 420 lembar, sembilan game, tujuh game Ruang & Bentuk dan 42 episode | Pilih bab, pindai QR buku, atau ketik kode JA1 |
-| [IPA / Science](https://kids.arkana.app/#/ipa) | Tiga Ketukan di Teluk Pulang, 28 kegiatan sejak PAUD/TK, tujuh cerita Bengkel Kila dan tujuh game IPA lanjutan | [Tok dari lereng](https://kids.arkana.app/#/jelajah/S0-F) mengajak anak menggelindingkan benda, mengamati dan membandingkan |
+| [IPA / Science](https://kids.arkana.app/#/ipa) | Tiga Ketukan di Teluk Pulang, 28 kegiatan sejak PAUD/TK, tujuh cerita Bengkel Kila, tujuh game IPA lanjutan dan 14 percobaan Lab Kila | [Tok dari lereng](https://kids.arkana.app/#/jelajah/S0-F) mengajak anak menggelindingkan benda, mengamati dan membandingkan |
 | [Bahasa](https://kids.arkana.app/#/bahasa) | Kereta Kata dan Dengar dan Taruh, 14 kegiatan sejak PAUD/TK. Bahasa Indonesia sampai kelas 2, bahasa Inggris mulai kelas 3 | [Kereta suku kata](https://kids.arkana.app/#/jelajah/B0-K) mengajak anak menyambung gerbong suku kata sampai terbaca |
 | [Tauhid](https://kids.arkana.app/#/tauhid) | Mengenal Allah, tujuh game, tujuh kisah nabi, tujuh kisah sahabat dan tujuh game Ibadah & Akidah sejak PAUD/TK | [Hujan yang Ditunggu](https://kids.arkana.app/#/jelajah/A0) mengajak anak menanam, berdoa dan melihat bahwa Allah yang menurunkan hujan |
 
@@ -14,6 +14,8 @@ Pilih pelajaran di [beranda](https://kids.arkana.app/). Anak dapat langsung bela
 **Ibadah & Akidah.** Tujuh game, satu per kelas: mengenal Allah, wudu, rukun Islam, urutan salat, rukun iman, azan dan saf, lalu cabang iman. Robot mainan memperagakan gerakannya, dan anak mengalirkan air, memasang tiang atau merapatkan saf. Azan dan ayat tidak dibacakan oleh suara buatan. Buka [Ayo Berwudu](https://kids.arkana.app/#/jelajah/I1). [Naskah dan dalilnya](docs/ibadah.md) menunggu telaah ustaz.
 
 **Ruang & Bentuk.** Tujuh game 3D, satu per kelas, untuk bentuk, simetri, sudut, jaring-jaring, koordinat, diagram dan peluang. Anak memutar benda supaya masuk lubangnya, melipat lembaran menjadi kubus, menuntun robot lewat labirin dan mengukur sudut sinar menara. Buka [Kota Balok Ajaib](https://kids.arkana.app/#/jelajah/R1) atau baca [isinya per kelas](docs/ruang.md).
+
+**Lab Kila.** Empat belas percobaan 3D, dua untuk tiap jenjang: es dan uap, cuaca, warna cahaya, roket balon, magnet, gunung api, pembangkit listrik, petir, tata surya, gerhana, jantung dan reaksi soda. Anak menebak dulu, memencet tombol atau menggeser bendanya, lalu melihat akibatnya. Semua benda bisa diketuk untuk dilihat dari dekat, lalu dibuka lebih dalam di kaca pembesar. Buka [Gerhana](https://kids.arkana.app/#/jelajah/Y5) atau baca [isinya per jenjang](docs/lab-kila.md).
 
 **IPA lanjutan.** Tujuh game 3D, satu per kelas: indra, hewan dan tempat hidupnya, daur kupu-kupu, rangka dan otot, bunyi, katrol dan roda gigi, lalu rangkaian listrik. Hewannya robot mainan. Buka [Rumah Hewan Robot](https://kids.arkana.app/#/jelajah/L1) atau baca [isinya per kelas](docs/ipa-lanjutan.md).
 

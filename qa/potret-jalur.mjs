@@ -99,8 +99,8 @@ await Promise.all([0,1,2].map(async()=>{
     await page.close()
   }
 }))
-// Game Ruang dan IPA lanjutan dipotret saat salah satu soalnya baru dibuka, dengan beberapa langkah sudah dikerjakan supaya bendanya tampak.
-const mulai={R0:[0,0],R1:[2,3],R2:[2,3],R3:[5,2],R4:[1,0],R5:[0,0],R6:[6,0],L0:[5,0],L1:[0,3],L2:[0,0],L3:[6,0],L4:[3,0],L5:[4,1],L6:[8,1]}
+// Game Ruang, IPA lanjutan dan Lab Kila dipotret saat salah satu soalnya baru dibuka, dengan beberapa langkah sudah dikerjakan supaya bendanya tampak.
+const mulai={R0:[0,0],R1:[2,3],R2:[2,3],R3:[5,2],R4:[1,0],R5:[0,0],R6:[6,0],L0:[5,0],L1:[0,3],L2:[0,0],L3:[6,0],L4:[3,0],L5:[4,1],L6:[8,1],X0:[0,1],Y0:[0,0],X1:[1,1],Y1:[0,1],X2:[0,1],Y2:[0,1],X3:[0,2],Y3:[0,1],X4:[2,1],Y4:[0,1],X5:[0,1],Y5:[1,2],X6:[0,1],Y6:[0,1]}
 const karya=Object.keys(mulai).filter(id=>!pilih.length||pilih.includes(id))
 await Promise.all([0,1,2].map(async()=>{
   for(let id;(id=karya.shift());){
@@ -109,9 +109,9 @@ await Promise.all([0,1,2].map(async()=>{
     await page.addInitScript(([id,soal])=>{localStorage.setItem('arkana.ja1.sound.v1',JSON.stringify({teacher:false,effects:false}));localStorage.setItem('arkana.jalur.v1.'+id,JSON.stringify({v:1,state:{soal},done:false,variant:0}))},[id,soal])
     await page.goto('http://127.0.0.1:'+server.address().port+'/?uji&mutu=hemat#/jelajah/'+id)
     for(let n=0;n<=maju;n++){
-      const l=await (await page.waitForFunction(()=>!document.querySelector('.bn-tunggu')&&document.querySelector('.bn canvas')?.bonus?.game?.langkah?.(),null,{timeout:60000})).jsonValue()
+      const l=await (await page.waitForFunction(()=>!document.querySelector('.bn-tunggu')&&(b=>(b?.game||b?.lab)?.langkah?.())(document.querySelector('.bn canvas')?.bonus),null,{timeout:60000})).jsonValue()
       if(n===maju)break
-      if(l.ke){await page.mouse.move(...l.dari);await page.mouse.down();await page.mouse.move(...l.ke,{steps:6});await page.mouse.up()}else await page.mouse.click(...l.dari)
+      if(l.ke){await page.mouse.move(...l.dari);await page.mouse.down();await page.mouse.move(...l.ke,{steps:6});await page.mouse.up()}else{await page.mouse.move(...l.dari);await page.mouse.down();await page.waitForTimeout(l.lama||50);await page.mouse.up()}
       await page.waitForTimeout(1500)
     }
     await page.addStyleTag({content:'.bn>:not(canvas):not(:has(canvas)){display:none!important}'})

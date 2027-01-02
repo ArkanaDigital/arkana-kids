@@ -107,7 +107,7 @@ export async function mount(alat,L,ctx){
   function urai(l){
     if(!l)return null
     const cari=s=>{const e=L.el.querySelector(s);return e&&!e.disabled&&e.offsetParent!==null?e:null}
-    if(l.lihat)return fokus===l.lihat?null:fokus?urai({tombol:'[data-kembali]'}):{...urai({tombol:`[data-benda="${l.lihat}"]`}),halus:!!S.benda[l.lihat].halus}
+    if(l.lihat){if(fokus)return fokus===l.lihat?null:urai({tombol:'[data-kembali]'});const u=urai({tombol:`[data-benda="${l.lihat}"]`});return u&&{...u,halus:!!S.benda[l.lihat].halus}}
     if(l.dalam)return lensa.terbuka?null:urai({tombol:'[data-dalam]'})
     if(l.seret){if(fokus)return urai({tombol:'[data-kembali]'});return {jenis:'seret',dari:layar(l.seret[0]),ke:layar(l.seret[1])}}
     if(l.geser){

@@ -132,9 +132,9 @@ export function inventaris(){
       continue
     }
     if(karya[id]){
-      const t=karya[id],[ayat]=rujukanKarya[id]||rujukanKarya[id[0]]
+      const t=karya[id],[ayat,riwayat=[]]=rujukanKarya[id]||rujukanKarya[id[0]]
       const audio=['pesan','tanya'].map(k=>barisKarya(id+'-'+k)).filter(b=>b.clip).map(({clip,role,text})=>klip(clip.replace(/^voices\//,''),role,text))
-      tambah(id,jenisKarya[id[0]],t.title,{ayat,audio,pendamping:[t.pesan,t.tanya,t.home].join(' ')})
+      tambah(id,jenisKarya[id[0]],t.title,{ayat,audio,pendamping:[t.pesan,t.tanya,t.home,riwayat.length&&'Riwayat: '+riwayat.map(namaRiwayat).join(', ')+'.'].filter(Boolean).join(' ')})
       continue
     }
     const [ayat,refs=[]]=rujukan[id.slice(0,2)]

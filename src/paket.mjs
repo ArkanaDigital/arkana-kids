@@ -1,5 +1,5 @@
 // Daftar berkas per episode untuk tombol Simpan offline. Jalankan node src/paket.mjs setelah mengubah dunia atau rekaman.
-import {readFileSync,statSync,writeFileSync} from 'node:fs'
+import {existsSync,readFileSync,statSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {resolve,dirname} from 'node:path/posix'
 import {episode,muatEpisode} from '../web/petualangan/naskah.mjs'
@@ -43,7 +43,7 @@ function summary(files){
 
 export async function paketJalur(id){
   if(!ids.includes(id))throw Error('Kode tidak dikenal')
-  const type={F:'final',S:'lab',T:'bengkel',B:'bahasa',R:'karya',L:'karya'}[id[0]]||'kisah',penuh=['bahasa','kisah','karya'].includes(type)
+  const type={F:'final',S:'lab',T:'bengkel',B:'bahasa',R:'karya',L:'karya',X:'coba',Y:'coba'}[id[0]]||'kisah',penuh=['bahasa','kisah','karya','coba'].includes(type)
   const files=new Set(['/assets/naskh.woff2',penuh?'/bonus/bonus.css':'/jalur/'+(type==='bengkel'?'tauhid':type)+'.css'])
   const modul=collect(files)
   modul('/jalur/'+type+'.mjs')
@@ -62,6 +62,15 @@ export async function paketJalur(id){
   if(type==='karya'){
     modul('/jalur/karya/'+id.toLowerCase()+'.mjs');modul('/jalur/karya-soal-'+(id[0]==='L'?'ipa':'ruang')+'.mjs')
     for(const f of [...files].filter(f=>/^\/jalur\/(karya|robot)/.test(f)))for(const [,isi] of readFileSync(new URL(f.slice(1),root),'utf8').matchAll(/bunyi\.main\(([^)]*)/g))for(const [,n] of isi.matchAll(/'([a-z]+)'/g))files.add('/assets/voices/sfx-'+n+'.mp3')
+    for(const {clip} of [...Object.values((await ambilSoal(id)).baris),barisKarya(id+'-pesan'),barisKarya(id+'-tanya')])if(clip)files.add('/assets/'+clip+'.mp3')
+  }
+  if(type==='coba'){
+    files.add('/jalur/coba.css');modul('/jalur/coba-naskah.mjs');modul('/jalur/coba/'+id.toLowerCase()+'.mjs')
+    if(files.has('/jalur/coba/planet.mjs'))files.add('/assets/bumi-darat.webp')
+    for(const f of [...files].filter(f=>/^\/jalur\/coba.*\.mjs$/.test(f))){
+      const s=readFileSync(new URL(f.slice(1),root),'utf8')
+      for(const [,isi] of [...s.matchAll(/(?:bunyi\.main|P\.main|P\.dengung)\(([^)]*)/g),...s.matchAll(/bunyi:\[([^\]]*)/g)])for(const [,n] of isi.matchAll(/'([a-z]+)'/g))if(existsSync(new URL('assets/voices/sfx-'+n+'.mp3',root)))files.add('/assets/voices/sfx-'+n+'.mp3')
+    }
     for(const {clip} of [...Object.values((await ambilSoal(id)).baris),barisKarya(id+'-pesan'),barisKarya(id+'-tanya')])if(clip)files.add('/assets/'+clip+'.mp3')
   }
   files.add('/jalur/potret/'+id+'.webp')

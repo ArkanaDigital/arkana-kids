@@ -5,14 +5,14 @@ import {execSync} from 'node:child_process'
 import {once} from 'node:events'
 import {createAppServer} from '../server/index.mjs'
 import {ids} from '../web/jalur/progres.mjs'
-import {karya} from '../web/jalur/karya-isi.mjs'
+import {karya,labKila} from '../web/jalur/karya-isi.mjs'
 
 const require=createRequire(import.meta.url)
 let playwright
 try{playwright=require('playwright')}catch{playwright=require(execSync('npm root -g').toString().trim()+'/playwright')}
 const [lebar,tinggi]=(process.env.LAYAR||'390x844').split('x').map(Number),luring=!!process.env.LURING,caraKetuk=process.env.CARA==='ketuk',potret=process.env.POTRET,pilih=process.argv.slice(2),galat=[]
 galat.push=g=>{if(!galat.includes(g)){console.error(g);galat[galat.length]=g}}
-const antre=ids.filter(id=>karya[id]&&(!pilih.length||pilih.some(p=>id.startsWith(p))))
+const antre=ids.filter(id=>karya[id]&&!labKila(id)&&(!pilih.length||pilih.some(p=>id.startsWith(p))))
 const server=createAppServer({publicOrigin:''}).listen(0,'127.0.0.1')
 await once(server,'listening')
 const browser=await playwright.chromium.launch(),base='http://127.0.0.1:'+server.address().port,bulat=q=>q?.map(Math.round)

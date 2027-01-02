@@ -10,7 +10,7 @@ const RB=.4,RL=.165,EDAR=1.32,RS=.5,MIRING=.62
 const tata=tegak=>tegak?{surya:[-1.25,0,-4.05],jendela:[1.2,1.5,-1.9,.66]}:{surya:[-4.3,0,-.9],jendela:[2.95,.8,-.6,.78]}
 export const panggung=({tegak,rendah})=>{
   return {...antariksa({putar:-132,angkat:38}),angkat:tegak?34:rendah?24:27,pusat:[0,.4,0],
-    titik:tegak?[[-1.75,0,1.2],[1.75,0,1.2],[-1.9,.3,-4],[1.9,2,-2]]:[[-4.7,-.5,-.6],[3.5,-.3,1],[-4.7,.8,-.9],[3.5,1.3,-.5]]}
+    titik:tegak?[[-1.75,0,1.3],[1.75,0,1.3],[0,0,1.95],[-1.9,.3,-4],[1.9,2,-2]]:[[-4.7,-.5,-.6],[3.5,-.3,1],[-4.7,.8,-.9],[3.5,1.3,-.5]]}
 }
 
 export function bangun(P){
@@ -114,7 +114,7 @@ export function bangun(P){
         // Permukaan Bumi dari atas, dengan bayangan inti yang lewat dan penggarisnya.
         K.latar('#2f7fc0','#1f5f9c');for(const [x,y,s,g] of [[-.5,.3,.5,'#4f9a4c'],[.35,-.35,.6,'#5aa653'],[.6,.5,.34,'#7fae58'],[-.25,-.6,.3,'#5aa653']])K.rakit(r=>r.pasang('mainan',bola(s,{sisi:30,pipih:.1}).rotateX(PI/2),K.nyala(g,.12)),{x,y,z:-.25,rz:x*3})
         const a=K.butir({n:3,bentuk:tabung(1,1,.01,{sisi:48,r:0}).rotateX(PI/2),r:.01,bahan:'kaca',warna:'#0a0f26',terang:0,mula(q,i){q.z=.02+i*.02;q.r=[.56,.42,.28][i]},gerak(q,dt,t){q.x=.16*sin(t*.5);q.y=.06*cos(t*.7);q.s=q.r}}),p=K.rakit(r=>{r.pasang('mainan',kotak(.56,.03,.02,{r:0}),K.nyala('#ffe29a',1));for(const s of [-1,1])r.pasang('mainan',kotak(.03,.12,.02,{r:0}),{x:.28*s,y:-.045,...K.nyala('#ffe29a',1)})})
-        const n=K.tulis('± 300 km',[0,0,.35],{tinggi:.16,warna:'#fff3cf'});K.tiap((dt,t)=>{const x=.16*sin(t*.5),y=.06*cos(t*.7);p.position.set(x,y-.42,.3);n.position.set(x,y-.56,.35)})}},
+        const n=K.tulis('< 300 km',[0,0,.35],{tinggi:.16,warna:'#fff3cf'});K.tiap((dt,t)=>{const x=.16*sin(t*.5),y=.06*cos(t*.7);p.position.set(x,y-.42,.3);n.position.set(x,y-.56,.35)})}},
       penumbra:{titik:()=>z.searah>0&&z.samping<.8?w.copy(u).multiplyScalar(RB*.8).clone():m.clone().addScaledVector(u,-.8),r:.6,ikut:true,angkat:18,pin:()=>m.clone().addScaledVector(u,z.searah>0&&z.samping<.8?-.3:-1.15).add(new Vector3(0,.3,0)),lensa(K){
         // Lima tempat berdiri: makin dekat ke bayangan inti, makin banyak Matahari yang tertutup.
         K.latar('#7cc3ec','#3f93cf');const a=[-.68,-.34,0,.34,.68],tutup=[2,1.35,.85,.42,0]
