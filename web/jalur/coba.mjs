@@ -88,7 +88,7 @@ export async function mount(alat,L,ctx){
     b.lihat?.();P.kata(k+'-1')
   }
   const sudut=[[-1,-1,1],[1,-1,1],[-1,1,-1],[1,1,-1]]
-  const bingkaiDekat=()=>{const b=S.benda[fokus],r=b.r||.5;D.bingkai(()=>{const c=V(typeof b.titik==='function'?b.titik():b.titik||b.g);return sudut.map(([x,y,z])=>new Vector3(c.x+x*r,c.y+y*r,c.z+z*r*.5))},{angkat:b.angkat??min(opsi.angkat,22),putar:b.putar||0,dekat:.55,longgar:1.06,rebah:null})}
+  const bingkaiDekat=()=>{const b=S.benda[fokus],r=b.r||.5;D.bingkai(()=>{const c=V(typeof b.titik==='function'?b.titik():b.titik||b.g);return sudut.map(([x,y,z])=>new Vector3(c.x+x*r,c.y+y*r,c.z+z*r*.5))},{angkat:b.angkat??min(opsi.angkat,22),putar:(typeof b.putar==='function'?b.putar():b.putar)||0,dekat:.55,longgar:1.06,rebah:null})}
   function kembali(){
     if(!fokus)return
     const k=fokus;fokus=null;lensa.tutup();tata();S.benda[k].usai?.();D.bingkai(opsi.titik,{angkat:opsi.angkat,putar:opsi.putar||0,rebah:opsi.rebah,dekat:3.2})
@@ -107,7 +107,7 @@ export async function mount(alat,L,ctx){
   function urai(l){
     if(!l)return null
     const cari=s=>{const e=L.el.querySelector(s);return e&&!e.disabled&&e.offsetParent!==null?e:null}
-    if(l.lihat)return fokus===l.lihat?null:fokus?urai({tombol:'[data-kembali]'}):urai({tombol:`[data-benda="${l.lihat}"]`})
+    if(l.lihat)return fokus===l.lihat?null:fokus?urai({tombol:'[data-kembali]'}):{...urai({tombol:`[data-benda="${l.lihat}"]`}),halus:!!S.benda[l.lihat].halus}
     if(l.dalam)return lensa.terbuka?null:urai({tombol:'[data-dalam]'})
     if(l.seret){if(fokus)return urai({tombol:'[data-kembali]'});return {jenis:'seret',dari:layar(l.seret[0]),ke:layar(l.seret[1])}}
     if(l.geser){
@@ -176,7 +176,7 @@ export async function mount(alat,L,ctx){
   for(const [k,[nama]] of Object.entries(isi.benda)){
     const b=S.benda[k];if(!b)throw Error('Benda '+id+' '+k)
     for(const g of [b.g].flat().filter(Boolean))if(!b.seret)D.atur(g,{jangkau:b.jangkau||34,jika:()=>!menebak,ketuk:()=>lihat(k)})
-    const e=document.createElement('button');e.className='cb-pin'+(dilihat.has(k)?' sudah':'');e.dataset.benda=k;e.setAttribute('aria-label','Lihat '+nama+' dari dekat');e.innerHTML='<i>'+ikonLab('kaca',20)+'</i>';e.onclick=()=>{sound.prepare?.();lihat(k)}
+    const e=document.createElement('button');e.className='cb-pin'+(b.halus?' cb-halus':'')+(dilihat.has(k)?' sudah':'');e.dataset.benda=k;e.setAttribute('aria-label','Lihat '+nama+' dari dekat');e.innerHTML='<i>'+ikonLab('kaca',20)+'</i>';e.onclick=()=>{sound.prepare?.();lihat(k)}
     L.el.insertBefore(e,L.bawah);pin.set(k,{e,b,x:0,y:0})
   }
   D.ketukKosong=()=>{if(fokus)kembali()}
@@ -188,11 +188,11 @@ export async function mount(alat,L,ctx){
         const c=V(p.b.pin?(typeof p.b.pin==='function'?p.b.pin():p.b.pin):typeof p.b.titik==='function'?p.b.titik():p.b.titik||p.b.g),[x,y]=D.diLayar(c,r)
         p.x=x-r.left;p.y=y-r.top;p.ya=c.project(M.kamera).z<1&&p.x>-20&&p.x<r.width+20&&p.y>atas-30&&p.y<bawah+30
         p.x=max(24,min(r.width-24,p.x));p.y=max(atas+22,min(bawah-22,p.y))
-        if(p.ya)ada.push(p)
+        if(p.ya&&(!p.b.halus||p.b.seret))ada.push(p)
       }else p.ya=false
     }
-    // Tanda yang berdekatan saling menggeser supaya semuanya bisa dipencet.
-    for(let n=0;n<4;n++)for(let i=0;i<ada.length;i++)for(let j=i+1;j<ada.length;j++){const a=ada[i],b=ada[j],dx=b.x-a.x||.1,dy=b.y-a.y,d=hypot(dx,dy);if(d<46){const s=(46-d)/2/d;a.x-=dx*s;a.y-=dy*s;b.x+=dx*s;b.y+=dy*s}}
+    // Tanda yang berdekatan saling menggeser supaya semuanya bisa dipencet. Benda halus yang bisa diseret tetap di tempatnya, tanda lain yang menyingkir.
+    for(let n=0;n<4;n++)for(let i=0;i<ada.length;i++)for(let j=i+1;j<ada.length;j++){const a=ada[i],b=ada[j],dx=b.x-a.x||.1,dy=b.y-a.y,d=hypot(dx,dy);if(d<46){const s=(46-d)/d,ka=a.b.halus?0:b.b.halus?1:.5,kb=b.b.halus?0:a.b.halus?1:.5;a.x-=dx*s*ka;a.y-=dy*s*ka;b.x+=dx*s*kb;b.y+=dy*s*kb}}
     for(const p of pin.values()){if(p.e.hidden===p.ya)p.e.hidden=!p.ya;if(p.ya)p.e.style.transform=`translate(${round(p.x)}px,${round(p.y)}px)`}
   }))
   bersih.push(M.tiapTokoh((dt,t)=>{

@@ -32,7 +32,7 @@ export function buatLensa(P){
   }
   // Satu butir untuk tiap jenis bahan kaca, supaya shadernya tersusun selagi layar tunggu dan kaca terbuka tanpa tersendat.
   const pemanas=()=>{const K=kit();for(const bahan of ['mainan','kaca','es'])K.butir({n:1,bahan});K.rakit(r=>{for(const b of ['mainan','kaca'])r.pasang(b,bola(.01,{sisi:6}))})}
-  let k=0,tuju=0,asal=null,henti=[],gerak=[],miring=0,miringTuju=0,terbuka=false
+  let k=0,tuju=0,asal=null,usapLab=null,henti=[],gerak=[],miring=0,miringTuju=0,terbuka=false
   const kosongkan=()=>{gerak=[];for(const f of henti.splice(0).reverse())f();wadah.traverse(x=>{if(!x.isMesh||x.userData.pinjam)return;if(x.userData.teks!==undefined){x.material.dispose();return}x.geometry.dispose();if(x.isInstancedMesh)x.dispose()});wadah.clear();wadah.rotation.set(0,0,0);miring=miringTuju=0}
   const siapkan=g=>{g.traverse(x=>{if(!x.isMesh)return;x.castShadow=x.receiveShadow=false;x.frustumCulled=false;x.userData.tanpaPeta=true;if(x.material.transparent)x.renderOrder=34});return g}
 
@@ -77,13 +77,13 @@ export function buatLensa(P){
   const L={
     get terbuka(){return terbuka},
     buka(isi,titik){
-      kosongkan();terbuka=true;asal=titik;tuju=1;k=max(k,.02);akar.visible=tirai.visible=true
+      kosongkan();if(!terbuka)usapLab=D.usap;terbuka=true;asal=titik;tuju=1;k=max(k,.02);akar.visible=tirai.visible=true
       const K=kit();K.latar('#e6f6fc','#8ccbe3');isi(K)
       // Kaca bisa digeser jari untuk melihat isinya dari samping.
       D.usap={mulai:()=>true,gerak(e,_,dx){miringTuju=max(-.7,min(.7,miringTuju+dx*.012))},lepas(){miringTuju=0}}
       M.bangun(6)
     },
-    tutup(){if(!terbuka)return;terbuka=false;tuju=0;D.usap=null;M.bangun(2)},
+    tutup(){if(!terbuka)return;terbuka=false;tuju=0;D.usap=usapLab;M.bangun(2)},
     tiap(dt,t){
       if(!akar.visible)return
       k=M.diam?tuju:k+(tuju-k)*min(1,dt*9)

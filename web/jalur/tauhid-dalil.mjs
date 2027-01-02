@@ -10,7 +10,8 @@ const a={hujan:ayat('An-Nahl',16,'10–11'),kapal:ayat('Hud',11,'41'),nikmat:aya
   hitung:ayat('An-Nahl',16,'18'),lembah:ayat('Ibrahim',14,'37'),infak:ayat('Al-Baqarah',2,'261'),dekat:ayat('Al-Baqarah',2,'186'),yunus:ayat("Al-Anbiya'",21,'87–88'),kepadaMu:ayat('Al-Fatihah',1,'5'),
   serupa:ayat('Asy-Syura',42,'11'),arsy:ayat('Ta-Ha',20,'5'),nama:ayat('Al-A‘raf',7,'180'),musa:ayat("Asy-Syu‘ara'",26,'61–63'),khaulah:ayat('Al-Mujadilah',58,'1'),lurus:ayat('Al-Bayyinah',98,'5'),
   hidup:ayat('Al-An‘am',6,'162'),yusuf:ayat('Yusuf',12,'92'),anshar:ayat('Al-Hasyr',59,'9'),tawakal:ayat('Ali Imran',3,'159'),gua:ayat('At-Taubah',9,'40'),jalan:ayat('Al-‘Ankabut',29,'69'),ukuran:ayat('Al-Qamar',54,'49'),indra:ayat('An-Nahl',16,'78'),
-  sembah:ayat('Al-Baqarah',2,'21'),rukukbersama:ayat('Al-Baqarah',2,'43'),iman:ayat('Al-Baqarah',2,'285'),berbuatbaik:ayat('An-Nisa',4,'36'),waktu:ayat('An-Nisa',4,'103'),wudu:ayat("Al-Ma'idah",5,'6'),ayahibu:ayat("Al-Isra'",17,'23')}
+  sembah:ayat('Al-Baqarah',2,'21'),rukukbersama:ayat('Al-Baqarah',2,'43'),iman:ayat('Al-Baqarah',2,'285'),berbuatbaik:ayat('An-Nisa',4,'36'),waktu:ayat('An-Nisa',4,'103'),wudu:ayat("Al-Ma'idah",5,'6'),ayahibu:ayat("Al-Isra'",17,'23'),
+  awan:ayat('An-Nur',24,'43'),malam:ayat('An-Nur',24,'44'),edar:ayat("Al-Anbiya'",21,'33'),hitungan:ayat('Ar-Rahman',55,'5'),tanah:ayat('Ar-Ra‘d',13,'4')}
 export const rujukanTauhid={
   A0:[[a.hujan],['hujan']],N0:[[a.kapal]],H0:[[a.nikmat],['adab','memuji']],
   A1:[[a.cipta]],N1:[[a.ibrahim]],H1:[[a.ikhlas],['bilal','merdeka','azan','sandal']],
@@ -28,7 +29,8 @@ export const rujukanTauhid={
   I6:[[a.berbuatbaik,a.ayahibu],['cabang','tetangga','kuah','jamuan','dosabesar','jimat']]
 }
 /** Satu ayat untuk tiap jenis, atau untuk satu kegiatan bila kodenya ditulis penuh. */
-export const rujukanKarya={R:[[a.ukuran]],L:[[a.indra]],L4:[[a.ukuran]],L5:[[a.ukuran]],L6:[[a.ukuran]]}
+export const rujukanKarya={R:[[a.ukuran]],L:[[a.indra]],L4:[[a.ukuran]],L5:[[a.ukuran]],L6:[[a.ukuran]],
+  X0:[[a.kapal]],Y0:[[a.malam]],X1:[[a.hujan],['hujan']],Y1:[[a.indra]],X2:[[a.awan]],Y2:[[a.ukuran]],X3:[[a.ukuran]],Y3:[[a.tanah]],X4:[[a.nikmat]],Y4:[[a.awan]],X5:[[a.edar]],Y5:[[a.hitungan],['gerhana']],X6:[[a.nikmat]],Y6:[[a.ukuran]]}
 const luar=(url,teks)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${teks}</a>`
 export const namaRiwayat=k=>{const r=riwayat[k];return r.kitab+(r.no?' '+r.no:'')}
 export const alamatRiwayat=r=>r.sunnah?'https://sunnah.com/'+r.sunnah:r.tautan||'https://hadeethenc.com/id/browse/hadith/'+r.enc

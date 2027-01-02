@@ -54,6 +54,8 @@
 .cb-pin[hidden]{display:none}
 .cb-pin i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fffaf0f2;color:var(--teal);box-shadow:0 0 0 2.5px var(--teal),0 4px 9px #12344a59;animation:cb-denyut 2.4s infinite ease-in-out}
 .cb-pin.sudah i{background:#ffdc82;color:#6a4a08;box-shadow:0 0 0 2.5px #dba63a,0 3px 7px #12344a40;animation:none;scale:.86}
+/* Benda kecil yang berjalan, misalnya planet: cukup lingkaran tipis supaya bendanya tetap terlihat. Sentuhan langsung sampai ke bendanya, jadi bisa digeser. */
+.cb-pin.cb-halus{pointer-events:none}.cb-pin.cb-halus i{background:none;border:2px solid #fff6;box-shadow:none}.cb-pin.cb-halus i svg{display:none}.cb-pin.cb-halus.sudah i{border-color:#ffd25acc}
 .cb-pin:active i{scale:.9}
 @keyframes cb-denyut{50%{scale:1.1}}
 
