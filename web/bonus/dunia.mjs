@@ -218,7 +218,7 @@ export function dunia(canvas,{suasana:nama='pagi',tokoh:perluTokoh=true,titik=[[
       D.ketukKosong?.(e,sinar.ray)
     }
     canvas.addEventListener('pointerdown',turun);canvas.addEventListener('pointermove',gerak);canvas.addEventListener('pointerup',naik)
-    canvas.addEventListener('pointercancel',e=>{if(jari!==e.pointerId)return;jari=null;if(usap){usap.lepas?.(e);usap=null}if(pegang?.jalan){lepasCincin();const {g,awal}=pegang;g.position.copy(awal)}pegang=null})
+    canvas.addEventListener('pointercancel',e=>{if(jari!==e.pointerId)return;jari=null;if(usap){usap.lepas?.(e);usap=null}if(pegang?.jalan){lepasCincin();const {g,o,awal}=pegang;g.position.copy(awal);o.tarik.batal?.()}pegang=null})
 
     function senang(n,detik=1.6){const t=tokoh[n];if(!t)return;t.lonjak?.();t.aturRasa('senang');setTimeout(()=>{if(!mati)t.aturRasa('tenang')},detik*1000);M.bangun(3)}
     let mati=false

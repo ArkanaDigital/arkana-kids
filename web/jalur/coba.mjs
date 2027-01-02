@@ -157,7 +157,9 @@ export async function mount(alat,L,ctx){
     pendar:(...a)=>D.pendar(...a),
     /** Benda yang digeser tangan. Ketukan singkat tetap membuka lihat dekat. o: tarik dari dunia.mjs, ditambah benda, jika, jangkau. */
     seret(g,{benda,jika,jangkau=60,mulai,lepas,...tarik}){D.atur(g,{jika:()=>!menebak&&(!jika||jika()),jangkau,ketuk:()=>benda&&lihat(benda),
-      tarik:{...tarik,mulai(x){tergugah();sound.play('take');mulai?.(x)},lepas(p,x){tergugah();lepas?lepas(p,x):x.turun()}}})},
+      tarik:{...tarik,mulai(x){tergugah();sound.play('take');mulai?.(x)},lepas(p,x){tergugah();lepas?lepas(p,x):x.turun()},
+      // Sentuhan yang dibatalkan peramban sama dengan dilepas di tempat semula.
+      batal(){lepas?.(g.position,{turun(){},kembali(){}})}}})},
     atur,nilai:k=>kendali.get(k).nilai,
     main:(n,o)=>bunyi.main(n,o),
     /** Bunyi berulang selama nyala benar, misalnya air mengalir atau mesin. */

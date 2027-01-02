@@ -24,7 +24,7 @@ async function mainkan(id){
   const p=await browser.newPage({viewport:{width:lebar,height:tinggi},hasTouch:true,isMobile:true,locale:'id-ID',serviceWorkers:luring?'allow':'block'})
   p.setDefaultTimeout(40000)
   p.on('pageerror',e=>catat(id+': '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/net::ERR|Failed to load/.test(m.text()))catat(id+': '+m.text())})
-  const cdp=await p.context().newCDPSession(p),sentuh=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
+  const cdp=await p.context().newCDPSession(p),sentuh=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:/End|Cancel/.test(type)?[]:[{x,y}]})
   const ketuk=async([x,y])=>{await sentuh('touchStart',x,y);await sentuh('touchEnd')}
   const tarik=async([x,y],[a,b])=>{await sentuh('touchStart',x,y);for(const k of [.12,.25,.4,.55,.7,.85,1])await sentuh('touchMove',x+(a-x)*k,y+(b-y)*k);await sentuh('touchEnd')}
   await p.addInitScript(()=>localStorage.setItem('arkana.ja1.sound.v1',JSON.stringify({teacher:false,effects:false})))
@@ -45,7 +45,7 @@ async function mainkan(id){
     return {ke:g.ke,total:g.total,bebas:g.bebas,langkah:l,kena:di(l?.dari),tuju:di(l?.ke),luar:luar.length}
   })
   const mulai=Date.now(),batas=+process.env.WAKTU||150000,coba=new Map(),difoto=new Set()
-  let s,jari=0,tunda=0,pulih=luring||!!potret
+  let s,jari=0,tunda=0,batal=false,pulih=luring||!!potret
   while(Date.now()-mulai<batas){
     s=await lihat()
     if(!s||s.bebas)break
@@ -69,6 +69,8 @@ async function mainkan(id){
     if(l.jenis==='seret'){if(s.kena!=='CANVAS')catat(`${id}: misi ${s.ke+1} benda tertutup ${s.kena} di ${bulat(l.dari)}`);if(s.tuju!=='CANVAS')catat(`${id}: misi ${s.ke+1} tujuan tertutup ${s.tuju} di ${bulat(l.ke)}`)}
     else if(!bisa)catat(`${id}: misi ${s.ke+1} tombol tertutup ${s.kena} di ${bulat(l.dari)}`)
     jari++;if(process.env.RINCI)console.log(id,s.ke+1,((Date.now()-mulai)/1000).toFixed(1),l.jenis,bulat(l.dari),l.ke?bulat(l.ke):'')
+    // Sentuhan pertama dibatalkan di tengah jalan, seperti saat ada notifikasi. Misinya harus tetap bisa diselesaikan.
+    if(l.jenis==='seret'&&!batal){batal=true;await sentuh('touchStart',...l.dari);for(const k of [.3,.6,.9])await sentuh('touchMove',l.dari[0]+(l.ke[0]-l.dari[0])*k,l.dari[1]+(l.ke[1]-l.dari[1])*k);await sentuh('touchCancel');await p.waitForTimeout(400);continue}
     if(l.ke)await tarik(l.dari,l.ke)
     else if(l.jenis==='tahan'){await sentuh('touchStart',...l.dari);await p.waitForTimeout(l.lama||700);await sentuh('touchEnd')}
     else await ketuk(l.dari)
