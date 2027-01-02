@@ -15,7 +15,7 @@ import {daftar} from '../petualangan/tilawah.mjs'
 import {facesVisible,initFaces} from '../wajah.mjs'
 import {codes} from './qr.mjs'
 import {bahasa} from './bahasa-isi.mjs'
-import {karya,jenisKarya} from './karya-isi.mjs'
+import {karya,jenisKarya,labKila} from './karya-isi.mjs'
 import {barisKarya} from './karya-suara.mjs'
 
 const fields={B:'Biologi',F:'Fisika',E:'Bumi dan antariksa',K:'Bahan dan kimia'}
@@ -275,7 +275,7 @@ export function openPath({path,main,page,icon,sound,toast,openLesson,escapeText}
     import('../bonus/bonus.mjs').then(({openBonus})=>{
       if(signal.aborted)return
       if(!p.damaged)records.save(id,p.state)
-      layar=openBonus({path,main,sound,toast,openLesson,escapeText,pelajaran:{id,mode:tauhid[id]?'kisah':karya[id]?'karya':'bahasa',judul:title(id),pulang:mapOf(id),state:p.state,
+      layar=openBonus({path,main,sound,toast,openLesson,escapeText,pelajaran:{id,mode:tauhid[id]?'kisah':labKila(id)?'coba':karya[id]?'karya':'bahasa',judul:title(id),pulang:mapOf(id),state:p.state,
         save:state=>{if(!signal.aborted)records.save(id,state)},
         finish:state=>{if(signal.aborted)return;records.save(id,state,true);openLesson(card(id))}}})
     }).catch(error=>{

@@ -31,9 +31,15 @@ varying vec3 vDunia;varying float vAO;uniform sampler2D uDerau;uniform vec4 uLap
 #ifdef PT_KACA
 uniform vec2 uKaca;
 #endif
+#ifdef PT_LENSA
+uniform vec3 uLensa;
+#endif
 ${kabutGLSL}`
 
 const petaF=/* glsl */`
+#ifdef PT_LENSA
+if(distance(gl_FragCoord.xy,uLensa.xy)>uLensa.z)discard;
+#endif
 vec4 petaRona=texture2D(map,vMapUv);
 vec3 rona=mix(vec3(1),petaRona.rgb*petaRona.rgb*2.,uUji.x);
 float serap=mix(1.,petaRona.a,uUji.x);
@@ -109,6 +115,7 @@ const kabutF=/* glsl */`
 }`
 
 // skala: berapa ubin tekstur per satuan dunia. lapuk: [lumut, debu, garis air, tepi aus].
+// lensa: dipotong lingkaran kaca pembesar; letaknya di M.U.uLensa dalam piksel gambar.
 const baku={
   kayu:{tekstur:'kayu',warna:'#c08a55',skala:.42,lapuk:[0,.12,1,.9]},
   kayuTua:{tekstur:'kayu',warna:'#8f7355',skala:.4,timbul:1.3,lapuk:[.16,.35,1,.7]},
@@ -163,6 +170,7 @@ export function pabrikBahan({lukis,U,rinci=()=>1}){
       m.normalScale=new Vector2(o.timbul??1,o.timbul??1)
     }else{m.map=polosRona;m.normalMap=polosRelief;m.normalScale=new Vector2(0,0)}
     if(o.kaca){m.defines={...m.defines,PT_KACA:''};m.transparent=true;m.depthWrite=false}
+    if(o.lensa)m.defines={...m.defines,PT_LENSA:''}
     if(o.lapis!==undefined){m.polygonOffset=true;m.polygonOffsetFactor=-o.lapis;m.polygonOffsetUnits=-o.lapis}
     const u=m.userData.u={uSkala:{value:o.skala??1},uLapuk:{value:new Vector4(...(o.lapuk||[0,0,0,0]))},
       uLumut:{value:warna(o.lumut||'#5f7f35')},uDebu:{value:warna(o.debu||'#cdbb9c')},uLumutTinggi:{value:o.lumutTinggi??1.3},

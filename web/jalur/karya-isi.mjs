@@ -1,4 +1,5 @@
-// Judul dan kartu game Ruang & Bentuk (R, bagian dari Matematika) dan IPA lanjutan (L). Soalnya di karya-soal-*.mjs, panggungnya di karya/.
+// Judul dan kartu game Ruang & Bentuk (R, bagian dari Matematika), IPA lanjutan (L) dan Lab Kila (X dan Y).
+// Soal R dan L di karya-soal-*.mjs, panggungnya di karya/. Naskah lab di coba-naskah.mjs, panggungnya di coba/.
 // [judul, yang dipelajari, pesan di Tanda, pertanyaan, untuk pendamping]
 const isi={
 R0:['Lubang Bentuk','Memutar benda supaya pas di lubangnya, menemukan yang menggelinding, lalu menjajarkan benda menjadi grafik.',
@@ -42,7 +43,51 @@ L5:['Katrol dan Roda Gigi','Mengangkat peti dengan katrol, membandingkan tenaga 
   'Lilitkan tali dua kali pada dua gagang sapu yang dipegang dua orang, lalu anak menarik ujungnya. Hitungan di game ini mengabaikan gesekan, jadi katrol sungguhan terasa sedikit lebih berat.'],
 L6:['Kota Listrik','Mencari benda penghantar, membandingkan rangkaian seri dan paralel, lalu membaca denah dengan simbol.',
   'Arus listrik mengalir bila jalurnya tersambung penuh, dari baterai dan kembali lagi.','Lampu mana di rumahmu yang punya sakelar sendiri?',
-  'Pakai satu baterai kecil, dua kabel, dan satu lampu senter. Jangan pernah memakai stopkontak, aki, atau baterai kancing. Cari bersama letak sakelar utama di rumah.']
+  'Pakai satu baterai kecil, dua kabel, dan satu lampu senter. Jangan pernah memakai stopkontak, aki, atau baterai kancing. Cari bersama letak sakelar utama di rumah.'],
+X0:['Apung atau Tenggelam','Menjatuhkan benda ke dalam air, mengubah bentuk plastisin, lalu menyelam dengan kapal selam.',
+  'Allah menciptakan air yang bisa menopang kapal. Manusia mempelajarinya, lalu membuat perahu.','Benda apa di kamar mandimu yang terapung?',
+  'Siapkan ember berisi air dan enam benda dari dapur. Anak menebak dulu, lalu mencoba satu per satu. Dampingi terus selama ada air, dan kosongkan embernya setelah selesai.'],
+Y0:['Siang dan Malam','Memutar Bumi dengan jari untuk menemukan siang, malam, dan satu hari penuh.',
+  'Allah mempergantikan malam dan siang. Kita tidur di waktu malam, lalu belajar di waktu siang.','Apa yang sedang dilakukan anak di sisi Bumi yang lain saat kamu tidur?',
+  'Di kamar yang gelap, sorotkan senter ke bola. Tempel satu stiker sebagai rumah, lalu putar bolanya pelan-pelan. Ukuran dan jarak di game ini tidak sebenarnya.'],
+X1:['Mesin Cuaca','Memanaskan laut, menggeser awan, menurunkan hujan, lalu membuat pelangi.',
+  'Allah menurunkan hujan, dan dengan air itu tumbuh tanaman yang kita makan.','Apa yang kamu ucapkan saat hujan turun?',
+  'Isi mangkuk dengan air hangat, tutup dengan plastik bening, lalu taruh es di atasnya. Titik air akan muncul di bagian bawah plastik. Orang dewasa yang menuang air hangatnya.'],
+Y1:['Lampu Warna','Mencampur cahaya merah, hijau, dan biru, lalu mengubah besar bayangan.',
+  'Allah memberi kita cahaya, dan mata untuk melihat warna-warnanya.','Warna apa saja yang kamu lihat di langit sore?',
+  'Tutup tiga senter dengan plastik merah, hijau, dan biru, lalu arahkan ke tembok putih. Gerakkan tangan di depannya untuk membuat bayangan. Jangan menyorot mata.'],
+X2:['Es, Air, Uap','Mencairkan es, mendidihkan air, menangkap uap, lalu membekukannya lagi.',
+  'Allah memberi air tiga wujud. Karena itu air bisa menjadi es, hujan, dan awan.','Di mana kamu pernah melihat embun?',
+  'Taruh gelas berisi es di meja dan amati bagian luarnya selama sepuluh menit. Untuk mendidihkan air, anak cukup melihat dari jauh. Uap panas bisa melukai kulit.'],
+Y2:['Roket Balon','Memompa balon, melepaskannya di tali, lalu membandingkan jaraknya.',
+  'Setiap dorongan mendapat balasan yang sama kuat. Allah menetapkan segala sesuatu dengan ukurannya.','Saat berenang, ke mana kamu mendorong air supaya bisa maju?',
+  'Rentangkan benang di antara dua kursi, masukkan sedotan, lalu tempelkan balon di bawahnya. Ubah satu hal saja tiap kali mencoba, dan ukur jaraknya dengan langkah kaki.'],
+X3:['Derek Magnet','Menyalakan elektromagnet, menambah lilitan, lalu memindahkan paku dengan derek.',
+  'Allah memberi besi dan arus listrik sifat yang tetap. Karena itu manusia bisa mempelajarinya.','Alat apa di rumahmu yang memakai magnet?',
+  'Dengan magnet kulkas, uji sepuluh benda logam di rumah. Catat mana yang tertarik. Jauhkan magnet kecil dari anak yang masih suka memasukkan benda ke mulut.'],
+Y3:['Gunung Api','Menambah tekanan sampai gunung meletus, membandingkan dua jenis magma, lalu memajukan waktu.',
+  'Gunung api berbahaya saat meletus, tetapi tanah di sekitarnya menjadi subur. Allah menciptakannya dengan hikmah.','Gunung apa yang paling dekat dengan rumahmu?',
+  'Lihat peta Indonesia dan cari gunung api terdekat. Bicarakan juga jalur evakuasi dan isi tas siaga keluarga. Waktu dan ukuran di game ini dipercepat dan diperkecil.'],
+X4:['Pembangkit Listrik','Membuka pintu air, menambah angin dan cahaya, lalu menerangi kota.',
+  'Angin, air, dan cahaya Matahari adalah nikmat dari Allah. Kita memakainya tanpa boros.','Lampu mana di rumahmu yang bisa dimatikan sekarang?',
+  'Buat kincir kertas, lalu putar dengan tiupan dan dengan air keran. Cari bersama angka pemakaian listrik di meteran rumah, tanpa menyentuh kabelnya.'],
+Y4:['Petir Mini','Mengisi muatan awan, memasang penangkal petir, lalu menghitung jarak guntur.',
+  'Kilat dan guntur termasuk tanda kekuasaan Allah. Saat mendengarnya, kita berlindung di tempat yang aman.','Apa yang kamu lakukan kalau mendengar guntur?',
+  'Saat hujan dan kalian sudah di dalam rumah, hitung detik antara kilat dan guntur, lalu bagi tiga. Hasilnya jarak petir dalam kilometer. Muatan positif dan negatif di game ini digambar sederhana.'],
+X5:['Tata Surya','Mengatur laju waktu, mematikan gravitasi, lalu mengunjungi planet dari dekat.',
+  'Allah menciptakan Matahari, Bumi, dan Bulan. Masing-masing beredar pada garis edarnya.','Planet mana yang ingin kamu lihat dengan teropong?',
+  'Ukuran dan jarak planet di layar tidak sebenarnya. Coba skala ini bersama anak. Kalau Matahari sebesar bola basket, Bumi sekecil biji merica sejauh dua puluh enam meter.'],
+Y5:['Gerhana','Menggeser Bulan untuk membuat gerhana Matahari dan gerhana Bulan, lalu mencari sebab gerhana jarang terjadi.',
+  'Matahari dan Bulan adalah dua tanda kekuasaan Allah. Saat gerhana, Nabi ﷺ menyuruh kita salat dan berdoa.','Apa yang akan kamu lakukan kalau ada gerhana?',
+  'Pakai lampu, jeruk, dan kelereng untuk meniru Matahari, Bumi, dan Bulan. Saat gerhana Matahari sungguhan, jangan melihat tanpa kacamata gerhana. Kemiringan jalan Bulan di layar diperbesar supaya terlihat.'],
+X6:['Jantung Pompa','Memompa darah berkeliling, membandingkan denyut saat tidur dan berlari, lalu melihat katup.',
+  'Jantungmu berdenyut siang dan malam tanpa kamu suruh. Itu nikmat dari Allah yang patut kita syukuri.','Berapa kali jantungmu berdenyut dalam satu menit?',
+  'Raba nadi di pergelangan tangan dan hitung selama tiga puluh detik, lalu kalikan dua. Ulangi setelah melompat dua puluh kali. Jantung di game ini digambar sederhana, bukan bentuk aslinya.'],
+Y6:['Gunung Busa','Mencampur soda kue dan cuka, mengisi balon dengan gasnya, lalu memadamkan lilin.',
+  'Dua bahan dapur bisa berubah menjadi zat baru. Allah memberi setiap bahan sifat dan ukurannya.','Perubahan apa di dapur yang tidak bisa dikembalikan?',
+  'Lakukan di wastafel dengan satu sendok soda kue dan seperempat gelas cuka. Jangan menutup botolnya rapat-rapat. Bagian lilin hanya dikerjakan orang dewasa.']
 }
 export const karya=Object.fromEntries(Object.entries(isi).map(([id,[title,goal,pesan,tanya,home]])=>[id,{title,goal,pesan,tanya,home}]))
-export const jenisKarya={R:'Ruang & Bentuk',L:'IPA lanjutan'}
+export const jenisKarya={R:'Ruang & Bentuk',L:'IPA lanjutan',X:'Lab Kila',Y:'Lab Kila'}
+/** X dan Y memakai panggung percobaan bebas di coba.mjs, bukan urutan soal karya.mjs. */
+export const labKila=id=>'XY'.includes(id?.[0]||'-')

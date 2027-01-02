@@ -52,7 +52,7 @@ export function buatMesin(canvas,{mutu:nama='sedang',uji=null,diam=false,hilang}
 
   const U={uWaktu:{value:0},uMatahari:{value:new Vector3(0,1,0)},uAir:{value:-999},uBasah:{value:0},uDerau:{value:null},
     uKabut:{value:new Vector4(.01,.02,.4,8)},uKabutWarna:{value:new Color('#cfe0e8')},uKabutCahaya:{value:new Color('#ffe2bd')},
-    uUji:{value:new Vector4(saklar.tekstur,saklar.normal,saklar.lapuk,saklar.kabut)}}
+    uLensa:{value:new Vector3()},uUji:{value:new Vector4(saklar.tekstur,saklar.normal,saklar.lapuk,saklar.kabut)}}
   const lukis=pelukis(renderer,{ukuran:mutu.tekstur,anisotropi:Math.min(mutu.anisotropi,renderer.capabilities.getMaxAnisotropy())})
   U.uDerau.value=lukis.derau()
   const pabrik=pabrikBahan({lukis,U})
